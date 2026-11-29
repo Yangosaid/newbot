@@ -67,6 +67,7 @@ table.col tr.line td{border-top:3px solid var(--ink);height:4px;padding:0}
 .nl-wrap{position:relative;margin:10px 0 4px;touch-action:none}
 .steps{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--bg2)}
 .steps ol{margin:0;padding-inline-start:20px}.steps li{margin:6px 0}
+.bug{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(245,159,0,.15);border-inline-start:4px solid var(--a3);font-size:15px}
 .fb{font-weight:700;font-size:18px;text-align:center;margin:6px 0}
 .fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
 .lesson p{margin:8px 0;font-size:17px}
@@ -130,7 +131,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 let route={v:"home"};
 function go(v,arg){route={v,arg};view=v;render();scrollTo(0,0)}
-function back(){if(["learn","practice","sprint","why","settings","testout"].includes(route.v)){go(route.v==="why"||route.v==="settings"?"home":"map");return true}if(route.v==="review"&&sess){sess=null;go("home");return true}if(route.v!=="home"){go("home");return true}return false}
+function back(){if(["learn","practice","sprint","why","settings","testout","placement"].includes(route.v)){go(route.v==="why"||route.v==="settings"?"home":"map");return true}if(route.v==="review"&&sess){sess=null;go("home");return true}if(route.v!=="home"){go("home");return true}return false}
 window.__back=back;
 function topH(t,backTo){return `<header class="top">${backTo?`<button class="ib" data-back="${backTo}">→</button>`:""}<h1>${t}</h1>${backTo?"":`<button class="ib" data-go="why">🔬</button><button class="ib" data-go="settings">⚙️</button>`}</header>`}
 function bindTop(){document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{sess=null;go(b.dataset.back)});document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -140,11 +141,11 @@ function confetti(){const c=document.createElement("canvas");c.className="confet
 function render(){
   const v=route.v;view=v;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===v||(b.dataset.tab==="map"&&["learn","practice","testout"].includes(v))));
-  $("#tabs").classList.toggle("hidden",["practice","learn","testout","sprint"].includes(v)||(v==="review"&&!!sess));
+  $("#tabs").classList.toggle("hidden",["practice","learn","testout","sprint","placement"].includes(v)||(v==="review"&&!!sess));
   updBadge();
   const app=$("#app");
   if(!S.onboard){app.innerHTML=onboardHTML();bindOnboard();return}
-  ({home:homeV,map:mapV,learn:learnV,practice:practiceV,testout:testoutV,review:reviewV,stats:statsV,why:whyV,settings:settingsV,sprint:sprintV}[v]||homeV)(app,route.arg);
+  ({home:homeV,map:mapV,learn:learnV,practice:practiceV,testout:testoutV,review:reviewV,stats:statsV,why:whyV,settings:settingsV,sprint:sprintV,placement:placementV}[v]||homeV)(app,route.arg);
 }
 
 /* ---------- onboarding ---------- */
@@ -157,11 +158,13 @@ function onboardHTML(){return `<div class="card center" style="margin-top:18px">
 <p>💡 <b>كل خطأ فرصة:</b> تلميحات وحل كامل بعد كل خطأ.</p></div>
 <div class="card"><b>كم مسألة يوميا؟</b><div class="seg" id="g">${[10,20,30,50].map(n=>`<button data-n="${n}" class="${n===20?"on":""}">${n}</button>`).join("")}</div>
 <b>شكل الأرقام</b><div class="seg" id="dg"><button data-d="w" class="on">0 1 2 3</button><button data-d="e">٠ ١ ٢ ٣</button></div></div>
-<button class="btn wide" id="go">لنبدأ ←</button>
+<button class="btn wide" id="go">أبدأ من الصفر ←</button>
+<button class="btn wide alt" id="goP" style="margin-top:8px">🎯 أعرف بعض الرياضيات: حدّد مستواي</button>
 <p class="small mute center">تعرف بعض الأساسيات؟ يمكنك في أي درس الضغط على «أعرف هذا: اختبرني» لتتجاوزه.</p>`}
 function bindOnboard(){let g=20,d="w";document.querySelectorAll("#g button").forEach(b=>b.onclick=()=>{g=+b.dataset.n;document.querySelectorAll("#g button").forEach(x=>x.classList.toggle("on",x===b))});
   document.querySelectorAll("#dg button").forEach(b=>b.onclick=()=>{d=b.dataset.d;document.querySelectorAll("#dg button").forEach(x=>x.classList.toggle("on",x===b))});
-  $("#go").onclick=()=>{S.set.goal=g;S.set.digits=d;S.onboard=true;save();go("learn",ORDER[0].id)}}
+  $("#go").onclick=()=>{S.set.goal=g;S.set.digits=d;S.onboard=true;save();go("learn",ORDER[0].id)};
+  $("#goP").onclick=()=>{S.set.goal=g;S.set.digits=d;S.onboard=true;save();go("placement")}}
 
 /* ---------- home ---------- */
 function streak(){let n=0,d=new Date();const ok=k=>S.log[k]&&S.log[k].n>=5;if(!ok(today(d)))d=new Date(d-DAY);while(ok(today(d))){n++;d=new Date(d-DAY)}return n}
@@ -225,16 +228,26 @@ function check(p,raw,tap){
 function kpKeys(keys){const ex=[];if(keys.includes("/"))ex.push("/");if(keys.includes("."))ex.push(".");if(keys.includes("-"))ex.push("−");while(ex.length<3)ex.push("");
   const K=[7,8,9,"⌫",4,5,6,ex[0],1,2,3,"✓",ex[1],0,ex[2]];
   return K.map(k=>k===""?`<button class="fn" disabled style="opacity:.25"></button>`:k==="✓"?`<button class="go" data-k="ok">✓</button>`:`<button class="${typeof k==="number"?"":"fn"}" data-k="${k}">${k}</button>`).join("")}
+function findBug(p,raw){
+  if(!p.bugs||!p.bugs.length)return null;
+  if(p.type==="choice"){const b=p.bugs.find(b=>b[0]===raw);return b?b[1]:null}
+  const r=parseAns(raw);if(!r)return null;const corr=p.type==="frac"?p.a.n/p.a.d:p.a;
+  const b=p.bugs.find(b=>typeof b[0]==="number"&&Math.abs(b[0]-corr)>1e-9&&Math.abs(r.v-b[0])<1e-6);return b?b[1]:null;
+}
+let AC=null;
+function beep(ok){if(S.set.sound===false)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  (ok?[660,880]:[300,220]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"sine":"triangle";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(0.18,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.22);o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.25)})}catch(e){}}
 /* renders a problem into el; calls done(correct, usedHint) once answered */
 function problem(el,p,done,opts){
-  opts=opts||{};let raw="",tap=null,hints=0,answered=false;
+  opts=opts||{};let raw="",tap=null,hints=opts.faded?1:0,answered=false;
   const keys=p.type==="frac"?"/":(p.keys||"");
   el.innerHTML=dig(`<div class="q">${p.q}</div>${p.vis||""}${p.type==="line"?`<div class="nl-wrap" id="nlw">${lineSVG(p.line,null,null)}</div>`:""}
   ${p.type==="choice"?`<div class="choices">${p.choices.map((c,i)=>`<button data-i="${i}">${c}</button>`).join("")}</div>`:""}
   ${p.type==="num"||p.type==="frac"?`<div class="ansbox" id="ab"><span class="ph">${p.type==="frac"?"اكتب الكسر مثل 3/4":"اكتب الجواب"}</span></div>
   <div class="kp" id="kp">${kpKeys(keys)}</div>`:""}
   ${p.type==="line"?`<button class="btn wide green" id="lineOk" disabled>تأكيد ✓</button>`:""}
-  <div class="row" style="margin-top:10px;justify-content:center"><button class="btn alt" id="hint">💡 تلميح</button></div>
+  ${opts.faded?`<div class="steps" style="margin-top:10px"><b>🧩 مثال نصف محلول: أكمل أنت</b><ol>${p.steps.slice(0,opts.faded).map(x=>`<li>${x}</li>`).join("")}<li>…؟</li></ol></div>`:""}
+  <div class="row" style="margin-top:10px;justify-content:center"><button class="btn alt ${opts.faded?"hidden":""}" id="hint">💡 تلميح</button></div>
   <div id="out"></div>`);
   const out=$("#out",el);
   function paint(){const ab=$("#ab",el);if(ab)ab.innerHTML=raw?dig(raw.replace("-","−")):`<span class="ph">${p.type==="frac"?"اكتب الكسر مثل 3/4":"اكتب الجواب"}</span>`}
@@ -243,7 +256,8 @@ function problem(el,p,done,opts){
     if(p.type==="line"){$("#nlw",el).innerHTML=lineSVG(p.line,tap,p.a)}
     if(p.type==="choice")el.querySelectorAll(".choices button").forEach(b=>{const c=p.choices[+b.dataset.i];if(c===p.a)b.classList.add("right");else if(c===raw)b.classList.add("wrong");b.disabled=true});
     const praise=["ممتاز!","أحسنت!","رائع!","صحيح!","عمل جيد!"][Math.floor(Math.random()*5)];
-    out.innerHTML=dig(`<div class="fb ${ok?"ok":"no"}">${ok?"✓ "+praise+(hints?" (مع تلميح)":""):"✗ ليس تماما. انظر إلى الحل:"}</div>${ok&&!hints?"":`<div class="steps"><ol>${p.steps.map(x=>`<li>${x}</li>`).join("")}</ol><div class="center" style="margin-top:6px"><b>الجواب: ${ansText(p)}</b></div></div>`}<button class="btn wide" id="nextQ" style="margin-top:10px">${opts.nextLabel||"التالي ←"}</button>`);
+    beep(ok);const bug=ok?null:findBug(p,raw);
+    out.innerHTML=dig(`<div class="fb ${ok?"ok":"no"}">${ok?"✓ "+praise+(hints?" (مع تلميح)":""):"✗ ليس تماما. انظر إلى الحل:"}</div>${bug?`<div class="bug">🔎 ${bug}</div>`:""}${ok&&!hints?"":`<div class="steps"><ol>${p.steps.map(x=>`<li>${x}</li>`).join("")}</ol><div class="center" style="margin-top:6px"><b>الجواب: ${ansText(p)}</b></div></div>`}<button class="btn wide" id="nextQ" style="margin-top:10px">${opts.nextLabel||"التالي ←"}</button>`);
     $("#hint",el).classList.add("hidden");
     $("#nextQ",el).onclick=()=>done(ok,hints>0);
     if(ok&&!hints&&opts.autoNext)setTimeout(()=>{if(document.body.contains(out))done(ok,false)},900);
@@ -265,6 +279,7 @@ function masteryOf(id){const a=st(id).att.slice(-6);return a.filter(v=>v===1).le
 function setMastered(id){const x=st(id);if(!x.m){x.m=true;x.ivl=1;x.due=Date.now()+DAY;x.weak=false;save();return true}return false}
 
 /* ---------- practice until mastery (5 of last 6 correct without hints) ---------- */
+function fadeFor(id,p){const n=st(id).n;if(mastered(id)||n>=2||p.steps.length<2)return 0;return n===0?p.steps.length-1:Math.ceil((p.steps.length-1)/2)}
 function practiceV(app,id){
   const s=SK[id];let p=s.gen();let lastWrong=null;
   function draw(){
@@ -278,7 +293,7 @@ function practiceV(app,id){
       record(id,ok,hint);
       if(!mastered(id)&&masteryOf(id)>=5){setMastered(id);celebrate(s);return}
       lastWrong=ok?null:p;p=s.gen();draw();
-    },{autoNext:true});
+    },{autoNext:true,faded:fadeFor(id,p)});
   }
   draw();
 }
@@ -298,6 +313,29 @@ function testoutV(app,id){
     app.innerHTML=dig(`<header class="top"><button class="ib" id="tx">✕</button><h1>اختبار: ${s.t}</h1></header><div class="prog"><i style="width:${i/5*100}%"></i></div><div class="card" id="tb"></div>`);
     $("#tx").onclick=()=>go("map");const tb=$("#tb");keyTarget=tb;
     problem(tb,s.gen(),(ok,hint)=>{const L=logT();L.n++;if(ok)L.ok++;if(ok&&!hint)score++;i++;save();draw()},{autoNext:true});
+  }
+  draw();
+}
+
+/* ---------- placement test: one problem per skill in order; stops after 3 misses in the last 4 ---------- */
+function placementV(app){
+  let i=0,hist=[],passed=0;
+  function end(){
+    app.innerHTML=dig(`<div class="card center" style="margin-top:30px"><div style="font-size:64px">🎯</div><h1 style="margin:0">${passed} مهارة متقنة</h1>
+    <p class="mute">${passed?"علّمناها كمتقنة، وستظهر في المراجعة غدا للتأكد منها.":"لا بأس! سنبدأ من الأساس، وستتقدم بسرعة."}</p></div>
+    <button class="btn wide green" id="pn">${nextSkill()?"ابدأ من: "+nextSkill().t+" ←":"الرئيسية"}</button><button class="btn wide alt" id="pm" style="margin-top:8px">خريطة الدروس</button>`);
+    $("#pn").onclick=()=>nextSkill()?openSkill(nextSkill()):go("home");$("#pm").onclick=()=>go("map");
+  }
+  function draw(){
+    if(i>=ORDER.length||(hist.length>=4&&hist.slice(-4).filter(x=>!x).length>=3)){end();return}
+    const s=ORDER[i];
+    app.innerHTML=dig(`<header class="top"><button class="ib" id="px">✕</button><h1>🎯 تحديد المستوى</h1><button class="btn alt" id="pe" style="padding:6px 12px;font-size:13px">إنهاء</button></header>
+    <div class="prog"><i style="width:${i/ORDER.length*100}%"></i></div><div class="small mute center">${s.unit.icon} ${s.unit.t} · ${s.t}</div>
+    <div class="small mute center">لا بأس إن لم تعرف: اضغط «لا أعرف» وسننتقل.</div><div class="card" id="pb"></div><button class="btn alt wide" id="pk">🤷 لا أعرف</button>`);
+    $("#px").onclick=()=>go("home");$("#pe").onclick=end;
+    $("#pk").onclick=()=>{hist.push(false);i++;draw()};
+    const pb=$("#pb");keyTarget=pb;
+    problem(pb,s.gen(),(ok,hint)=>{const good=ok&&!hint;hist.push(good);if(good){setMastered(s.id);passed++}const L=logT();L.n++;if(ok)L.ok++;save();i++;draw()},{autoNext:true});
   }
   draw();
 }
@@ -370,6 +408,8 @@ function whyV(app){const R=[
  ["🔀","التمرين المختلط","خلط أنواع المسائل يجبرك على اختيار الطريقة، وأظهرت تجربة عشوائية كبيرة في الصفوف أثرا قويا. نتائج التحاليل الجامعة أصغر، فنستعمله في المراجعة فقط.","Rohrer, Dedrick, Hartwig & Cheung (2020) J. Educational Psychology; Brunmair & Richter (2019)"],
  ["🧠","الاسترجاع","محاولة الإجابة من الذاكرة تقوّي التعلم أكثر من إعادة القراءة.","Roediger & Karpicke (2006); Agarwal et al. (2021)"],
  ["💡","التغذية الراجعة الفورية والمفصّلة","عرض الحل الكامل فورا بعد الخطأ أفضل من «صح/خطأ» فقط.","Shute (2008) Review of Educational Research; Hattie & Timperley (2007)"],
+ ["🔎","تشخيص الأخطاء الشائعة","كثير من الأخطاء ليست عشوائية بل «قواعد خاطئة» ثابتة، مثل جمع المقامات أو نسيان الحمل. التطبيق يتعرف على أشهرها ويشرح سببها بالتحديد.","Brown & Burton (1978) Cognitive Science; Ashlock (2010) Error Patterns in Computation"],
+ ["🧩","التلاشي التدريجي للأمثلة","أول مسألتين في كل درس تأتيان نصف محلولتين، ثم يختفي الدعم تدريجيا. هذا أفضل من الانتقال المفاجئ من المثال إلى الحل المستقل.","Renkl & Atkinson (2003) Educational Psychologist; Atkinson, Renkl & Merrill (2003)"],
  ["😌","بدون ضغط وقت","الاختبارات الموقوتة قد ترفع قلق الرياضيات، لذلك كل التمارين بلا مؤقت، وتحدي الطلاقة اختياري ونتنافس فيه مع أنفسنا فقط.","Ramirez et al. (2013); Boaler (2014)"],
 ];app.innerHTML=dig(topH("لماذا هذه الطريقة؟","home")+`<p class="small mute">ملخصات مبسطة لأبحاث تعليم الرياضيات وعلم التعلم، وكيف طُبقت في التطبيق.</p>`+R.map(r=>`<div class="card research"><div class="row"><span style="font-size:26px">${r[0]}</span><b>${r[1]}</b></div><p>${r[2]}</p><div class="src">${r[3]}</div></div>`).join(""));bindTop()}
 
@@ -377,11 +417,13 @@ function whyV(app){const R=[
 function settingsV(app){
   app.innerHTML=topH("الإعدادات","home")+`<div class="card"><b>هدف المسائل اليومي</b><div class="seg" id="sg">${[10,20,30,50].map(n=>`<button data-n="${n}" class="${S.set.goal===n?"on":""}">${n}</button>`).join("")}</div></div>
   <div class="card"><b>شكل الأرقام</b><div class="seg" id="sd"><button data-d="w" class="${S.set.digits!=="e"?"on":""}">0 1 2 3</button><button data-d="e" class="${S.set.digits==="e"?"on":""}">٠ ١ ٢ ٣</button></div></div>
+  <div class="card"><b>الأصوات</b><div class="seg" id="ss"><button data-v="1" class="${S.set.sound!==false?"on":""}">🔊 مفعّلة</button><button data-v="0" class="${S.set.sound===false?"on":""}">🔇 مطفأة</button></div></div>
+  <div class="card"><b>اختبار تحديد المستوى</b><p class="small mute">يحدد ما تعرفه مسبقا ويعلّمه كمتقن، فتبدأ من مستواك.</p><button class="btn alt wide" id="plc">🎯 ابدأ الاختبار</button></div>
   <div class="card"><b>النسخ الاحتياطي</b><textarea id="bk" rows="3" style="width:100%;direction:ltr"></textarea><div class="row" style="margin-top:8px"><button class="btn alt" id="be">📋 إنشاء</button><button class="btn alt" id="bi">📥 استعادة</button></div></div>
   <div class="card"><button class="btn alt wide" id="rs" style="color:var(--bad)">🗑️ مسح كل التقدم</button></div>`;
   bindTop();
   const seg=(id,f)=>document.querySelectorAll(id+" button").forEach(b=>b.onclick=()=>{f(b);document.querySelectorAll(id+" button").forEach(x=>x.classList.toggle("on",x===b));save()});
-  seg("#sg",b=>S.set.goal=+b.dataset.n);seg("#sd",b=>S.set.digits=b.dataset.d);
+  seg("#sg",b=>S.set.goal=+b.dataset.n);seg("#sd",b=>S.set.digits=b.dataset.d);seg("#ss",b=>S.set.sound=b.dataset.v==="1");$("#plc").onclick=()=>go("placement");
   $("#be").onclick=()=>{$("#bk").value=JSON.stringify(S);$("#bk").select();try{navigator.clipboard.writeText($("#bk").value);toast("تم النسخ")}catch(e){}};
   $("#bi").onclick=()=>{try{const o=JSON.parse($("#bk").value);if(!o.sk)throw 0;S=Object.assign(defState(),o);save();toast("تمت الاستعادة")}catch(e){toast("نص غير صالح")}};
   $("#rs").onclick=()=>{if(confirm("مسح كل التقدم؟")){S=defState();save();go("home")}};
