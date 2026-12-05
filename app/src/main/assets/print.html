@@ -109,7 +109,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
     </div>
     <div class="pane" id="pCtl">
       <div class="grp"><h3>🖨️ Imprenta</h3>
-        <p class="note">Cada espectador que toca la pantalla sale impreso en una tarjeta con su foto y su nombre. Los regalos van siempre primero, del de más valor al de menos, y ninguno se queda sin imprimir: 🌹 menos de 10 monedas = tarjeta con marco rojo y el regalo pegado; ⭐ 10–99 = tarjeta dorada con brillos; 👑 100–999 = póster ancho de toda la fila con confeti; 💎 1000+ = página entera para esa persona. La máquina imprime línea a línea, el papel avanza y las tarjetas caen por el borde. Cuatro tarjetas por página, dos por fila. Reparto justo, sin lista de espera: entra quien ha tocado en los últimos 12 s (si tocó hace mucho, quizá ya se fue); primero los que todavía no han salido, luego los que más tiempo llevan esperando; quien acaba de salir descansa más páginas cuanta más gente toca (1–2 personas: vuelve enseguida · 3–4: en la página siguiente · 5–10: salta una página · 11+: salta dos). Junto al cabezal se ven los dos siguientes 👀.</p>
+        <p class="note">Cada espectador que toca la pantalla sale impreso en una tarjeta con su foto y su nombre. Los regalos van primero: 💎 1000+ = página entera, 👑 100–999 = póster de toda la fila, ⭐ 10–99 = tarjeta dorada, 🌹 = tarjeta roja con el regalo pegado. Las tarjetas de regalo salen siempre grandes, aunque toque mucha gente. Un regalo grande sale antes que los pequeños; entre los pequeños sale primero el que más ha esperado, y un regalo que lleva más de 60 s esperando sale en una de cada dos filas de regalos, así ninguno se queda atrás. Reparto justo para los que tocan: después de dos filas sin nadie que toca sale una fila de los que tocan (una página 💎 nunca espera), y en las filas de regalos pequeños la segunda tarjeta suele ser para alguien que toca. Entra quien ha tocado en los últimos 12 s; primero los que todavía no han salido; quien acaba de salir descansa más páginas cuanta más gente toca. Junto al cabezal se ven los dos siguientes 👀.</p>
               </div>
       <div class="grp"><h3>🫧 Estrellas flotantes (encima de cualquier juego)</h3>
         <p class="note">Sale encima de cualquier app que abras durante el directo (otro juego, YouTube…): los que tocan suben como burbujas con su foto y su nombre, y cada regalo entra como una tarjeta con la foto, el nombre y el regalo (el de más valor primero). No bloquea el juego de debajo. Muévela arrastrando el pequeño ✥; doble toque en ✥ la esconde un momento. La primera vez Android pide permiso para «mostrar sobre otras apps».</p>
@@ -138,9 +138,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
         <div class="ln" id="busyBtns"><button class="btn" data-b="">🎥</button><button class="btn" data-b="☕">☕</button><button class="btn" data-b="🍽️">🍽️</button><button class="btn" data-b="📞">📞</button><button class="btn" data-b="🎮">🎮</button><button class="btn" data-b="🚗">🚗</button><button class="btn" data-b="💤">💤</button></div>
         <label class="ln"><input type="checkbox" id="oHostSup"><span>Mientras estoy ocupado, mi burbuja enseña la foto del último que envía un regalo ❤️</span></label>
       </div>
-      <div class="grp"><h3>🎁 Placa de regalos</h3>
-        <p class="note">Una placa de cristal oscuro con marco dorado montada en la máquina, siempre a la vista: 👆 ➜ tarjeta · 🌹 ➜ tarjeta roja · 🪙10 ➜ tarjeta dorada · 🪙100 ➜ póster · 🪙1000 ➜ página entera. Solo dibujos y números. Recuerda que TikTok castiga pedir regalos de forma automática: explícalo también tú con tu voz y quítala si vuelve a haber una restricción.</p>
-        <label class="ln"><input type="checkbox" id="oPlaque"><span>Mostrar la placa</span></label>
+      <div class="grp"><h3>🏆 El que más apoya</h3>
+        <p class="note">Un letrero de cristal oscuro con marco dorado encima de la máquina muestra la foto y el nombre de quien más ha apoyado en este directo, con su corona 👑. Cambia al momento cuando alguien le supera (destello dorado y confeti). Sin números ni precios: es un agradecimiento, no una petición. Aparece con el primer regalo.</p>
+        <label class="ln"><input type="checkbox" id="oTop"><span>Mostrar el letrero</span></label>
       </div>
       <div class="grp"><h3>🎨 Aspecto</h3>
         <p class="note">La mesa, la máquina y la luz cambian solas cada pocos minutos para que el directo no canse (espera a que termine la tarjeta que se está imprimiendo).</p>
@@ -192,7 +192,7 @@ var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{localStorage.setItem("game","print")}catch(e){}
 
-var DEF={pChat:true,pFollow:true,pShare:true,pJoin:true,hostSnd:"mix",plaque2:false,hint2:false,host:false,hostSize:"m",hostShape2:"card",hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hostVx:50,hostVy:50,hostVz:1,hostVol:0,look:"wood",lookMin:15,need:1,again2:-1,repeat:true,speed:1,hint:true,q:"ultra",auto:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var DEF={pChat:true,pFollow:true,pShare:true,pJoin:true,hostSnd:"mix",topBanner:true,hint2:false,host:false,hostSize:"m",hostShape2:"card",hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hostVx:50,hostVy:50,hostVz:1,hostVol:0,look:"wood",lookMin:15,need:1,again2:-1,repeat:true,speed:1,hint:true,q:"ultra",auto:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
 var cfg=Object.assign({},DEF);
 try{var sv=JSON.parse(localStorage.getItem("print1")||"null");if(sv)cfg=Object.assign(cfg,sv)}catch(e){}
 function save(){try{localStorage.setItem("print1",JSON.stringify(cfg))}catch(e){}}
@@ -280,14 +280,14 @@ function userOf(e){var uid=String(e.user||e.nick||"?"),u=users[uid];
   if(e.nick)u.nick=String(e.nick);if(e.avatar&&e.avatar!==u.av){u.av=String(e.avatar);u.photoAsked=false}return u}
 var imgWait={},imgN=0,userN=0;
 /* over 60 000 viewers remembered: forget the ones idle longest (never someone tapping now or with a gift waiting) */
-function trimUsers(){var now=perf(),keep={};gq.forEach(function(g){keep[g.u.uid]=1});var a=[];for(var k in users){var u=users[k];if(ACTI[k]===undefined&&!keep[k])a.push(u)}
+function trimUsers(){var now=perf(),keep={};gq.forEach(function(g){keep[g.u.uid]=1});var a=[];for(var k in users){var u=users[k];if(ACTI[k]===undefined&&!keep[k]&&!(u.sCoins>0))a.push(u)}
   a.sort(function(x,y){return x.lastTap-y.lastTap});var drop=Math.max(0,userN-45000);for(var i=0;i<drop&&i<a.length;i++){delete users[a[i].uid];userN--}}
 window.__busImg=function(id,data){var cb=imgWait[id];delete imgWait[id];if(cb)cb(data)};
 /* photos are fetched only for whoever is being printed or comes next, and at most 120 stay in memory */
 var PHOTOS=[];
 function ensurePhoto(u){if(!u.av||u.photoAsked)return;u.photoAsked=true;var url=u.av;
   var done=function(src){if(!src||u.av!==url)return;u.src=src;var im=new Image();im.onload=function(){if(u.av!==url)return;u.img=im;PHOTOS.push(u);
-      while(PHOTOS.length>120){var o=PHOTOS.shift();if(job&&job.items.some(function(it){return it.u===o})){PHOTOS.push(o);break}o.img=null;o.src=null;o.photoAsked=false}};im.src=src};
+      while(PHOTOS.length>120){var o=PHOTOS.shift();if(o===TOP||job&&job.items.some(function(it){return it.u===o})){PHOTOS.push(o);break}o.img=null;o.src=null;o.photoAsked=false}};im.src=src};
   if(APP&&BusApp.image){var id="i"+(++imgN);imgWait[id]=done;try{BusApp.image(url,id)}catch(e){}}else done(url)}
 
 /* ---------- the taps' card: many looks, mixed at random so two cards in a row never look alike ----------
@@ -433,10 +433,12 @@ function candidates(skip){var now=perf(),n=ACT.length,busy=job?job.items.map(fun
   ok.sort(function(a,b){return score(b,now)-score(a,now)});if(ok.length>6)ok.length=6;
   candMemo={at:now,key:key,v:ok};return ok.slice()}
 function latest(){return gq.length?gq[0].u:candidates()[0]||null}
-function addGift(u,e){var coins=Math.max(1,e.coins|0)*Math.max(1,e.count|0),n=Math.max(1,e.count|0);
+function addGift(u,e){var coins=Math.max(1,e.coins|0)*Math.max(1,e.count|0),n=Math.max(1,e.count|0),now=perf();
+  /* this live's total → the 🏆 sign (a golden flash and confetti when someone new takes the top) */
+  u.sCoins=(u.sCoins||0)+coins;if(!TOP||(TOP!==u&&u.sCoins>TOP.sCoins)){TOP=u;TOPAt=now;ensurePhoto(u);G.burstAt=now;showBanner()}
   /* the same person sending again while waiting: one print with the total (it may grow into a bigger print) */
   for(var i=0;i<gq.length;i++)if(gq[i].u===u){gq[i].coins+=coins;gq[i].count+=n;if(e.img)gq[i].img=e.img;sortG();return}
-  lastSup=u;var g={u:u,coins:coins,count:n,img:e.img||"",name:String(e.gift||e.label||""),at:gSeq++},lo=0,hi=gq.length;
+  lastSup=u;var g={u:u,coins:coins,count:n,img:e.img||"",name:String(e.gift||e.label||""),at:gSeq++,t:now},lo=0,hi=gq.length;
   while(lo<hi){var mid=(lo+hi)>>1;if(gq[mid].coins>=coins)lo=mid+1;else hi=mid}gq.splice(lo,0,g);if(gq.length<=4)ensurePhoto(u);if(e.img)giftPic(e.img)}
 function sortG(){gq.sort(function(a,b){return (b.coins-a.coins)||(a.at-b.at)})}
 /* gift pictures reach the canvas like photos do (through the app, so the canvas stays drawable) */
@@ -450,15 +452,27 @@ function item(u,g){return {u:u,g:g,tier:g?tierOf(g.coins):-1}}
 function densityK(){var n=ACT.length;return n<=8?2:n<=25?3:4}
 function slotSize(k){var gap=0.3,cw=k===2?CW:(PW-0.3-gap*(k-1))/k;return {cw:cw,ch:k===2?CH:cw/0.81,gap:gap}}
 function slotX(k,i){var z=slotSize(k),tot=k*z.cw+(k-1)*z.gap;return k===2?COLX[i]:-tot/2+z.cw/2+i*(z.cw+z.gap)}
-function tryStart(now){
-  if(gq.length){var g=gq[0],t=tierOf(g.coins);
+/* ageing: a 🌹 that has waited 30 s moves up to ⭐'s place, never to 👑's, so a bigger gift still goes first even in a rose rain.
+   Among small gifts the one that has waited longest goes first; among 👑 the bigger, then the older. The print matches the real value. */
+function gEff(g,now){var t=tierOf(g.coins);return t>=2?t:Math.min(1,t+Math.floor((now-(g.t||now))/30000))}
+function ageSort(now){if(gq.length>1)gq.sort(function(a,b){var ea=gEff(a,now),eb=gEff(b,now);return (eb-ea)||(ea>=2?b.coins-a.coins:0)||(a.at-b.at)})}
+/* no gift waits forever: a gift below 💎 that has waited over 60 s takes every other gift row, even during a long run of 👑 posters */
+function oldestIdx(now){var oi=-1,ot=1e18;for(var i=0;i<gq.length;i++){var q=gq[i];if(tierOf(q.coins)<3&&now-(q.t||now)>60000&&(q.t||0)<ot){ot=q.t||0;oi=i}}return oi}
+function tryStart(now){ageSort(now);
+  /* the tappers' share: after two rows with no tapper, one row of tappers (a 💎 page is never held back) */
+  if(gq.length&&(G.giftRows|0)>=2&&tierOf(gq[0].coins)<3){var due=candidates();if(due.length){var kd=densityK();startJob(due.slice(0,kd).map(function(u){return item(u,null)}),"cards",now,kd);return}}
+  if(gq.length){var oi=tierOf(gq[0].coins)<3?oldestIdx(now):-1;
+    if(oi>0&&!G.lastOld){gq.unshift(gq.splice(oi,1)[0]);G.lastOld=true}else G.lastOld=false;   /* every other gift row at most */
+    var g=gq[0],t=tierOf(g.coins);
     if(t===3){if(page.rows>0){closePage();return}gq.shift();startJob([item(g.u,g)],"page",now);return}
     if(t===2){gq.shift();startJob([item(g.u,g)],"row",now);return}
-    gq.shift();var its=[item(g.u,g)],k=densityK(),taken=[g.u];
-    /* the rest of the row: more small gifts first, then the tappers who deserve it most */
-    for(var i=0;i<gq.length&&its.length<k;i++)if(tierOf(gq[i].coins)<=1&&taken.indexOf(gq[i].u)<0){var g2=gq.splice(i,1)[0];i--;its.push(item(g2.u,g2));taken.push(g2.u)}
-    if(its.length<k)candidates(taken).slice(0,k-its.length).forEach(function(u){its.push(item(u,null))});
-    startJob(its,"cards",now,k);return}
+    /* 🌹 / ⭐: always two big cards per row, however many tap (a gift's card never shrinks in a crowd).
+       The second card: a tapper if the last row had none, else another small gift, else a tapper. */
+    gq.shift();var its=[item(g.u,g)],taken=[g.u],tap=(G.giftRows|0)>=1?candidates(taken)[0]:null;
+    if(tap)its.push(item(tap,null));
+    else{for(var i=0;i<gq.length;i++)if(tierOf(gq[i].coins)<=1&&taken.indexOf(gq[i].u)<0){var g2=gq.splice(i,1)[0];its.push(item(g2.u,g2));break}
+      if(its.length<2){var c2=candidates(taken)[0];if(c2)its.push(item(c2,null))}}
+    startJob(its,"cards",now,2);return}
   var c=candidates();
   if(!c.length){pendSince=0;return}
   var k=densityK();
@@ -466,7 +480,7 @@ function tryStart(now){
   if(k===2&&c.length<2){if(!pendSince)pendSince=now;if(now-pendSince<2500)return}
   pendSince=0;startJob(c.slice(0,k).map(function(u){return item(u,null)}),"cards",now,k)}
 function closePage(){gapLeft=PGAP;perforation(feedS+PGAP/2);page={users:[],rows:0,no:page.no+1}}
-function startJob(its,kind,now,k){k=k||2;its.forEach(function(it){ensurePhoto(it.u);page.users.push(it.u);if(it.g&&it.g.img)giftPic(it.g.img)});
+function startJob(its,kind,now,k){k=k||2;G.giftRows=its.some(function(it){return !it.g})?0:(G.giftRows|0)+1;   /* rows in a row without a tapper */its.forEach(function(it){ensurePhoto(it.u);page.users.push(it.u);if(it.g&&it.g.img)giftPic(it.g.img)});
   var h=kind==="page"?PAGEH:kind==="row"?CH:slotSize(k).ch,top=its.reduce(function(m,it){return Math.max(m,it.tier)},-1);
   job={items:its,kind:kind,h:h,k:k,tier:top,t0:now,drawn:false,u0:0};paintHint();if(top>=2)flashGift(top)}
 
@@ -567,7 +581,7 @@ function onEvent(e){if(!e||!e.type)return;
 var hintT=0,monT=0;function hintSoon(){if(!hintT)hintT=setTimeout(function(){hintT=0;paintHint()},300)}function monSoon(){if(!monT)monT=setTimeout(function(){monT=0;paintMon()},400)}
 
 /* ---------- hint ---------- */
-function paintHint(){var el=$("hint");el.hidden=!cfg.hint2||!!cfg.plaque2;if(el.hidden)return;var u=job?job.items[0].u:latest();
+function paintHint(){var el=$("hint");el.hidden=!cfg.hint2;if(el.hidden)return;var u=job?job.items[0].u:latest();
   $("hintMe").innerHTML=u&&u.src?'<img alt="" referrerpolicy="no-referrer" src="'+esc(u.src)+'">':u?'<span style="display:grid;place-items:center;width:100%;height:100%;background:hsl('+u.hue+',70%,45%)">'+esc(initial(u.nick))+'</span>':"📷";
 }
 
@@ -590,7 +604,16 @@ var PTH={
   retro: {n:"🟠 Retro",desk:"cork",dr:0.9,dm:0,bg:0x2a1a0e,hemi:[0xffe2b8,0x4a2a10],key:0xffd8a0,body:0xd98e04,metal:0xf4e6c8,head:0x3b6e4a,mug:0xe85d04,glow:0},
   candy: {n:"🍬 Dulce",desk:"candy",dr:0.7,dm:0,bg:0x3a1d33,hemi:[0xfff0f7,0x5a2a4a],key:0xffe6f2,body:0x7fd8be,metal:0xffffff,head:0xff8fb1,mug:0xffd166,glow:0},
   steel: {n:"⚙️ Taller",desk:"steel",dr:0.35,dm:0.85,bg:0x14171c,hemi:[0xcfe3ff,0x1a1a1a],key:0xe6f0ff,body:0xf2c230,metal:0x30343b,head:0x111111,mug:0x6b7280,glow:0}};
-var PORDER=["wood","studio","neon","retro","candy","steel"],pthName="wood",pthAt=perf(),pthBusy=false,deskTex={};
+DESKS.sand=function(){return texOf(function(x,S){x.fillStyle="#d8b07c";x.fillRect(0,0,S,S);
+  for(var i=0;i<40;i++){x.strokeStyle="rgba(150,100,55,"+rnd(0.08,0.2).toFixed(2)+")";x.lineWidth=rnd(2,5);x.beginPath();var y=i*S/40+rnd(-6,6);x.moveTo(0,y);for(var px=0;px<=S;px+=32)x.lineTo(px,y+Math.sin(px/S*Math.PI*4+i)*10);x.stroke()}
+  for(var k=0;k<7000;k++){x.fillStyle=pick(["rgba(255,240,210,.35)","rgba(140,95,50,.25)"]);x.fillRect(Math.random()*S,Math.random()*S,2,2)}},2)};
+DESKS.tiles=function(){return texOf(function(x,S){var n=8,s=S/n;for(var r=0;r<n;r++)for(var c=0;c<n;c++){x.fillStyle="#f7f1e3";x.fillRect(c*s,r*s,s,s);
+    x.save();x.translate(c*s+s/2,r*s+s/2);x.fillStyle="#1f4e9c";for(var k=0;k<4;k++){x.rotate(Math.PI/2);x.beginPath();x.ellipse(0,-s*0.24,s*0.1,s*0.2,0,0,7);x.fill()}
+    x.fillStyle="#f2b705";x.beginPath();x.arc(0,0,s*0.1,0,7);x.fill();x.strokeStyle="#1f4e9c";x.lineWidth=4;x.strokeRect(-s/2+3,-s/2+3,s-6,s-6);x.restore()}
+  x.fillStyle="rgba(120,110,100,.5)";for(var i=0;i<=n;i++){x.fillRect(i*s-2,0,4,S);x.fillRect(0,i*s-2,S,4)}},2)};
+PTH.oasis={n:"🌙 Oasis",desk:"sand",dr:0.95,dm:0,bg:0x1a0f22,hemi:[0xffd9a8,0x3a2030],key:0xffe2b8,body:0x2b5d5a,metal:0xd4a64a,head:0x7a2e2e,mug:0x1f7a8c,glow:0};
+PTH.fiesta={n:"🎉 Fiesta",desk:"tiles",dr:0.35,dm:0.05,bg:0x2a0f2a,hemi:[0xfff0e0,0x4a1a3a],key:0xfff2e0,body:0xe63946,metal:0xffd166,head:0x2a9d8f,mug:0xf4a261,glow:0};
+var PORDER=["wood","studio","oasis","neon","retro","fiesta","candy","steel"],pthName="wood",pthAt=perf(),pthBusy=false,deskTex={};
 function applyLook(name){var t=PTH[name]||PTH.wood;pthName=PTH[name]?name:"wood";pthAt=perf();if(!ok3d)return;
   scene.background.setHex(t.bg);G.hemi.color.setHex(t.hemi[0]);G.hemi.groundColor.setHex(t.hemi[1]);G.key.color.setHex(t.key);
   var dm=G.desk.material,tx=deskTex[t.desk]||(deskTex[t.desk]=DESKS[t.desk]());if(dm.map!==tx){dm.map=tx;dm.needsUpdate=true}dm.roughness=t.dr;dm.metalness=t.dm;
@@ -605,48 +628,27 @@ setInterval(function(){var m=+cfg.lookMin||0;if(!m||pthBusy||job)return;if(perf(
 function paintLookBtns(){var el=$("lookBtns");if(!el)return;if(!el.children.length){el.innerHTML=PORDER.map(function(n){return '<button class="btn" data-l="'+n+'">'+PTH[n].n+'</button>'}).join("");
     Array.prototype.forEach.call(el.children,function(b){b.onclick=function(){switchLook(b.dataset.l)}})}
   Array.prototype.forEach.call(el.children,function(b){b.classList.toggle("go",b.dataset.l===pthName)})}
-/* ---------- the gift plaque: a dark-glass panel with a gold frame mounted on the machine, always there ----------
-   four cells: the gift (🌹, 🪙10, 🪙100, 🪙1000), an arrow, and a small drawing of what it prints. Pictures and numbers only. */
-/* drawn again ~20 times a second so everything on it moves: the finger taps and hearts rise, the rose sways, coins spin,
-   arrows pulse, a glint runs over the gold prints and the crown bobs */
+/* ---------- 🏆 the top supporter's sign: a dark-glass panel with a gold frame mounted on the machine ----------
+   photo, crown and name of whoever has supported most in this live. No numbers and no prices: a thank-you, never a price list.
+   Hidden until the first gift; a golden flash when someone new takes the top. Drawn ~20 times a second (rays turn, crown bobs, a glint runs). */
 var PLQ;   /* set by buildPlaque, which runs before this line (no "= null" here: it would wipe it) */
-function drawPlaque(t){var W2=1600,H2=230,c=PLQ.c,x=PLQ.x;x.clearRect(0,0,W2,H2);
+var TOP=null,TOPAt=-1e9;
+function showBanner(){if(G.plaque)G.plaque.visible=!!cfg.topBanner&&!!TOP}
+function drawPlaque(t){var W2=1600,H2=230,x=PLQ.x,u=TOP,cy=H2/2+4,i;x.clearRect(0,0,W2,H2);
   var bg=x.createLinearGradient(0,0,0,H2);bg.addColorStop(0,"#1d1830");bg.addColorStop(0.5,"#0f0c1c");bg.addColorStop(1,"#191428");x.fillStyle=bg;x.fillRect(0,0,W2,H2);
-  var gl=x.createLinearGradient(0,0,0,H2*0.5);gl.addColorStop(0,"rgba(255,255,255,.16)");gl.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gl;x.fillRect(0,0,W2,H2*0.5);
+  x.save();x.beginPath();x.rect(20,20,W2-40,H2-40);x.clip();
+  x.save();x.translate(230,cy);x.rotate(t*0.25);for(i=0;i<16;i++){x.rotate(Math.PI/8);x.fillStyle=i%2?"rgba(255,215,90,.12)":"rgba(255,255,255,.04)";x.beginPath();x.moveTo(0,0);x.lineTo(1700,-110);x.lineTo(1700,110);x.fill()}x.restore();
+  var gp=((t*0.35)%1.8)/1.8,gx=-200+(W2+400)*gp,sh=x.createLinearGradient(gx-90,0,gx+90,0);sh.addColorStop(0,"rgba(255,255,255,0)");sh.addColorStop(0.5,"rgba(255,255,255,.18)");sh.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=sh;x.fillRect(gx-90,0,180,H2);
+  x.restore();
+  var gl=x.createLinearGradient(0,0,0,H2*0.5);gl.addColorStop(0,"rgba(255,255,255,.14)");gl.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gl;x.fillRect(0,0,W2,H2*0.5);
   x.lineWidth=8;x.strokeStyle=goldGrad(x,0,0,W2,H2);x.strokeRect(6,6,W2-12,H2-12);x.lineWidth=2;x.strokeRect(20,20,W2-40,H2-40);
-  var cw=(W2-40)/5,cy=H2/2+2,L=function(i){return 20+cw*i};
-  var on=Math.floor(t/1.1)%5,pk=(t/1.1)%1,glow=Math.sin(Math.min(1,pk*1.4)*Math.PI);
-  var sg=x.createRadialGradient(L(on)+cw/2,cy,10,L(on)+cw/2,cy,cw*0.62);sg.addColorStop(0,"rgba(255,215,90,"+(0.38*glow).toFixed(3)+")");sg.addColorStop(1,"rgba(255,215,90,0)");x.fillStyle=sg;x.fillRect(L(on),24,cw,H2-48);
-  x.save();x.lineWidth=5;x.strokeStyle="rgba(255,215,90,"+(0.85*glow).toFixed(3)+")";x.strokeRect(L(on)+8,30,cw-16,H2-60);x.restore();
-  function pop(i){return i===on?1+0.12*glow:1}
-  function coin(cx,cy,n,ph,i){var sx=Math.abs(Math.cos(t*3+ph))*0.85+0.15,ps=pop(i);x.save();x.translate(cx,cy-20-Math.abs(Math.sin(t*3+ph))*8);x.scale(sx*ps,ps);
-    var g=x.createRadialGradient(-8,-8,4,0,0,30);g.addColorStop(0,"#fff3b0");g.addColorStop(1,"#d39b12");x.fillStyle=g;x.beginPath();x.arc(0,0,27,0,7);x.fill();x.lineWidth=3;x.strokeStyle="#8a5d00";x.stroke();x.restore();
-    x.font="800 44px 'Barlow Condensed',Arial";x.fillStyle="#ffd76a";x.textAlign="center";x.textBaseline="middle";x.fillText(n,cx,cy+40)}
-  function arrow(cx,cy,ph){var dx=Math.sin(t*5+ph)*10,a=0.55+0.35*(0.5+0.5*Math.sin(t*4+ph));x.save();x.strokeStyle="rgba(255,255,255,"+a.toFixed(2)+")";x.lineWidth=7;x.lineCap="round";x.beginPath();
-    x.moveTo(cx-22+dx,cy);x.lineTo(cx+18+dx,cy);x.moveTo(cx+4+dx,cy-14);x.lineTo(cx+20+dx,cy);x.lineTo(cx+4+dx,cy+14);x.stroke();x.restore()}
-  function miniCard(cx,cy,w,h,gold,rainbow,plain,ph){x.save();x.fillStyle=gold?"#fff4d0":"#fffdf8";x.fillRect(cx-w/2,cy-h/2,w,h);
-    x.lineWidth=gold||rainbow?7:5;if(rainbow){var rb=x.createLinearGradient(cx-w/2,0,cx+w/2,0);for(var k=0;k<=6;k++)rb.addColorStop(k/6,"hsl("+((k*60+t*90)%360)+",90%,60%)");x.strokeStyle=rb}
-    else x.strokeStyle=gold?goldGrad(x,cx-w/2,cy-h/2,cx+w/2,cy+h/2):plain?"#2a2a33":"#e0284f";
-    x.strokeRect(cx-w/2+3,cy-h/2+3,w-6,h-6);var wide=w>h,r=Math.min(w,h)*0.26,px=wide?cx-w*0.22:cx,py=wide?cy:cy-h*0.12;
-    x.fillStyle="#9aa6b8";x.beginPath();x.arc(px,py,r,0,7);x.fill();x.fillStyle="#dfe4ec";x.beginPath();x.arc(px,py-r*0.25,r*0.38,0,7);x.fill();
-    x.fillStyle="#3a3a44";if(wide)x.fillRect(cx+w*0.04,cy-4,w*0.34,8);else x.fillRect(cx-w*0.3,cy+h*0.28,w*0.6,7);
-    if(gold||rainbow){/* a glint sweeping across */var gp=((t*0.45+ph)%1.6)/1.6,gx=cx-w/2-40+(w+80)*gp;x.save();x.beginPath();x.rect(cx-w/2,cy-h/2,w,h);x.clip();
-      var sh=x.createLinearGradient(gx-30,0,gx+30,0);sh.addColorStop(0,"rgba(255,255,255,0)");sh.addColorStop(0.5,"rgba(255,255,255,.75)");sh.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=sh;
-      x.translate(gx,cy);x.rotate(0.35);x.fillRect(-30,-h,60,2*h);x.restore();
-      var bob=rainbow?Math.sin(t*4)*9:0;x.font=Math.round(Math.min(w,h)*0.26)+"px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(rainbow?"👑":"✨",px,cy-h/2+Math.min(w,h)*0.12+bob)}
-    x.restore()}
-  x.textAlign="center";x.textBaseline="middle";
-  /* 👆 taps with hearts rising */
-  var press=Math.max(0,Math.sin(t*7))*16;x.save();x.translate(L(0)+66,cy+8+press);x.scale(pop(0),pop(0));x.font="80px serif";x.fillText("👆",0,0);x.restore();
-  for(var k=0;k<3;k++){var p=(t*0.9+k/3)%1;x.globalAlpha=1-p;x.font=Math.round(30+p*16)+"px serif";x.fillText("❤️",L(0)+66+(k-1)*34+Math.sin(p*6+k)*10,cy-20-p*80)}x.globalAlpha=1;
-  arrow(L(0)+148,cy,0);miniCard(L(0)+235,cy,92,118,false,false,true,0);
-  /* 🌹 sways */
-  x.save();x.translate(L(1)+66,cy+34);x.rotate(Math.sin(t*2.6)*0.32);x.scale(pop(1),pop(1));x.font="80px serif";x.fillText("🌹",0,-34);x.restore();
-  arrow(L(1)+148,cy,0.8);miniCard(L(1)+235,cy,92,118,false,false,false,0);
-  coin(L(2)+66,cy,"10",0,2);arrow(L(2)+148,cy,1.6);miniCard(L(2)+235,cy,92,118,true,false,false,0);
-  coin(L(3)+66,cy,"100",0.7,3);arrow(L(3)+148,cy,2.4);miniCard(L(3)+232,cy,140,92,true,false,false,0.5);
-  coin(L(4)+66,cy,"1000",1.4,4);arrow(L(4)+148,cy,3.2);miniCard(L(4)+235,cy,104,136,false,true,false,1);
-  x.strokeStyle="rgba(255,201,60,.45)";x.lineWidth=2;for(var i=1;i<5;i++){x.beginPath();x.moveTo(20+cw*i,40);x.lineTo(20+cw*i,H2-40);x.stroke()}
+  if(u){var f=clamp((perf()-TOPAt)/900,0,1),r=80*(0.75+0.25*(1-Math.pow(1-f,3)));
+    photoCircle(x,u,230,cy,r);x.lineWidth=8;x.strokeStyle=goldGrad(x,150,cy-r,310,cy+r);x.beginPath();x.arc(230,cy,r,0,7);x.stroke();
+    x.save();x.translate(230-r*0.72,cy-r*0.72);x.rotate(-0.45+Math.sin(t*3)*0.06);x.font="54px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("👑",0,0);x.restore();
+    nameLine(x,u.nick,880,cy,96,goldGrad(x,400,cy-50,1360,cy+50),18);
+    x.font="70px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🏆",1470,cy+Math.sin(t*2.4)*5);
+    for(i=0;i<3;i++){var p=(t*0.6+i/3)%1;x.globalAlpha=1-p;x.font=Math.round(26+p*14)+"px serif";x.fillText("❤️",1380+(i-1)*40+Math.sin(p*6+i)*8,cy+40-p*110)}x.globalAlpha=1;
+    if(f<1){x.fillStyle="rgba(255,236,170,"+(0.55*(1-f)).toFixed(3)+")";x.fillRect(0,0,W2,H2)}}
   PLQ.t.needsUpdate=true}
 /* 👀 the next two, on both sides of the print head */
 var NEXT={s:[],at:0,key:""};
@@ -667,7 +669,7 @@ function buildPlaque(){var pg=new T.Group();G.bridge.add(pg);G.plaque=pg;
   var face=new T.Mesh(new T.PlaneGeometry(7.06,1.02),new T.MeshBasicMaterial({map:PLQ.t,toneMapped:false}));face.position.z=0.045;pg.add(face);
   [-1,1].forEach(function(sd){var post=new T.Mesh(new T.CylinderGeometry(0.04,0.04,0.7,10),G.mMetal);post.position.set(sd*3.2,-0.6,-0.06);pg.add(post)});
   /* tilted toward the camera so it reads straight on */
-  pg.position.set(0,1.75,-0.25);pg.rotation.x=-0.78;pg.visible=!!cfg.plaque2}
+  pg.position.set(0,1.75,-0.25);pg.rotation.x=-0.78;pg.visible=false}   /* shown with the first gift (showBanner) */
 /* ---------- camera ---------- */
 function stepCamera(now){var t=now/1000,portrait=W/H<0.75;
   cam.position.set(Math.sin(t*0.15)*0.6,portrait?15.5:11,portrait?8.2:7.4);cam.lookAt(0,-0.4,portrait?-0.4:-0.8)}
@@ -690,9 +692,9 @@ function resize(){W=innerWidth;H=innerHeight;if(!ok3d)return;var pr=Math.min(win
 window.addEventListener("resize",resize);
 
 /* ---------- settings ---------- */
-function fill(){$("oPChat").checked=cfg.pChat;$("oPFollow").checked=cfg.pFollow;$("oPShare").checked=cfg.pShare;$("oPJoin").checked=cfg.pJoin;$("oPlaque").checked=cfg.plaque2;$("oHost").checked=cfg.host;$("oHostSize").value=cfg.hostSize;$("oHostShape").value=cfg.hostShape2;$("oHostMirror").checked=cfg.hostMirror;$("oHostSup").checked=cfg.hostSup;$("oLookMin").value=String(cfg.lookMin);$("oQ").value=cfg.q;$("oAuto").checked=cfg.auto;$("oNeed").value=String(cfg.need);$("oSpeed").value=String(cfg.speed);$("oHint").checked=cfg.hint2}
-function bind(id,key,num){var el=$(id);el.onchange=function(){cfg[key]=el.type==="checkbox"?el.checked:num?+el.value:el.value;save();if(key==="plaque2"&&G.plaque){G.plaque.visible=cfg.plaque2;paintHint()}if(key==="q")applyQuality();paintHint()}}
-bind("oQ","q");bind("oPChat","pChat");bind("oPFollow","pFollow");bind("oPShare","pShare");bind("oPJoin","pJoin");bind("oPlaque","plaque2");bind("oLookMin","lookMin",1);bind("oAuto","auto");bind("oNeed","need",1);bind("oSpeed","speed",1);bind("oHint","hint2");
+function fill(){$("oPChat").checked=cfg.pChat;$("oPFollow").checked=cfg.pFollow;$("oPShare").checked=cfg.pShare;$("oPJoin").checked=cfg.pJoin;$("oTop").checked=!!cfg.topBanner;$("oHost").checked=cfg.host;$("oHostSize").value=cfg.hostSize;$("oHostShape").value=cfg.hostShape2;$("oHostMirror").checked=cfg.hostMirror;$("oHostSup").checked=cfg.hostSup;$("oLookMin").value=String(cfg.lookMin);$("oQ").value=cfg.q;$("oAuto").checked=cfg.auto;$("oNeed").value=String(cfg.need);$("oSpeed").value=String(cfg.speed);$("oHint").checked=cfg.hint2}
+function bind(id,key,num){var el=$(id);el.onchange=function(){cfg[key]=el.type==="checkbox"?el.checked:num?+el.value:el.value;save();if(key==="topBanner")showBanner();if(key==="q")applyQuality();paintHint()}}
+bind("oQ","q");bind("oPChat","pChat");bind("oPFollow","pFollow");bind("oPShare","pShare");bind("oPJoin","pJoin");bind("oTop","topBanner");bind("oLookMin","lookMin",1);bind("oAuto","auto");bind("oNeed","need",1);bind("oSpeed","speed",1);bind("oHint","hint2");
 function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;if(o){fill();paintMon()}}
 $("gear").onclick=function(){openSheet(true)};$("close").onclick=function(){openSheet(false)};
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.onclick=function(){
@@ -819,7 +821,7 @@ $("bFloat").onclick=function(){if(!APP||!BusApp.floatShow)return;var on=flState(
 document.addEventListener("visibilitychange",function(){if(!document.hidden)paintFloat()});
 paintFloat();
 
-setInterval(function(){var now=perf(),keep={};gq.forEach(function(g){keep[g.u.uid]=1});for(var k in users){var u=users[k];if(now-u.lastTap>1800000&&ACTI[k]===undefined&&!keep[k]){delete users[k];userN--}}},60000);
+setInterval(function(){var now=perf(),keep={};gq.forEach(function(g){keep[g.u.uid]=1});for(var k in users){var u=users[k];if(now-u.lastTap>1800000&&ACTI[k]===undefined&&!keep[k]&&u!==TOP&&!(u.sCoins>0)){delete users[k];userN--}}},60000);
 function wake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
 window.__print=function(){return {act:ACT.length,users:userN,photos:PHOTOS.length,next:(latest()||{}).nick,job:job&&(job.kind+':'+job.items.map(function(it){return it.u.nick+(it.g?'('+it.g.coins+')':'')}).join('+')),gifts:gq.map(function(g){return g.u.nick+':'+g.coins}),feed:+feedS.toFixed(2),printed:mon.p}};

@@ -229,7 +229,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
     <div class="pane" id="pCtl">
       <div class="grp"><h3>🛡️ Modo seguro TikTok</h3>
         <label class="ln"><input type="checkbox" id="oSafeLive"><span>Activado (recomendado)</span></label>
-        <p class="note">Pantalla limpia: sin dibujos que pidan regalos (solo queda 👆 ➜ con la foto del último que toca), sin top 3, sin barra de energía, sin cola 🎁, sin ×2, sin medallas. Solo la sala, los personajes con su nombre, y en la pantalla gigante la foto del último que envía un regalo. Lo más importante sigue siendo hablar y salir con tu cámara o tu voz.</p>
+        <p class="note">Pantalla limpia y sin peticiones: ningún dibujo pide regalos ni toques, sin cola 🎁, sin barra de energía, sin ×2, sin top 3 con números. Sí hay agradecimientos: en la pantalla gigante, el que más apoya en este directo (foto, nombre y corona, sin números) y el momento de los regalos grandes. Tu foto queda pequeña en la esquina de la pantalla. Lo más importante sigue siendo hablar y salir con tu cámara o tu voz: TikTok quiere directos con una persona, no una máquina sola.</p>
       </div>
       <div class="grp" id="gTapQuick"><h3>👆 Toques en la pantalla</h3>
         <div class="ln"><div class="seg" id="tapSeg"><button data-m="full">Completo</button><button data-m="energy">Solo energía ⚡</button><button data-m="off">Apagado</button></div></div>
@@ -292,11 +292,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
       <div class="grp"><h3>Imagen</h3>
         <div class="ln"><label for="oQ">Calidad</label><select id="oQ"><option value="ultra">Ultra (brillo, sombras, 120 Hz)</option><option value="alta">Alta</option><option value="media">Media</option><option value="ahorro">Ahorro de batería</option></select></div>
         <label class="ln"><input type="checkbox" id="oAuto"><span>Bajar la calidad sola si el teléfono va lento</span></label>
-        <label class="ln"><input type="checkbox" id="oTapsOnly"><span>👆 Sala solo para los que tocan (los regalos, los comentarios y los que entran no ponen bailarines)</span></label>
-        <label class="ln"><input type="checkbox" id="oWallHost"><span>🖥️ La pantalla gigante muestra mi foto de TikTok</span></label>
+        <label class="ln"><input type="checkbox" id="oGifts"><span>🎁 Los regalos ponen bailarín y cámara (los grandes con su momento; los que tocan siguen teniendo su turno)</span></label>
+        <label class="ln"><input type="checkbox" id="oTapsOnly"><span>💬 👋 Los comentarios y los que entran no ponen bailarines (solo toques y regalos)</span></label>
+        <label class="ln"><input type="checkbox" id="oWallHost"><span>🖥️ Mi foto de TikTok en la pantalla gigante hasta el primer regalo, y luego pequeña en la esquina</span></label>
         <label class="ln"><input type="checkbox" id="oSafe"><span>Encuadrar por encima del chat del directo</span></label>
         <label class="ln"><input type="checkbox" id="oTop3"><span>Los 3 que más apoyan en este directo, fijos arriba a la izquierda (foto, nombre y apoyo)</span></label>
-        <label class="ln"><input type="checkbox" id="oKing">  <span>El número 1 en la pantalla gigante con su corona</span></label>
+        <label class="ln"><input type="checkbox" id="oKing">  <span>👑 El que más apoya en este directo, en la pantalla gigante con su corona</span></label>
         <label class="ln"><input type="checkbox" id="oPrio"><span>Panel lateral: 🎁 primero, la cola de quien va a salir, 👆 al final</span></label>
         <label class="ln"><input type="checkbox" id="oFlag"><span>Bandera de Palestina 🇵🇸 en la pared de la sala</span></label>
         <label class="ln"><input type="checkbox" id="oHint"><span>Mostrar los dibujos 🌹 ➜ 📷 y 👆 ➜ 🕺 (sin palabras, los entiende todo el mundo)</span></label>
@@ -313,7 +314,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
       <div class="grp" id="gLikes"><h3>Toques en la pantalla (me gusta)</h3>
         <p class="note">El modo (completo, solo energía o apagado) se elige arriba en Control.</p>
         <div class="ln"><label for="oLikeN">Toques necesarios</label><select id="oLikeN"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="15">15</option><option value="30">30</option><option value="100">100</option></select></div>
-        <div class="ln"><label for="oTapHold">Cada persona se queda en cámara al menos</label><select id="oTapHold"><option value="1">1 s</option><option value="1.5">1,5 s</option><option value="2.2">2,2 s</option><option value="2">2 s</option><option value="3.5">3,5 s</option><option value="4">4 s</option><option value="8">8 s</option></select></div>
+        <div class="ln"><label for="oTapHold">Cada persona se queda en cámara al menos</label><select id="oTapHold"><option value="2">2 s</option><option value="2.2">2,2 s (recomendado)</option><option value="3.5">3,5 s</option><option value="4">4 s</option></select></div>
         <div class="ln"><label for="oLikeCam">Cuando termina el turno de los regalos, la cámara pasa a quien toca tras</label><select id="oLikeCam"><option value="0">Nunca</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option><option value="20">20 s</option></select></div>
       </div>
       <div class="grp"><h3>Regalos grandes 👑</h3>
@@ -363,11 +364,14 @@ var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="yout
 try{localStorage.setItem("game","party")}catch(e){}
 
 /* ---------- settings ---------- */
-var DEF={hostSnd:"mix",hintOn:false,per:2,max:24,fill:10,chat:YT,words:"",cd:YT?10:3,bpm:124,q:"ultra",auto:true,music:true,safe:true,hint:true,flag:true,prio:true,top3:true,kingScreen:true,memory:true,safeLive:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1,joinChar:true,host:false,hostSize:"m",hostShape2:"card",hostVx:50,hostVy:50,hostVz:1,hostVol:0,hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hallMin:15,hall:"club",sync:false,syncSrc:"output",like:true,tapMode:"full",likeN:3,likeCam2:5,tapHold2:3.5,tapsOnly:!YT,wallHost:true,goal:2000,coinE:10,tapE:1,vipMin:100,vipLen:1};
+var DEF={hostSnd:"mix",hintOn:false,per:2,max:24,fill:10,chat:YT,words:"",cd:YT?10:3,bpm:124,q:"ultra",auto:true,music:true,safe:true,hint:true,flag:true,prio:true,top3:true,kingScreen:true,memory:true,safeLive:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1,joinChar:true,host:false,hostSize:"m",hostShape2:"card",hostVx:50,hostVy:50,hostVz:1,hostVol:0,hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hallMin:15,hall:"club",sync:false,syncSrc:"output",like:true,tapMode:"full",likeN:3,likeCam2:3,tapHold2:2.2,tapsOnly:!YT,gifts:true,v:4,wallHost:true,goal:2000,coinE:10,tapE:1,vipMin:100,vipLen:1};
 var cfg=Object.assign({},DEF);
 /* TikTok-safe mode (on by default): no gift requests on screen, comments put viewers in the hall too */
 function safeLive(){return !!cfg.safeLive}
-try{var sv=JSON.parse(localStorage.getItem("party3d3")||"null");if(sv)cfg=Object.assign(cfg,sv);if(sv&&sv.likeN===15)cfg.likeN=3;if(sv&&(+sv.tapHold2===1.5||+sv.tapHold2===2.2))cfg.tapHold2=3.5}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem("party3d3")||"null");if(sv)cfg=Object.assign(cfg,sv);if(sv&&sv.likeN===15)cfg.likeN=3;
+  /* v4, once, for settings saved by older versions: gifts count again, close-ups of 2.2 s, the tappers' camera 3 s after the gifts */
+  if(sv&&(sv.v|0)<4){cfg.v=4;cfg.gifts=true;if(+cfg.tapHold2>2.2)cfg.tapHold2=2.2;if(+cfg.likeCam2===5)cfg.likeCam2=3;try{localStorage.setItem("party3d3",JSON.stringify(cfg))}catch(e){}}
+  if(+cfg.tapHold2<2)cfg.tapHold2=2}catch(e){}
 function save(){try{localStorage.setItem("party3d3",JSON.stringify(cfg))}catch(e){}}
 var QUALITY={ultra:{pr:2.5,samples:4,shadow:2048,bloom:true,shadows:true},alta:{pr:1.75,samples:4,shadow:1024,bloom:true,shadows:true},
   media:{pr:1.25,samples:0,shadow:1024,bloom:false,shadows:true},ahorro:{pr:1,samples:0,shadow:512,bloom:false,shadows:false}};
@@ -459,9 +463,11 @@ var HALLS={
   space: {n:"🪐 Espacio",walls:false,ball:false,rings:true,bg:0x02030a,fog:0x050818,fd:0.018,hemi:[0x6c8cff,0x0a0520],key:0xdfe8ff,hues:[200,255,290,175],sat:1,off:[.01,.02,.05],ground:null,pt:"dust"},
   palace:{n:"🏮 Palacio",walls:true,ball:true,rings:false,bg:0x0d0508,fog:0x1a0a10,fd:0.04,hemi:[0xffb35c,0x200a10],key:0xffd9a0,hues:[42,28,172,350],sat:1,off:[.06,.035,.012],ground:[0x1a0f06,.3,.6],wall:0xb8a8a8,pt:"gold"},
   ice:   {n:"❄️ Aurora",walls:false,ball:false,rings:false,bg:0x030714,fog:0x6f88b2,fd:0.028,hemi:[0x9fd8ff,0x0b1630],key:0xe0f2ff,hues:[185,205,155,275],sat:.85,off:[.04,.06,.1],ground:[0x7f9cc4,.55,.1],pt:"snow"},
-  city:  {n:"🌃 Azotea",walls:false,ball:false,rings:true,bg:0x04020c,fog:0x150820,fd:0.032,hemi:[0xc070ff,0x0a0414],key:0xffe6f4,hues:[320,190,280,48],sat:1,off:[.03,.01,.05],ground:[0x0b0a14,.18,.85],pt:"none"}
+  city:  {n:"🌃 Azotea",walls:false,ball:false,rings:true,bg:0x04020c,fog:0x150820,fd:0.032,hemi:[0xc070ff,0x0a0414],key:0xffe6f4,hues:[320,190,280,48],sat:1,off:[.03,.01,.05],ground:[0x0b0a14,.18,.85],pt:"none"},
+  oasis: {n:"🌙 Oasis",walls:false,ball:false,rings:false,bg:0x0a0618,fog:0x2a1a3a,fd:0.03,hemi:[0xffc58a,0x1a0c20],key:0xffe0b0,hues:[35,45,190,280],sat:.9,off:[.05,.03,.02],ground:[0xb0864e,.95,0],pt:"gold"},
+  fiesta:{n:"🎉 Fiesta",walls:false,ball:false,rings:false,bg:0x0b0520,fog:0x2a1440,fd:0.028,hemi:[0xffb0d0,0x1a0820],key:0xfff0e0,hues:[340,45,190,120,280],sat:1,off:[.05,.02,.04],ground:[0x6b3a2a,.8,.05],pt:"none"}
 };
-var HALL_ORDER=["club","beach","space","palace","ice","city"];
+var HALL_ORDER=["club","oasis","beach","space","palace","fiesta","ice","city"];
 var TH=HALLS.club,hallName="club",hallAt=perf(),hallBusy=false;
 /* maps a position on the colour wheel to the hall's own palette (the club keeps the full rainbow) */
 function hh(deg){var a=TH.hues,f=((deg/360)%1+1)%1;if(!a)return f;var n=a.length;f*=n;var i=Math.floor(f),w=f-i,h1=a[i],h2=a[(i+1)%n],d=((h2-h1+540)%360)-180;return (((h1+d*w)%360)+360)%360/360}
@@ -504,6 +510,24 @@ var SKY={
     x.globalCompositeOperation="source-over";
     ridge(x,HZ,190,"#41598c");ridge(x,HZ,120,"#8fa9d6");ridge(x,HZ,60,"#c9dbff");
     grad(x,HZ,1024,[[0,"#b4c9ea"],[0.3,"#8aa3c9"],[1,"#5a7099"]]);return c},
+  oasis:function(){var c=skyCanvas(),x=c.getContext("2d"),TAU=Math.PI*2;
+    grad(x,0,HZ,[[0,"#070417"],[0.55,"#1c0f3a"],[0.85,"#5a2a55"],[1,"#c46a4a"]]);starsOn(x,900,520);
+    var mx=1300,my=230,mg=x.createRadialGradient(mx,my,0,mx,my,190);mg.addColorStop(0,"rgba(255,236,190,.45)");mg.addColorStop(1,"rgba(255,236,190,0)");x.fillStyle=mg;x.fillRect(mx-190,my-190,380,380);
+    /* the crescent is cut on its own canvas, so the sky behind it stays painted */
+    var mc=document.createElement("canvas");mc.width=mc.height=160;var m=mc.getContext("2d");m.fillStyle="#fff1cf";m.beginPath();m.arc(80,80,62,0,7);m.fill();
+    m.globalCompositeOperation="destination-out";m.beginPath();m.arc(106,66,56,0,7);m.fill();x.drawImage(mc,mx-80,my-80);
+    /* soft dunes; whole waves over 2048 px so the seam of the panorama doesn't show */
+    function dune(base,amp,col,ph,k){x.fillStyle=col;x.beginPath();x.moveTo(0,1024);for(var px=0;px<=2048;px+=16){var a=px/2048*TAU;x.lineTo(px,base-amp*(0.55+0.3*Math.sin(a*k+ph)+0.15*Math.sin(a*k*3+ph*2)))}x.lineTo(2048,1024);x.closePath();x.fill()}
+    dune(HZ,150,"#3a1f3e",0.5,2);dune(HZ+10,100,"#6b3a3e",2.1,3);dune(HZ+20,60,"#a0624a",4,4);
+    grad(x,HZ+20,1024,[[0,"#b97a52"],[0.4,"#8a5538"],[1,"#3a2016"]]);return c},
+  fiesta:function(){var c=skyCanvas(),x=c.getContext("2d");
+    grad(x,0,HZ,[[0,"#0b0520"],[0.5,"#2a0f4a"],[0.8,"#b03a6a"],[1,"#ff9a5a"]]);starsOn(x,260,380);ridge(x,HZ,120,"#2a1238");
+    /* a white hill town with warm windows */
+    var px=0;while(px<2048){var w=rnd(60,130),h=rnd(50,140);x.globalAlpha=0.92;x.fillStyle=pick(["#f2e6d8","#e8d2c0","#f7efe6"]);x.fillRect(px,HZ-h,w-6,h+2);
+      x.fillStyle="#a8452f";x.beginPath();x.moveTo(px-4,HZ-h);x.lineTo(px+(w-6)/2,HZ-h-rnd(18,34));x.lineTo(px+w-2,HZ-h);x.closePath();x.fill();
+      for(var wy=HZ-h+14;wy<HZ-10;wy+=26)for(var wx=px+10;wx<px+w-20;wx+=22)if(Math.random()<0.55){x.fillStyle=pick(["#ffcf6b","#ffb347","#ffe19a"]);x.fillRect(wx,wy,9,12)}
+      x.globalAlpha=1;px+=w}
+    grad(x,HZ,1024,[[0,"#5a2a2a"],[0.4,"#3a1a1e"],[1,"#140a10"]]);return c},
   city:function(){var c=skyCanvas(),x=c.getContext("2d");
     grad(x,0,HZ,[[0,"#04020c"],[0.55,"#14062a"],[0.85,"#3a0f52"],[1,"#7a1f78"]]);starsOn(x,220,360);
     var mg=x.createRadialGradient(1380,300,0,1380,300,160);mg.addColorStop(0,"rgba(240,225,255,.5)");mg.addColorStop(1,"rgba(240,225,255,0)");x.fillStyle=mg;x.fillRect(1220,140,320,320);
@@ -575,6 +599,30 @@ var DECOR={
       for(var k=0;k<3;k++){var r=1.2-k*0.3,y=0.9+k*0.85,c=new T.Mesh(new T.ConeGeometry(r,1.3,10),dark);c.position.y=y+0.6;p.add(c);var sc=new T.Mesh(new T.ConeGeometry(r*0.7,0.6,10),snow);sc.position.y=y+0.95;p.add(sc)}
       p.position.set(q[0],0,q[1]);p.scale.setScalar(q[2]);g.add(p)});
     g.userData.tick=function(t,b,pulse){cm.emissiveIntensity=0.45+0.7*pulse};return g},
+  /* the beach's palms and torches, plus coloured brass lanterns and rugs with cushions at the sides */
+  oasis:function(){var g=DECOR.beach(),base=g.userData.tick,brass=new T.MeshStandardMaterial({color:0xc9963a,roughness:0.35,metalness:0.85}),lan=[];
+    [[-6.8,-4.4,4.6],[6.8,-4.4,4.6],[-7.4,0.4,4.2],[7.4,0.4,4.2],[-6.6,3.6,4.4],[6.6,3.6,4.4],[-2.8,-6.6,5.6],[2.8,-6.6,5.6]].forEach(function(q,i){var L=new T.Group();
+      L.add(new T.Mesh(new T.CylinderGeometry(0.22,0.22,0.5,6),new T.MeshBasicMaterial({color:[0xff5a3c,0x3cc8ff,0xffc93c,0x9b5cff][i%4],fog:false,transparent:true,opacity:0.9})));
+      var top=new T.Mesh(new T.ConeGeometry(0.27,0.3,6),brass);top.position.y=0.4;L.add(top);var bot=new T.Mesh(new T.ConeGeometry(0.18,0.18,6),brass);bot.rotation.x=Math.PI;bot.position.y=-0.34;L.add(bot);
+      var ch=new T.Mesh(new T.CylinderGeometry(0.012,0.012,9-q[2],4),brass);ch.position.y=0.55+(9-q[2])/2;L.add(ch);
+      L.position.set(q[0],q[2],q[1]);g.add(L);lan.push(L)});
+    var cushM=std(0xd9a441,0.9,0);[-1,1].forEach(function(sd,j){var rug=new T.Mesh(new T.BoxGeometry(1.8,0.03,4),std(j?0x1f4f7a:0x7a1f2b,0.95,0));rug.position.set(sd*8.6,0.015,-1);g.add(rug);
+      for(var k=0;k<3;k++){var cu=new T.Mesh(new T.BoxGeometry(0.8,0.35,0.8),cushM);cu.position.set(sd*8.6,0.2,-2.4+k*1.4);cu.rotation.y=rnd(-0.3,0.3);g.add(cu)}});
+    g.userData.tick=function(t,b,pulse,dt){if(base)base(t,b,pulse,dt);lan.forEach(function(L,i){L.rotation.z=Math.sin(t*0.8+i)*0.07;L.children[0].material.opacity=0.75+0.25*pulse})};return g},
+  /* papel picado: 130 flags in one draw call (InstancedMesh), swaying; warm bulbs along the strings pulse with the beat */
+  fiesta:function(){var g=new T.Group(),LINES=[-5.5,-3,-0.5,2,4.5],PER=26,cols=[0xff2d7a,0xffc93c,0x18d6ff,0x22c55e,0x8b5cf6,0xf97316];
+    var fg=new T.PlaneGeometry(0.42,0.5);fg.translate(0,-0.25,0);
+    var flags=new T.InstancedMesh(fg,new T.MeshBasicMaterial({side:T.DoubleSide,fog:false}),LINES.length*PER),m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),s=new T.Vector3(1,1,1),p=new T.Vector3(),col=new T.Color(),F=[];
+    LINES.forEach(function(z,li){for(var i=0;i<PER;i++){var k=i/(PER-1);F.push({x:-9+k*18,y:6.2-Math.sin(k*Math.PI)*0.9+(li%2)*0.25,z:z,ph:Math.random()*6});col.setHex(cols[(i+li)%cols.length]);flags.setColorAt(F.length-1,col)}});
+    g.add(flags);
+    var lp=[],lc=[];F.forEach(function(f,i){if(i%2)return;lp.push(f.x,f.y+0.02,f.z);col.setHSL(0.1+Math.random()*0.05,1,0.6);lc.push(col.r,col.g,col.b)});
+    var lg=new T.BufferGeometry();lg.setAttribute("position",new T.Float32BufferAttribute(lp,3));lg.setAttribute("color",new T.Float32BufferAttribute(lc,3));
+    var bulbs=new T.Points(lg,new T.PointsMaterial({size:0.22,map:glowTex("255,210,140"),vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));g.add(bulbs);
+    var pole=std(0x3b2a1a,0.8,0);LINES.forEach(function(z){[-9.2,9.2].forEach(function(x){var pm=new T.Mesh(new T.CylinderGeometry(0.07,0.09,6.6,8),pole);pm.position.set(x,3.3,z);g.add(pm)})});
+    var fr=0;g.userData.tick=function(t,b,pulse){bulbs.material.opacity=0.6+0.4*(pulse||0);if((fr++)%2)return;   /* flags move every other frame: cheap on phones */
+      for(var i=0;i<F.length;i++){var f=F[i];e.set(Math.sin(t*2.2+f.ph)*0.35,0,Math.sin(t*1.3+f.ph)*0.08);q.setFromEuler(e);p.set(f.x,f.y,f.z);m4.compose(p,q,s);flags.setMatrixAt(i,m4)}
+      flags.instanceMatrix.needsUpdate=true};
+    g.userData.tick(0,0,0);return g},
   city:function(){var g=new T.Group(),fr=[],pole=std(0x1a1a24,0.4,0.8);
     [[-7.6,-4.5,3],[7.6,-4.5,4],[-8,0.8,64],[8,0.8,3],[-6.5,-7.3,4],[6.5,-7.3,64]].forEach(function(q){var m=new T.Mesh(new T.TorusGeometry(0.85,0.07,8,q[2]),new T.MeshBasicMaterial({color:0xff2d7a,fog:false}));
       m.position.set(q[0],4.4,q[1]);m.rotation.z=q[2]===4?Math.PI/4:q[2]===3?Math.PI/2:0;g.add(m);fr.push(m);
@@ -620,7 +668,8 @@ function hallTick(dt,t,b,pulse){var m=TH.pt;
 function switchHall(name){if(hallBusy||!ok3d)return;hallBusy=true;cfg.hall=name;save();var f=$("fade");f.classList.add("on");
   setTimeout(function(){applyHall(name);setTimeout(function(){f.classList.remove("on");hallBusy=false},150)},750)}
 function nextHall(){var i=HALL_ORDER.indexOf(hallName);switchHall(HALL_ORDER[(i+1)%HALL_ORDER.length])}
-setInterval(function(){var mins=+cfg.hallMin||0;if(!mins||!ok3d||hallBusy)return;if(perf()-hallAt<mins*60000||vipOn()||partyOn())return;nextHall()},3000);
+var hallDue=false;   /* the time is up: no new turn starts, and stepQueue changes the hall when the current turn ends */
+setInterval(function(){var mins=+cfg.hallMin||0;if(!mins||!ok3d||hallBusy||hallDue)return;if(perf()-hallAt<mins*60000||partyOn())return;hallDue=true},3000);
 function paintHallBtns(){var el=$("hallBtns");if(!el)return;if(!el.children.length){el.innerHTML=HALL_ORDER.map(function(n){return '<button class="btn" data-h="'+n+'">'+HALLS[n].n+'</button>'}).join("");
     Array.prototype.forEach.call(el.children,function(b){b.onclick=function(){switchHall(b.dataset.h)}})}
   Array.prototype.forEach.call(el.children,function(b){b.classList.toggle("go",b.dataset.h===hallName)})}
@@ -826,16 +875,33 @@ function dispose(d){scene.remove(d.root);d.faceMat.dispose();if(d.name)d.name.ma
   [d.cos,d.crown,d.outfit].forEach(function(g){if(g)g.traverse(function(o){if(o.isMesh){o.geometry.dispose();if(o.material&&!o.material.shared)o.material.dispose()}})})}
 function spot(front){var best=null,bd=-1;for(var t=0;t<30;t++){var p={x:rnd(-5.2,5.2),z:front?rnd(-0.8,3.6):rnd(-4.6,-1)},m=99;
     chars.concat(fillers).forEach(function(d){m=Math.min(m,Math.hypot(d.hx-p.x,d.hz-p.z))});if(m>bd){bd=m;best=p}if(m>1.5)break}return best}
-function addChar(u){if(!ok3d)return null;
+/* may this dancer make room for someone new without breaking a promise? (stopped tapping, or had their close-up and 8 s on the floor) */
+function canBump(cu,now){if(cu===focus||vip&&vip.u===cu||shieldMs(cu,now)>0)return false;
+  var on=now-(cu.floorAt||0),idle=now-(cu.lastTap||0);if(cu.lane&&on<FASTSTAY)return false;
+  if(idle>20000)return on>6000;
+  return on>=8000&&(hadCam(cu)||idle>5000||on>=PROTECT_MIN)}   /* the 45 s promise is over */
+function bumpable(now,u){var out=null,os=-1;chars.forEach(function(c){var cu=c.u;if(cu===u||!canBump(cu,now))return;
+    var idle=now-(cu.lastTap||0),sc=idle>20000?1e9+idle:(now-(cu.floorAt||0));if(sc>os){os=sc;out=c}});return out}
+function protCount(now,u){var n=0;for(var i=0;i<chars.length;i++)if(chars[i].u!==u&&shieldMs(chars[i].u,now)>0)n++;return n}
+/* the sender whose protection ends soonest (not the live's number 1, not on camera; one with a turn still waiting goes last) */
+function softestSender(now,u){var q={},lo=null,ls=1e18;camQ.forEach(function(e){q[e.u.uid]=1});
+  chars.forEach(function(c){var cu=c.u;if(cu===u||cu===focus||vip&&vip.u===cu)return;var s=shieldMs(cu,now);if(!(s>0)||s>=1e9)return;
+    if(q[cu.uid])s+=1e8;if(s<ls){ls=s;lo=c}});return lo}
+function extraSpots(){return Math.max(2,Math.ceil(Math.max(1,cfg.max|0)/8))}
+/* force: a gift sender (from support or play) always gets a dancer; extra: a newcomer for the fast lane may use an extra spot;
+   everyone else only if a spot can be made fairly */
+function addChar(u,force,extra){if(!ok3d)return null;var now0=perf(),cap=Math.max(1,cfg.max|0),gifter=!!force||shieldMs(u,now0)>0,guard=0;
   if(u.chars.length>=Math.max(1,cfg.per|0)){var old=u.chars[0];chars.splice(chars.indexOf(old),1);u.chars.shift();dispose(old)}
-  /* tappers may fill at most half the floor: a new tapper replaces the oldest tapper, never a gift sender */
-  if(!u.coins&&chars.length>=Math.max(1,cfg.max|0)){var now0=perf(),out=null,os=-1;chars.forEach(function(c){var cu=c.u;if(cu.coins||cu===focus||cu===u||now0-(cu.floorAt||0)<8000)return;
-      var idle=now0-(cu.lastTap||0),sc=idle>20000?1e9+idle:now0-(cu.floorAt||0);if(sc>os){os=sc;out=c}});if(out)removeChar(out)}
-  while(chars.length>=Math.max(1,cfg.max|0)){var idx=-1,lo=Infinity;for(var i=0;i<chars.length;i++){var cu=chars[i].u;if(cu===focus||cu===u)continue;
-      var sc=cu.coins>0?1e9+cu.coins*1000+i:(cu.likes||0)+i*0.001;if(sc<lo){lo=sc;idx=i}}if(idx<0)idx=0;
-    removeChar(chars[idx])}
+  while(chars.length>=cap&&guard++<64){var out=null;
+    if(gifter&&protCount(now0,u)>=giftCap())out=softestSender(now0,u);   /* senders hold their third: sender replaces sender */
+    if(!out)out=bumpable(now0,u);                                          /* someone who stopped tapping, or had their close-up */
+    if(!out)break;removeChar(out)}
+  if(chars.length>=cap){if(!gifter&&!(extra&&chars.length<cap+extraSpots()))return null;   /* comments, visitors: no dancer rather than an unfair push */
+    if(gifter&&chars.length>=cap+extraSpots()){var last=softestSender(now0,u),lon=-1;   /* extra spots full too: last resort */
+      if(!last)chars.forEach(function(c){var cu=c.u;if(cu===u||cu===focus||vip&&vip.u===cu||top3[0]===cu)return;var on=now0-(cu.floorAt||0);if(on>lon){lon=on;last=c}});
+      if(last)removeChar(last)}}                                           /* else: the sender dances on an extra spot; the floor drains through the rotation */
   ensurePhoto(u);var d=makeChar(u,chars.length,spot(true));d.drop=perf();chars.push(d);u.chars.push(d);dress(d);u.floorAt=perf();return d}
-function removeChar(o){var i=chars.indexOf(o);if(i<0)return;chars.splice(i,1);o.u.chars.splice(o.u.chars.indexOf(o),1);dispose(o);if(!o.u.chars.length){o.u.offAt=perf();releaseUser(o.u)}}
+function removeChar(o){var i=chars.indexOf(o);if(i<0)return;chars.splice(i,1);o.u.chars.splice(o.u.chars.indexOf(o),1);dispose(o);if(!o.u.chars.length){o.u.offAt=perf();o.u.owed=!hadCam(o.u)&&perf()-(o.u.lastTap||0)<=LIVEMS;   /* left while still tapping and unfilmed */releaseUser(o.u)}}
 /* a supporter with no character left gives back their textures and photo (the big long-live memory leak) */
 function releaseUser(u){if(u===focus||vip&&vip.u===u||top3.indexOf(u)>=0)return;if(u.face){u.face.dispose();u.face=null}if(u.label){u.label.dispose();u.label=null}u.img=null;u.photoAsked=false}
 function layoutFillers(){if(!ok3d)return;while(fillers.length>(cfg.fill|0))dispose(fillers.pop());
@@ -911,12 +977,14 @@ function paintMon(){$("mG").textContent=mon.g;$("mL").textContent=mon.l;$("mC").
 function onEvent(e){if(!e||!e.type)return;monitor(e);
   if(e.type==="status"){setStatus(e.ok,e.text);return}
   if(e.type==="host"){setHost(e);return}
-  if(cfg.tapsOnly&&(e.type==="gift"||e.type==="join"||e.type==="chat"))return;   /* the hall belongs to the people tapping */
+  if(e.type==="gift"&&!cfg.gifts)return;                                          /* 🎁 can be switched off again if ever needed */
+  if(e.type==="chat"){var sg0=saidG(e.text);if(sg0){changeG(userOf(e),sg0);return}}   /* 👩 / 👨 always changes the body */
+  if(cfg.tapsOnly&&(e.type==="join"||e.type==="chat"))return;                    /* comments and visitors don't add dancers */
   if(e.type==="join"){if(!cfg.joinChar||!ok3d)return;var uj=userOf(e),nj=perf();
     /* one dancer per visitor, once per live, at most ~2 a second so a busy live never floods the floor; no camera (that stays for gifts and taps) */
     if(uj.joined||uj.chars.length)return;uj.joined=true;joinQ.push(uj);if(joinQ.length>30)joinQ.shift();return}
   if(e.type==="gift"){lastGiftAt=perf();if(e.img)setTimeout(function(){showGift(e.img)},0);var u=userOf(e),cnt=Math.max(1,e.count|0);
-    support(u,{kind:"gift",coins:Math.max(1,e.coins|0)*cnt,count:cnt,name:String(e.gift||e.label||""),img:e.img||""});return}
+    support(u,{kind:"gift",coins:Math.max(1,e.coins|0)*cnt,count:cnt,name:String(e.gift||e.label||""),key:String(e.giftId||e.gift||e.label||""),img:e.img||""});return}
   if(e.type==="like"){if(cfg.tapMode==="off")return;var ul=userOf(e),c=Math.max(1,e.count|0);
     if(tapOnly()&&cfg.tapMode==="full"&&ul.av&&perf()-(G.tapPic||0)>1500){G.tapPic=perf();paintHint(null,ul)}
     ul.likes=(ul.likes||0)+c;addEnergy(c*(+cfg.tapE||1));
@@ -950,7 +1018,7 @@ function actDel(u){var i=ACTI[u.uid];if(i===undefined)return;var last=ACT.pop();
 var LIVEMS=12000;   /* only people who tapped in the last 12 s count: someone who tapped long ago may have left */
 setInterval(function(){var now=perf(),lim=Math.floor((now-LIVEMS)/1000);while(BK.length&&BK[0].s<lim){var b=BK.shift();for(var i=0;i<b.u.length;i++)if(now-(b.u[i].lastTap||0)>LIVEMS)actDel(b.u[i])}
   /* a tapper's dancer leaves the floor after 2 minutes without any sign of them (gift senders stay) */
-  if((G.leaveTick=(G.leaveTick||0)+1)%10===0)chars.slice().forEach(function(c){var cu=c.u;if(cu.coins||cu===focus||vip&&vip.u===cu)return;if(now-Math.max(cu.lastTap||0,cu.lastSeen||0,cu.floorAt||0)>120000)removeChar(c)})},1000);
+  if((G.leaveTick=(G.leaveTick||0)+1)%10===0)chars.slice().forEach(function(c){var cu=c.u;if(shieldMs(cu,now)>0||cu===focus||vip&&vip.u===cu)return;if(now-Math.max(cu.lastTap||0,cu.lastSeen||0,cu.floorAt||0)>120000)removeChar(c)})},1000);
 function pool(){var n=ACT.length;if(n<=300)return ACT.slice();var a=[],seen={};for(var i=0;i<96;i++){var u=ACT[(Math.random()*n)|0];if(!seen[u.uid]){seen[u.uid]=1;a.push(u)}}return a}
 function tapCam(u,d,now){u.lastTap=now;actAdd(u,now)}
 /* ---------- guaranteed turns (v3): nobody who keeps tapping is left out, and nobody flashes by too fast to see themselves ----------
@@ -958,7 +1026,7 @@ function tapCam(u,d,now){u.lastTap=now;actAdd(u,now)}
       then whoever has been waiting (and tapping) longest; a tap in the last 3 s gives a little push.
    2. A real turn: once on the floor a dancer stays at least 12-25 s (longer when few are waiting), so they have time to find
       themselves; the newcomer's photo and name also slide in on the left of the screen for 3 s.
-   3. Their close-up: before anyone leaves the floor the camera gives them a close-up of 3.5 s (who has waited longest on the
+   3. Their close-up: before anyone leaves the floor the camera gives them a close-up of 2.2 s (a gift's close-up counts too); a dancer still tapping keeps the floor until then (45 s at most); one who leaves unfilmed comes back ahead of other returning dancers and is filmed first (who has waited longest on the
       floor without one goes first). A dancer still tapping who hasn't had their close-up is never taken off.
    4. Leaving: when the floor is full and people wait, the one who stopped tapping longest ago leaves first, then whoever has
       already had their close-up and their time; someone silent for 45 s makes room straight away.
@@ -966,14 +1034,32 @@ function tapCam(u,d,now){u.lastTap=now;actAdd(u,now)}
 var FAIR={lastEvict:0,lastIn:0};
 function fairStay(waiting){return clamp(25000-waiting*150,12000,25000)}
 function canWait(u,now){return !u.chars.length&&(u.likes||0)>=Math.max(1,cfg.likeN|0)&&now-(u.lastTap||0)<=LIVEMS}
-function waitScore(u,now){return (u.floorAt?0:60000)+(now-(u.waitFrom||now))+(now-(u.lastTap||0)<3000?4000:0)}
+function waitScore(u,now){return (u.floorAt?(u.owed?30000:0):60000)+(now-(u.waitFrom||now))+(now-(u.lastTap||0)<3000?4000:0)}
 function hadCam(u){return !!u.floorAt&&u.camStint===u.floorAt}
-function pickLeaver(now,stay){var best=null,bs=-1;
-  chars.forEach(function(c){var u=c.u;if(u.lane||u===focus||vip&&vip.u===u||(!cfg.tapsOnly&&u.coins>0))return;
+/* gifts buy protected time on the floor, not the floor forever. Log scale on this live's coins: 1🪙 ≈ 65 s, 10 ≈ 2 min, 100 ≈ 3,
+   1000 ≈ 4, at most 5 min, renewed by every gift (shieldAt is set in support() before the dancer is added). The live's number 1 is
+   protected while present. Someone who tapped (or gifted) long ago may have left: once thanked with their close-up, 60 s without any
+   sign of them (userOf sets lastSeen on every event: tap, gift, comment) ends the shield, FOR THE NUMBER 1 TOO (their photo stays on
+   the giant screen; only their dancer goes), and the normal leaving rules apply again. */
+function shieldMs(u,now){if(!(u.sCoins>0))return 0;
+  if((u.camAt||0)>=(u.shieldAt||0)&&now-Math.max(u.lastSeen||0,u.lastTap||0,u.shieldAt||0)>60000)return 0;   /* thanked and gone */
+  if(top3[0]===u)return 1e9;
+  return Math.max(0,(u.shieldAt||0)+Math.min(300000,45000+20000*Math.log2(1+u.sCoins))-now)}
+/* a third of the floor (8 of 24): with the 6-spot newcomer lane, 10 spots always stay for the normal tapper line */
+function giftCap(){return Math.max(1,Math.ceil(Math.max(1,cfg.max|0)/3))}
+/* protected senders may hold at most a third of the floor; over that, the one whose shield ends soonest can make room for a tapper */
+function overCap(now){var n=0,lo=null,ls=1e18;for(var i=0;i<chars.length;i++){var u=chars[i].u,s=shieldMs(u,now);if(s>0){n++;if(s<ls&&s<1e9&&u!==focus&&!(vip&&vip.u===u)){ls=s;lo=u}}}return n>giftCap()?lo:null}
+/* a dancer still tapping keeps the floor until the camera reaches them (guarantee 3), for at most max(45 s, stay×2). Without gifts the
+   camera films a floor of 24 in about 55 s, longest-unfilmed first, so nearly everyone is filmed in time; in a gift flood the floor
+   still turns over at least every 45 s, and whoever leaves unfilmed is marked owed (removeChar): back in the line before other
+   returning dancers (waitScore), and filmed first (tapTurn). */
+var PROTECT_MIN=45000;
+function pickLeaver(now,stay){var best=null,bs=-1,oc=overCap(now);
+  chars.forEach(function(c){var u=c.u;if(u.lane||u===focus||vip&&vip.u===u||(u!==oc&&shieldMs(u,now)>0))return;
     var on=now-(u.floorAt||0),idle=now-(u.lastTap||0);
     if(idle>45000&&on>6000){var s0=1e9+idle;if(s0>bs){bs=s0;best=c}return}
     if(on<stay)return;
-    if(!hadCam(u)&&idle<5000&&on<stay*2)return;            /* still tapping and no close-up yet: protected */
+    if(!hadCam(u)&&idle<5000&&on<Math.max(PROTECT_MIN,stay*2))return;   /* still tapping and no close-up yet: protected */
     var sc=on/1000+(idle>5000?100+idle/1000:0)+(hadCam(u)?30:0);if(sc>bs){bs=sc;best=c}});
   return best}
 /* the fast lane: a quarter of the floor (up to 6 spots) is kept for people tapping for the first time, 8 s each, so a newcomer
@@ -996,11 +1082,13 @@ setInterval(function(){if(!ok3d||cfg.tapMode!=="full")return;var now=perf();
   var free=cap-chars.length;
   if(free<=0&&!(nw&&laneN<laneCap())&&wait.length){if(now-FAIR.lastEvict>=400){var out=pickLeaver(now,fairStay(Math.max(wait.length,ACT.length-chars.length)));
       if(out){FAIR.lastEvict=now;out.u.chars.slice().forEach(removeChar);free=cap-chars.length}}}
-  if(free<=0&&nw&&laneN<laneCap()){var out2=pickLeaver(now,fairStay(wait.length));if(out2){out2.u.chars.slice().forEach(removeChar);free=cap-chars.length}}
+  var laneX=false;   /* the lane never stalls: if nobody may leave yet (gift senders on extra spots), the newcomer uses an extra spot */
+  if(free<=0&&nw&&laneN<laneCap()){var out2=pickLeaver(now,fairStay(wait.length));if(out2){out2.u.chars.slice().forEach(removeChar);free=cap-chars.length}
+    if(free<=0&&chars.length<cap+extraSpots()){free=1;laneX=true}}
   var n=0;
   while(free>0&&n<2){var u=null,lane=false;nw=nextNew(now,picked);
     if(nw&&laneN<laneCap()){u=nw;lane=true;laneN++}else{for(var i=0;i<wait.length;i++)if(picked.indexOf(wait[i])<0){u=wait[i];break}}
-    if(!u)break;picked.push(u);var d=addChar(u);if(!d)break;u.floorAt=now;u.waitFrom=0;u.lane=lane;n++;free--;burst(d);hearts(d,4);arrival(u)}
+    if(!u)break;picked.push(u);var d=addChar(u,false,lane&&laneX);if(!d)break;u.floorAt=now;u.waitFrom=0;u.lane=lane;n++;free--;burst(d);hearts(d,4);arrival(u)}
   /* who's next (for the little board) */
   var nx=[],seen=picked.slice();for(var k=0;k<3;k++){var a=nextNew(now,seen);if(!a)break;seen.push(a);nx.push(a)}
   for(var j=0;j<wait.length&&nx.length<4;j++)if(seen.indexOf(wait[j])<0){nx.push(wait[j]);seen.push(wait[j])}
@@ -1018,18 +1106,39 @@ setInterval(function(){if(!BQ.length)return;var u=BQ.shift(),box=$("tapb");if(!b
   el.style.left=(52+Math.random()*30)+"%";el.style.setProperty("--dx",(Math.random()*40-20)+"px");
   el.innerHTML='<span class="ph" style="background:hsl('+(u.hue||200)+',70%,45%)">'+(src?'<img alt="" src="'+esc(src)+'">':esc(initial(u.nick)))+'</span><span class="nm">'+esc(String(u.nick).slice(0,14))+'</span>';
   box.appendChild(el);while(box.children.length>8)box.firstChild.remove();setTimeout(function(){el.remove()},3000)},250);
-/* the camera for tappers: a close-up for everyone on the floor, the longest without one first */
-setInterval(function(){if(!ok3d||cfg.tapMode!=="full")return;var now=perf(),inVip=vip&&now<vip.until;
-  if(!(+cfg.likeCam2>0)||inVip||camQ.length||playing(now)||(!cfg.tapsOnly&&now-lastGiftAt<=(+cfg.likeCam2)*1000)||now-focusAt<=Math.max(0.5,+cfg.tapHold2||3.5)*1000)return;
-  var best=null,bs=-1e18;chars.forEach(function(c){var u=c.u;if(u===focus&&chars.length>1)return;if(now-(u.lastTap||0)>LIVEMS)return;
-    var sc=(hadCam(u)?(now-(u.camAt||0))/100:1e6+(now-(u.floorAt||now)))+(now-(u.lastTap||0)<3000?15:0);if(sc>bs){bs=sc;best=u}});
-  if(best){best.camAt=now;best.camStint=best.floorAt;goTo(best,best.chars[best.chars.length-1],true)}},200);
+/* the camera for tappers: a close-up for everyone on the floor, the longest without one first, 2.2 s each (never under 2 s) */
+var tapUntil=0,lastTapCam=-1e9,lastWasTap=false;
+function holdMs(){return Math.max(2000,(+cfg.tapHold2||2.2)*1000)}
+/* debt: called between gift turns; gift senders already have their close-up coming from the gift queue, so they are skipped */
+function tapTurn(now,debt){var best=null,bs=-1e18;chars.forEach(function(c){var u=c.u;if(u===focus&&chars.length>1)return;if(now-(u.lastTap||0)>LIVEMS)return;   /* tapped long ago: maybe gone */
+    if(debt&&shieldMs(u,now)>0)return;
+    var sc=(hadCam(u)?(now-(u.camAt||0))/100:1e6+(u.owed?1e5:0)+(now-(u.floorAt||now)))+(now-(u.lastTap||0)<3000?15:0);if(sc>bs){bs=sc;best=u}});   /* owed: back after leaving unfilmed, filmed first */
+  if(!best)return false;best.owed=false;best.camAt=now;best.camStint=best.floorAt;tapUntil=now+holdMs();lastTapCam=now;lastWasTap=true;goTo(best,best.chars[best.chars.length-1],true);return true}
+/* how many dancers still tapping have had no close-up yet (gift senders not counted: the gift queue films them) */
+function owedN(now){var n=0;for(var i=0;i<chars.length;i++){var u=chars[i].u;if(u!==focus&&!hadCam(u)&&!(shieldMs(u,now)>0)&&now-(u.lastTap||0)<=LIVEMS)n++}return n}
+/* the tappers' share while gifts keep coming, sized to what is owed: 4 or more waiting → one tapper after every small-gift turn;
+   1-3 waiting → one tapper every 8 s. Never two tapper turns in a row while gifts wait. 👑 💎 never wait for this. */
+function tapDebt(now){if(cfg.tapMode!=="full"||!(+cfg.likeCam2>0)||lastWasTap)return false;var n=owedN(now);
+  return n>=4||n>0&&now-lastTapCam>=8000}
+setInterval(function(){if(!ok3d||cfg.tapMode!=="full"||hallBusy||hallDue)return;var now=perf();
+  if(!(+cfg.likeCam2>0)||vipOn()||camQ.length||playing(now)||now-focusAt<=holdMs())return;
+  if(now-lastGiftAt<=(+cfg.likeCam2)*1000&&!tapDebt(now))return;
+  tapTurn(now,false)},200);
 /* newcomers: photo and name slide in on the left for 3 s, so each one sees they're in (at most one every 0.7 s, three at a time) */
 var ARRQ=[];
-function arrival(u){ARRQ.push(u);if(ARRQ.length>8)ARRQ.splice(0,ARRQ.length-8)}
-setInterval(function(){if(!ARRQ.length)return;var u=ARRQ.shift(),box=$("arrivals");if(!box)return;ensurePhoto(u);
-  var src=u.img&&u.img.src||"",el=document.createElement("div");el.className="arr";
-  el.innerHTML='<span class="ph" style="background:hsl('+(u.hue||200)+',70%,45%)">'+(src?'<img alt="" src="'+esc(src)+'">':esc(initial(u.nick)))+'</span><span>'+esc(String(u.nick).slice(0,18))+'</span><span class="ic">🕺</span>';
+/* newcomers 🕺 and thank-yous ❤️ share the slide on the left. A thank-you (keep) goes ahead of the newcomers and is never dropped
+   (one per person, so it is bounded by the gift senders in camQ); over 8, the oldest newcomer slides are dropped, as before. */
+function arrival(u,ic,keep){var i;
+  for(i=0;i<ARRQ.length;i++)if(ARRQ[i].u===u){if(keep&&!ARRQ[i].keep){ARRQ.splice(i,1);break}return}   /* one slide per person */
+  var a={u:u,ic:ic||"🕺",keep:!!keep};
+  if(keep){for(i=0;i<ARRQ.length&&ARRQ[i].keep;i++);ARRQ.splice(i,0,a)}else ARRQ.push(a);
+  while(ARRQ.length>8){for(i=0;i<ARRQ.length&&ARRQ[i].keep;i++);if(i>=ARRQ.length)break;ARRQ.splice(i,1)}}
+function phSpan(u){var src=u.img&&u.img.src||"";return '<span class="ph" style="background:hsl('+(u.hue||200)+',70%,45%)">'+(src?'<img alt="" src="'+esc(src)+'">':esc(initial(u.nick)))+'</span>'}
+setInterval(function(){if(!ARRQ.length)return;var box=$("arrivals");if(!box)return;var a=ARRQ.shift(),grp=[a.u];
+  /* thank-yous in a flood: up to 3 people on one slide (5 when more than 30 wait), so the slide keeps up (4 to 7 people a second) */
+  var gmax=ARRQ.length>30?5:3;if(a.keep)while(grp.length<gmax&&ARRQ.length&&ARRQ[0].keep)grp.push(ARRQ.shift().u);
+  grp.forEach(ensurePhoto);var el=document.createElement("div");el.className="arr";
+  el.innerHTML=grp.map(phSpan).join("")+'<span>'+esc(grp.map(function(v){return String(v.nick).slice(0,grp.length>3?7:grp.length>1?10:18)}).join(" · "))+'</span><span class="ic">'+a.ic+'</span>';
   box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove()},400)},3000)},700);
 /* the host's own TikTok photo for the giant screen */
 var HOSTK={img:null,user:"",nick:"",hue:300};
@@ -1137,19 +1246,20 @@ $("bFloat").onclick=function(){if(!APP||!BusApp.floatShow)return;var on=flState(
     if(flState()==="on"){try{if(p[1]==="flSize")BusApp.floatShow(false,flOpts());BusApp.floatShow(true,flOpts())}catch(e){}}}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)paintFloat()});
 paintFloat();
-var joinQ=[];setInterval(function(){if(!joinQ.length)return;var u=joinQ.shift();if(!cfg.joinChar||u.chars.length)return;var d=addChar(u);if(d){burst(d);d.party=perf();tapCam(u,d,perf())}},500);
+var joinQ=[];setInterval(function(){if(!joinQ.length)return;var u=joinQ.shift();if(!cfg.joinChar||u.chars.length)return;var d=addChar(u);if(d){burst(d);d.party=perf()}},500);   /* a visitor dances, but doesn't compete with the tappers for the camera */
 /* ---------- every support goes through here: character, status, combo, camera, crowd ---------- */
 var LEVELS=[1,30,100,500,1000];
 function levelOf(c){var l=0;for(var i=0;i<LEVELS.length;i++)if(c>=LEVELS[i])l=i+1;return l}
 var lastSup=null;
-function support(u,s){var now=perf(),gift=s.kind==="gift";if(gift){lastSup=u;ensurePhoto(u)}
+function support(u,s){var now=perf(),gift=s.kind==="gift";
+  if(gift){lastSup=u;ensurePhoto(u);u.sCoins=(u.sCoins||0)+s.coins;u.shieldAt=now;if(!u.inG){u.inG=true;GIFTERS.push(u)}}   /* known before addChar */
   /* a returning supporter keeps their character; a new one (or one with room for more) gets a new dancer */
   var d=u.chars.length?u.chars[u.chars.length-1]:null,isNew=false;
-  if(gift){var add=Math.min(s.count||1,Math.max(1,cfg.per|0)-u.chars.length);for(var i=0;i<add;i++){d=addChar(u);isNew=true}}
-  if(!d){d=addChar(u);isNew=true}
+  if(gift){var add=Math.min(s.count||1,Math.max(1,cfg.per|0)-u.chars.length);for(var i=0;i<add;i++){d=addChar(u,true);isNew=true}}
+  if(!d){d=addChar(u,gift);isNew=true}
   if(!d)return;
   if(gift){if(!firstGiftDone){firstGiftDone=true;u.first=true;if(u.label){u.label.dispose();u.label=null;relabel(u)}}if(!u.firstAt)u.firstAt=now;
-    var before=u.level||0;u.coins+=s.coins;u.sCoins=(u.sCoins||0)+s.coins;rememberFan(u);addEnergy(s.coins*(+cfg.coinE||10));u.level=levelOf(u.coins);
+    var before=u.level||0;u.coins+=s.coins;rememberFan(u);addEnergy(s.coins*(+cfg.coinE||10));u.level=levelOf(u.coins);
     u.combo=now-(u.lastGift||-1e9)<12000?(u.combo||1)+1:1;u.lastGift=now;
     var stepUp=OUTFIT.some(function(t){return u.coins>=t&&u.coins-s.coins<t});
     if(u.level!==before||stepUp){u.chars.forEach(dress);if((u.level>before||stepUp)&&!isNew)levelUp(d)}
@@ -1158,7 +1268,7 @@ function support(u,s){var now=perf(),gift=s.kind==="gift";if(gift){lastSup=u;ens
   /* camera: gifts always bring it back (with a new angle); taps take it after a short protection */
   var big=gift&&s.coins>=Math.max(1,cfg.vipMin|0),inVip=vip&&now<vip.until;
   if(gift){
-    giftTurn(u,d,s.coins)}                                                   /* every gift gets the camera; bigger gifts go first and stay longer */
+    giftTurn(u,d,s.coins,s.key)}                                                   /* every gift gets the camera; bigger gifts go first and stay longer */
   else tapCam(u,d,now);
   /* celebrate */
   if(gift){burst(d);d.party=now;cheer(d,now);giftFX(d,s.name,s.coins);giftIcon(d,s.img)}else hearts(d,Math.min(8,(s.taps|0)+2));
@@ -1177,7 +1287,6 @@ function paintPrio(){var el=$("prio");el.hidden=!cfg.prio||safeLive();if(el.hidd
   var h="";if(focus&&focusByGift&&focus.chars.length)h+=prioFace(focus,"now","🎥",vipOn()?tierOf(vip.coins):tierOf(turn.coins||0));
   camQ.slice(0,3).forEach(function(q,i){h+=prioFace(q.u,"",i+1,tierOf(q.coins))});
   if(camQ.length>3)h+='<div class="more">+'+(camQ.length-3)+'</div>';
-  if(!camQ.length)h+='<div class="slot">+</div>';                 /* an open spot: send a gift and it's yours */
   if(h===lastPrio)return;var old={};Array.prototype.forEach.call($("qList").children,function(c){if(c.dataset.u)old[c.dataset.u]=1});
   $("qList").innerHTML=h;lastPrio=h;Array.prototype.forEach.call($("qList").children,function(c){if(c.dataset.u&&!old[c.dataset.u])c.classList.add("in")})}
 
@@ -1187,35 +1296,62 @@ function paintPrio(){var el=$("prio");el.hidden=!cfg.prio||safeLive();if(el.hidd
    Nobody is ever dropped: roses get shorter turns when the queue is long (3 s → 1.2 s), ⭐ at least 3.5 s,
    big gifts their full moment; a big moment cut short by a bigger gift comes back to finish its time. */
 function tierOf(c){return c>=1000?3:c>=Math.max(1,cfg.vipMin|0)?2:c>=10?1:0}
-function turnMs(){return Math.max(1200,3000-camQ.length*150)}
+function turnMs(){return Math.max(2000,3000-camQ.length*100)}   /* never under 2 s: everyone has time to see themselves */
 var turn={len:0};
 var happyUntil=0;function happyOn(){return !safeLive()&&perf()<happyUntil}function hx(){return happyOn()?2:1}
 function turnLen(coins){return (tierOf(coins)===1?Math.max(3500,turnMs()+1000):turnMs())*hx()}
 function enqueue(e,front){var old=null;camQ=camQ.filter(function(q){if(q.u===e.u){old=q;return false}return true});
-  if(old){e.coins+=old.coins;e.at=old.at;if(old.remain&&!e.remain)e.remain=old.remain}
+  if(old){var nw=e.at;e.coins+=old.coins;e.at=nw-(old.last||old.at)>20000?nw:old.at;e.last=nw;if(old.remain&&!e.remain)e.remain=old.remain}
   /* strictly by value: the most valuable gift always goes first; equal values keep their arrival order */
   var i=0;while(i<camQ.length&&(camQ[i].coins>e.coins||camQ[i].coins===e.coins&&camQ[i].at<=e.at))i++;
   camQ.splice(i,0,e);paintPrio()}
-function playing(now){return vipOn()||(focus&&focusByGift&&now-focusAt<turn.len)}
-function play(e){var d=e.u.chars.indexOf(e.d)>=0?e.d:e.u.chars[e.u.chars.length-1];if(!d)d=addChar(e.u);   /* pushed off a full floor? back for their turn */
+function playing(now){return vipOn()||(focus&&focusByGift&&now-focusAt<turn.len)||now<tapUntil}   /* a tapper's 2.2 s is a turn too */
+function play(e){var d=e.u.chars.indexOf(e.d)>=0?e.d:e.u.chars[e.u.chars.length-1];if(!d)d=addChar(e.u,true);   /* pushed off a full floor? back for their turn */
   if(!d)return;
+  /* a gift close-up is this person's close-up: they no longer count as owed, so the tappers' share stays with people who only tap */
+  lastWasTap=false;e.u.camAt=perf();e.u.camStint=e.u.floorAt;e.u.streakC=0;e.u.owed=false;
   if(tierOf(e.coins)>=2)startVip(e.u,d,e.coins,e.remain);
   else{turn.len=turnLen(e.coins);turn.coins=e.coins;turn.at=e.at;goTo(e.u,d,false);burst(d)}
   paintPrio()}
-function giftTurn(u,d,coins){var now=perf(),t=tierOf(coins);
-  /* the same supporter gifts again while on camera: restart their turn, and upgrade it if it became big */
-  if(focus===u&&playing(now)){if(vipOn()){if(coins>vip.coins)vip.coins=coins;burst(d);return}
-    var tot=(turn.coins||0)+coins;if(tierOf(tot)>=2)startVip(u,d,tot);else{turn.len=turnLen(tot);turn.coins=tot;goTo(u,d,false)}return}
+var STREAK_MAX=6000,STREAK_GAP=4000;   /* a streak = the same gift (giftId), each step less than 4 s after the previous one; it grows a turn to at most 6 s */
+function giftTurn(u,d,coins,key){var now=perf(),t=tierOf(coins),held=hallBusy||hallDue;
+  /* TikTok sends streak steps a fraction of a second apart. Only the same gift soon after the previous step is "the same streak";
+     a different gift, or the same gift after a pause, is a new gift and gets its own honour. */
+  var step=!!key&&key===u.stKey&&now-(u.stAt||-1e9)<STREAK_GAP;u.stKey=key;u.stAt=now;if(!step)u.streakC=0;
+  /* someone tapping sends a gift during their own close-up: it becomes their gift turn at once */
+  if(focus===u&&!focusByGift&&now<tapUntil){tapUntil=0;play({u:u,d:d,coins:coins,at:now});return}
+  /* the same supporter gifts again while on camera (a streak step or another gift): the close-up is never restarted; it grows, but a
+     second gift never makes it longer than STREAK_MAX from its start and never shortens it. The tappers' share and a due hall change
+     then come as soon as it ends. A 👑/💎 moment has its own fixed end (vip.until): further steps only add sparkles. */
+  if(focus===u&&focusByGift&&playing(now)){burst(d);if(vipOn()){if(coins>vip.coins)vip.coins=coins;return}
+    var tot=(turn.coins||0)+coins;turn.coins=tot;
+    if(tierOf(tot)>=2&&!held){startVip(u,d,tot);return}   /* the streak became big: its 360° moment, once */
+    turn.len=Math.max(turn.len,Math.min(STREAK_MAX,now-focusAt+1200));return}
+  /* the rest of a streak after its turn (played, or thanked on the slide): its first step is no longer waiting in camQ (steps that
+     arrive while it waits are merged into it by enqueue). Sparkles on the dancer and the ranking (support() has already counted the
+     coins), no second close-up. If what came after the turn adds up to a 👑, it gets one moment of its own. */
+  if(t<2&&step&&!camQ.some(function(q){return q.u===u})){u.streakC=(u.streakC||0)+coins;burst(d);
+    if(tierOf(u.streakC)<2)return;coins=u.streakC;t=tierOf(coins);u.streakC=0}
   var e={u:u,d:d,coins:coins,at:now};
-  if(!playing(now)&&!camQ.length){play(e);return}
-  /* a big gift interrupts a smaller moment or a normal turn; whoever was interrupted goes back first in line */
-  if(t>=2&&(!vipOn()||coins>vip.coins)){
+  if(!playing(now)&&!camQ.length&&!held){play(e);return}
+  /* a big gift interrupts a smaller gift moment (never a tapper's close-up: it waits at most 2.2 s, and never a due hall change:
+     at most one turn plus the 0.9 s fade); whoever was interrupted goes back first in line */
+  if(t>=2&&now>=tapUntil&&!held&&(!vipOn()||coins>vip.coins)){
     if(vipOn()){var left=vip.until-now;if(left>1500)enqueue({u:vip.u,d:vip.d,coins:vip.coins,at:vip.start,remain:left},true);vip=null}
     else if(focus&&focusByGift&&now-focusAt<2000)enqueue({u:focus,d:focusChar(),coins:turn.coins||1,at:turn.at||now},true);
     play(e);return}
   enqueue(e,false)}
-/* one place decides what happens when a turn or a moment ends (two paths used to race and skip a supporter) */
-function stepQueue(now){if(vip&&now>=vip.until){vip=null;focusAt=-1e9;turn.len=0}if(!camQ.length||playing(now))return;play(camQ.shift())}
+/* one place decides what happens when a turn ends (runs every frame): the due hall change first, then the tappers' share, then the gift queue */
+function stepQueue(now){if(vip&&now>=vip.until){vip=null;focusAt=-1e9;turn.len=0}
+  if(hallBusy||playing(now))return;
+  if(hallDue){hallDue=false;nextHall();return}                            /* the 15 minutes are up and the turn has ended: change now */
+  if(!camQ.length)return;
+  /* the tappers' share: a tapper close-up before the next small gift when one is due (👑 💎 never wait for it) */
+  if(tierOf(camQ[0].coins)<2&&tapDebt(now)&&tapTurn(now,true))return;
+  play(camQ.shift())}
+/* a gift flood: a small gift still waiting after 60 s gets its thank-you as the photo slide on the left (❤️, never dropped: H12)
+   instead of a late close-up; its dancer stays and keeps sparkling. 👑 and 💎 are never dropped. */
+setInterval(function(){var now=perf(),n=camQ.length;if(!n)return;camQ=camQ.filter(function(q){if(tierOf(q.coins)>=2||now-q.at<60000)return true;arrival(q.u,"❤️",true);return false});if(camQ.length!==n)paintPrio()},1000);
 function startVip(u,d,coins,remainMs){var now=perf(),len=remainMs?remainMs/1000:(coins>=1000?8:coins>=500?6:4)*Math.max(0.4,+cfg.vipLen||1)*(happyOn()?1.5:1);
   camQ=camQ.filter(function(q){return q.u!==u});
   var id={};vip={id:id,u:u,d:d,coins:coins,start:now,until:now+len*1000,ang:camAng};pending=null;goTo(u,d,false);
@@ -1231,14 +1367,18 @@ function cheer(d,now,radius){chars.concat(fillers).forEach(function(o){if(o===d)
   o.cheerFrom=now+dist*120;o.cheerUntil=o.cheerFrom+2600;o.lookX=d.x;o.lookZ=d.z})}
 
 /* medals for the top three supporters present on the floor */
-var top3=[],kingUid=null;
-function rerank(){var a=[];for(var k in users){var u=users[k];if((u.sCoins||0)>0)a.push(u)}
-  a.sort(function(x,y){return y.sCoins-x.sCoins||(x.firstAt||0)-(y.firstAt||0)});
-  var M=["🥇","🥈","🥉"];for(var k2 in users){var v=users[k2],i=a.indexOf(v),m=i>=0&&i<3?M[i]:"";
-    if((v.medal||"")!==m){v.medal=m;if(v.label){v.label.dispose();v.label=null}relabel(v)}}
-  top3=a.slice(0,3);top3.forEach(ensurePhoto);
-  /* a new number one: short alert with both photos */
-  var king=top3[0]||null;if(king&&kingUid&&king.uid!==kingUid&&users[kingUid])overtake(king,users[kingUid]);kingUid=king?king.uid:null;
+var top3=[],kingUid=null,kingAt=-1e9,GIFTERS=[],rerankT=0;
+/* at most every 200 ms, and only over this live's gift senders (never all 60 000 viewers) */
+function rerank(){if(!rerankT)rerankT=setTimeout(doRerank,200)}
+function doRerank(){rerankT=0;var a=[];
+  for(var i=0;i<GIFTERS.length;i++){var u=GIFTERS[i];if(!(u.sCoins>0))continue;var j=a.length;
+    while(j>0&&(a[j-1].sCoins<u.sCoins||a[j-1].sCoins===u.sCoins&&(a[j-1].firstAt||0)>(u.firstAt||0)))j--;
+    if(j<3){a.splice(j,0,u);if(a.length>3)a.length=3}}
+  var old=top3,M=["🥇","🥈","🥉"];top3=a;
+  old.concat(top3).forEach(function(v){var k=top3.indexOf(v),m=k>=0?M[k]:"";if((v.medal||"")!==m){v.medal=m;if(v.label){v.label.dispose();v.label=null}relabel(v)}});
+  top3.forEach(ensurePhoto);
+  /* a new number one: the giant screen flashes, and (outside safe mode) the short alert with both photos */
+  var king=top3[0]||null;if(king&&king.uid!==kingUid){kingAt=perf();if(kingUid&&users[kingUid])overtake(king,users[kingUid])}kingUid=king?king.uid:null;
   paintTop3()}
 
 /* ---------- the three top supporters of this live, pinned top-left with photo, name and support ---------- */
@@ -1490,22 +1630,33 @@ function animChar(d,now,b,dt){
   var sp=d.fast&&now<d.fast?3:0.5;d.x+=(d.tx-d.x)*dt*sp;d.z+=(d.tz-d.z)*dt*sp;d.root.position.set(d.x,dropY,d.z);
   var toCam=cheering?Math.atan2(d.lookX-d.x,d.lookZ-d.z):Math.atan2(cam.position.x-d.x,cam.position.z-d.z),spn=d.spin&&now<d.spin+1000?(1-Math.cos((now-d.spin)/1000*Math.PI))*Math.PI:0;
   d.yaw=damp(d.yaw==null?toCam:d.yaw,toCam,3,dt);d.root.rotation.y=d.yaw+spn}
-function paintScreen(b,pulse){var c=screenCanvas,x=c.getContext("2d"),w=c.width,h=c.height;
+/* the giant screen, in order: a big gift's moment (that supporter's photo) → the top supporter of this live (photo, crown, name, no
+   numbers; the host's own photo small in the corner) → before the first gift, the host's TikTok photo → the equalizer */
+function paintScreen(b,pulse){var c=screenCanvas,x=c.getContext("2d"),w=c.width,h=c.height,now=perf(),i,y;
   if(vipOn()&&vip.u.img)vipImg=vip.u.img;
-  if(vipOn()&&vipImg&&!safeLive()){x.fillStyle="#07021a";x.fillRect(0,0,w,h);var r=h*0.42,cx=w/2,cy=h/2;
-    for(var k=0;k<24;k++){var a=k/24*Math.PI*2+b*0.4;x.strokeStyle="hsla("+((k*15+b*40)%360)+",100%,60%,.55)";x.lineWidth=6;x.beginPath();x.moveTo(cx+Math.cos(a)*r*1.05,cy+Math.sin(a)*r*1.05);x.lineTo(cx+Math.cos(a)*w,cy+Math.sin(a)*w);x.stroke()}
-    x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();var im=vipImg,s2=Math.max(2*r/im.width,2*r/im.height);try{x.drawImage(im,cx-im.width*s2/2,cy-im.height*s2/2,im.width*s2,im.height*s2)}catch(e){}x.restore();
-    x.lineWidth=10;x.strokeStyle="#ffc93c";x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();screenTex.needsUpdate=true;return}
-  x.fillStyle="#07021a";x.fillRect(0,0,w,h);var n=40,bw=w/n,safe=safeLive(),king=cfg.wallHost&&HOSTK.img?HOSTK:safe?lastSup:cfg.kingScreen&&top3[0];
-  for(var i=0;i<n;i++){var v=0.2+0.8*Math.abs(Math.sin(i*0.55+b*1.6)*Math.cos(i*0.27-b*0.85))*(0.55+0.45*pulse),bh=v*h*0.92*(king?0.55:1),seg=8;
-    for(var y=0;y<bh;y+=seg){var hue=(i*9+b*18+y*0.4)%360;x.fillStyle="hsl("+hue+",95%,"+(king?30+y/h*20:45+y/h*25)+"%)";x.fillRect(i*bw+2,h-y-seg+1,bw-4,seg-2)}}
-  if(king){var r=h*0.3,cx=w/2,cy=h*0.42;
+  if(vipOn()&&vipImg){x.fillStyle="#07021a";x.fillRect(0,0,w,h);var r0=h*0.42,cx0=w/2,cy0=h/2;   /* a thank-you, so it shows in safe mode too */
+    for(var k=0;k<24;k++){var a=k/24*Math.PI*2+b*0.4;x.strokeStyle="hsla("+((k*15+b*40)%360)+",100%,60%,.55)";x.lineWidth=6;x.beginPath();x.moveTo(cx0+Math.cos(a)*r0*1.05,cy0+Math.sin(a)*r0*1.05);x.lineTo(cx0+Math.cos(a)*w,cy0+Math.sin(a)*w);x.stroke()}
+    x.save();x.beginPath();x.arc(cx0,cy0,r0,0,7);x.clip();var vi=vipImg,s0=Math.max(2*r0/vi.width,2*r0/vi.height);try{x.drawImage(vi,cx0-vi.width*s0/2,cy0-vi.height*s0/2,vi.width*s0,vi.height*s0)}catch(e){}x.restore();
+    x.lineWidth=10;x.strokeStyle="#ffc93c";x.beginPath();x.arc(cx0,cy0,r0,0,7);x.stroke();screenTex.needsUpdate=true;return}
+  var king=cfg.kingScreen&&top3[0]||(cfg.wallHost&&HOSTK.img?HOSTK:null),isHost=king===HOSTK,n=40,bw=w/n;
+  x.fillStyle="#07021a";x.fillRect(0,0,w,h);
+  if(king&&!isHost){var hue=king.hue||45;x.save();x.translate(w/2,h*0.42);x.rotate(b*0.08);   /* slow rays in the supporter's own colour */
+    for(i=0;i<18;i++){x.rotate(Math.PI/9);x.fillStyle="hsla("+(i%2?hue:45)+",90%,55%,"+(i%2?0.16:0.10)+")";x.beginPath();x.moveTo(0,0);x.lineTo(w,-60);x.lineTo(w,60);x.fill()}x.restore()}
+  for(i=0;i<n;i++){var v=0.2+0.8*Math.abs(Math.sin(i*0.55+b*1.6)*Math.cos(i*0.27-b*0.85))*(0.55+0.45*pulse),bh=v*h*0.92*(king?0.35:1),seg=8;
+    for(y=0;y<bh;y+=seg){var hu=(i*9+b*18+y*0.4)%360;x.fillStyle="hsl("+hu+",95%,"+(king?28+y/h*20:45+y/h*25)+"%)";x.fillRect(i*bw+2,h-y-seg+1,bw-4,seg-2)}}
+  if(king){var fresh=clamp((now-kingAt)/1500,0,1),r=h*0.3*(isHost?1:1+0.18*Math.sin(fresh*Math.PI)*(1-fresh)),cx=w/2,cy=h*0.42;
     x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
     if(king.img){var im=king.img,s2=Math.max(2*r/im.width,2*r/im.height);try{x.drawImage(im,cx-im.width*s2/2,cy-im.height*s2/2,im.width*s2,im.height*s2)}catch(e){}}
     else{x.fillStyle="hsl("+king.hue+",70%,45%)";x.fillRect(cx-r,cy-r,2*r,2*r);x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font="800 80px 'Barlow Condensed',Arial";x.fillText(initial(king.nick),cx,cy+4)}
-    x.restore();x.lineWidth=8;x.strokeStyle=safe?"#ffffff":"#ffc93c";x.shadowColor=x.strokeStyle;x.shadowBlur=20;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.shadowBlur=0;
-    x.textAlign="center";x.textBaseline="middle";if(!safe&&king!==HOSTK){x.font="64px serif";x.fillText("👑",cx,cy-r-8)}
-    var nm=king.nick.length>16?king.nick.slice(0,15)+"…":king.nick;x.font="800 44px 'Barlow Condensed',Arial,sans-serif";x.fillStyle="#fff";x.fillText(king===HOSTK?"@"+HOSTK.user:(safe?"":"🥇 ")+nm,cx,cy+r+34)}
+    x.restore();var ring=isHost?"#ffffff":"#ffc93c";x.lineWidth=8;x.strokeStyle=ring;x.shadowColor=ring;x.shadowBlur=20+10*pulse;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.shadowBlur=0;
+    if(fresh<1&&!isHost){x.globalAlpha=1-fresh;x.lineWidth=2+10*(1-fresh);x.beginPath();x.arc(cx,cy,r+fresh*h*0.6,0,7);x.stroke();x.globalAlpha=1}   /* a new number one */
+    x.textAlign="center";x.textBaseline="middle";if(!isHost){x.font="60px serif";x.fillText("👑",cx,cy-r-6+Math.sin(b*Math.PI)*3)}
+    var nm=king.nick.length>16?king.nick.slice(0,15)+"…":king.nick;x.font="800 44px 'Barlow Condensed',Arial,sans-serif";x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=8;
+    x.fillText(isHost?"@"+HOSTK.user:nm,cx,cy+r+34);x.shadowBlur=0;
+    /* the host stays present: their own photo, small, in the corner of the supporter's screen */
+    if(!isHost&&cfg.wallHost&&HOSTK.img){var hr=30,hx=w-hr-14,hy=h-hr-14,hi=HOSTK.img,k2=Math.max(2*hr/hi.width,2*hr/hi.height);
+      x.save();x.beginPath();x.arc(hx,hy,hr,0,7);x.clip();try{x.drawImage(hi,hx-hi.width*k2/2,hy-hi.height*k2/2,hi.width*k2,hi.height*k2)}catch(e){}x.restore();
+      x.lineWidth=4;x.strokeStyle="#fff";x.beginPath();x.arc(hx,hy,hr,0,7);x.stroke()}}
   screenTex.needsUpdate=true}
 
 /* ---------- render loop with automatic quality ---------- */
@@ -1599,7 +1750,7 @@ $("close").onclick=function(){openSheet(false)};
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.onclick=function(){
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.setAttribute("aria-selected",x===b);$(x.dataset.p).hidden=x!==b})}});
 function fill(){$("oPer").value=String(cfg.per);$("oMax").value=String(cfg.max);$("oFill").value=String(cfg.fill);$("oChat").checked=cfg.chat;$("oWords").value=cfg.words;
-  $("oCd").value=String(cfg.cd);$("oBpm").value=String(cfg.bpm);$("oQ").value=cfg.q;$("oAuto").checked=cfg.auto;$("oSafe").checked=cfg.safe;$("oTapsOnly").checked=!!cfg.tapsOnly;$("oWallHost").checked=!!cfg.wallHost;$("oHint").checked=cfg.hintOn;$("oFlag").checked=cfg.flag;$("oPrio").checked=cfg.prio;$("oTop3").checked=cfg.top3;$("oKing").checked=cfg.kingScreen;$("oMemory").checked=cfg.memory;$("oSafeLive").checked=cfg.safeLive;$("oHost").checked=cfg.host;$("oHostSize").value=cfg.hostSize;$("oHostShape").value=cfg.hostShape2;$("oHostMirror").checked=cfg.hostMirror;$("oHostSup").checked=cfg.hostSup;$("oJoin").checked=cfg.joinChar;$("oHallMin").value=String(cfg.hallMin);$("oSync").checked=cfg.sync;$("oSyncSrc").value=cfg.syncSrc;paintTapSeg();$("oLikeN").value=String(cfg.likeN);$("oLikeCam").value=String(cfg.likeCam2);$("oTapHold").value=String(cfg.tapHold2);$("oGoal").value=String(cfg.goal);$("oVipMin").value=String(cfg.vipMin);$("oVipLen").value=String(cfg.vipLen);musicLabel()}
+  $("oCd").value=String(cfg.cd);$("oBpm").value=String(cfg.bpm);$("oQ").value=cfg.q;$("oAuto").checked=cfg.auto;$("oSafe").checked=cfg.safe;$("oTapsOnly").checked=!!cfg.tapsOnly;$("oGifts").checked=!!cfg.gifts;$("oWallHost").checked=!!cfg.wallHost;$("oHint").checked=cfg.hintOn;$("oFlag").checked=cfg.flag;$("oPrio").checked=cfg.prio;$("oTop3").checked=cfg.top3;$("oKing").checked=cfg.kingScreen;$("oMemory").checked=cfg.memory;$("oSafeLive").checked=cfg.safeLive;$("oHost").checked=cfg.host;$("oHostSize").value=cfg.hostSize;$("oHostShape").value=cfg.hostShape2;$("oHostMirror").checked=cfg.hostMirror;$("oHostSup").checked=cfg.hostSup;$("oJoin").checked=cfg.joinChar;$("oHallMin").value=String(cfg.hallMin);$("oSync").checked=cfg.sync;$("oSyncSrc").value=cfg.syncSrc;paintTapSeg();$("oLikeN").value=String(cfg.likeN);$("oLikeCam").value=String(cfg.likeCam2);$("oTapHold").value=String(cfg.tapHold2);$("oGoal").value=String(cfg.goal);$("oVipMin").value=String(cfg.vipMin);$("oVipLen").value=String(cfg.vipLen);musicLabel()}
 function bind(id,key,num){var el=$(id);el.onchange=el.oninput=function(){cfg[key]=el.type==="checkbox"?el.checked:num?Math.max(0,+el.value||0):el.value;save();
   if(key==="flag"&&G.flag)G.flag.visible=cfg.flag;
   if(key==="prio"||key==="tapMode")paintPrio();
@@ -1610,7 +1761,7 @@ function bind(id,key,num){var el=$(id);el.onchange=el.oninput=function(){cfg[key
   if(key.indexOf("host")===0)hostLayout();
   if(key==="safeLive"){paintPrio();paintHint();lastTop3="";paintTop3();paintHappy();paintEnergy();for(var uk in users){var uu=users[uk];if(uu.label){uu.label.dispose();uu.label=null;relabel(uu)}}}
   if(key==="q")applyQuality();if(key==="fill")layoutFillers();if(key==="hintOn"||key==="safe")paintHint()}}
-bind("oTapsOnly","tapsOnly");bind("oWallHost","wallHost");bind("oPer","per",1);bind("oMax","max",1);bind("oFill","fill",1);bind("oChat","chat");bind("oWords","words");bind("oCd","cd",1);bind("oBpm","bpm",1);bind("oQ","q");bind("oAuto","auto");bind("oSafe","safe");bind("oHint","hintOn");bind("oFlag","flag");bind("oPrio","prio");bind("oTop3","top3");bind("oKing","kingScreen");bind("oMemory","memory");bind("oSafeLive","safeLive");bind("oHost","host");bind("oHostSize","hostSize");bind("oHostShape","hostShape2");bind("oHostMirror","hostMirror");bind("oHostSup","hostSup");bind("oJoin","joinChar");bind("oHallMin","hallMin",1);bind("oSync","sync");bind("oSyncSrc","syncSrc");bind("oLikeN","likeN",1);bind("oLikeCam","likeCam2",1);bind("oTapHold","tapHold2",1);bind("oGoal","goal",1);bind("oVipMin","vipMin",1);bind("oVipLen","vipLen",1);
+bind("oTapsOnly","tapsOnly");bind("oGifts","gifts");bind("oWallHost","wallHost");bind("oPer","per",1);bind("oMax","max",1);bind("oFill","fill",1);bind("oChat","chat");bind("oWords","words");bind("oCd","cd",1);bind("oBpm","bpm",1);bind("oQ","q");bind("oAuto","auto");bind("oSafe","safe");bind("oHint","hintOn");bind("oFlag","flag");bind("oPrio","prio");bind("oTop3","top3");bind("oKing","kingScreen");bind("oMemory","memory");bind("oSafeLive","safeLive");bind("oHost","host");bind("oHostSize","hostSize");bind("oHostShape","hostShape2");bind("oHostMirror","hostMirror");bind("oHostSup","hostSup");bind("oJoin","joinChar");bind("oHallMin","hallMin",1);bind("oSync","sync");bind("oSyncSrc","syncSrc");bind("oLikeN","likeN",1);bind("oLikeCam","likeCam2",1);bind("oTapHold","tapHold2",1);bind("oGoal","goal",1);bind("oVipMin","vipMin",1);bind("oVipLen","vipLen",1);
 var TAPNOTE={full:"Quien toca aparece con su personaje, se lleva la cámara un momento y llena la barra de energía.",
   energy:"Los toques solo llenan la barra de energía ⚡ entre todos. Personajes y cámara quedan para quien envía regalos.",
   off:"Los toques no hacen nada y el dibujo 👆 desaparece. Solo cuentan los regalos."};
