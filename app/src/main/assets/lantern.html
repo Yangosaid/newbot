@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Noche de Faroles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Cairo:wght@700;800&display=swap">
+<style>
+/* Lantern Night: a night street hung with lanterns; every lit lantern holds the photo of someone tapping or supporting right
+   now. Anyone active in the last 12 s gets a lantern for at least 4 s, never-shown first. A thank-you strip above the grid,
+   the host picks people by touching their lantern. Big crowds: up to 252 lanterns. */
+:root{
+  color-scheme:dark;
+  --night:#05020c; --panel:#140d2a; --panel-2:#1f1640; --line:#3b2d6b;
+  --ink:#f7f4ff; --ink-dim:#b4a9d6; --ok:#4ade80; --bad:#ff6b5e; --hot:#ff3d8b; --gold:#ffc93c;
+  --display:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --body:"Barlow","Segoe UI",Roboto,system-ui,sans-serif;
+}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:hidden}
+#stage{position:relative;height:100%;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pause{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,2,15,.72);z-index:5;text-align:center;font:800 44px/1.2 "Cairo",var(--display);color:#ffe9a8;text-shadow:0 0 24px rgba(255,201,60,.7)}
+#pause small{display:block;font:600 16px var(--body);color:#d8cdf5;margin-top:10px}
+#busyBtns{flex-wrap:wrap}
+#host{position:absolute;z-index:6;border-radius:50%;overflow:hidden;background:#111;touch-action:none;box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,45,122,.55);transition:transform .5s ease,opacity .5s ease;animation:hostGlow 2.4s ease-in-out infinite}
+#host.card{border-radius:20px}#host.dim{transform:scale(.78);opacity:.82}
+#host.drag{transition:none;animation:none;box-shadow:0 0 0 3px #ffc93c,0 0 26px 6px rgba(255,201,60,.75)}
+#host.away{box-shadow:0 0 0 3px #ffc93c,0 0 18px 4px rgba(255,201,60,.5)}
+@keyframes hostGlow{0%,100%{box-shadow:0 0 0 3px #fff,0 0 14px 3px rgba(255,45,122,.5)}50%{box-shadow:0 0 0 3px #fff,0 0 22px 6px rgba(24,214,255,.55)}}
+#hostCam{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}#hostCam.mir{transform:scaleX(-1)}#hostCam.blur{filter:blur(14px)}
+#hostMsg{position:absolute;inset:0;display:grid;place-items:center;font-size:.26em;background:#111;pointer-events:none}
+#hostBusy{position:absolute;inset:0;pointer-events:none}
+#hbBg{position:absolute;inset:0;background:#2a1240 center/cover no-repeat;filter:brightness(.7) saturate(.9)}
+#hbVid,#hvPrevVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}#host.vid #hbIcon{top:12%;left:16%;font-size:.17em;animation:none}
+#hvPrev{position:relative;width:96px;height:154px;border-radius:14px;overflow:hidden;background:#111;touch-action:none;flex:none;box-shadow:0 0 0 2px #fff}
+#hvEdit{display:flex;gap:12px;align-items:center}#hvEdit .sl{flex:1;display:flex;flex-direction:column;gap:8px}#hvEdit input[type=range]{width:100%}#hbBg.sup{filter:none}
+#hbIcon{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:.36em;line-height:1;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+#hbTime{position:absolute;left:0;right:0;bottom:9%;text-align:center;font:800 .14em/1 var(--display);color:#fff;text-shadow:0 1px 4px #000}
+#hbHeart{position:absolute;right:12%;top:9%;font-size:.17em;animation:bob 1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}#gear{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(10,6,24,.45);
+  color:var(--ink);font-size:19px;line-height:1;cursor:pointer;opacity:.3}
+#gear i{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+#gear i.ok{background:var(--ok)}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0;padding:0 16px 22px;box-shadow:0 -12px 40px rgba(0,0,0,.5);z-index:20}
+#tabs{position:sticky;top:0;display:flex;gap:4px;align-items:center;background:var(--panel);padding:12px 0 8px;z-index:1}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--ink-dim);font:800 16px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:8px 2px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--hot)}
+#close{background:var(--panel-2);border:0;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;flex:none}
+.grp{background:var(--panel-2);border-radius:12px;padding:10px 12px;margin:10px 0}
+.grp h3{margin:0 0 6px;font:800 15px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim)}
+.ln{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0}
+.ln label{flex:1;min-width:150px;font-size:14px}
+.ln .grow{flex:1;min-width:0}
+label.ln{flex-wrap:nowrap}label.ln span{flex:1;min-width:0}label.ln input{flex:none}
+.note{font-size:13px;line-height:1.45;color:var(--ink-dim);margin:8px 0}
+.btn{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:700 15px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.btn.go{background:var(--hot);border-color:var(--hot);color:#fff}
+input[type=text],select{background:#0c0820;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:500 15px var(--body)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
+#st.ok{color:var(--ok)}#st.bad{color:var(--bad)}
+#apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
+#perf{font:12px monospace;color:var(--ink-dim)}
+#monC{display:flex;gap:14px;font:800 20px/1 var(--display);margin:6px 0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="pause" hidden><div>🏮 استراحة · Pausa<small>Toca la pantalla para volver</small></div></div>
+  <div id="host" aria-hidden="true" hidden><video id="hostCam" autoplay playsinline muted></video><div id="hostMsg" hidden></div>
+    <div id="hostBusy" hidden><div id="hbBg"></div><video id="hbVid" loop muted playsinline hidden></video><span id="hbIcon">☕</span><span id="hbHeart">❤️</span></div></div>
+  <button id="gear" aria-label="Ajustes">⚙<i id="dot"></i></button>
+  <div id="sheet" hidden>
+    <div id="tabs" role="tablist">
+      <button class="tab" role="tab" data-p="pCtl" aria-selected="true">Faroles</button>
+      <button class="tab" role="tab" data-p="pMore" aria-selected="false">Cámara</button>
+      <button class="tab" role="tab" data-p="pLink" aria-selected="false">Conexión</button>
+      <button id="close" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="pane" id="pCtl">
+      <div class="grp"><h3>🏮 Noche de faroles</h3>
+        <p class="note">Una calle de noche llena de faroles. Cada farol encendido lleva la foto de alguien que está tocando o apoyando ahora mismo: todos los que han participado en los últimos 12 s tienen su farol al menos 4 s, y los que todavía no han salido van primero. Los faroles se hacen más pequeños cuando hay más gente (hasta 252). Los regalos dan marco dorado y más tiempo; los medianos y grandes, una tarjeta de agradecimiento arriba. Toca un farol para elegir a esa persona: se queda 5 s más con un aro blanco y sale arriba, para que la saludes por su nombre. Nada en pantalla pide toques ni regalos.</p>
+        <div class="ln"><label for="oTheme">Ambiente</label><select id="oTheme"><option value="fanous">🌙 Faroles de Ramadán y Eid</option><option value="majlis">☕ Noche de majlis (Golfo)</option><option value="feria">💃 Feria (farolillos)</option></select></div>
+        <div class="ln"><label for="oThx">Agradecimiento</label><select id="oThx"><option value="both">حيّاك الله · ¡Gracias! (los dos)</option><option value="es">¡Gracias!</option><option value="ar">حيّاك الله</option></select></div>
+        <p class="note">Quien escribe en árabe (en su nombre o en un comentario) recibe siempre «حيّاك الله / تسلم».</p>
+        <label class="ln"><input type="checkbox" id="oPause"><span>⏸ Pausa sola si no tocas la pantalla en 15 minutos (TikTok quiere directos con una persona)</span></label>
+        <p class="note">Frases para saludar con tu voz: يا هلا · حيّاك · الله يسعدك · ¡Bienvenido! · ¡Gracias por estar aquí!</p>
+      </div>
+      <div class="grp"><h3>🎮 Juegos</h3>
+        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bPrint">🖨️ Imprenta</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bNat">🌍 Naciones</button><button class="btn" id="bPaint">🎨 Pintor</button></div>
+      </div>
+      <div class="grp"><h3>Probar</h3>
+        <div class="ln"><button class="btn" data-sim="1">1 persona</button><button class="btn" data-sim="30">30</button><button class="btn" data-sim="300">300</button><button class="btn" data-sim="1500">1500</button><button class="btn" data-sim="0">Parar</button></div>
+        <div class="ln"><button class="btn" id="tG1">🌹 Regalo</button><button class="btn" id="tG2">⭐ 99</button><button class="btn" id="tG3">💎 1000</button></div>
+        <div class="note" id="perf"></div>
+      </div>
+    </div>
+    <div class="pane" id="pMore" hidden>
+      <div class="grp"><h3>🎥 Mi cámara</h3>
+        <label class="ln"><input type="checkbox" id="oHost"><span>Salir yo con la cámara delantera en una burbuja pequeña</span></label>
+        <p class="note">Arrástrala con el dedo a un borde donde no tape a nadie (se queda ahí). Siempre empieza con tu vídeo (o tu foto), nunca con la cámara: la cámara solo se enciende cuando tú pulsas 🎥 o das doble toque en la burbuja; otro doble toque y vuelve el vídeo. Cuando llega un regalo grande, la burbuja se hace pequeña para dejar el protagonismo a quien apoya.</p>
+        <div class="ln"><label for="oHostSize">Tamaño</label><select id="oHostSize"><option value="s">Pequeña</option><option value="m">Mediana</option><option value="l">Grande</option></select><select id="oHostShape"><option value="card">▯ Vertical</option><option value="circle">⚪ Círculo</option></select></div>
+        <label class="ln"><input type="checkbox" id="oHostMirror"><span>Modo espejo</span></label>
+        <div class="ln"><button class="btn" id="bBlur">🌫️ Difuminar</button><button class="btn" id="bHostPic">🖼️ Mi foto para «ocupado»</button><input type="file" id="hostFile" accept="image/*" hidden></div>
+        <div class="ln"><button class="btn" id="bHostVid">🎬 Mi vídeo para «ocupado»</button><button class="btn" id="bHostVidDel" hidden>✖</button><input type="file" id="hostVidFile" accept="video/*" hidden></div>
+        <div id="hvBox" hidden>
+          <p class="note">El vídeo se repite solo. Mueve el dedo sobre la vista previa para elegir la parte que se ve, acerca con 🔍 y elige el volumen con 🔊 (a la izquierda del todo = sin sonido). El sonido del vídeo se mezcla con Spotify: los dos suenan a la vez.</p>
+          <div id="hvEdit"><div id="hvPrev"><video id="hvPrevVid" loop muted playsinline></video></div>
+            <div class="sl"><label>🔍<input type="range" id="hvZ" min="1" max="3" step="0.05"></label><label>↔<input type="range" id="hvX" min="0" max="100" step="1"></label><label>↕<input type="range" id="hvY" min="0" max="100" step="1"></label>
+              <label>🔊<input type="range" id="hvV" min="0" max="100" step="1"></label><span class="note" id="hvVn"></span>
+              <div class="ln"><label for="oHostSnd">Sonido</label><select id="oHostSnd"><option value="mix">🎵 Con Spotify (suena junto a tu música)</option><option value="video">🎬 Sonido del vídeo (siempre sincronizado, pausa Spotify)</option></select></div><span class="note" id="hvOld" hidden>🔊 Vuelve a elegir el vídeo una vez para que suene junto a Spotify.</span></div></div>
+        </div>
+        <div class="ln" id="busyBtns"><button class="btn" data-b="">🎥</button><button class="btn" data-b="☕">☕</button><button class="btn" data-b="🍽️">🍽️</button><button class="btn" data-b="📞">📞</button><button class="btn" data-b="🎮">🎮</button><button class="btn" data-b="🚗">🚗</button><button class="btn" data-b="💤">💤</button></div>
+        <label class="ln"><input type="checkbox" id="oHostSup"><span>Mientras estoy ocupado, mi burbuja enseña la foto del último que envía un regalo ❤️</span></label>
+      </div>
+      <div class="grp"><h3>🫧 Estrellas flotantes (encima de cualquier juego)</h3>
+        <p class="note">Sale encima de cualquier app que abras durante el directo (otro juego, YouTube…): los que tocan suben como burbujas con su foto y su nombre, y cada regalo entra como una tarjeta con la foto, el nombre y el regalo (el de más valor primero). No bloquea el juego de debajo. Muévela arrastrando el pequeño ✥; doble toque en ✥ la esconde un momento. La primera vez Android pide permiso para «mostrar sobre otras apps».</p>
+        <div class="ln"><button class="btn go" id="bFloat">Activar</button><button class="btn" id="bFloatTest">🧪 Probar 20 s</button><span class="note" id="floatSt"></span></div>
+        <p class="note">Para probar sin directo: activa, pulsa 🧪 y abre enseguida tu juego. Durante 20 segundos llegan toques y regalos de prueba.</p>
+        <label class="ln"><input type="checkbox" id="oFlTaps"><span>👆 Burbujas de los que tocan</span></label>
+        <label class="ln"><input type="checkbox" id="oFlGifts"><span>🎁 Tarjetas de los regalos</span></label>
+        <label class="ln"><input type="checkbox" id="oFlWall"><span>⭐ Fila con los 5 últimos que apoyan</span></label>
+        <label class="ln"><input type="checkbox" id="oFlJoin"><span>👋 Los que entran al directo</span></label>
+        <div class="ln"><label for="oFlSize">Tamaño</label><select id="oFlSize"><option value="0.8">Pequeño</option><option value="1">Normal</option><option value="1.25">Grande</option></select></div>
+      </div>
+    </div>
+    <div class="pane" id="pLink" hidden>
+      <div class="ln"><span>Estado:</span><span id="st" class="bad">Sin conexión</span></div>
+      <p class="note" id="lnNote"></p>
+      <div id="monC"><span>🎁 <i id="mG">0</i></span><span id="mLW">👆 <i id="mL">0</i></span><span>💬 <i id="mC">0</i></span></div>
+      <div class="ln"><label for="apUser" id="apUserL">Tu usuario de TikTok</label><input type="text" id="apUser" class="grow" placeholder="usuario (sin @)" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="ln" id="apKeyRow"><label for="apKey">Clave Euler Stream</label><input type="text" id="apKey" class="grow" placeholder="opcional" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="ln"><button class="btn go" id="apGo">Guardar y conectar</button></div>
+      <pre id="apLog"></pre>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var APP=!!window.BusApp;
+var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
+try{localStorage.setItem("game","lantern")}catch(e){}
+var DEF={theme:"fanous",thx:"both",autoPause:true,
+  host:false,hostSize:"m",hostShape2:"card",hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hostVx:50,hostVy:50,hostVz:1,hostVol:0,hostSnd:"mix",
+  flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("lantern1")||"null");if(sv)cfg=Object.assign(cfg,sv)}catch(e){}
+function save(){try{localStorage.setItem("lantern1",JSON.stringify(cfg))}catch(e){}}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pick(a){return a[(Math.random()*a.length)|0]}
+function perf(){return performance.now()}
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
+function hashHue(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%360}
+function initial(s){var c=String(s).replace(/[^A-Za-z0-9À-ÿ؀-ۿ]/g,"").charAt(0);return (c||String(s).charAt(0)||"?").toUpperCase()}
+function cnv(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c}
+function ease(t){return t<0?0:t>1?1:1-Math.pow(1-t,3)}
+var ARABIC=/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+
+/* ---------- screen ---------- */
+var cv=$("cv"),cx=cv.getContext("2d"),W=0,H=0,DPR=1,BG={c:null,key:""};
+/* TikTok's own UI covers about the top 11 % and the bottom third: the strip and the grid live in between */
+var L={sy:0,sh:0,gy:0,gh:0};
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  L.sy=H*0.112;L.sh=H*0.12;L.gy=L.sy+L.sh+H*0.006;L.gh=H*0.672-L.gy;BG.key="";SPR={};relayout()}
+window.addEventListener("resize",resize);
+
+/* ---------- people ---------- */
+var users=new Map(),active=new Set(),userN=0;
+function userOf(e){var id=String(e.user||e.nick||"?"),u=users.get(id),now=perf();
+  if(!u){u={id:id,nick:String(e.nick||e.user||"Fan"),av:"",lastActive:0,lastShownAt:0,boostUntil:0,arabic:false,slot:-1,img:null,photo:"none",hue:hashHue(id),joinOnly:true,coins:0};users.set(id,u);
+    if(users.size>100000){var oldest=null,ot=1e18;var n=0;for(var it=users.values(),r=it.next();!r.done&&n<2000;r=it.next(),n++){var v=r.value;if(v.slot<0&&v.lastActive<ot){ot=v.lastActive;oldest=v}}if(oldest)users.delete(oldest.id)}}
+  if(e.nick)u.nick=String(e.nick);if(e.avatar&&e.avatar!==u.av){u.av=String(e.avatar);u.photo="none";u.img=null}
+  if(ARABIC.test(u.nick))u.arabic=true;return u}
+function touch(u,join){var now=perf();u.lastActive=now;if(!join)u.joinOnly=false;active.add(u);wantPhoto(u)}
+
+/* photos: through the app (a data URL the canvas can use), at most 12 at a time, kept as round 128 px canvases (LRU 1500) */
+var imgWait={},imgN=0,loading=0,PQ=[],PHOTOS=[];window.__busImg=function(id,data){var cb=imgWait[id];delete imgWait[id];if(cb)cb(data)};
+function wantPhoto(u){if(u.photo!=="none")return;if(!u.av){u.photo="na";return}u.photo="wait";PQ.push(u);pumpPhotos()}
+function pumpPhotos(){while(loading<12&&PQ.length){var u=PQ.shift();if(u.photo!=="wait")continue;loading++;(function(u){var done=function(src){if(done.d)return;done.d=1;loading--;
+      if(!src){u.photo="na";pumpPhotos();return}var im=new Image();im.onload=function(){var c=cnv(128,128),x=c.getContext("2d");x.beginPath();x.arc(64,64,64,0,7);x.clip();var s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);
+        u.img=c;u.photo="ok";PHOTOS.push(u);if(PHOTOS.length>1500){var o=PHOTOS.shift();if(o.slot<0){o.img=null;o.photo="none"}}pumpPhotos()};im.onerror=function(){u.photo="na";pumpPhotos()};im.src=src};
+    setTimeout(function(){done("")},5000);
+    if(APP&&BusApp.image){var id="i"+(++imgN);imgWait[id]=done;try{BusApp.image(u.av,id)}catch(e){done("")}}else done(u.av)})(u)}}
+var FACE={};function initFace(u){var k=u.hue;if(FACE[k+initial(u.nick)])return FACE[k+initial(u.nick)];var c=cnv(128,128),x=c.getContext("2d");x.fillStyle="hsl("+u.hue+",65%,50%)";x.beginPath();x.arc(64,64,64,0,7);x.fill();
+  x.fillStyle="#fff";x.font="800 70px Barlow Condensed,Arial";x.textAlign="center";x.textBaseline="middle";x.fillText(initial(u.nick),64,70);return FACE[k+initial(u.nick)]=c}
+function faceOf(u){return u.img||initFace(u)}
+
+/* ---------- the grid: sizes follow the crowd ---------- */
+var GRIDS=[[1,1],[2,2],[4,3],[6,4],[8,6],[10,7],[12,9],[15,11],[18,14]];
+var G={gi:0,cols:1,rows:1,s:100,ox:0,lowSince:0},slots=[];
+function gridN(i){return GRIDS[i][0]*GRIDS[i][1]}
+function relayout(){var g=GRIDS[G.gi];G.cols=g[0];G.rows=g[1];G.s=Math.min(W/G.cols,L.gh/G.rows);G.ox=(W-G.s*G.cols)/2;G.oy=L.gy+(L.gh-G.s*G.rows)/2}
+function cellXY(i){return {x:G.ox+(i%G.cols+0.5)*G.s,y:G.oy+(Math.floor(i/G.cols)+0.5)*G.s}}
+function setGrid(gi){if(gi===G.gi)return;var oc=G.cols,orr=G.rows,old=slots;G.gi=gi;relayout();var n=gridN(gi),nu=new Array(n),now=perf(),i;
+  for(i=0;i<n;i++)nu[i]=null;
+  var moved=[];old.forEach(function(sl,i0){if(!sl)return;var c=i0%oc,r=Math.floor(i0/oc);var nc=clamp(Math.round((c+0.5)*G.cols/oc-0.5),0,G.cols-1),nr=clamp(Math.round((r+0.5)*G.rows/orr-0.5),0,G.rows-1);moved.push({sl:sl,i:nr*G.cols+nc,from:sl.pos})});
+  moved.forEach(function(m){var t=m.i;if(nu[t]){var best=-1,bd=1e9;for(var k=0;k<n;k++)if(!nu[k]){var d=Math.abs(k%G.cols-t%G.cols)+Math.abs(Math.floor(k/G.cols)-Math.floor(t/G.cols));if(d<bd){bd=d;best=k}}t=best}
+    if(t<0){release(m.sl,now);return}nu[t]=m.sl;m.sl.anim={t:now,fx:m.from.x,fy:m.from.y,fs:m.from.s};m.sl.u.slot=t});
+  slots=nu}
+/* a person in a lantern */
+function place(i,u,now){var sl={u:u,since:now,visible:0,pulse:0,anim:null,pos:null,pick:0};slots[i]=sl;u.slot=i;return sl}
+function release(sl,now){var u=sl.u;if(sl.visible>=3500)u.lastShownAt=now;u.slot=-1;var i=slots.indexOf(sl);if(i>=0)slots[i]=null}
+function minStay(sl,now){var u=sl.u;return (u.boostUntil>sl.since?8000:4000)+(sl.pick&&now<sl.pick?99999:0)}
+
+/* ---------- the scheduler: every 250 ms (never per event) ---------- */
+var PAUSED=false,lastHostTouch=perf(),glowUntil=0;
+function schedule(){var now=perf(),i,u;
+  /* 1. the active set: anyone silent for 12 s may have left */
+  active.forEach(function(v){if(now-v.lastActive>12000)active.delete(v)});
+  var A=0;active.forEach(function(v){if(!v.joinOnly)A++});
+  /* 2. the grid: the smallest with N ≥ A/3 (everyone cycles in 12 s at 4 s each); grows at once, shrinks after 20 s */
+  var want=0;while(want<GRIDS.length-1&&gridN(want)<A/3)want++;
+  var occ=0;for(i=0;i<slots.length;i++)if(slots[i])occ++;
+  if(want>G.gi){setGrid(want);G.lowSince=0}
+  else if(want<G.gi){if(!G.lowSince)G.lowSince=now;if(now-G.lowSince>20000&&occ<=gridN(want)){setGrid(want);G.lowSince=0}}else G.lowSince=0;
+  if(PAUSED)return;
+  var N=slots.length;
+  /* waiting: active, not in a lantern */
+  var wait=[],joins=[];active.forEach(function(v){if(v.slot>=0)return;(v.joinOnly?joins:wait).push(v)});
+  /* 4. free lanterns */
+  var free=[];for(i=0;i<N;i++){var sl=slots[i];if(!sl){free.push(i);continue}u=sl.u;
+    if(!active.has(u)&&!(sl.pick&&now<sl.pick)){release(sl,now);free.push(i);continue}
+    if((wait.length||joins.length&&false)&&sl.visible>=minStay(sl,now)){release(sl,now);free.push(i)}}
+  if(!free.length)return;
+  /* 5. who goes in: gifters first while gold lanterns are under N/4, then never shown (0) first, then whoever is closest to the 12 s cut-off */
+  var gold=0;for(i=0;i<N;i++)if(slots[i]&&slots[i].u.boostUntil>now)gold++;
+  wait.sort(function(a,b){var ga=a.boostUntil>now?1:0,gb=b.boostUntil>now?1:0;if(ga!==gb)return gb-ga;return (a.lastShownAt-b.lastShownAt)||(a.lastActive-b.lastActive)});
+  var k=0,goldCap=Math.max(1,Math.floor(N/4));
+  for(var f=0;f<free.length;f++){var pickU=null;
+    while(k<wait.length){var c=wait[k++];if(c.boostUntil>now&&gold>=goldCap){c._defer=1;continue}pickU=c;break}
+    if(!pickU){for(var d=0;d<wait.length;d++)if(wait[d]._defer){pickU=wait[d];wait[d]._defer=0;wait.splice(d,1);break}}
+    if(!pickU&&joins.length)pickU=joins.shift();   /* someone who only joined fills a lantern that would stay dark */
+    if(!pickU)break;if(pickU.boostUntil>now)gold++;place(free[f],pickU,now)}
+  wait.forEach(function(v){v._defer=0})}
+setInterval(schedule,250);
+/* visible time: counted while the lantern is on screen with its real photo (or the initial when there is no photo) */
+function countVisible(dt){for(var i=0;i<slots.length;i++){var sl=slots[i];if(sl&&(sl.u.photo==="ok"||sl.u.photo==="na"))sl.visible+=dt*1000}}
+
+/* ---------- the thank-you strip: no card starts more than 10 s after its event ---------- */
+var CQ=[],CARD=null,PEND={};
+function thanks(u){var mode=u.arabic?"ar":cfg.thx;return mode==="ar"?"حيّاك الله · تسلم":mode==="es"?"¡Gracias!":"حيّاك الله · ¡Gracias!"}
+function addCard(c){CQ.push(c);fitCards()}
+function fitCards(){var now=perf();if(!CQ.length)return;
+  var start=function(){var t=CARD?Math.max(now,CARD.end):now,ok=true;CQ.forEach(function(c){if(t-c.t>10000)ok=false;t+=c.dur});return ok};
+  if(start())return;
+  /* 1. shorten the waiting cards toward their minimum, longest first */
+  CQ.slice().sort(function(a,b){return b.dur-a.dur}).forEach(function(c){if(!start())c.dur=c.min});if(start())return;
+  /* 2. merge medium-gift cards into group cards of 4 photos, 4 s each */
+  var meds=CQ.filter(function(c){return c.kind==="gift"&&c.tier===1&&c.users.length===1});
+  if(meds.length>1){CQ=CQ.filter(function(c){return meds.indexOf(c)<0});for(var i=0;i<meds.length;i+=4){var g=meds.slice(i,i+4);CQ.push({kind:"gift",tier:1,users:g.map(function(c){return c.users[0]}),dur:4000,min:4000,t:g[0].t})}CQ.sort(function(a,b){return (a.kind==="pick")-(b.kind==="pick")||a.t-b.t})}
+  /* 3. drop the newest cards that still can't start in time: host picks first, then medium, then large */
+  var order=["pick",1,2];for(var o=0;o<order.length&&!start();o++){for(var j=CQ.length-1;j>=0&&!start();j--){var c=CQ[j];if(order[o]==="pick"?c.kind==="pick":c.kind==="gift"&&c.tier===order[o])CQ.splice(j,1)}}}
+function stepCards(now){if(CARD&&now>=CARD.end)CARD=null;if(!CARD&&CQ.length){CARD=CQ.shift();CARD.start=now;CARD.end=now+CARD.dur;CARD.users.forEach(wantPhoto)}}
+/* gifts: a streak (same person, steps within 3 s) is added up before its size is decided */
+function gift(e){var u=userOf(e),now=perf(),coins=Math.max(1,e.coins|0)*Math.max(1,e.count|0);touch(u);u.coins+=coins;u.boostUntil=now+60000;lastSup=u;
+  var p=PEND[u.id]||(PEND[u.id]={u:u,coins:0,t:now,img:e.img||""});p.coins+=coins;p.last=now;if(e.img)p.img=e.img;
+  if(u.slot>=0)slots[u.slot].pulse=now}
+setInterval(function(){var now=perf();for(var k in PEND){var p=PEND[k];if(now-p.last<3000)continue;delete PEND[k];
+  var tier=p.coins>=500?2:p.coins>=30?1:0;if(tier===0)continue;if(tier===2)glowUntil=now+3000;
+  addCard({kind:"gift",tier:tier,users:[p.u],img:p.img,dur:tier===2?15000:6000,min:tier===2?5000:3000,t:p.t})}},250);
+
+/* ---------- events ---------- */
+var mon={g:0,l:0,c:0};
+function onEvent(e){if(!e||!e.type)return;
+  if(e.type==="status"){setStatus(e.ok,e.text);return}
+  if(e.type==="host"){setHost(e);return}
+  var u;
+  if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);gift(e);monSoon();return}
+  if(e.type==="like"){mon.l+=Math.max(1,e.count|0);u=userOf(e);touch(u);if(u.slot>=0&&slots.length<100)slots[u.slot].pulse=perf();monSoon();return}
+  if(e.type==="chat"){mon.c++;u=userOf(e);if(ARABIC.test(e.text||""))u.arabic=true;touch(u);monSoon();return}
+  if(e.type==="follow"||e.type==="share"){u=userOf(e);touch(u);u.badge=e.type==="follow"?"❤️":"🔗";u.badgeUntil=perf()+8000;return}
+  if(e.type==="join"){u=userOf(e);if(u.joinOnly)touch(u,true);return}}
+var HOSTK={img:null,user:""};function setHost(e){HOSTK.user=String(e.user||"")}
+
+/* ---------- the host picks a lantern ---------- */
+function hostTouched(){lastHostTouch=perf();if(PAUSED){PAUSED=false;$("pause").hidden=true}}
+document.addEventListener("pointerdown",hostTouched,true);
+cv.addEventListener("click",function(ev){var x=ev.clientX,y=ev.clientY;if(y<G.oy||y>G.oy+G.s*G.rows||x<G.ox||x>G.ox+G.s*G.cols)return;
+  var i=Math.floor((y-G.oy)/G.s)*G.cols+Math.floor((x-G.ox)/G.s),sl=slots[i];if(!sl)return;var now=perf();
+  sl.pick=now+5000+Math.max(0,4000-sl.visible);sl.pulse=now;addCard({kind:"pick",users:[sl.u],dur:5000,min:3000,t:now})});
+setInterval(function(){if(cfg.autoPause&&!PAUSED&&perf()-lastHostTouch>15*60000){PAUSED=true;$("pause").hidden=false}},5000);
+
+/* ---------- drawing ---------- */
+/* the backgrounds: one still image per theme, painted once */
+function paintBG(){var key=W+"x"+H+":"+cfg.theme;if(BG.key===key)return;BG.key=key;var c=BG.c||(BG.c=cnv(1,1));c.width=cv.width;c.height=cv.height;var x=c.getContext("2d");x.setTransform(DPR,0,0,DPR,0,0);
+  var th=cfg.theme,g,i,r=mulberry(7+th.length);
+  if(th==="fanous"){g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#070420");g.addColorStop(0.55,"#1b0f45");g.addColorStop(1,"#2a1240");x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(i=0;i<220;i++){x.fillStyle="rgba(255,255,255,"+(0.3+r()*0.7)+")";x.fillRect(r()*W,r()*H*0.6,1.4,1.4)}
+    var mx=W*0.82,my=H*0.08;x.fillStyle="#fff1c8";x.beginPath();x.arc(mx,my,22,0,7);x.fill();x.fillStyle="#120a33";x.beginPath();x.arc(mx+10,my-6,19,0,7);x.fill();
+    /* arches and domes at the bottom */
+    x.fillStyle="#0c0624";var bw=W/6;for(i=0;i<7;i++){var bx=i*bw-bw/2,by=H*0.74;x.beginPath();x.moveTo(bx,H);x.lineTo(bx,by);x.quadraticCurveTo(bx+bw/2,by-bw*0.9,bx+bw,by);x.lineTo(bx+bw,H);x.fill()}
+    x.beginPath();x.arc(W*0.5,H*0.74,W*0.16,Math.PI,0);x.fill();x.fillRect(W*0.12,H*0.6,10,H*0.2);x.fillRect(W*0.86,H*0.62,10,H*0.2);
+    strings(x,["#ffb347","#ff5a5a","#5ad1ff","#ffd84a","#a76bff"])}
+  else if(th==="majlis"){g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1a0805");g.addColorStop(0.6,"#3a120c");g.addColorStop(1,"#1c0806");x.fillStyle=g;x.fillRect(0,0,W,H);
+    sadu(x,H*0.69,26);sadu(x,H*0.69+26,18);
+    /* dallah and finjan */
+    x.fillStyle="#c8963c";x.save();x.translate(W*0.12,H*0.82);x.beginPath();x.moveTo(-18,30);x.lineTo(18,30);x.lineTo(12,-6);x.quadraticCurveTo(0,-22,-12,-6);x.closePath();x.fill();x.beginPath();x.moveTo(12,0);x.quadraticCurveTo(34,-6,40,-24);x.lineTo(36,-26);x.quadraticCurveTo(28,-10,12,-6);x.fill();x.beginPath();x.arc(0,-24,6,0,7);x.fill();x.restore();
+    [[0.82,0.86],[0.9,0.86]].forEach(function(p){x.fillStyle="#f2e6d0";x.beginPath();x.moveTo(W*p[0]-9,H*p[1]-10);x.lineTo(W*p[0]+9,H*p[1]-10);x.lineTo(W*p[0]+6,H*p[1]+4);x.lineTo(W*p[0]-6,H*p[1]+4);x.fill()});
+    strings(x,["#ffcf6b","#ffb347","#ffe19a"])}
+  else{g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#06102e");g.addColorStop(0.6,"#14205a");g.addColorStop(1,"#2a0f3a");x.fillStyle=g;x.fillRect(0,0,W,H);
+    /* papel picado bunting and paper farolillos in the distance */
+    for(var row=0;row<3;row++){var yy=H*(0.70+row*0.05),cols=["#ff2d7a","#ffc93c","#18d6ff","#22c55e","#8b5cf6","#f97316"];for(i=0;i<W/22;i++){x.fillStyle=cols[(i+row)%cols.length];x.globalAlpha=0.85;x.beginPath();var bx2=i*22;x.moveTo(bx2,yy);x.lineTo(bx2+20,yy);x.lineTo(bx2+20,yy+18);x.lineTo(bx2+10,yy+24);x.lineTo(bx2,yy+18);x.fill()}x.globalAlpha=1}
+    for(i=0;i<16;i++){var fx=r()*W,fy=H*(0.72+r()*0.2);x.fillStyle=i%2?"#e8343c":"#fff";x.beginPath();x.arc(fx,fy,8+r()*6,0,7);x.fill()}
+    strings(x,["#ff4d4d","#ffffff","#22c55e"])}
+  x.setTransform(1,0,0,1,0,0)}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function strings(x,cols){for(var k=0;k<2;k++){var y0=H*(0.04+k*0.035);x.strokeStyle="rgba(255,230,180,.35)";x.lineWidth=1;x.beginPath();for(var px=0;px<=W;px+=8){var y=y0+Math.sin(px/W*Math.PI)*16;if(!px)x.moveTo(px,y);else x.lineTo(px,y)}x.stroke();
+  for(var i=0;i<14;i++){var lx=(i+0.5)*W/14,ly=y0+Math.sin(lx/W*Math.PI)*16+6,c=cols[(i+k)%cols.length];var gl=x.createRadialGradient(lx,ly,0,lx,ly,12);gl.addColorStop(0,c);gl.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gl;x.fillRect(lx-12,ly-12,24,24);x.fillStyle=c;x.fillRect(lx-2,ly-3,4,7)}}}
+function sadu(x,y,h){var cols=["#b8222c","#f2e6d0","#1d1d1d","#d9a441"];x.fillStyle=cols[0];x.fillRect(0,y,W,h);for(var i=0;i<W/h;i++){x.fillStyle=cols[1+(i%3)];x.beginPath();x.moveTo(i*h,y+h);x.lineTo(i*h+h/2,y);x.lineTo(i*h+h,y+h);x.fill();x.fillStyle=cols[0];x.beginPath();x.moveTo(i*h+h*0.3,y+h);x.lineTo(i*h+h/2,y+h*0.45);x.lineTo(i*h+h*0.7,y+h);x.fill()}}
+
+/* the lantern itself, pre-drawn once per size, theme and frame colour */
+var SPR={};
+function lanternSprite(s,ring){var key=Math.round(s)+":"+cfg.theme+":"+ring;if(SPR[key])return SPR[key];var P=Math.ceil(s*DPR),c=cnv(P,P),x=c.getContext("2d"),m=P/100,th=cfg.theme;x.scale(m,m);
+  var glass=th==="feria"?"rgba(255,240,230,.92)":th==="majlis"?"rgba(255,200,120,.35)":"rgba(255,190,90,.35)",metal=th==="feria"?"#e8343c":"#c9963a";
+  var gl=x.createRadialGradient(50,54,6,50,54,52);gl.addColorStop(0,ring==="gold"?"rgba(255,210,90,.55)":"rgba(255,190,110,.35)");gl.addColorStop(1,"rgba(255,180,90,0)");x.fillStyle=gl;x.fillRect(0,0,100,100);
+  x.strokeStyle=metal;x.lineWidth=2;x.beginPath();x.arc(50,6,4,0,7);x.stroke();
+  x.fillStyle=metal;x.beginPath();x.moveTo(34,16);x.lineTo(66,16);x.lineTo(58,9);x.lineTo(42,9);x.closePath();x.fill();
+  x.fillStyle=glass;x.beginPath();x.moveTo(30,17);x.lineTo(70,17);x.quadraticCurveTo(82,52,70,86);x.lineTo(30,86);x.quadraticCurveTo(18,52,30,17);x.fill();
+  if(th==="feria"){x.strokeStyle="rgba(232,52,60,.6)";x.lineWidth=2;for(var k=0;k<4;k++){x.beginPath();x.moveTo(26,30+k*16);x.quadraticCurveTo(50,34+k*16,74,30+k*16);x.stroke()}}
+  else{x.strokeStyle=metal;x.lineWidth=1.6;x.beginPath();x.moveTo(30,17);x.quadraticCurveTo(18,52,30,86);x.moveTo(70,17);x.quadraticCurveTo(82,52,70,86);x.moveTo(50,17);x.lineTo(50,22);x.moveTo(50,82);x.lineTo(50,86);x.stroke()}
+  x.fillStyle=metal;x.beginPath();x.moveTo(32,86);x.lineTo(68,86);x.lineTo(60,94);x.lineTo(40,94);x.closePath();x.fill();
+  if(ring!=="none"){x.strokeStyle=ring==="gold"?"#ffd45a":"#ffffff";x.lineWidth=ring==="gold"?4.5:4;x.beginPath();x.arc(50,51,27.5,0,7);x.stroke()}
+  return SPR[key]=c}
+function drawLanterns(now){var x=cx,s=G.s,named=slots.length<=24;
+  for(var i=0;i<slots.length;i++){var sl=slots[i],p=cellXY(i),sz=s;if(!sl){x.globalAlpha=0.28;x.drawImage(lanternSprite(s,"none"),p.x-s/2,p.y-s/2,s,s);x.globalAlpha=1;continue}
+    var u=sl.u,px=p.x,py=p.y;
+    if(sl.anim){var a=ease((now-sl.anim.t)/500);if(a>=1)sl.anim=null;else{px=sl.anim.fx+(p.x-sl.anim.fx)*a;py=sl.anim.fy+(p.y-sl.anim.fy)*a;sz=sl.anim.fs+(s-sl.anim.fs)*a}}
+    sl.pos={x:px,y:py,s:sz};
+    var age=(now-sl.since)/1500,pop=age<1?1.6-0.6*ease(age):1,pul=sl.pulse&&now-sl.pulse<400?1+0.12*Math.sin((now-sl.pulse)/400*Math.PI):1,sw=Math.sin(now/900+i)*0.03;
+    var k=sz*pop*pul,ring=sl.pick&&now<sl.pick?"white":u.boostUntil>now?"gold":"none";
+    x.save();x.translate(px,py-k*0.06);x.rotate(sw);x.translate(-k/2,-k/2);x.drawImage(lanternSprite(s,ring),0,0,k,k);
+    var fr=k*0.26;x.drawImage(faceOf(u),k*0.5-fr,k*0.51-fr,fr*2,fr*2);
+    if(age<1){x.globalAlpha=(1-age)*0.7;var fl=x.createRadialGradient(k/2,k/2,0,k/2,k/2,k*0.55);fl.addColorStop(0,"rgba(255,240,200,1)");fl.addColorStop(1,"rgba(255,220,150,0)");x.fillStyle=fl;x.fillRect(0,0,k,k);x.globalAlpha=1}
+    if(u.badge&&now<u.badgeUntil&&s>=48){x.font=Math.round(k*0.2)+"px serif";x.textAlign="center";x.fillText(u.badge,k*0.78,k*0.3)}
+    x.restore();
+    if(named){var fs=Math.max(11,Math.min(26,s*0.14));x.font="800 "+fs+"px Cairo,Barlow Condensed,Arial";x.textAlign="center";x.textBaseline="middle";var nm=u.nick.length>14?u.nick.slice(0,13)+"…":u.nick;
+      x.lineWidth=3;x.strokeStyle="rgba(0,0,0,.75)";x.strokeText(nm,px,py+sz*0.47);x.fillStyle="#fff2d0";x.fillText(nm,px,py+sz*0.47)}}}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function drawStrip(now){var x=cx,y=L.sy,h=L.sh,pad=10;
+  x.save();rr(x,8,y,W-16,h,16);x.fillStyle="rgba(10,6,24,.55)";x.fill();x.lineWidth=2;x.strokeStyle="rgba(255,205,110,.55)";x.stroke();x.clip();
+  if(!CARD){/* the theme's street sign, no text */var mid=W/2,yy=y+h/2;x.strokeStyle="rgba(255,210,120,.5)";x.lineWidth=2;
+    for(var i=-3;i<=3;i++){var lx=mid+i*W*0.12;x.beginPath();x.moveTo(lx,y);x.lineTo(lx,yy-8);x.stroke();x.drawImage(lanternSprite(40,"none"),lx-18,yy-14,36,36)}x.restore();return}
+  var c=CARD,a=clamp((now-c.start)/350,0,1),out=clamp((c.end-now)/350,0,1),al=Math.min(a,out);x.globalAlpha=al;
+  if(c.users.length===1){var u=c.users[0],ph=h-pad*2;x.drawImage(faceOf(u),20,y+pad,ph,ph);x.lineWidth=4;x.strokeStyle=c.kind==="pick"?"#fff":"#ffd45a";x.beginPath();x.arc(20+ph/2,y+pad+ph/2,ph/2,0,7);x.stroke();
+    x.textAlign="left";x.textBaseline="middle";x.fillStyle="#fff";x.font="800 "+Math.round(h*0.26)+"px Cairo,Barlow Condensed,Arial";x.fillText(u.nick.slice(0,18),36+ph,y+h*0.36);
+    x.fillStyle="#ffe19a";x.font="800 "+Math.round(h*0.2)+"px Cairo,Barlow Condensed,Arial";x.fillText((c.kind==="pick"?"👋 ":"🏮 ")+thanks(u),36+ph,y+h*0.7)}
+  else{var n=c.users.length,cw=(W-16)/n,ph2=Math.min(h*0.62,cw*0.7);c.users.forEach(function(u,i){var cx_=8+cw*(i+0.5);x.drawImage(faceOf(u),cx_-ph2/2,y+pad,ph2,ph2);x.lineWidth=3;x.strokeStyle="#ffd45a";x.beginPath();x.arc(cx_,y+pad+ph2/2,ph2/2,0,7);x.stroke();
+      x.textAlign="center";x.fillStyle="#fff";x.font="800 "+Math.round(h*0.16)+"px Cairo,Barlow Condensed,Arial";x.fillText(u.nick.slice(0,10),cx_,y+h*0.86)})}
+  x.globalAlpha=1;x.restore()}
+var last=perf(),acc=0,fpsN=0,fpsT=perf(),FPS=0;
+function frame(){var now=perf(),dt=Math.min(0.1,(now-last)/1000);requestAnimationFrame(frame);acc+=dt;last=now;if(acc<1/31)return;var d=acc;acc=0;   /* 30 fps is plenty for a stream */
+  if(document.hidden)return;countVisible(d);stepCards(now);paintBG();var x=cx;x.setTransform(1,0,0,1,0,0);x.drawImage(BG.c,0,0);x.setTransform(DPR,0,0,DPR,0,0);
+  if(now<glowUntil){x.fillStyle="rgba(255,190,90,"+(0.18*Math.sin((glowUntil-now)/3000*Math.PI))+")";x.fillRect(0,0,W,H)}
+  drawLanterns(now);drawStrip(now);
+  fpsN++;if(now-fpsT>1000){FPS=fpsN;fpsN=0;fpsT=now;if(!$("sheet").hidden)$("perf").textContent=FPS+" fps · "+active.size+" activos · "+slots.length+" faroles"}}
+
+/* ---------- settings ---------- */
+function fill(){$("oTheme").value=cfg.theme;$("oThx").value=cfg.thx;$("oPause").checked=cfg.autoPause;
+  $("oHost").checked=cfg.host;$("oHostSize").value=cfg.hostSize;$("oHostShape").value=cfg.hostShape2;$("oHostMirror").checked=cfg.hostMirror;$("oHostSup").checked=cfg.hostSup}
+$("oTheme").onchange=function(){cfg.theme=this.value;save();BG.key="";SPR={}};$("oThx").onchange=function(){cfg.thx=this.value;save()};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
+function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;if(o){fill();paintMon()}}
+$("gear").onclick=function(){openSheet(true)};$("close").onclick=function(){openSheet(false)};
+Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.setAttribute("aria-selected",x===b);$(x.dataset.p).hidden=x!==b})}});
+function go(g,page){try{localStorage.setItem("game",g)}catch(e){}location.href=page}
+$("bParty").onclick=function(){go("party","party.html")};$("bRace").onclick=function(){go("race","race.html")};$("bPrint").onclick=function(){go("print","print.html")};$("bWin").onclick=function(){go("win","win.html")};$("bNat").onclick=function(){go("nations","nations.html")};$("bPaint").onclick=function(){go("paint","paint.html")};
+/* tests: a simulated crowd tapping (each person every 2-6 s), and gifts */
+var SIM=null,simN=0;Array.prototype.forEach.call(document.querySelectorAll("[data-sim]"),function(b){b.onclick=function(){simN=+b.dataset.sim;if(SIM)clearInterval(SIM);SIM=null;if(!simN)return;var t=0;
+  SIM=setInterval(function(){t++;var k=Math.max(1,Math.round(simN/16));for(var i=0;i<k;i++){var id=(Math.random()*simN)|0;onEvent({type:"like",user:"sim"+id,nick:(id%3?"Fan":"محب")+id,count:1+(id%5)})}},250)}});
+var tg=0;[[1,"tG1"],[99,"tG2"],[1000,"tG3"]].forEach(function(p){$(p[1]).onclick=function(){tg++;onEvent({type:"gift",user:"g"+tg%7,nick:["Omar","Lucía","سارة","Carlos","نورة","Diego","فهد"][tg%7],coins:p[0],count:1})}});
+function paintMon(){if($("sheet").hidden)return;$("mG").textContent=mon.g;$("mL").textContent=mon.l;$("mC").textContent=mon.c}
+var monT=0;function monSoon(){if(!monT)monT=setTimeout(function(){monT=0;paintMon()},400)}
+function vipOn(){return !!(CARD&&CARD.kind==="gift"&&CARD.tier===2)}
+var lastSup=null;
+/* ---------- connection (same bridge as the other games) ---------- */
+function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textContent=text||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
+function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
+if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").hidden=true}
+$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal de YouTube (@usuario) o pega el enlace del directo.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
+if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
+  $("apGo").onclick=function(){var u=$("apUser").value.trim();if(!YT)u=u.replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
+  window.__bus=function(e){try{onEvent(e)}catch(x){}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
+else window.__bus=function(e){try{onEvent(e)}catch(x){}};
+/* ---------- the host's own camera bubble: small, at the edge, draggable; a "busy" card when the host steps away ---------- */
+var HOST={stream:null,busy:cfg.hostIcon||"☕",busyAt:0,starting:false,frame:null};
+var HOSTSIZE={s:90,m:118,l:156};
+function hostEl(){return $("host")}
+function hostLayout(){var el=hostEl(),sz=HOSTSIZE[cfg.hostSize]||128;el.hidden=!cfg.host;if(!cfg.host){hostStop();return}
+  el.style.fontSize=sz+"px";el.style.width=sz+"px";el.style.height=Math.round(sz*(cfg.hostShape2==="card"?1.6:1))+"px";el.classList.toggle("card",cfg.hostShape2==="card");
+  var st=$("stage").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+  var x=clamp((cfg.hostX==null?1:cfg.hostX)*(st.width-w-16)+8,8,Math.max(8,st.width-w-8)),y=clamp((cfg.hostY==null?0.25:cfg.hostY)*st.height,8,Math.max(8,st.height-h-8));
+  el.style.left=x+"px";el.style.top=y+"px";$("hostCam").classList.toggle("mir",cfg.hostMirror);$("hostCam").classList.toggle("blur",!!HOST.blur);
+  paintBusy();if(!HOST.busy)hostStart()}
+function hostStart(){if(HOST.stream||HOST.starting||!cfg.host||HOST.busy||document.hidden)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hostMsg("📷✖");return}
+  HOST.starting=true;navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:640},frameRate:{ideal:30,max:30}},audio:false}).then(function(st){HOST.starting=false;
+    if(!cfg.host||HOST.busy||document.hidden){st.getTracks().forEach(function(t){t.stop()});return}
+    HOST.stream=st;var v=$("hostCam");v.srcObject=st;v.play().catch(function(){});hostMsg("");
+    st.getVideoTracks().forEach(function(t){t.onended=function(){HOST.stream=null;setTimeout(hostStart,800)}})}).catch(function(){HOST.starting=false;hostMsg("📷✖")})}
+function hostStop(){if(HOST.stream){HOST.stream.getTracks().forEach(function(t){t.onended=null;t.stop()});HOST.stream=null}var v=$("hostCam");if(v)v.srcObject=null}
+function hostMsg(t){$("hostMsg").textContent=t;$("hostMsg").hidden=!t}
+/* busy: the camera turns off (privacy and battery) and a card shows my photo or a soft still of my last frame, an icon and how long I've been away */
+function setBusy(ic){if(ic&&!HOST.busy){var v=$("hostCam");try{if(v.videoWidth){var c=document.createElement("canvas");c.width=160;c.height=160;var x=c.getContext("2d"),s=Math.min(v.videoWidth,v.videoHeight);
+      x.filter="blur(6px)";x.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,160,160);HOST.frame=c.toDataURL("image/jpeg",0.7)}}catch(e){}}
+  HOST.busy=ic||"";HOST.busyAt=perf();if(HOST.busy)hostStop();hostLayout();paintHostBtns()}
+function hostPic(){try{return localStorage.getItem("party_hostpic")||""}catch(e){return ""}}
+function paintBusy(){var b=$("hostBusy"),hv=$("hbVid");b.hidden=!HOST.busy;$("host").classList.toggle("away",!!HOST.busy);
+  var useVid=!!(HOST.busy&&HOST.vidURL);$("host").classList.toggle("vid",useVid);hv.hidden=!useVid;
+  if(useVid){if(hv.dataset.src!==HOST.vidURL){hv.dataset.src=HOST.vidURL;hv.src=HOST.vidURL}frameMedia(hv);busySound(hv);if(hv.paused)hv.play().catch(function(){hv.muted=true;hv.play().catch(function(){})})}
+  else{if(!hv.paused)hv.pause();busySound(null)}
+  if(!HOST.busy)return;
+  var sup=!useVid&&cfg.hostSup&&lastSup&&lastSup.av,bg=useVid?"":sup?lastSup.av:hostPic()||HOST.frame||"";frameMedia($("hbBg"));
+  $("hbBg").style.backgroundImage=bg?'url("'+bg.replace(/"/g,"%22")+'")':"none";$("hbBg").classList.toggle("sup",!!sup);
+  $("hbIcon").textContent=HOST.busy;$("hbHeart").hidden=!sup}
+setInterval(function(){if(!cfg.host)return;var el=hostEl();
+  if(HOST.busy){paintBusy()}
+  /* a big gift's moment belongs to the supporter: the bubble steps back a little */
+  el.classList.toggle("dim",!!vipOn())},1000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)hostStop();else if(cfg.host&&!HOST.busy)hostStart()});
+window.addEventListener("resize",function(){if(cfg.host)hostLayout()});
+/* drag with one finger to move; double tap = busy ☕ on/off */
+(function(){var el=null,sx=0,sy=0,ox=0,oy=0,moved=false,lastTap=0;
+  document.addEventListener("pointerdown",function(e){var h=hostEl();if(!h||h.hidden||!h.contains(e.target))return;el=h;moved=false;sx=e.clientX;sy=e.clientY;ox=h.offsetLeft;oy=h.offsetTop;try{h.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  document.addEventListener("pointermove",function(e){if(!el)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;el.classList.add("drag");
+    var st=$("stage").getBoundingClientRect();el.style.left=clamp(ox+dx,8,st.width-el.offsetWidth-8)+"px";el.style.top=clamp(oy+dy,8,st.height-el.offsetHeight-8)+"px"});
+  document.addEventListener("pointerup",function(e){if(!el)return;var h=el;el=null;h.classList.remove("drag");var st=$("stage").getBoundingClientRect();
+    if(moved){cfg.hostX=clamp((h.offsetLeft-8)/Math.max(1,st.width-h.offsetWidth-16),0,1);cfg.hostY=clamp(h.offsetTop/st.height,0,1);save();return}
+    var now=perf();if(now-lastTap<350){lastTap=0;setBusy(HOST.busy?"":(cfg.hostIcon||"☕"))}else lastTap=now})})();
+function paintHostBtns(){var el=$("busyBtns");if(!el)return;Array.prototype.forEach.call(el.children,function(b){b.classList.toggle("go",b.dataset.b===HOST.busy||(!HOST.busy&&b.dataset.b===""))})}
+
+Array.prototype.forEach.call(document.querySelectorAll("#busyBtns button"),function(b){b.onclick=function(){if(b.dataset.b)cfg.hostIcon=b.dataset.b,save();setBusy(b.dataset.b)}});
+$("bBlur").onclick=function(){HOST.blur=!HOST.blur;$("bBlur").classList.toggle("go",HOST.blur);hostLayout()};
+$("bHostPic").onclick=function(){$("hostFile").click()};
+$("hostFile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=256;var x=c.getContext("2d"),s=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);try{localStorage.setItem("party_hostpic",c.toDataURL("image/jpeg",0.85))}catch(e){}paintBusy()};im.src=rd.result};rd.readAsDataURL(f)};
+/* my looping video for "busy": kept in the phone's storage (IndexedDB), framed with pan and zoom */
+/* the video's sound: inside the app it is played by Android itself without taking the audio focus, so Spotify keeps playing
+   (the picture in the bubble stays muted); in a browser preview the video element plays it */
+window.__busySndOff=function(){HOST.snd=false};   /* Android stopped the sound (app left the screen): start it fresh next time */
+/* "mix" (default): Android plays the sound without taking the audio focus, so Spotify keeps playing (the picture may drift a
+   little from the sound); "video": the video plays its own sound, always in sync, but Android pauses Spotify */
+function nativeSound(){return APP&&!!BusApp.busyAudio&&cfg.hostSnd!=="video"}
+function busySound(hv){var vol=clamp((+cfg.hostVol||0)/100,0,1);
+  /* the position is sent only when the sound starts; after that Android loops it on its own (re-syncing made it stutter) */
+  if(nativeSound()){if(hv)hv.muted=true;var on=!!hv&&vol>0&&!document.hidden;try{BusApp.busyAudio(on,vol,on&&!HOST.snd?hv.currentTime:-1)}catch(e){}HOST.snd=on;HOST.nat=on;return}
+  if(HOST.nat){try{BusApp.busyAudio(false,0,-1)}catch(e){}HOST.nat=false;HOST.snd=false}
+  if(hv){hv.volume=vol;hv.muted=vol<=0;if(vol>0&&hv.paused&&!hv.hidden)hv.play().catch(function(){})}}
+function frameMedia(el){var x=+cfg.hostVx,y=+cfg.hostVy,z=Math.max(1,+cfg.hostVz||1);el.style.objectPosition=x+"% "+y+"%";el.style.backgroundPosition=x+"% "+y+"%";el.style.transformOrigin=x+"% "+y+"%";el.style.transform="scale("+z+")"}
+function mediaDB(cb){try{var rq=indexedDB.open("party_media",1);rq.onupgradeneeded=function(){rq.result.createObjectStore("m")};rq.onsuccess=function(){cb(rq.result)};rq.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function setVid(blob){if(HOST.vidURL){URL.revokeObjectURL(HOST.vidURL);HOST.vidURL=""}if(blob)HOST.vidURL=URL.createObjectURL(blob);
+  $("hvBox").hidden=$("bHostVidDel").hidden=!HOST.vidURL;var pv=$("hvPrevVid");if(HOST.vidURL){pv.src=HOST.vidURL;frameMedia(pv);pv.play().catch(function(){})}else{pv.removeAttribute("src");pv.load()}
+  $("hbVid").dataset.src="";paintBusy();paintVidCtl()}
+function paintVidCtl(){var old=HOST.vidURL&&APP&&BusApp.hasBusyAudio&&!BusApp.hasBusyAudio();$("hvOld").hidden=!old;$("hvV").value=String(cfg.hostVol||0);$("hvVn").textContent=(+cfg.hostVol>0?cfg.hostVol+"%":"🔇");$("hvZ").value=String(cfg.hostVz);$("hvX").value=String(cfg.hostVx);$("hvY").value=String(cfg.hostVy)}
+mediaDB(function(db){if(!db)return;try{var g=db.transaction("m").objectStore("m").get("busyVid");g.onsuccess=function(){if(g.result)setVid(g.result)}}catch(e){}});
+$("bHostVid").onclick=function(){$("hostVidFile").click()};
+$("hostVidFile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;cfg.hostVx=50;cfg.hostVy=50;cfg.hostVz=1;save();setVid(f);
+  mediaDB(function(db){if(!db)return;try{db.transaction("m","readwrite").objectStore("m").put(f,"busyVid")}catch(e){}})};
+$("bHostVidDel").onclick=function(){if(APP&&BusApp.busyDelete)try{BusApp.busyDelete()}catch(e){}setVid(null);mediaDB(function(db){if(!db)return;try{db.transaction("m","readwrite").objectStore("m").delete("busyVid")}catch(e){}})};
+function vidFrame(){save();frameMedia($("hvPrevVid"));frameMedia($("hbVid"));frameMedia($("hbBg"))}
+$("oHostSnd").value=cfg.hostSnd||"mix";$("oHostSnd").onchange=function(){cfg.hostSnd=this.value;save();HOST.snd=false;var hv=$("hbVid");busySound(hv.hidden||hv.paused?null:hv)};
+$("hvV").oninput=function(){cfg.hostVol=+this.value;save();paintVidCtl();var hv=$("hbVid");busySound(hv.hidden||hv.paused?null:hv)};
+document.addEventListener("visibilitychange",function(){var hv=$("hbVid");busySound(!document.hidden&&!hv.hidden&&!hv.paused?hv:null)});
+[["hvZ","hostVz"],["hvX","hostVx"],["hvY","hostVy"]].forEach(function(p){$(p[0]).oninput=function(){cfg[p[1]]=+this.value;vidFrame()}});
+/* drag on the preview to choose the part of the video that shows */
+(function(){var on=false,sx=0,sy=0,ox=0,oy=0,pv=$("hvPrev");
+  pv.addEventListener("pointerdown",function(e){on=true;sx=e.clientX;sy=e.clientY;ox=+cfg.hostVx;oy=+cfg.hostVy;try{pv.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  pv.addEventListener("pointermove",function(e){if(!on)return;var k=100/(pv.offsetWidth*Math.max(1,+cfg.hostVz));cfg.hostVx=clamp(ox-(e.clientX-sx)*k,0,100);cfg.hostVy=clamp(oy-(e.clientY-sy)*k*pv.offsetWidth/pv.offsetHeight,0,100);paintVidCtl();vidFrame()});
+  pv.addEventListener("pointerup",function(){on=false});pv.addEventListener("pointercancel",function(){on=false})})();
+
+
+[["oHost","host"],["oHostSize","hostSize"],["oHostShape","hostShape2"],["oHostMirror","hostMirror"],["oHostSup","hostSup"]].forEach(function(p){var el=$(p[0]);
+  el.onchange=function(){cfg[p[1]]=el.type==="checkbox"?el.checked:el.value;save();if(p[1]==="host"&&cfg.host)HOST.busy=HOST.busy||cfg.hostIcon||"☕";hostLayout()}});
+/* ---------- floating stars over any app (native window, see FloatOverlay.java) ---------- */
+function flOpts(){return JSON.stringify({taps:cfg.flTaps,gifts:cfg.flGifts,wall:cfg.flWall,join:cfg.flJoin,size:+cfg.flSize||1})}
+function flState(){try{return APP&&BusApp.floatState?String(BusApp.floatState()):"none"}catch(e){return "none"}}
+function paintFloat(){var s=flState();$("bFloat").textContent=s==="on"?"Desactivar":"Activar";$("bFloat").classList.toggle("go",s!=="on");
+  $("floatSt").textContent=s==="on"?"✅":s==="noperm"?"Falta el permiso":s==="none"?"Solo en la app":""}
+$("bFloatTest").onclick=function(){if(!APP||!BusApp.floatTest)return;if(flState()!=="on"){try{BusApp.floatShow(true,flOpts())}catch(e){}}setTimeout(function(){try{BusApp.floatTest()}catch(e){}},500);setTimeout(paintFloat,400)};
+$("bFloat").onclick=function(){if(!APP||!BusApp.floatShow)return;var on=flState()!=="on";try{BusApp.floatShow(on,flOpts())}catch(e){}setTimeout(paintFloat,400)};
+[["oFlTaps","flTaps"],["oFlGifts","flGifts"],["oFlWall","flWall"],["oFlJoin","flJoin"],["oFlSize","flSize"]].forEach(function(p){var el=$(p[0]);
+  el.checked=!!cfg[p[1]];if(el.tagName==="SELECT")el.value=String(cfg[p[1]]);
+  el.onchange=function(){cfg[p[1]]=el.tagName==="SELECT"?+el.value:el.checked;save();
+    if(flState()==="on"){try{if(p[1]==="flSize")BusApp.floatShow(false,flOpts());BusApp.floatShow(true,flOpts())}catch(e){}}}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)paintFloat()});
+paintFloat();
+function wake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
+window.__lantern=function(){var n=0;for(var i=0;i<slots.length;i++)if(slots[i])n++;return {active:active.size,users:users.size,lanterns:slots.length,lit:n,card:CARD&&CARD.users.map(function(u){return u.nick}).join(","),queue:CQ.length,fps:FPS}};
+resize();fill();hostLayout();wake();slots=new Array(gridN(G.gi)).fill(null);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

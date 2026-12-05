@@ -108,7 +108,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
         <div class="ln"><button class="btn" id="bClear">Vaciar la cuerda de cuadros</button></div>
       </div>
       <div class="grp"><h3>🎮 Juegos</h3>
-        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bPrint">🖨️ Imprenta</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bNat">🌍 Naciones</button></div>
+        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bPrint">🖨️ Imprenta</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bNat">🌍 Naciones</button><button class="btn" id="bLantern">🏮 Faroles</button></div>
       </div>
       <div class="grp"><h3>Probar</h3>
         <div class="ln"><button class="btn" id="tTaps">20 tocan</button><button class="btn" id="tG0">🌹 Regalo</button><button class="btn" id="tG1">⭐ Regalo</button><button class="btn" id="tG2">👑 Regalo</button><button class="btn" id="tG3">💎 Regalo</button><button class="btn" id="tChat">💬</button></div>
@@ -1065,6 +1065,8 @@ window.__paint=function(){return {job:JOB&&{kind:JOB.kind,phase:JOB.phase,tier:J
 resize();fill();hostLayout();wake();requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.load)document.fonts.load("700 20px Caveat").catch(function(){});
 })();
+
+try{document.getElementById("bLantern").onclick=function(){try{localStorage.setItem("game","lantern")}catch(e){}location.href="lantern.html"}}catch(e){}
 </script>
 </body>
 </html>
