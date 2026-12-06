@@ -73,5 +73,5 @@ jobs:
             "Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}. Download bus-battle.apk on the phone and install it." bus-battle.apk
           publish vidsaver "VidSaver APK (build ${GITHUB_RUN_NUMBER})" \
             "TikTok / YouTube / Shorts downloader. Most phones: vidsaver-arm64.apk. Older 32-bit phones: vidsaver-armv7.apk." vidsaver-arm64.apk vidsaver-armv7.apk
-          publish vox-psoe "VOX vs PSOE - YouTube (build ${GITHUB_RUN_NUMBER})" \
-            "Bus battle for YouTube live chat: every comment naming a team pushes its buses; Super Chats and members count extra." vox-vs-psoe.apk
+          publish vox-psoe "Bus Battle Chat (build ${GITHUB_RUN_NUMBER})" \
+            "All the live games (hall, printer, race, sky, nations, painter, lanterns, bus battle VOX vs PSOE), driven by the chat of your YouTube live. Comments drive the games; Super Chat, Super Stickers and members are thanked on screen. Not made or endorsed by YouTube. Privacy: chat data stays in memory on the phone during the live and is never stored or sent anywhere else. Same link and file name as before: install vox-vs-psoe.apk over the old one." vox-vs-psoe.apk

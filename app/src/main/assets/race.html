@@ -395,6 +395,8 @@ function stepRace(dt,now){var lead=0;racers.forEach(function(r){if(r.z<lead)lead
 /* ---------- events from the live ---------- */
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
+  /* YouTube moderation: a removed person's kart leaves the race (no lasting block) */
+  if(e.type==="remove"){var ur=e.user?users[String(e.user)]:null,rr=ur&&racerOf(ur);if(rr&&phase!=="finish"){if(camFocus===rr)camFocus=null;removeRacer(rr)}return}
   var now=perf();
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var u=userOf(e),coins=Math.max(1,e.coins|0)*Math.max(1,e.count|0);u.coins+=coins;active(u);
     var r=racerOf(u);if(!r&&(phase==="lobby"||phase==="count"))r=addRacer(u,0);
@@ -523,8 +525,8 @@ function paintMon(){if($("sheet").hidden)return;$("mG").textContent=mon.g;$("mL"
 /* ---------- connection (same bridge as the other games) ---------- */
 function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textContent=text||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
-if(YT){$("mLW").hidden=true;$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").hidden=true;$("oTapsJoin").closest(".ln").hidden=true}
-$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal de YouTube (@usuario) o pega el enlace del directo.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
+if(YT){$("mLW").hidden=true;$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").firstChild.textContent="Clave API de YouTube";$("apKey").placeholder="opcional · vacío = lector web";$("apKey").style.webkitTextSecurity="disc";$("oTapsJoin").closest(".ln").hidden=true}
+$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal (@usuario) y, si la tienes, tu clave API de YouTube ANTES de empezar el directo: la app encuentra el directo sola, sin abrir este panel en antena. La clave se oculta (••••). Sin clave usa el lector web.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
 if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
   $("apGo").onclick=function(){var u=$("apUser").value.trim();if(!YT)u=u.replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
   window.__bus=function(e){try{onEvent(e)}catch(x){}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
@@ -558,6 +560,12 @@ fill();applyQuality();toLobby();wake();if(ok3d)requestAnimationFrame(frame);
 try{document.getElementById("bPaint").onclick=function(){try{localStorage.setItem("game","paint")}catch(e){}location.href="paint.html"}}catch(e){}
 
 try{document.getElementById("bLantern").onclick=function(){try{localStorage.setItem("game","lantern")}catch(e){}location.href="lantern.html"}}catch(e){}
+
+/* YouTube edition: every on-screen and settings symbol that means "tap" becomes "comment" (💬) */
+try{if(window.BusApp&&BusApp.getSource&&String(BusApp.getSource())==="youtube"){
+  Array.prototype.forEach.call(document.querySelectorAll(".tap"),function(t){if(!t.querySelector("#hintIc"))t.textContent="💬"});
+  Array.prototype.forEach.call(document.querySelectorAll("label span,.note,h3,option"),function(s){if(s.children.length||!/👆|tocan|toques|Toques/.test(s.textContent))return;
+    s.textContent=s.textContent.replace(/👆❤️/g,"💬").replace(/👆/g,"💬").replace(/los que tocan/g,"los que comentan").replace(/Los que tocan/g,"Los que comentan").replace(/Toques en la pantalla/g,"Comentarios").replace(/toques/g,"comentarios").replace(/Toques/g,"Comentarios")})}}catch(e){}
 </script>
 </body>
 </html>

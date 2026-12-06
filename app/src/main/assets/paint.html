@@ -323,7 +323,7 @@ function landscape(j){var c=cnv(PS,PS),x=c.getContext("2d"),r=seeded(j.at*7+3),k
 
 /* ---------- the crowd: the people tapping stand around as doodle characters ---------- */
 var SLOTS=[];(function(){[[312,0.74,[16,42,68,94,120,146]],[338,0.85,[26,56,86,116]],[366,0.96,[14,46,80]]].forEach(function(r){r[2].forEach(function(x){SLOTS.push({x:x,y:r[0],sc:r[1],m:null})})})})();
-var ACT=new Map(),LIVEMS=12000,MINSTAY=6000;
+var ACT=new Map(),LIVEMS=YT?18000:12000,MINSTAY=6000;   /* YouTube: up to 6 s of chat polling */
 function tap(u,n){var now=perf();u.last=now;ACT.delete(u.uid);ACT.set(u.uid,u);
   if(u.stage){var m=u.stage;m.jump=now;m.taps+=n;if(m.hearts<now-350){m.hearts=now;heart(m)}}}
 function pruneAct(){var now=perf();for(var it=ACT.entries(),e=it.next();!e.done;e=it.next()){if(now-e.value[1].last>LIVEMS)ACT.delete(e.value[0]);else break}}
@@ -337,6 +337,9 @@ function crowdTick(){if(!cfg.crowd){SLOTS.forEach(function(s){if(s.m&&!s.m.out)l
   enter(free,c)}
 function enter(s,u){var now=perf();u.shown=now;var m={u:u,at:now,jump:now,taps:0,hearts:0,ph:Math.random()*6,out:0,talk:null};s.m=m;u.stage=m;faceOf(u);sfx("pop",0.35,rnd(0.9,1.2))}
 function leave(s){var m=s.m;if(!m||m.out)return;m.out=perf();m.u.stage=null;setTimeout(function(){if(s.m===m)s.m=null},500)}
+function unsay(e){var u=e.user?users[String(e.user)]:null;
+  SLOTS.forEach(function(s){var m=s.m;if(!m)return;if(e.id&&m.talk&&m.talk.id===e.id)m.talk=null;if(u&&m.u===u){m.talk=null;leave(s)}});
+  if(u){ACT.delete(u.uid);u.last=0;Q=Q.filter(function(q){return q.u!==u})}}
 function crowdCheer(big){var now=perf();SLOTS.forEach(function(s,i){if(s.m&&!s.m.out)s.m.jump=now+i*40})}
 setInterval(crowdTick,300);
 
@@ -919,10 +922,12 @@ function loop(){var now=perf(),dt=Math.min(0.05,(now-last)/1000);last=now;
 var mon={g:0,l:0,c:0};
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
+  /* YouTube moderation: a deleted comment's bubble goes; a removed person leaves the crowd and the portrait queue (no lasting block) */
+  if(e.type==="remove"){unsay(e);return}
   var u;
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);addGift(e);monSoon();return}
   if(e.type==="like"){u=userOf(e);var n=Math.max(1,e.count|0);mon.l+=n;tap(u,n);monSoon();return}
-  if(e.type==="chat"){mon.c++;u=userOf(e);if(YT)tap(u,1);if(cfg.chatB&&u.stage&&e.text)u.stage.talk={t:String(e.text).slice(0,40),until:perf()+3200};monSoon();return}
+  if(e.type==="chat"){mon.c++;u=userOf(e);if(YT)tap(u,1);if(cfg.chatB&&u.stage&&e.text)u.stage.talk={t:String(e.text).slice(0,40),until:perf()+3200,id:e.id||""};monSoon();return}
   if(e.type==="follow"||e.type==="share"){u=userOf(e);tap(u,1);if(u.stage)u.stage.talk={t:e.type==="follow"?"➕ ❤️":"🔗 ✨",until:perf()+2600};return}
   if(e.type==="join"){if(cfg.joinCrowd){u=userOf(e);tap(u,0)}return}}
 
@@ -949,8 +954,8 @@ function vipOn(){return !!(JOB&&JOB.kind==="gift"&&JOB.tier>=2&&(JOB.phase==="sh
 /* ---------- connection (same bridge as the other games) ---------- */
 function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textContent=text||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
-if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").hidden=true}
-$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal de YouTube (@usuario) o pega el enlace del directo.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
+if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").firstChild.textContent="Clave API de YouTube";$("apKey").placeholder="opcional · vacío = lector web";$("apKey").style.webkitTextSecurity="disc"}
+$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal (@usuario) y, si la tienes, tu clave API de YouTube ANTES de empezar el directo: la app encuentra el directo sola, sin abrir este panel en antena. La clave se oculta (••••). Sin clave usa el lector web.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
 if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
   $("apGo").onclick=function(){var u=$("apUser").value.trim();if(!YT)u=u.replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
   window.__bus=function(e){try{onEvent(e)}catch(x){}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
@@ -1067,6 +1072,12 @@ if(document.fonts&&document.fonts.load)document.fonts.load("700 20px Caveat").ca
 })();
 
 try{document.getElementById("bLantern").onclick=function(){try{localStorage.setItem("game","lantern")}catch(e){}location.href="lantern.html"}}catch(e){}
+
+/* YouTube edition: every on-screen and settings symbol that means "tap" becomes "comment" (💬) */
+try{if(window.BusApp&&BusApp.getSource&&String(BusApp.getSource())==="youtube"){
+  Array.prototype.forEach.call(document.querySelectorAll(".tap"),function(t){if(!t.querySelector("#hintIc"))t.textContent="💬"});
+  Array.prototype.forEach.call(document.querySelectorAll("label span,.note,h3,option"),function(s){if(s.children.length||!/👆|tocan|toques|Toques/.test(s.textContent))return;
+    s.textContent=s.textContent.replace(/👆❤️/g,"💬").replace(/👆/g,"💬").replace(/los que tocan/g,"los que comentan").replace(/Los que tocan/g,"Los que comentan").replace(/Toques en la pantalla/g,"Comentarios").replace(/toques/g,"comentarios").replace(/Toques/g,"Comentarios")})}}catch(e){}
 </script>
 </body>
 </html>

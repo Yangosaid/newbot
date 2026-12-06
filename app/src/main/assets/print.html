@@ -411,7 +411,8 @@ var ACT=[],ACTI={},BK=[];
 function actAdd(u,now){if(ACTI[u.uid]===undefined){ACTI[u.uid]=ACT.length;ACT.push(u)}var sec=Math.floor(now/1000),b=BK[BK.length-1];
   if(!b||b.s!==sec){b={s:sec,u:[],seen:{}};BK.push(b)}if(!b.seen[u.uid]){b.seen[u.uid]=1;b.u.push(u)}}
 function actDel(u){var i=ACTI[u.uid];if(i===undefined)return;var last=ACT.pop();if(last!==u){ACT[i]=last;ACTI[last.uid]=i}delete ACTI[u.uid]}
-var LIVEMS=12000;   /* only people who tapped in the last 12 s compete: someone who tapped long ago may have left */
+var LIVEMS=YT?18000:12000;   /* only people who tapped in the last 12 s compete: someone who tapped long ago may have left.
+   YouTube: the comment reaches the app up to 6 s after it was written (chat polling), so 12 s of the viewer's own time is 18 s here */
 function actPrune(now){var lim=Math.floor((now-LIVEMS)/1000);while(BK.length&&BK[0].s<lim){var b=BK.shift();for(var i=0;i<b.u.length;i++)if(now-b.u[i].lastTap>LIVEMS)actDel(b.u[i])}}
 setInterval(function(){actPrune(perf())},1000);
 function active(){return ACT}
@@ -438,7 +439,7 @@ function addGift(u,e){var coins=Math.max(1,e.coins|0)*Math.max(1,e.count|0),n=Ma
   u.sCoins=(u.sCoins||0)+coins;if(!TOP||(TOP!==u&&u.sCoins>TOP.sCoins)){TOP=u;TOPAt=now;ensurePhoto(u);G.burstAt=now;showBanner()}
   /* the same person sending again while waiting: one print with the total (it may grow into a bigger print) */
   for(var i=0;i<gq.length;i++)if(gq[i].u===u){gq[i].coins+=coins;gq[i].count+=n;if(e.img)gq[i].img=e.img;sortG();return}
-  lastSup=u;var g={u:u,coins:coins,count:n,img:e.img||"",name:String(e.gift||e.label||""),at:gSeq++,t:now},lo=0,hi=gq.length;
+  lastSup=u;var g={u:u,coins:coins,count:n,img:e.img||"",name:String(e.gift||e.label||""),emoji:e.emoji||"",color:e.color||"",at:gSeq++,t:now},lo=0,hi=gq.length;
   while(lo<hi){var mid=(lo+hi)>>1;if(gq[mid].coins>=coins)lo=mid+1;else hi=mid}gq.splice(lo,0,g);if(gq.length<=4)ensurePhoto(u);if(e.img)giftPic(e.img)}
 function sortG(){gq.sort(function(a,b){return (b.coins-a.coins)||(a.at-b.at)})}
 /* gift pictures reach the canvas like photos do (through the app, so the canvas stays drawable) */
@@ -530,8 +531,8 @@ function photoCircle(x,u,cx,cy,r){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.cl
     x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font="800 "+Math.round(r)+"px 'Barlow Condensed',Arial";x.fillText(initial(u.nick),cx,cy+r*0.06)}
   x.restore()}
 function giftSticker(x,g,cx,cy,s){var im=g.img?giftPic(g.img):null;
-  x.save();x.fillStyle="rgba(255,255,255,.95)";x.beginPath();x.arc(cx,cy,s*0.62,0,7);x.fill();x.lineWidth=s*0.06;x.strokeStyle="#ffc93c";x.stroke();
-  if(im){try{x.drawImage(im,cx-s/2,cy-s/2,s,s)}catch(e){}}else{x.font=Math.round(s*0.8)+"px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🎁",cx,cy+s*0.05)}
+  x.save();x.fillStyle="rgba(255,255,255,.95)";x.beginPath();x.arc(cx,cy,s*0.62,0,7);x.fill();x.lineWidth=s*0.06;x.strokeStyle=g.color||"#ffc93c";x.stroke();
+  if(im){try{x.drawImage(im,cx-s/2,cy-s/2,s,s)}catch(e){}}else{x.font=Math.round(s*0.8)+"px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(g.emoji||"🎁",cx,cy+s*0.05)}
   if(g.count>1){x.font="800 "+Math.round(s*0.42)+"px 'Barlow Condensed',Arial";x.textAlign="center";x.textBaseline="middle";var tx="×"+g.count,tw=x.measureText(tx).width+s*0.25;
     x.fillStyle="#ff2d55";x.beginPath();x.roundRect?x.roundRect(cx+s*0.25,cy+s*0.2,tw,s*0.5,s*0.25):x.rect(cx+s*0.25,cy+s*0.2,tw,s*0.5);x.fill();x.fillStyle="#fff";x.fillText(tx,cx+s*0.25+tw/2,cy+s*0.46)}
   x.restore()}
@@ -569,15 +570,26 @@ function stepInk(dt){var a=G.ink.geometry.attributes.position.array;G.inkP.forEa
 /* ---------- events: only taps print ---------- */
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
+  /* YouTube: a moderator deleted a comment or removed someone → their words leave the next cards, a removed person leaves the queue */
+  if(e.type==="remove"){unsay(e);return}
+  /* YouTube: real total likes of the live (no names: YouTube does not say who liked) → the printer's warm light pulses */
+  if(e.type==="stats"){var lk=+e.likes;if(lk>=0){if(LK>=0&&lk>LK&&!(G.flashUntil>perf())){G.flashUntil=perf()+Math.min(4000,800+(lk-LK)*150);G.flashTier=1}LK=lk}return}
   /* every interaction can print: comments, follows, shares and people entering count like taps (each can be switched off);
      the card then carries a small mark of what they did (💬 with their words, ➕ follow, 🔗 share, 👋 entered) */
   var KIND={chat:"pChat",follow:"pFollow",share:"pShare",join:"pJoin"};
-  if(KIND[e.type]){if(!cfg[KIND[e.type]]&&!(YT&&e.type==="chat"))return;var ui=userOf(e),ni=perf();ui.kind=e.type;ui.kindAt=ni;if(e.type==="chat")ui.said=String(e.text||"").slice(0,60);
+  if(KIND[e.type]){if(!cfg[KIND[e.type]]&&!(YT&&e.type==="chat"))return;var ui=userOf(e),ni=perf();ui.kind=e.type;ui.kindAt=ni;if(e.type==="chat"){ui.said=String(e.text||"").slice(0,60);if(e.id)saidBy(e.id,ui)}
     if(e.type==="chat")mon.c=(mon.c||0)+1;ui.taps=Math.max(ui.taps,Math.max(1,cfg.need|0));ui.lastTap=ni;if(!ui.firstTap)ui.firstTap=ni;actAdd(ui,ni);hintSoon();monSoon();return}
   if(e.type==="gift"){mon.g=(mon.g||0)+Math.max(1,e.count|0);addGift(userOf(e),e);paintHint();paintMon();return}
   if(e.type==="like"){var c=Math.max(1,e.count|0);mon.l+=c;var u=userOf(e),now=perf();u.taps+=c;u.lastTap=now;if(!u.firstTap)u.firstTap=now;if(now-(u.kindAt||0)>10000)u.kind="like";
     if(u.taps>=Math.max(1,cfg.need|0))actAdd(u,now);
     hintSoon();monSoon()}}
+/* comment id → person, so a comment a moderator deletes can be taken off the cards still to come (last 500 comments) */
+var SAID={},SAIDN=[],LK=-1;
+function saidBy(id,u){if(!SAID[id]){SAIDN.push(id);if(SAIDN.length>500)delete SAID[SAIDN.shift()]}SAID[id]=u}
+function unsay(e){var u=e.id?SAID[e.id]:e.user?users[String(e.user)]:null;if(!u)return;u.said="";if(u.kind==="chat")u.kind="none";
+  /* removed or timed out: out of this round and its pending cards; no lasting block (YouTube already keeps a banned
+     person's messages out of the chat, and a timed-out person who writes again after the timeout is welcome) */
+  if(e.user){actDel(u);gq=gq.filter(function(g){return g.u!==u})}candMemo.v=null}
 var hintT=0,monT=0;function hintSoon(){if(!hintT)hintT=setTimeout(function(){hintT=0;paintHint()},300)}function monSoon(){if(!monT)monT=setTimeout(function(){monT=0;paintMon()},400)}
 
 /* ---------- hint ---------- */
@@ -708,8 +720,9 @@ function paintMon(){if($("sheet").hidden)return;$("mL").textContent=mon.l;$("mP"
 /* ---------- connection (same bridge as the other games) ---------- */
 function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textContent=text||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
-if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").hidden=true;$("mLW").firstChild.nodeValue="💬 "}
-$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal de YouTube (@usuario) o pega el enlace del directo.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
+if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").firstChild.textContent="Clave API de YouTube";$("apKey").placeholder="opcional · vacío = lector web";$("apKey").style.webkitTextSecurity="disc";$("mLW").firstChild.nodeValue="💬 ";
+  var ht=document.querySelector("#hint .tap");if(ht)ht.textContent="💬"}   /* YouTube: the hint shows a comment, not a tap */
+$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal (@usuario) y, si la tienes, tu clave API de YouTube ANTES de empezar el directo: la app encuentra el directo sola, sin abrir este panel en antena. La clave se oculta (••••). Sin clave usa el lector web.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
 if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
   $("apGo").onclick=function(){var u=$("apUser").value.trim();if(!YT)u=u.replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
   window.__bus=function(e){try{onEvent(e)}catch(x){}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
@@ -831,6 +844,12 @@ applyLook(PTH[cfg.look]?cfg.look:"wood");fill();applyQuality();paintHint();paint
 try{document.getElementById("bPaint").onclick=function(){try{localStorage.setItem("game","paint")}catch(e){}location.href="paint.html"}}catch(e){}
 
 try{document.getElementById("bLantern").onclick=function(){try{localStorage.setItem("game","lantern")}catch(e){}location.href="lantern.html"}}catch(e){}
+
+/* YouTube edition: every on-screen and settings symbol that means "tap" becomes "comment" (💬) */
+try{if(window.BusApp&&BusApp.getSource&&String(BusApp.getSource())==="youtube"){
+  Array.prototype.forEach.call(document.querySelectorAll(".tap"),function(t){if(!t.querySelector("#hintIc"))t.textContent="💬"});
+  Array.prototype.forEach.call(document.querySelectorAll("label span,.note,h3,option"),function(s){if(s.children.length||!/👆|tocan|toques|Toques/.test(s.textContent))return;
+    s.textContent=s.textContent.replace(/👆❤️/g,"💬").replace(/👆/g,"💬").replace(/los que tocan/g,"los que comentan").replace(/Los que tocan/g,"Los que comentan").replace(/Toques en la pantalla/g,"Comentarios").replace(/toques/g,"comentarios").replace(/Toques/g,"Comentarios")})}}catch(e){}
 </script>
 </body>
 </html>

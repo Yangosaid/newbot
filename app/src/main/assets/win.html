@@ -408,18 +408,33 @@ if(ok3d)buildHero();
 var mon={g:0,l:0};
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
+  /* YouTube moderation: a removed person's waiting photo and supporter frame go (no lasting block) */
+  if(e.type==="remove"){var ur=e.user?users[String(e.user)]:null;if(ur){bubQ=bubQ.filter(function(x){return x!==ur});ur.inQ=false;if(lastSup===ur)lastSup=null}return}
   if(e.type==="gift"){var u=userOf(e),n=Math.max(1,e.count|0),c=Math.max(1,e.coins|0)*n;mon.g+=n;ensurePhoto(u);if(e.img)u.giftImg=e.img;lastSup=u;
     launch(u,YT?"help":sideOf(e.gift||e.label||""),c,n);monSoon();return}
-  if(e.type==="like"){var ul=userOf(e),cl=Math.max(1,e.count|0);mon.l+=cl;
-    if(+cfg.tapsWin>0){G.taps=(G.taps||0)+cl;while(G.taps>=+cfg.tapsWin){G.taps-=+cfg.tapsWin;ST.wins+=1;saveST();checkGoal()}}
+  /* YouTube: a comment does what a few taps do (spring, hearts, the commenter's photo floating up); never counts toward a win */
+  if(e.type==="chat"&&YT){var uc=userOf(e),nc=perf();if(nc-(uc.chatAt||0)<4000)return;uc.chatAt=nc;
+    onEvent({type:"like",user:e.user,nick:e.nick,avatar:e.avatar,count:3,viaChat:1});return}
+  /* YouTube: the live's real total likes (anonymous) → a little extra spring and hearts */
+  if(e.type==="stats"){var lk=+e.likes;if(lk>=0){var dl=G.lk>=0?lk-G.lk:0;G.lk=lk;if(dl>0){HERO.spring=Math.min(1,(HERO.spring||0)+Math.min(dl,30)*0.02);
+    var hq=heroWorld();for(var j=0;j<Math.min(8,dl);j++)part(hq.x+rnd(-6,6),hq.y-5,rnd(0,3),0,rnd(3,5),0,rnd(1,1.6),"#ff4f8b",0)}}return}
+  if(e.type==="like"){var ul=userOf(e),cl=Math.max(1,e.count|0);if(!e.viaChat)mon.l+=cl;
+    if(+cfg.tapsWin>0&&!e.viaChat){G.taps=(G.taps||0)+cl;while(G.taps>=+cfg.tapsWin){G.taps-=+cfg.tapsWin;ST.wins+=1;saveST();checkGoal()}}
     /* every tap: a little more spring in the hero's jumps (higher and faster), hearts, and now and then the tapper's photo floating up */
     HERO.spring=Math.min(1,(HERO.spring||0)+Math.min(cl,15)*0.02);var hp=heroWorld();
     for(var i=0;i<Math.min(4,cl);i++)part(hp.x+rnd(-6,6),hp.y-5,rnd(0,3),0,rnd(3,5),0,rnd(1,1.6),pick(["#ff4f8b","#ff7ad9","#ff2d55"]),0);
-    var now=perf();if(ok3d&&now-(ul.bubAt||0)>2500&&now-(G.bubAt||0)>350&&tapBubs.length<10){ul.bubAt=now;G.bubAt=now;ensurePhoto(ul);
-      var b={u:ul,x:hp.x+rnd(-5,5),y:hp.y-6,z:rnd(1,3),t:0};b.s=sprite(badgeTex(ul,"#ff7ad9"),0.9,1.05);b.h=sprite(emojiTex("❤️"),0.5,0.5);tapBubs.push(b)}
+    var now=perf();if(ok3d&&now-(ul.bubAt||0)>2500){if(bubFree(now))tapBub(ul,now,hp);
+      /* YouTube: a commenter writes once, so a photo that cannot fly now waits its turn (up to 12 s) instead of being lost */
+      else if(e.viaChat&&!ul.inQ){ul.inQ=true;ul.bubWant=now;bubQ.push(ul)}}
     monSoon()}}
-var tapBubs=[];
-function stepTapBubs(dt){var hp=heroWorld();for(var i=tapBubs.length-1;i>=0;i--){var b=tapBubs[i];b.t+=dt/2.2;
+var tapBubs=[],bubQ=[],BUBGAP=YT?250:350,BUBMAX=YT?12:10,BUBLIFE=YT?3:2.2,BUBWAIT=12000;   /* YouTube: ~4 photos/s, each 3 s */
+function bubFree(now){return now-(G.bubAt||0)>BUBGAP&&tapBubs.length<BUBMAX}
+function tapBub(ul,now,hp){ul.bubAt=now;G.bubAt=now;ensurePhoto(ul);
+  var b={u:ul,x:hp.x+rnd(-5,5),y:hp.y-6,z:rnd(1,3),t:0};b.s=sprite(badgeTex(ul,"#ff7ad9"),0.9,1.05);b.h=sprite(emojiTex("❤️"),0.5,0.5);tapBubs.push(b)}
+function stepTapBubs(dt){var hp=heroWorld();
+  if(bubQ.length){var nq=perf();while(bubQ.length&&nq-bubQ[0].bubWant>BUBWAIT)bubQ.shift().inQ=false;   /* waited 12 s: may have left */
+    if(bubQ.length&&bubFree(nq)){var uq=bubQ.shift();uq.inQ=false;tapBub(uq,nq,hp)}}
+  for(var i=tapBubs.length-1;i>=0;i--){var b=tapBubs[i];b.t+=dt/BUBLIFE;
   if(b.t>=1){for(var k=0;k<8;k++)part(hp.x,hp.y+1.5,0,rnd(-2,2),rnd(1,3),rnd(-2,2),0.6,pick(["#ffe066","#ff7ad9","#ffffff"]),0.5);killSprite(b.s);killSprite(b.h,true);tapBubs.splice(i,1);continue}
   if(!b.img&&b.u.img){b.img=true;b.s.material.map.dispose();b.s.material.map=badgeTex(b.u,"#ff7ad9");b.s.material.needsUpdate=true}
   var k2=b.t,x=b.x+(hp.x-b.x)*k2*k2,y=b.y+(hp.y+1.5-b.y)*k2,z=b.z*(1-k2);b.s.position.set(x,y,z);b.h.position.set(x+0.4,y+0.5,z);var a=k2>0.85?(1-k2)/0.15:1;b.s.material.opacity=a;b.h.material.opacity=a}}
@@ -446,8 +461,8 @@ function paintMon(){if($("sheet").hidden)return;$("mG").textContent=mon.g;$("mL"
 /* ---------- connection (same bridge as the other games) ---------- */
 function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textContent=text||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
-if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").hidden=true}
-$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal de YouTube (@usuario) o pega el enlace del directo.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
+if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").firstChild.textContent="Clave API de YouTube";$("apKey").placeholder="opcional · vacío = lector web";$("apKey").style.webkitTextSecurity="disc"}
+$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal (@usuario) y, si la tienes, tu clave API de YouTube ANTES de empezar el directo: la app encuentra el directo sola, sin abrir este panel en antena. La clave se oculta (••••). Sin clave usa el lector web.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
 if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
   $("apGo").onclick=function(){var u=$("apUser").value.trim();if(!YT)u=u.replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
   window.__bus=function(e){try{onEvent(e)}catch(x){}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
@@ -570,6 +585,12 @@ fill();paintWin(false);paintCols();paintHint();hostLayout();wake();requestAnimat
 try{document.getElementById("bPaint").onclick=function(){try{localStorage.setItem("game","paint")}catch(e){}location.href="paint.html"}}catch(e){}
 
 try{document.getElementById("bLantern").onclick=function(){try{localStorage.setItem("game","lantern")}catch(e){}location.href="lantern.html"}}catch(e){}
+
+/* YouTube edition: every on-screen and settings symbol that means "tap" becomes "comment" (💬) */
+try{if(window.BusApp&&BusApp.getSource&&String(BusApp.getSource())==="youtube"){
+  Array.prototype.forEach.call(document.querySelectorAll(".tap"),function(t){if(!t.querySelector("#hintIc"))t.textContent="💬"});
+  Array.prototype.forEach.call(document.querySelectorAll("label span,.note,h3,option"),function(s){if(s.children.length||!/👆|tocan|toques|Toques/.test(s.textContent))return;
+    s.textContent=s.textContent.replace(/👆❤️/g,"💬").replace(/👆/g,"💬").replace(/los que tocan/g,"los que comentan").replace(/Los que tocan/g,"Los que comentan").replace(/Toques en la pantalla/g,"Comentarios").replace(/toques/g,"comentarios").replace(/Toques/g,"Comentarios")})}}catch(e){}
 </script>
 </body>
 </html>

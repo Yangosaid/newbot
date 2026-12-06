@@ -211,7 +211,7 @@ function minStay(sl,now){var u=sl.u;return (u.boostUntil>sl.since?8000:4000)+(sl
 var PAUSED=false,lastHostTouch=perf(),glowUntil=0;
 function schedule(){var now=perf(),i,u;
   /* 1. the active set: anyone silent for 12 s may have left */
-  active.forEach(function(v){if(now-v.lastActive>12000)active.delete(v)});
+  active.forEach(function(v){if(now-v.lastActive>(YT?18000:12000))active.delete(v)});
   var A=0;active.forEach(function(v){if(!v.joinOnly)A++});
   /* 2. the grid: the smallest with N ≥ A/3 (everyone cycles in 12 s at 4 s each); grows at once, shrinks after 20 s */
   var want=0;while(want<GRIDS.length-1&&gridN(want)<A/3)want++;
@@ -268,6 +268,8 @@ setInterval(function(){var now=perf();for(var k in PEND){var p=PEND[k];if(now-p.
 var mon={g:0,l:0,c:0};
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
+  /* YouTube moderation: a removed person leaves the active set and their lantern now (no lasting block) */
+  if(e.type==="remove"){var ur=e.user?users.get(String(e.user)):null;if(ur){active.delete(ur);ur.lastActive=0;if(ur.slot>=0&&slots[ur.slot])release(slots[ur.slot],perf())}return}
   if(e.type==="host"){setHost(e);return}
   var u;
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);gift(e);monSoon();return}
@@ -379,8 +381,8 @@ var lastSup=null;
 /* ---------- connection (same bridge as the other games) ---------- */
 function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textContent=text||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
-if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").hidden=true}
-$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal de YouTube (@usuario) o pega el enlace del directo.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
+if(YT){$("apUserL").textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";$("apKeyRow").firstChild.textContent="Clave API de YouTube";$("apKey").placeholder="opcional · vacío = lector web";$("apKey").style.webkitTextSecurity="disc"}
+$("lnNote").textContent=!APP?"Vista previa: abre esta página desde la app para recibir regalos reales.":YT?"Escribe tu canal (@usuario) y, si la tienes, tu clave API de YouTube ANTES de empezar el directo: la app encuentra el directo sola, sin abrir este panel en antena. La clave se oculta (••••). Sin clave usa el lector web.":"Escribe tu usuario de TikTok. La app se conecta sola cuando empieza tu directo.";
 if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
   $("apGo").onclick=function(){var u=$("apUser").value.trim();if(!YT)u=u.replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
   window.__bus=function(e){try{onEvent(e)}catch(x){}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
@@ -492,6 +494,12 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)wake
 window.__lantern=function(){var n=0;for(var i=0;i<slots.length;i++)if(slots[i])n++;return {active:active.size,users:users.size,lanterns:slots.length,lit:n,card:CARD&&CARD.users.map(function(u){return u.nick}).join(","),queue:CQ.length,fps:FPS}};
 resize();fill();hostLayout();wake();slots=new Array(gridN(G.gi)).fill(null);requestAnimationFrame(frame);
 })();
+
+/* YouTube edition: every on-screen and settings symbol that means "tap" becomes "comment" (💬) */
+try{if(window.BusApp&&BusApp.getSource&&String(BusApp.getSource())==="youtube"){
+  Array.prototype.forEach.call(document.querySelectorAll(".tap"),function(t){if(!t.querySelector("#hintIc"))t.textContent="💬"});
+  Array.prototype.forEach.call(document.querySelectorAll("label span,.note,h3,option"),function(s){if(s.children.length||!/👆|tocan|toques|Toques/.test(s.textContent))return;
+    s.textContent=s.textContent.replace(/👆❤️/g,"💬").replace(/👆/g,"💬").replace(/los que tocan/g,"los que comentan").replace(/Los que tocan/g,"Los que comentan").replace(/Toques en la pantalla/g,"Comentarios").replace(/toques/g,"comentarios").replace(/Toques/g,"Comentarios")})}}catch(e){}
 </script>
 </body>
 </html>

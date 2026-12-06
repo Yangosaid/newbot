@@ -287,7 +287,9 @@ function ctaList(){var A=esc(cfg.teams[0].name),B=esc(cfg.teams[1].name),L=[],d=
   if(!G.run)L.push(YT?"El primer comentario <b>arranca la ronda</b>":"El primer regalo <b>arranca la ronda</b>");
   if(cfg.chat)L.push(cfg.chatEach?"Comenta <b>"+A+"</b> o <b>"+B+"</b>: cada comentario <b>empuja "+fmt(Math.max(1,cfg.chatN|0))+" bus</b>":"Escribe <b>"+A+"</b> o <b>"+B+"</b> en el chat y únete");
   if(d!==0)L.push("<b>"+(d>0?B:A)+"</b> necesita <b>"+fmt(Math.abs(d)+1)+"</b> buses para remontar");
-  if(cfg.other)L.push(YT?"Un <b>Super Chat</b> vale <b>10 buses por euro</b>":"Cualquier regalo suma: <b>1 moneda = 1 bus</b>");
+  /* YouTube: no price on screen (it reads as a request to pay); and a political chat battle must not look like a poll */
+  if(cfg.other&&!YT)L.push("Cualquier regalo suma: <b>1 moneda = 1 bus</b>");
+  if(YT)L.push("Juego del chat · <b>no es una encuesta</b>");
   L.push(YT?"El que más empuja <b>conduce el camión</b>":"El que más regala <b>conduce el camión</b>");
   if(G.streak>=2&&G.last>=0)L.push("<b>"+esc(cfg.teams[G.last].name)+"</b> lleva "+G.streak+" rondas seguidas");
   return L}
@@ -336,6 +338,8 @@ function teamOf(text){var w=norm(text).split(/[^a-z0-9]+/).map(squeeze),hit=[fal
 function fxGift(t,n,nick,lb){if(n>=30)big(t,nick,lb,n);else snd.blip(t)}
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
+  /* YouTube moderation: a removed person loses the MVP spot and their team (buses already pushed stay; no lasting block) */
+  if(e.type==="remove"){if(e.user){var ru=String(e.user);for(var rt=0;rt<2;rt++){if(G.don[rt][ru]){delete G.don[rt][ru];var mb=null;for(var rk in G.don[rt])if(!mb||G.don[rt][rk].n>mb.n)mb=G.don[rt][rk];G.mvp[rt]=mb}}delete G.userTeam[ru];delete G.joined[ru]}return}
   var uid=String(e.user||e.nick||"?"),nick=String(e.nick||e.user||"Fan"),av=e.avatar||"";
   if(e.type==="chat"){if(!cfg.chat)return;var t=teamOf(e.text);if(t<0)return;var had=G.userTeam[uid];setTeam(uid,t,nick,av);
     if(cfg.chatEach){var now=Date.now(),lc=G.lastChat[uid]||0;                       /* every comment naming a team pushes it */
@@ -627,12 +631,12 @@ function connect(base){
     es.onopen=function(){setStatus(true,"Conectado al puente, esperando el directo");setDemo(false)};
     es.onmessage=function(m){try{onEvent(JSON.parse(m.data))}catch(e){}};
     es.onerror=function(){setStatus(false,"No se pudo conectar con el puente")}}catch(e){setStatus(false,"No se pudo conectar con el puente")}}
-$("lnNote").innerHTML=YT?"Escribe tu canal de YouTube (@usuario) o pega el enlace de tu directo y pulsa «Guardar y conectar». La app encuentra el directo, lee el chat sin claves ni límites y vuelve a intentarlo si se corta.":APP?"Escribe tu usuario de TikTok y pulsa «Guardar y conectar». La app se conecta sola en cuanto empiece tu directo y vuelve a intentarlo si se corta. La clave de Euler Stream (gratis en eulerstream.com) solo hace falta si el registro dice que se han limitado las conexiones."
+$("lnNote").innerHTML=YT?"Escribe tu canal (@usuario) y, si la tienes, tu clave API de YouTube ANTES de empezar el directo: la app encuentra el directo sola, sin abrir este panel en antena. La clave se oculta (••••). Sin clave usa el lector web. Pulsa «Guardar y conectar»; la app vuelve a intentarlo sola si se corta.":APP?"Escribe tu usuario de TikTok y pulsa «Guardar y conectar». La app se conecta sola en cuanto empiece tu directo y vuelve a intentarlo si se corta. La clave de Euler Stream (gratis en eulerstream.com) solo hace falta si el registro dice que se han limitado las conexiones."
   :LOCAL?"Esta copia funciona desde el puente de tu móvil y recibe los regalos automáticamente cuando empieza el directo."
   :"Esta página es solo vista previa y control manual. Para recibir regalos reales, arranca el puente en Termux y abre <code>http://localhost:8080</code> en Chrome.";
 $("lnUrl").value=cfg.url||"";
 if(YT){$("apUser").previousElementSibling.textContent="Tu canal o directo de YouTube";$("apUser").placeholder="@tucanal o enlace del directo";
-  $("apKey").parentNode.hidden=true;$("apUser").setAttribute("inputmode","url");
+  $("apKey").previousElementSibling.textContent="Clave API de YouTube";$("apKey").placeholder="opcional · vacío = lector web";$("apKey").style.webkitTextSecurity="disc";$("apUser").setAttribute("inputmode","url");
   document.querySelector('.tab[data-p="pGifts"]').textContent="Puntos";
   $("pGifts").querySelector("p.note").textContent="Los comentarios que nombran a un equipo empujan sus buses. Los Super Chats valen 10 buses por euro y los nuevos miembros 50. También puedes añadir aquí reglas por nombre (Super Chat, Miembro).";
   $("oOther").nextElementSibling.textContent="Super Chats y miembros: buses para el equipo del espectador";

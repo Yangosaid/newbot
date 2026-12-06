@@ -19,7 +19,8 @@ android {
     // the painter's sound effects are opened straight from the APK by SoundPool, so they must stay uncompressed
     androidResources { noCompress 'wav' }
 
-    // Same game, two editions: TikTok gifts, or YouTube live chat (preset VOX vs PSOE).
+    // Same games, two editions: TikTok (taps + gifts) or YouTube (live chat + Super Chat + members; the bus battle's preset is VOX vs PSOE).
+    // The YouTube edition's name must not contain "YouTube"/"YT" (YouTube API Services branding rules).
     flavorDimensions 'platform'
     productFlavors {
         tiktok {
@@ -28,7 +29,7 @@ android {
         youtube {
             dimension 'platform'
             applicationIdSuffix '.yt'
-            resValue 'string', 'app_name', 'VOX vs PSOE'
+            resValue 'string', 'app_name', 'Bus Battle Chat'
         }
     }
 

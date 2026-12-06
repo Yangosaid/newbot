@@ -39,7 +39,8 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean pageReady;
     private volatile String lastHost;
-    private String lastStatus = "{\"type\":\"status\",\"ok\":false,\"text\":\"Escribe tu usuario de TikTok en Conexión\"}";
+    private String lastStatus = YOUTUBE ? "{\"type\":\"status\",\"ok\":false,\"text\":\"Escribe tu canal de YouTube o el enlace del directo en Conexión\"}"
+            : "{\"type\":\"status\",\"ok\":false,\"text\":\"Escribe tu usuario de TikTok en Conexión\"}";
     private final ArrayDeque<String> logLines = new ArrayDeque<>();
     private ValueCallback<Uri[]> fileCallback;
     /* Messages to the page are batched: one evaluateJavascript every 60 ms instead of one per gift / tap / log line. */
@@ -167,8 +168,8 @@ public class MainActivity extends Activity {
             @Override public void onLog(String line) { log(line); }
         };
         if (YOUTUBE) {
-            log("Directo de YouTube: " + user.trim());
-            live = new YouTubeChat(user, l);
+            log("Directo de YouTube: " + user.trim() + (key.isEmpty() ? " (lector web)" : " (API oficial con tu clave)"));
+            live = new YouTubeChat(user, key, l);
         } else {
             log("Usuario @" + TikTokLive.normalize(user) + (key.isEmpty() ? ", sin clave Euler" : ", con clave Euler"));
             live = new TikTokLive(user, key, l);

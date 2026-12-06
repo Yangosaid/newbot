@@ -71,7 +71,7 @@ function addGift(e){var coins=Math.max(1,e.coins|0)*Math.max(1,e.count|0),k=Stri
 function sortQ(){gq.sort(function(a,b){return (b.coins-a.coins)||(a.at-b.at)})}
 function next(){var g=gq.shift();if(!g){showing=null;return}showing=g;var e=g.e,t=tier(g.coins);
   var el=document.createElement("div");el.className="card t"+t;
-  var gift=e.img?'<img alt="" referrerpolicy="no-referrer" src="'+esc(e.img)+'">':'<span class="e">🎁</span>';
+  var gift=e.img?'<img alt="" referrerpolicy="no-referrer" src="'+esc(e.img)+'">':'<span class="e">'+esc(e.emoji||"🎁")+'</span>';
   el.innerHTML='<div class="ph">'+face(e)+'</div><div class="tx"><div class="nm">'+esc(e.nick||e.user||"")+'</div><div class="gf">'+gift+(g.count>1?'<span>×'+g.count+'</span>':'')+'</div></div>';
   $("cards").appendChild(el);
   var n=t===2?14:t===1?8:4;for(var i=0;i<n;i++){var s=document.createElement("span");s.className="st";s.textContent=["✨","⭐","💖","🌟"][i%4];
@@ -100,8 +100,9 @@ function bubble(e,join){var k=String(e.user||e.nick),t=now();if(t-(lastBub[k]||0
 window.__bus=function(e){try{if(!e||!e.type)return;
   if(e.type==="gift"){if(cfg.gifts)addGift(e)}
   else if(e.type==="like"){if(cfg.taps)bubble(e,false)}
-  else if(e.type==="join"){if(cfg.join)bubble(e,true)}}catch(x){}};
-window.__floatTest=function(){var n=["Fatima","Carlos","Sara","Youssef","Lucia","Omar"],i=0;
+  else if(e.type==="join"){if(cfg.join)bubble(e,true)}
+  else if(e.type==="chat"&&e.yt){if(cfg.taps)bubble(e,false)}}catch(x){}};   /* YouTube: comments stand in for taps */
+window.__floatTest=function(){var n=["PRUEBA 1","PRUEBA 2","PRUEBA 3","PRUEBA 4","PRUEBA 5","PRUEBA 6"],i=0;
   var t=setInterval(function(){window.__bus({type:"like",user:"u"+(i%6),nick:n[i%6],count:1+(i*3)%14});if(i%4===0)window.__bus({type:"gift",user:"g"+(i%3),nick:n[(i+2)%6],coins:[1,30,500][i%3],count:1});if(++i>24)clearInterval(t)},350)};
 })();
 </script>
