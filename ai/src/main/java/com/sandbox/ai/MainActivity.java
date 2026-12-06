@@ -191,6 +191,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String readFile(String name, int max) { return core.readFile(name, max); }
         @JavascriptInterface public String writeFile(String name, String text) { return core.writeFile(name, text); }
         @JavascriptInterface public String openExternal(String url) { return startSafe(externalIntent(url)); }
+        @JavascriptInterface public void alertUser(String title, String text) { LlmService.alert(MainActivity.this, title, text); }
+        @JavascriptInterface public void hold(boolean on, String text) { core.hold(on, text); }
+        @JavascriptInterface public void tick(String id, long ms) { core.tick(id, ms); }
         @JavascriptInterface public String alarm(int hour, int minute, String label) {
             return startSafe(new Intent(android.provider.AlarmClock.ACTION_SET_ALARM).putExtra(android.provider.AlarmClock.EXTRA_HOUR, hour)
                 .putExtra(android.provider.AlarmClock.EXTRA_MINUTES, minute).putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, label));

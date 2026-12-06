@@ -3,6 +3,7 @@
     <string name="app_name">مختبر الذكاء</string>
     <string name="ch_work">العمل في الخلفية</string>
     <string name="ch_done">اكتمال الردود</string>
+    <string name="ch_alert">تنبيهات مهمة (موعد، اختبار)</string>
     <string name="n_working">يعمل…</string>
     <string name="n_loading">تحميل النموذج في الذاكرة…</string>
     <string name="n_reading">يقرأ رسالتك…</string>

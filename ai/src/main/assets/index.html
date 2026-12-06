@@ -129,6 +129,7 @@ a{color:#a78bfa}
     <section class="view" id="vAgent"></section>
     <section class="view" id="vFiles"></section>
     <section class="view" id="vDev"></section>
+    <section class="view" id="vHunt"></section>
   </main>
   <footer id="foot">
     <div class="chips" id="chips"></div>
@@ -145,7 +146,7 @@ a{color:#a78bfa}
   <div class="row" style="padding:12px"><b style="font-size:17px">المحادثات</b><span class="sp"></span><button class="btn pri" id="dNew">✚ جديدة</button></div>
   <div id="clist"></div>
   <div style="padding:10px;border-top:1px solid var(--line)" class="row">
-    <button class="btn" id="dModels">🧠 النماذج</button><button class="btn" id="dFiles">📥 التنزيلات</button><button class="btn" id="dWeb">🌐 المتصفح</button><button class="btn" id="dAg">🏛️ الإجراءات</button><button class="btn" id="dDev">🧩 تطوير التطبيق</button><button class="btn" id="dWhy">🔬 لماذا هذا النموذج؟</button>
+    <button class="btn" id="dModels">🧠 النماذج</button><button class="btn" id="dFiles">📥 التنزيلات</button><button class="btn" id="dWeb">🌐 المتصفح</button><button class="btn" id="dHunt">🎯 موعد البصمات</button><button class="btn" id="dAg">🏛️ الإجراءات</button><button class="btn" id="dDev">🧩 تطوير التطبيق</button><button class="btn" id="dWhy">🔬 لماذا هذا النموذج؟</button>
   </div>
 </div></div>
 <div id="toast"></div>
@@ -483,6 +484,7 @@ window.__ev = str => {
   else if (e.t === 'models') { if (cur === 'models') renderModels(); pollDl(); }
   else if (e.t === 'bx') { agentBx(e); if (e.url && e.url !== 'null') { browserUrl = e.url; const a = $('#addr'); if (a && document.activeElement !== a) a.value = e.url; } }
   else if (e.t === 'dl') { pollDl(); }
+  else if (e.t === 'tick') huntTick(e.id);
   else if (e.t === 'http') { const f = httpWait[e.id]; if (f) { delete httpWait[e.id]; f(e); } }
   else if (e.t === 'toast') toast(e.text, 4000);
   else if (e.t === 'speech') onSpeech(e);
@@ -515,7 +517,7 @@ $('#chips').addEventListener('click', e => {
 
 // ------------------------------------------------------------------ views
 let cur = 'chat';
-const VIEWS = {chat:'#vChat', models:'#vModels', settings:'#vSet', why:'#vWhy', agent:'#vAgent', files:'#vFiles', dev:'#vDev'};
+const VIEWS = {chat:'#vChat', models:'#vModels', settings:'#vSet', why:'#vWhy', agent:'#vAgent', files:'#vFiles', dev:'#vDev', hunt:'#vHunt'};
 function show(v) {
   cur = v;
   for (const k in VIEWS) $(VIEWS[k]).classList.toggle('on', k === v);
@@ -523,7 +525,8 @@ function show(v) {
   $('#bNew').style.display = v === 'chat' ? '' : 'none';
   $('#bAg').style.display = v === 'chat' ? '' : 'none';
   $('#bDl').style.display = v === 'chat' ? '' : 'none';
-  if (v !== 'agent' && A && A.browserMode) A.browserMode(0);
+  if (v !== 'agent' && A && A.browserMode) A.browserMode(HUNT.busy || HUNT.wait ? (v === 'hunt' && S.hunt.show ? 45 : 1) : 0);
+  if (v === 'hunt') renderHunt();
   if (v === 'agent') renderAgent();
   if (v === 'files') { renderFiles(); pollDl(); }
   if (v === 'dev') { renderDev(); if (!UPD) checkUpdate(false); }
@@ -555,6 +558,7 @@ $('#dNew').onclick = () => { $('#drawer').classList.remove('on'); $('#bNew').onc
 $('#dModels').onclick = () => { $('#drawer').classList.remove('on'); show('models'); };
 $('#dWhy').onclick = () => { $('#drawer').classList.remove('on'); show('why'); };
 $('#dDev').onclick = () => { $('#drawer').classList.remove('on'); show('dev'); };
+$('#dHunt').onclick = () => { $('#drawer').classList.remove('on'); show('hunt'); };
 $('#dFiles').onclick = () => { $('#drawer').classList.remove('on'); show('files'); };
 $('#dWeb').onclick = () => { $('#drawer').classList.remove('on'); openBrowser(browserUrl || 'https://duckduckgo.com/'); };
 $('#dAg').onclick = () => { $('#drawer').classList.remove('on'); AG.open = AG.on; show('agent'); };
@@ -1083,6 +1087,7 @@ function renderAgent() {
     <p class="muted small">للتوقيع على وثائق (وليس الدخول فقط) تطلب بعض المواقع تطبيق <b>Cliente @firma móvil</b> من Google Play؛ يفتح تلقائيا وتؤكد فيه بنفسك.</p></div>
   <div class="card"><h3>👤 بياناتك</h3><p class="muted small">يستخدمها الوكيل لملء الاستمارات فقط، ولا يخترع أي معلومة غير موجودة هنا.</p>
     ${PROF.map(([k, l]) => `<div class="field"><label>${l}</label>${k === 'notas' ? `<textarea data-pf="${k}" rows="2" dir="auto">${esc(p[k] || '')}</textarea>` : `<input data-pf="${k}" dir="auto" value="${esc(p[k] || '')}">`}</div>`).join('')}</div>
+  <div class="card"><h3>🎯 موعد بصمات لا تجده؟</h3><p class="muted small">صيّاد المواعيد يفحص موقع الشرطة تلقائيا في أوقات إطلاق المواعيد ويحجز أول موعد.</p><button class="btn pri" id="agHunt">فتح صيّاد المواعيد</button></div>
   <div class="card"><h3>📋 اختر إجراءً</h3><div class="ex">${TASKS.map((t, i) => `<button data-t="${i}">${t.i} ${esc(t.t)}</button>`).join('')}</div>
     <div id="agForm"></div></div>
   <div class="card"><h3>⚙️ إعدادات الوكيل</h3>
@@ -1124,6 +1129,7 @@ $('#vAgent').addEventListener('click', e => {
     case 'bwAsk': askAboutPage(); break;
     case 'bwDl': show('files'); break;
     case 'bwAgent': { const g = prompt('ماذا تريد أن يفعل الوكيل في هذا الموقع؟'); if (g) agentStart(g, ''); break; }
+    case 'agHunt': show('hunt'); break;
     case 'agStart': {
       const g = $('#agGoal').value.trim(), u = $('#agUrl').value.trim();
       if (!g) { toast('اكتب الهدف'); return; }
@@ -1729,6 +1735,250 @@ function stepsHTML(m) {
   }).join('')).join('') + '</div>';
 }
 
+// ------------------------------------------------------------------ appointment hunter (ICP: fingerprints / TIE)
+// Rule-based and fast (no AI): every check walks the ICP pages, recognised by their text, at the times appointments
+// are usually released. It books the first slot automatically, and wakes the user for captchas and SMS codes.
+const HUNT_START = 'https://icp.administracionelectronica.gob.es/icpplus/index.html';
+const HUNT_TRAMITES = [
+  ['huellas', 'POLICÍA – بصمات (Toma de huellas / TIE)', 'HUELLAS'],
+  ['certificados', 'POLICÍA – شهادات وتسجيل الأجانب (Certificados UE / NIE)', 'CERTIFICADOS'],
+  ['asilo', 'POLICÍA – لجوء (Asilo)', 'ASILO'],
+  ['otro', 'آخر (اكتب جزءا من اسمه)', ''],
+];
+S.hunt = Object.assign({on:false, prov:'Barcelona', tramite:'huellas', tramiteText:'', offices:'', cert:true, auto:true, intense:false, show:true,
+  start:HUNT_START, log:[], checks:0, seen:[], booked:null, country:''}, S.hunt || {});
+const HUNT = {busy:false, tickId:'', next:0, wait:null, unknown:0, lastAct:''};
+function huntLog(t, k = '') {
+  S.hunt.log.push({t:Date.now(), m:t, k}); S.hunt.log = S.hunt.log.slice(-80); save();
+  if (cur === 'hunt') renderHuntLog();
+}
+const HUNT_JS = cfg => `(function(cfg){try{
+  var T=(document.body&&document.body.innerText)||'';
+  var vis=function(e){var s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&(e.offsetParent!==null||s.position==='fixed')&&!e.disabled;};
+  var lab=function(e){return ((e.value&&e.tagName==='INPUT')?e.value:(e.innerText||e.textContent||e.title||'')).replace(/\\s+/g,' ').trim();};
+  var btns=function(){return [].slice.call(document.querySelectorAll('input[type=button],input[type=submit],button,a')).filter(vis);};
+  var click=function(re,not){var b=btns().find(function(e){var l=lab(e);return re.test(l)&&!(not&&not.test(l));});if(b){b.click();return lab(b)||'ok';}return null;};
+  var opt=function(re,selFilter){var ss=[].slice.call(document.querySelectorAll('select')).filter(function(s){return !selFilter||selFilter(s);});
+    for(var i=0;i<ss.length;i++){var o=[].slice.call(ss[i].options).find(function(o){return o.value&&re.test(o.text);});
+      if(o){ss[i].value=o.value;ss[i].dispatchEvent(new Event('change',{bubbles:true}));return o.text.trim();}}return null;};
+  var q=function(sel){var e=document.querySelector(sel);return e&&vis(e)?e:null;};
+  var set=function(e,v){if(!e)return false;e.focus();e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();return true;};
+  var R=function(act,msg){return {act:act,msg:msg||'',url:location.href,title:document.title,text:T.slice(0,700)};};
+  window.confirm=function(){return true;};window.alert=function(){};
+  if(/requested url was rejected|too many requests|demasiadas (peticiones|solicitudes)|access denied|acceso denegado/i.test(T))return R('blocked');
+  var cap=[].slice.call(document.querySelectorAll('iframe')).find(function(f){var s=f.src||'';return vis(f)&&(/recaptcha\\/api2\\/bframe|hcaptcha/.test(s)||(/recaptcha\\/api2\\/anchor/.test(s)&&!/size=invisible/.test(s)&&f.offsetHeight>40));})
+    ||q('img[src*="captcha" i]')||q('input[name*="captcha" i]');
+  if(cap)return R('captcha');
+  if(/no hay citas disponibles|en este momento no hay citas/i.test(T))return R('none');
+  if(/cita (ha sido )?confirmada|justificante de (la )?cita|n[uú]mero de justificante|su cita ha sido/i.test(T)&&!q('#btnConfirmar'))return R('success',T.slice(0,1500));
+  if(/sesi[oó]n (ha )?caducad|tiempo m[aá]ximo de|su sesi[oó]n ha expirado/i.test(T))return R('expired');
+  var code=q('input[id*="odigo" i]')||q('input[name*="odigo" i]')||q('input[id*="verifica" i]')||q('input[name*="sms" i]');
+  if(code&&/c[oó]digo|sms|verificaci/i.test(T)){if(cfg.code){set(code,cfg.code);return R('code_sent',click(/confirmar|aceptar|enviar|siguiente/i));}return R('code');}
+  if(/clave\\.gob\\.es/.test(location.hostname)){var c1=click(/dnie|certificado electr/i);if(c1)return R('clave',c1);var c2=click(/^acceder$|continuar/i);if(c2)return R('clave',c2);return R('unknown','clave');}
+  var radios=[].slice.call(document.querySelectorAll('input[type=radio]')).filter(function(r){return vis(r)&&(/cita/i.test(r.name+r.id));});
+  if(radios.length){if(!cfg.auto)return R('found',radios.map(function(r){return (r.closest('tr,div,label')||r).innerText.replace(/\\s+/g,' ').trim();}).slice(0,6).join(' | '));
+    radios[0].click();radios[0].checked=true;var lbl=(radios[0].closest('tr,div,label')||radios[0]).innerText.replace(/\\s+/g,' ').trim();
+    return R('slot',lbl+' → '+(click(/siguiente|aceptar|confirmar/i)||'?'));}
+  var conf=q('#btnConfirmar')||btns().find(function(e){return /^confirmar$/i.test(lab(e));});
+  if(conf){[].slice.call(document.querySelectorAll('input[type=checkbox]')).filter(vis).forEach(function(c){if(!c.checked)c.click();});conf.click();return R('confirm');}
+  var tel=q('#txtTelefonoCitado')||q('input[name*="telefono" i]')||q('input[type=tel]');
+  if(tel){set(tel,cfg.phone);var ems=[q('#emailUNO'),q('#emailDOS')].filter(Boolean);
+    if(!ems.length)ems=[].slice.call(document.querySelectorAll('input[type=email],input[name*="mail" i]')).filter(vis);
+    ems.forEach(function(e){set(e,cfg.email);});return R('contact',click(/siguiente|aceptar|enviar/i));}
+  var sede=q('#idSede')||[].slice.call(document.querySelectorAll('select')).filter(vis).find(function(s){return /oficina|sede/i.test(s.id+s.name+((s.labels&&s.labels[0]&&s.labels[0].innerText)||''));});
+  if(sede){var os=[].slice.call(sede.options).filter(function(o){return o.value&&o.value!=='0'&&!/seleccion/i.test(o.text);});
+    var pref=(cfg.offices||'').split(',').map(function(x){return x.trim().toLowerCase();}).filter(Boolean);
+    var pick=pref.length?os.find(function(o){return pref.some(function(p){return o.text.toLowerCase().indexOf(p)>=0;});}):os[0];
+    if(!pick)return R('office_none',os.map(function(o){return o.text.trim();}).join(' | '));
+    sede.value=pick.value;sede.dispatchEvent(new Event('change',{bubbles:true}));return R('office',pick.text.trim()+' → '+(click(/siguiente|aceptar/i)||'?'));}
+  var sol=click(/solicitar cita/i);if(sol)return R('request',sol);
+  var nie=q('#txtIdCitado')||q('input[name="txtIdCitado"]');
+  if(nie){var rn=q('#rdbTipoDocNie');if(rn&&!rn.checked)rn.click();set(nie,cfg.nie);set(q('#txtDesCitado'),cfg.name);
+    var y=q('#txtAnnoCitado');if(y)set(y,cfg.year);
+    var pais=q('#txtPaisNac');if(pais&&cfg.country){var o=[].slice.call(pais.options).find(function(o){return o.text.trim().toUpperCase()===cfg.country.toUpperCase();})||[].slice.call(pais.options).find(function(o){return o.text.toUpperCase().indexOf(cfg.country.toUpperCase())>=0;});
+      if(o){pais.value=o.value;pais.dispatchEvent(new Event('change',{bubbles:true}));}}
+    return R('form',click(/aceptar|enviar|siguiente/i));}
+  var tr=opt(new RegExp(cfg.tramite,'i'));if(tr)return R('tramite',tr+' → '+(click(/aceptar/i)||'?'));
+  var pv=opt(new RegExp('^\\\\s*'+cfg.prov+'\\\\s*$','i'));if(pv)return R('province',pv+' → '+(click(/aceptar/i)||'?'));
+  if(cfg.cert){var cc=click(/cl@ve|clave|certificado/i,/sin cl@ve|sin clave/i);if(cc)return R('enter',cc);}
+  var en=click(/^entrar$|acceder al procedimiento|presentaci[oó]n sin cl@ve|sin cl@ve/i);if(en)return R('enter',en);
+  return R('unknown');
+}catch(e){return {act:'error',msg:String(e),url:location.href,text:''};}})(${JSON.stringify(cfg)})`;
+function huntCfg() {
+  const p = S.prof, h = S.hunt;
+  const tr = HUNT_TRAMITES.find(t => t[0] === h.tramite) || HUNT_TRAMITES[0];
+  const y = (p.nacimiento || '').match(/(\d{4})/);
+  return {prov:h.prov.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), tramite:(h.tramite === 'otro' ? h.tramiteText : tr[2]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') || 'HUELLAS',
+    nie:(p.nie || '').toUpperCase().replace(/\s/g, ''), name:((p.nombre || '') + ' ' + (p.apellidos || '')).trim().toUpperCase(), year:y ? y[1] : '',
+    country:(h.country || p.nacionalidad || '').toUpperCase(), phone:(p.telefono || '').replace(/[^\d]/g, '').replace(/^34(?=\d{9}$)/, ''), email:p.email || '',
+    offices:h.offices, cert:h.cert, auto:h.auto, code:HUNT.code || ''};
+}
+function huntMissing() {
+  const c = huntCfg(), m = [];
+  if (!c.cert && !c.nie) m.push('NIE');
+  if (!c.cert && !c.name) m.push('الاسم واللقب');
+  if (!c.phone) m.push('الهاتف');
+  if (!c.email) m.push('البريد الإلكتروني');
+  if (!c.country) m.push('الجنسية (كما في الموقع، مثل MARRUECOS)');
+  return m;
+}
+// how long until the next check: often in the morning release window, and in hours where slots were seen before
+function huntDelay() {
+  const d = new Date(), h = d.getHours() + d.getMinutes() / 60, wd = d.getDay() >= 1 && d.getDay() <= 5, H = S.hunt;
+  const hotHour = H.seen.filter(t => new Date(t).getHours() === d.getHours()).length > 0;
+  let min;
+  if (H.intense && h >= 7.5 && h < 22) min = 2;
+  else if (wd && h >= 7.9 && h < 10.25) min = 2;            // the usual morning release
+  else if (hotHour) min = 3;                                 // slots appeared at this hour before
+  else if (wd && ((h >= 10.25 && h < 15) || (h >= 16 && h < 21))) min = 10;
+  else if (h >= 7.5 && h < 23) min = 20;
+  else min = 45;                                             // night: still look, rarely (cancellations)
+  return Math.round(min * 60000 * (0.8 + Math.random() * 0.4));
+}
+function huntSchedule(ms) {
+  if (!S.hunt.on) return;
+  HUNT.next = Date.now() + ms; HUNT.tickId = 'hunt' + uid();
+  A.tick(HUNT.tickId, ms);
+  A.hold(true, `🎯 صيّاد المواعيد: الفحص التالي ${new Date(HUNT.next).toLocaleTimeString('ar', {hour:'2-digit', minute:'2-digit'})}`);
+  if (cur === 'hunt') renderHunt();
+}
+function huntTick(id) { if (id === HUNT.tickId && S.hunt.on) huntCycle(); }
+function huntStart() {
+  const miss = huntMissing();
+  if (miss.length) { toast('أكمل بياناتك: ' + miss.join('، '), 5000); return; }
+  if (S.hunt.cert && !A.certAlias()) { toast('اختر شهادتك أولا من 🏛️ الإجراءات (الشهادة الرقمية)، أو أوقف خيار الشهادة', 5000); return; }
+  S.hunt.on = true; S.hunt.booked = null; save();
+  huntLog('▶ بدأ الصيد: ' + S.hunt.prov + ' · ' + huntCfg().tramite + (S.hunt.cert ? ' · بالشهادة' : ''));
+  huntCycle();
+}
+function huntStop(why) {
+  S.hunt.on = false; save(); HUNT.tickId = ''; HUNT.next = 0;
+  if (HUNT.wait) { const w = HUNT.wait; HUNT.wait = null; w(''); }
+  A.hold(false, null);
+  if (!AG.open) A.browserMode(0);
+  if (why) huntLog(why);
+  if (cur === 'hunt') renderHunt();
+}
+function huntAsk(kind, text) {   // captcha / sms code: loud alert, then wait for the user (up to 15 min)
+  A.alertUser(kind === 'code' ? '🔢 أدخل رمز التحقق' : '🧩 حلّ الاختبار بسرعة', text);
+  A.browserMode(60); if (cur !== 'hunt') show('hunt');
+  return new Promise(res => { HUNT.wait = res; HUNT.waitKind = kind; renderHunt(); setTimeout(() => { if (HUNT.wait === res) { HUNT.wait = null; res(''); renderHunt(); } }, 15 * 60000); });
+}
+async function huntCycle() {
+  if (!S.hunt.on) return;
+  if (HUNT.busy) return;
+  if (AG.on) { huntSchedule(60000); return; }   // the browser agent is using the browser: try in a minute
+  HUNT.busy = true; HUNT.unknown = 0; HUNT.code = '';
+  S.hunt.checks++; save();
+  const dom = S.set.domains.split(/[\s,]+/).filter(Boolean).concat(['clave.gob.es', 'administracionelectronica.gob.es']);
+  A.browserAllow(JSON.stringify(dom), true);
+  A.browserMode(cur === 'hunt' && S.hunt.show ? 45 : 1);
+  if (cur === 'hunt') renderHunt();
+  let next = huntDelay(), steps = 0, last = '', same = 0, seenNow = false;
+  const markSeen = () => { if (!seenNow) { seenNow = true; S.hunt.seen.push(Date.now()); S.hunt.seen = S.hunt.seen.slice(-50); save(); } };
+  A.browserGo(S.hunt.start || HUNT_START);
+  await waitLoad(25000);
+  try {
+    while (S.hunt.on && steps++ < 30) {
+      const r = await bx(HUNT_JS(huntCfg()), 10000);
+      if (!r) { await waitLoad(8000); continue; }
+      const sig = r.act + '|' + r.url + '|' + (r.text || '').slice(0, 120);
+      same = sig === last ? same + 1 : 0; last = sig;
+      if (r.act !== 'none') huntLog(`${HUNT_AR[r.act] || r.act}${r.msg && r.act !== 'success' ? ': ' + r.msg.slice(0, 120) : ''}`, r.act);
+      if (r.act === 'none') { huntLog('— لا توجد مواعيد الآن', 'none'); break; }
+      if (r.act === 'success') {
+        const name = 'cita-huellas-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+        A.writeFile(name, r.url + '\n\n' + r.msg);
+        markSeen(); S.hunt.booked = {t:Date.now(), text:r.msg.slice(0, 1200), file:name}; save();
+        A.alertUser('✅ تم حجز موعد البصمات!', r.msg.slice(0, 200));
+        A.browserMode(60); show('hunt');
+        huntStop('✅ تم الحجز! حُفظ الإثبات في الملفات: ' + name + ' — ستصلك أيضا رسالة بريد من الشرطة.');
+        return;
+      }
+      if (r.act === 'found') {   // automatic booking off: let the user choose now
+        markSeen();
+        A.alertUser('📅 توجد مواعيد الآن!', 'افتح التطبيق واختر الموعد بسرعة: ' + r.msg.slice(0, 150));
+        A.browserMode(70); show('hunt');
+        huntStop('📅 ظهرت مواعيد: اختر وأكّد بنفسك في المتصفح بالأعلى.');
+        return;
+      }
+      if (r.act === 'slot' || r.act === 'office') { markSeen(); if (r.act === 'office') A.alertUser('🎯 توجد مواعيد! يحجز الآن…', r.msg.slice(0, 120)); }
+      if (r.act === 'captcha') { const ok = await huntAsk('captcha', 'الموقع يطلب «لست روبوتا». افتح التطبيق وحلّه، ثم يكمل وحده.'); if (!S.hunt.on) return; if (!ok && !HUNT.wait) { await sleep(2000); } continue; }
+      if (r.act === 'code') { const c = await huntAsk('code', 'وصلك رمز تحقق (SMS أو بريد). افتح التطبيق واكتبه.'); if (!S.hunt.on) return; HUNT.code = c; continue; }
+      if (r.act === 'blocked') { next = Math.max(next, 40 * 60000); huntLog('⛔ الموقع يحدّ الطلبات المتكررة: ننتظر 40 دقيقة', 'blocked'); break; }
+      if (r.act === 'expired') { if (same) break; A.browserGo(S.hunt.start || HUNT_START); await waitLoad(20000); continue; }
+      if (r.act === 'office_none') { huntLog('⚠️ لا يوجد مكتب من مكاتبك المفضلة في القائمة. اترك الحقل فارغا لقبول أي مكتب.'); break; }
+      if (r.act === 'unknown' || r.act === 'error' || same >= 2) {
+        if (++HUNT.unknown >= 3 || same >= 2) { huntLog('❓ صفحة غير متوقعة: ' + (r.title || '') + ' — ' + (r.text || '').slice(0, 160), 'unknown'); break; }
+        await sleep(1500); continue;
+      }
+      await waitLoad(20000);
+      await sleep(400);
+    }
+  } finally {
+    HUNT.busy = false;
+    if (S.hunt.on) { if (cur !== 'hunt' && !AG.open) A.browserMode(0); huntSchedule(next); }
+  }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const HUNT_AR = {success:'🎉 تم الحجز', province:'🗺️ اختار المقاطعة', tramite:'📋 اختار الإجراء', enter:'🚪 دخل', clave:'🔐 Cl@ve بالشهادة', form:'🪪 ملأ البيانات', request:'🗓️ طلب موعدا',
+  office:'🏢 اختار المكتب', contact:'📞 أدخل الهاتف والبريد', slot:'✅ اختار الموعد', confirm:'✍️ أكّد الحجز', captcha:'🧩 اختبار «لست روبوتا»', code:'🔢 رمز تحقق',
+  code_sent:'🔢 أُدخل الرمز', expired:'⌛ انتهت الجلسة، يعيد', blocked:'⛔ حظر مؤقت', unknown:'❓ صفحة غير معروفة', error:'⚠️ خطأ', found:'📅 مواعيد متاحة', office_none:'🏢 لا مكتب مفضل'};
+function renderHuntLog() {
+  const el = $('#huLog'); if (!el) return;
+  el.innerHTML = S.hunt.log.slice(-40).reverse().map(l => `<div class="al ${l.k === 'none' ? '' : l.k === 'success' ? 'done' : ''}"><span class="muted">${new Date(l.t).toLocaleString('ar', {weekday:'short', hour:'2-digit', minute:'2-digit'})}</span> ${esc(l.m)}</div>`).join('');
+}
+function renderHunt() {
+  if (cur !== 'hunt') return;
+  const H = S.hunt, p = S.prof, miss = huntMissing(), alias = A && A.certAlias ? A.certAlias() : '';
+  const seenH = {}; H.seen.forEach(t => { const h = new Date(t).getHours(); seenH[h] = (seenH[h] || 0) + 1; });
+  let h = `<h2>🎯 صيّاد مواعيد البصمات</h2>`;
+  if (H.booked) h += `<div class="card" style="border-color:var(--ok,#3c9)"><h3>✅ تم الحجز</h3><div class="small" dir="auto" style="white-space:pre-wrap">${esc(H.booked.text)}</div><button class="btn" data-of="${esc(H.booked.file)}">📄 فتح الإثبات</button></div>`;
+  if (HUNT.wait) h += `<div class="card" style="border-color:var(--ac)"><h3>${HUNT.waitKind === 'code' ? '🔢 اكتب رمز التحقق الذي وصلك' : '🧩 حلّ الاختبار في المتصفح بالأعلى'}</h3>
+    ${HUNT.waitKind === 'code' ? '<div class="row"><input id="huCode" dir="ltr" inputmode="numeric" style="flex:1"><button class="btn pri" id="huCodeGo">إرسال</button></div>' : '<button class="btn pri" id="huDone">✓ حللته، تابع</button>'}</div>`;
+  h += `<div class="card"><h3>${H.on ? (HUNT.busy ? '🔎 يفحص الآن…' : '🟢 يعمل') : '⚪ متوقف'}</h3>
+    <p class="small">${H.on && HUNT.next && !HUNT.busy ? 'الفحص التالي: <b>' + new Date(HUNT.next).toLocaleTimeString('ar', {hour:'2-digit', minute:'2-digit'}) + '</b> · ' : ''}عدد الفحوص: ${H.checks}${H.seen.length ? ' · ظهرت مواعيد ' + H.seen.length + (H.seen.length > 2 && H.seen.length < 11 ? ' مرات' : ' مرة') : ''}</p>
+    <div class="row">${H.on ? '<button class="btn dng" id="huStop">■ إيقاف</button><button class="btn" id="huNow">🔎 افحص الآن</button>' : '<button class="btn pri" id="huStart">▶ ابدأ الصيد</button>'}<button class="btn" id="huShow">👁️ ${H.show ? 'إخفاء' : 'إظهار'} المتصفح</button></div>
+    ${miss.length ? `<p class="small err">ينقصك: ${esc(miss.join('، '))}</p>` : ''}
+    <p class="muted small">يفحص كل دقيقتين صباح أيام العمل (8:00–10:15)، وفي الساعات التي ظهرت فيها مواعيد سابقا، وكل 10–20 دقيقة باقي اليوم، ونادرا في الليل (للمواعيد الملغاة). عند وجود موعد يحجز أول موعد ${H.auto ? 'تلقائيا' : 'وينبّهك لتختار'} ويرنّ الهاتف. اترك الهاتف على الشاحن.</p></div>
+  <div class="card"><h3>⚙️ الإعدادات</h3>
+    <div class="field"><label>المقاطعة (كما في الموقع)</label><input data-hu="prov" value="${esc(H.prov)}" dir="ltr"></div>
+    <div class="field"><label>الإجراء</label><select data-hu="tramite">${HUNT_TRAMITES.map(t => `<option value="${t[0]}" ${H.tramite === t[0] ? 'selected' : ''}>${esc(t[1])}</option>`).join('')}</select></div>
+    ${H.tramite === 'otro' ? `<div class="field"><label>جزء من اسم الإجراء كما في الموقع</label><input data-hu="tramiteText" value="${esc(H.tramiteText)}" dir="ltr"></div>` : ''}
+    <div class="field"><label>المكاتب المفضلة (اختياري، مفصولة بفاصلة؛ فارغ = أي مكتب)</label><input data-hu="offices" value="${esc(H.offices)}" dir="ltr" placeholder="Rambla Guipúscoa, Sabadell, …"></div>
+    <div class="field"><label>الجنسية كما في قائمة الموقع</label><input data-hu="country" value="${esc(H.country || p.nacionalidad || '')}" dir="ltr" placeholder="MARRUECOS"></div>
+    <label class="tog"><span class="t">🔐 الدخول بالشهادة الرقمية (Cl@ve)<div class="muted small">${alias ? '✅ ' + esc(alias) : '❌ لم تُختر شهادة بعد: اخترها من 🏛️ الإجراءات'} — كثيرون يجدون مواعيد أكثر عبر هذا المدخل</div></span><span class="sw"><input type="checkbox" data-hu="cert" ${H.cert ? 'checked' : ''}><span></span></span></label>
+    <label class="tog"><span class="t">⚡ حجز تلقائي لأول موعد<div class="muted small">بدونه: ينبّهك فقط لتختار بنفسك (قد تضيع المواعيد خلال ثوان)</div></span><span class="sw"><input type="checkbox" data-hu="auto" ${H.auto ? 'checked' : ''}><span></span></span></label>
+    <label class="tog"><span class="t">🔥 فحص مكثّف طوال النهار<div class="muted small">كل دقيقتين من 7:30 حتى 22:00 (بطارية أكثر، وخطر حظر مؤقت أكبر)</div></span><span class="sw"><input type="checkbox" data-hu="intense" ${H.intense ? 'checked' : ''}><span></span></span></label>
+    <p class="muted small">بياناتك (NIE، الاسم، الهاتف، البريد) من ملفك في 🏛️ الإجراءات: ${esc([p.nie, (p.nombre || '') + ' ' + (p.apellidos || ''), p.telefono, p.email].filter(x => x && x.trim()).join(' · ') || 'فارغ')}</p>
+    <button class="btn" id="huProf">✎ تعديل بياناتي</button></div>`;
+  if (H.seen.length) h += `<div class="card"><h3>📊 متى ظهرت المواعيد</h3><p class="small">${Object.keys(seenH).sort((a, b) => a - b).map(k => `${k}:00 ← ${seenH[k]} مرة`).join(' · ')}</p><p class="muted small">يفحص أكثر في هذه الساعات تلقائيا.</p></div>`;
+  h += `<div class="card"><h3>📜 السجل</h3><div id="huLog" class="small"></div></div>`;
+  const ae = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.hu;
+  $('#vHunt').innerHTML = h;
+  renderHuntLog();
+  if (ae) { const e = $(`[data-hu="${ae}"]`); if (e && e.tagName === 'INPUT' && e.type !== 'checkbox') { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }
+}
+$('#vHunt').addEventListener('input', e => { const k = e.target.dataset.hu; if (k && e.target.type !== 'checkbox' && e.target.tagName === 'INPUT') { S.hunt[k] = e.target.value.trim(); save(); } });
+$('#vHunt').addEventListener('change', e => {
+  const k = e.target.dataset.hu; if (!k) return;
+  S.hunt[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; save();
+  if (k === 'tramite') renderHunt();
+});
+$('#vHunt').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.of) { A.openFile('file', b.dataset.of); return; }
+  switch (b.id) {
+    case 'huStart': huntStart(); renderHunt(); break;
+    case 'huStop': huntStop('■ أوقفته'); break;
+    case 'huNow': if (!HUNT.busy) huntCycle(); break;
+    case 'huShow': S.hunt.show = !S.hunt.show; save(); if (HUNT.busy) A.browserMode(S.hunt.show ? 45 : 1); renderHunt(); break;
+    case 'huProf': show('agent'); break;
+    case 'huDone': if (HUNT.wait) { const w = HUNT.wait; HUNT.wait = null; w('ok'); renderHunt(); } break;
+    case 'huCodeGo': { const v = $('#huCode').value.trim(); if (v && HUNT.wait) { const w = HUNT.wait; HUNT.wait = null; w(v); renderHunt(); } break; }
+  }
+});
+
 const inp = $('#inp');
 function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; }
 inp.addEventListener('input', grow);
@@ -1772,6 +2022,7 @@ if (!S.cur || !chat()) { if (S.chats[0]) S.cur = S.chats[0].id; }
 loadPlugins();
 window.__resume();
 warmSoon(1500);
+if (A && S.hunt.on) setTimeout(() => huntSchedule(8000), 0);   // the app restarted while hunting: carry on
 if (A && A.appVersion && Date.now() - (S.updChecked || 0) > 86400000) setTimeout(() => checkUpdate(false), 5000);
 if (!A) { renderChat(); header(); }
 pollDl();

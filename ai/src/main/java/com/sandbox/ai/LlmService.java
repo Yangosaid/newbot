@@ -17,8 +17,8 @@ import android.os.PowerManager;
  * partial wake lock, so the CPU keeps working with the screen locked.
  */
 public class LlmService extends Service {
-    static final String CH_WORK = "work", CH_DONE = "done";
-    static final int ID_WORK = 1, ID_DONE = 2;
+    static final String CH_WORK = "work", CH_DONE = "done", CH_ALERT = "alert";
+    static final int ID_WORK = 1, ID_DONE = 2, ID_ALERT = 3;
     private static volatile LlmService running;
     private static volatile String lastText;
     private PowerManager.WakeLock wl;
@@ -30,6 +30,9 @@ public class LlmService extends Service {
         w.setShowBadge(false);
         nm.createNotificationChannel(w);
         nm.createNotificationChannel(new NotificationChannel(CH_DONE, c.getString(R.string.ch_done), NotificationManager.IMPORTANCE_DEFAULT));
+        NotificationChannel a = new NotificationChannel(CH_ALERT, c.getString(R.string.ch_alert), NotificationManager.IMPORTANCE_HIGH);
+        a.enableVibration(true); a.setVibrationPattern(new long[]{0, 600, 300, 600, 300, 900});
+        nm.createNotificationChannel(a);
     }
 
     private static PendingIntent openApp(Context c) {
@@ -61,6 +64,19 @@ public class LlmService extends Service {
          .setStyle(new Notification.BigTextStyle().bigText(preview)).setAutoCancel(true).setContentIntent(openApp(c));
         try { c.getSystemService(NotificationManager.class).notify(ID_DONE, b.build()); } catch (Exception ignored) {}
     }
+
+    /** Loud, heads-up notification: an appointment was found, or the user must act (captcha, SMS code). */
+    static void alert(Context c, String title, String text) {
+        channels(c);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_ALERT) : new Notification.Builder(c);
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
+         .setAutoCancel(true).setContentIntent(openApp(c)).setCategory(Notification.CATEGORY_ALARM);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX).setDefaults(Notification.DEFAULT_ALL);
+        try { c.getSystemService(NotificationManager.class).notify(ID_ALERT, b.build()); } catch (Exception ignored) {}
+    }
+
+    /** Long jobs (the appointment hunter): renew the wake lock's 6 h limit. */
+    static void touch() { LlmService s = running; if (s != null && s.wl != null) try { s.wl.acquire(6 * 60 * 60 * 1000L); } catch (Exception ignored) {} }
 
     @Override public void onCreate() {
         super.onCreate();

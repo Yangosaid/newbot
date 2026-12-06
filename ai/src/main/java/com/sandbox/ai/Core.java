@@ -93,6 +93,18 @@ final class Core {
         }
     }
 
+    // ---------------------------------------------------------------- long background jobs (appointment hunter)
+    private boolean held;   // guarded by this
+    synchronized void hold(boolean on, String text) {
+        if (on && !held) { held = true; beginWork(); }
+        else if (!on && held) { held = false; endWork(); }
+        if (on && text != null) LlmService.update(app, text);
+    }
+    /** Fires {t:'tick', id} after ms from Java (reliable with the screen off, unlike page timers). */
+    void tick(String id, long ms) {
+        main.postDelayed(() -> { LlmService.touch(); emit("{\"t\":\"tick\",\"id\":" + JSONObject.quote(id) + "}"); }, Math.max(0, ms));
+    }
+
     // ---------------------------------------------------------------- events to the UI
     private void emit(String json) {
         main.post(() -> { Listener l = listener; if (l != null) l.onEvent(json); });
