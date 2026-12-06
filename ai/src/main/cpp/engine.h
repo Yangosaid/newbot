@@ -15,6 +15,7 @@ struct GenParams {
     float    repeat     = 1.0f;
     int      max_tokens = 2048;
     unsigned seed       = 0xFFFFFFFF;
+    std::string grammar;          // optional GBNF: constrains the output (the web agent's JSON actions)
 };
 
 struct GenCallbacks {

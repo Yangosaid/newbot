@@ -48,6 +48,12 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .acts button:active{background:var(--bg3)}
 .prog{height:6px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:6px 0}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .2s}
+#bMic.rec{background:var(--bad);border-radius:50%;animation:pulse 1s infinite}
+.acts button.on{color:var(--ac2)}
+.aglog{font-size:13.5px;max-height:none}
+.al{padding:5px 8px;border-radius:8px;margin:3px 0;background:var(--bg2);border:1px solid var(--line)}
+.al.act{border-color:#3d3270}.al.ask,.al.confirm{border-color:var(--warn)}.al.user{background:#2b2350}.al.done{border-color:var(--ok);color:var(--ok)}
+.al.sys{color:var(--tx2);background:transparent;border-style:dashed}
 .cursor::after{content:"▍";animation:pulse .8s infinite;color:var(--ac2)}
 .err{color:var(--bad)}
 footer{flex:none;background:var(--bg2);border-top:1px solid var(--line);padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -105,6 +111,8 @@ a{color:#a78bfa}
   <header>
     <button class="ib" id="bMenu" aria-label="المحادثات">☰</button>
     <button id="mchip"><span class="dot" id="dot"></span><span style="min-width:0"><div class="nm" id="mName">لا يوجد نموذج</div><div class="sub" id="mSub">اضغط لاختيار نموذج</div></span></button>
+    <button class="ib" id="bDl" aria-label="التنزيلات">📥</button>
+    <button class="ib" id="bAg" aria-label="الإجراءات">🏛️</button>
     <button class="ib" id="bNew" aria-label="محادثة جديدة">✚</button>
     <button class="ib" id="bSet" aria-label="الإعدادات">⚙️</button>
   </header>
@@ -113,11 +121,17 @@ a{color:#a78bfa}
     <section class="view" id="vModels"></section>
     <section class="view" id="vSet"></section>
     <section class="view" id="vWhy"></section>
+    <section class="view" id="vAgent"></section>
+    <section class="view" id="vFiles"></section>
+    <section class="view" id="vDev"></section>
   </main>
   <footer id="foot">
     <div class="chips" id="chips"></div>
     <div id="comp">
+      <button class="ib" id="bAtt" aria-label="إرفاق ملف" style="flex:none">📎</button>
       <textarea id="inp" rows="1" placeholder="اكتب رسالتك…" dir="auto"></textarea>
+      <button class="ib" id="bMic" aria-label="تحدث" style="flex:none">🎤</button>
+      <input type="file" id="fAtt" hidden accept=".txt,.md,.csv,.json,.js,.py,.java,.kt,.c,.cpp,.h,.html,.css,.xml,.yml,.yaml,.log,.sh,.sql,.srt,text/*">
       <button id="send" aria-label="إرسال">➤</button>
     </div>
   </footer>
@@ -126,7 +140,7 @@ a{color:#a78bfa}
   <div class="row" style="padding:12px"><b style="font-size:17px">المحادثات</b><span class="sp"></span><button class="btn pri" id="dNew">✚ جديدة</button></div>
   <div id="clist"></div>
   <div style="padding:10px;border-top:1px solid var(--line)" class="row">
-    <button class="btn" id="dModels">🧠 النماذج</button><button class="btn" id="dWhy">🔬 لماذا هذا النموذج؟</button>
+    <button class="btn" id="dModels">🧠 النماذج</button><button class="btn" id="dFiles">📥 التنزيلات</button><button class="btn" id="dWeb">🌐 المتصفح</button><button class="btn" id="dAg">🏛️ الإجراءات</button><button class="btn" id="dDev">🧩 تطوير التطبيق</button><button class="btn" id="dWhy">🔬 لماذا هذا النموذج؟</button>
   </div>
 </div></div>
 <div id="toast"></div>
@@ -271,7 +285,7 @@ function msgHTML(m, i, c) {
   }
   if (m.err) h += `<div class="meta err">⚠️ ${esc(errText(m.err))}</div>`;
   if (m.stats) h += `<div class="meta">${m.stats}</div>`;
-  if (!m.pending) h += `<div class="acts"><button data-a="copy">⧉ نسخ</button><button data-a="share">↗ مشاركة</button>${last ? '<button data-a="regen">↻ إعادة</button>' : ''}<button data-a="del">🗑</button></div>`;
+  if (!m.pending) h += `<div class="acts"><button data-a="speak">🔊</button><button data-a="copy">⧉ نسخ</button><button data-a="share">↗ مشاركة</button>${last ? '<button data-a="regen">↻ إعادة</button>' : ''}<button data-a="del">🗑</button>${PLUG.actions.map((x, k) => `<button data-a="plug" data-k="${k}">${esc(x.l)}</button>`).join('')}</div>`;
   return h + '</div>';
 }
 
@@ -314,6 +328,8 @@ chatEl.addEventListener('click', e => {
   const id = b.closest('.msg').dataset.id, c = chat(), i = c.msgs.findIndex(m => m.id === id), m = c.msgs[i];
   const a = b.dataset.a;
   if (a === 'copy') { A && A.copy(m.content); toast('تم النسخ'); }
+  else if (a === 'plug') { const x = PLUG.actions[+b.dataset.k]; if (x) x.fn(m.content); }
+  else if (a === 'speak') { if (A) { if (b.classList.toggle('on')) A.speak(plain(m.content), langOf(m.content)); else A.stopSpeak(); } }
   else if (a === 'share') A && A.share(m.content);
   else if (a === 'del') { if (running) return; c.msgs.splice(i, 1); save(); renderChat(); }
   else if (a === 'regen') { if (running) return; c.msgs.splice(i, 1); save(); ask(); }
@@ -323,7 +339,24 @@ chatEl.addEventListener('click', e => {
 // ------------------------------------------------------------------ sending
 function haveModels() { try { return JSON.parse(A ? A.models() : '[]').filter(f => !dlActive(f.file)); } catch (e) { return []; } }
 let DL = [];
-function dlActive(file) { return DL.some(d => d.file === file && d.status !== 'ok' && d.status !== 'failed'); }
+const DL_ON = st => st === 'queued' || st === 'running' || st === 'retry' || st === 'paused';
+function dlActive(file) { return DL.some(d => d.file === file && DL_ON(d.status)); }
+const MB = b => b >= 1073741824 ? GB(b) : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB';
+function dlLine(d) {
+  const pct = d.total > 0 ? d.done * 100 / d.total : 0;
+  const eta = d.speed > 0 && d.total > 0 ? Math.round((d.total - d.done) / d.speed) : 0;
+  const etaT = eta ? (eta > 3600 ? Math.floor(eta / 3600) + ' س ' + Math.round(eta % 3600 / 60) + ' د' : eta > 60 ? Math.round(eta / 60) + ' د' : eta + ' ث') : '';
+  const st = {queued:'⏳ في الانتظار', running:'⬇️ ' + (d.total > 0 ? pct.toFixed(1) + '٪' : ''), retry:'🔁 انقطع الاتصال، يعيد المحاولة…', paused:'⏸ متوقف', failed:'❌ فشل: ' + esc(d.err || ''), ok:'✅ اكتمل'}[d.status] || d.status;
+  return `<div class="prog"><i style="width:${(d.status === 'ok' ? 100 : pct).toFixed(1)}%"></i></div>
+    <div class="row small"><span>${st} · ${MB(d.done)}${d.total > 0 ? ' / ' + MB(d.total) : ''}${d.speed > 0 ? ' · ' + (d.speed / 1048576).toFixed(1) + ' MB/ث' : ''}${etaT ? ' · باقي ' + etaT : ''}</span><span class="sp"></span>
+    ${d.status === 'running' || d.status === 'retry' || d.status === 'queued' ? `<button class="btn" data-dl="pause" data-id="${d.id}">⏸</button>` : ''}
+    ${d.status === 'paused' || d.status === 'failed' ? `<button class="btn pri" data-dl="resume" data-id="${d.id}">▶ متابعة</button>` : ''}
+    ${d.status !== 'ok' ? `<button class="btn dng" data-dl="cancel" data-id="${d.id}">إلغاء</button>` : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dl]'); if (!b || !A) return;
+  A.dlAction(b.dataset.id, b.dataset.dl); setTimeout(pollDl, 250);
+});
 function pickModel() {
   const have = haveModels().map(f => f.file);
   if (S.set.model && have.includes(S.set.model)) return S.set.model;
@@ -372,6 +405,8 @@ function findMsg(chatId, msgId) {
 }
 function onJob(j) {
   if (!j || !j.msg) return;
+  if (j.chat === 'agent') { agentJob(j); return; }
+  if (j.chat === 'dev') { devJob(j); return; }
   const {c, m} = findMsg(j.chat, j.msg);
   if (!m) { if (j.result) A && A.ack(j.msg); return; }
   if (!m.pending && !j.running) { A && A.ack(j.msg); return; }   // already stored
@@ -394,6 +429,7 @@ function onJob(j) {
     if (!m.content && !m.think && !m.err && r.stop === 'abort') { c.msgs.splice(c.msgs.indexOf(m), 1); }
     running = null; setSend();
     save(); A && A.ack(j.msg);
+    if (!m.err && m.content) for (const h of PLUG.answer) h.fn(m.content);
     if (chat() === c) renderChat();
     return;
   }
@@ -406,6 +442,7 @@ function onState(s) {
   ST = s;
   if (s.job) onJob(s.job);
   // a pending message without a job anywhere: the process died mid-answer
+  if (s.job && (s.job.chat === 'agent' || s.job.chat === 'dev')) return;
   if (!s.job || !s.job.running) for (const c of S.chats) for (const m of c.msgs) if (m.pending && (!s.job || s.job.msg !== m.id)) {
     m.pending = false; m.err = 'killed'; if (running === m.id) running = null;
   }
@@ -417,7 +454,11 @@ window.__ev = str => {
   else if (e.t === 'state') { ST = e; header(); if (cur === 'chat') { const c = chat(); if (c && running) renderMsg(running); } if (cur === 'models') renderModels(); }
   else if (e.t === 'load') { if (!e.ok) toast(errText('load:' + e.err), 5000); else toast('✅ النموذج جاهز'); if (cur === 'models') renderModels(); }
   else if (e.t === 'bench') benchDone(e.r);
-  else if (e.t === 'models') { if (cur === 'models') renderModels(); }
+  else if (e.t === 'models') { if (cur === 'models') renderModels(); pollDl(); }
+  else if (e.t === 'bx') { agentBx(e); if (e.url && e.url !== 'null') { browserUrl = e.url; const a = $('#addr'); if (a && document.activeElement !== a) a.value = e.url; } }
+  else if (e.t === 'dl') { pollDl(); }
+  else if (e.t === 'toast') toast(e.text, 4000);
+  else if (e.t === 'speech') onSpeech(e);
 };
 window.__resume = () => { if (!A) return; try { onState(JSON.parse(A.state())); DEV = JSON.parse(A.device()); } catch (e) {} if (cur === 'chat') renderChat(); else if (cur === 'models') renderModels(); else if (cur === 'settings') renderSet(); };
 
@@ -433,10 +474,12 @@ function header() {
 // ------------------------------------------------------------------ chips under the composer
 function renderChips() {
   $('#chips').innerHTML = `<button class="chip ${S.set.thinking ? 'on' : ''}" data-c="think">💭 تفكير ${S.set.thinking ? 'مفعّل' : ''}</button>` +
+    PLUG.chips.map((c, i) => `<button class="chip" data-c="plug" data-i="${i}">${esc(c.l)}</button>`).join('') +
     PRESETS.map(p => `<button class="chip ${S.set.preset === p[0] ? 'on' : ''}" data-c="p" data-p="${p[0]}">${p[0]}</button>`).join('');
 }
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.c === 'plug') { const c = PLUG.chips[+b.dataset.i]; if (c) c.fn(); return; }
   if (b.dataset.c === 'think') { S.set.thinking = !S.set.thinking; toast(S.set.thinking ? '💭 وضع التفكير: أدق في المسائل الصعبة لكنه أبطأ' : '⚡ الوضع السريع'); }
   else { const p = PRESETS.find(x => x[0] === b.dataset.p); S.set.preset = p[0]; S.set.sys = p[1]; toast('الدور: ' + p[0]); }
   save(); renderChips(); header();
@@ -444,12 +487,18 @@ $('#chips').addEventListener('click', e => {
 
 // ------------------------------------------------------------------ views
 let cur = 'chat';
-const VIEWS = {chat:'#vChat', models:'#vModels', settings:'#vSet', why:'#vWhy'};
+const VIEWS = {chat:'#vChat', models:'#vModels', settings:'#vSet', why:'#vWhy', agent:'#vAgent', files:'#vFiles', dev:'#vDev'};
 function show(v) {
   cur = v;
   for (const k in VIEWS) $(VIEWS[k]).classList.toggle('on', k === v);
   $('#foot').style.display = v === 'chat' ? '' : 'none';
   $('#bNew').style.display = v === 'chat' ? '' : 'none';
+  $('#bAg').style.display = v === 'chat' ? '' : 'none';
+  $('#bDl').style.display = v === 'chat' ? '' : 'none';
+  if (v !== 'agent' && A && A.browserMode) A.browserMode(0);
+  if (v === 'agent') renderAgent();
+  if (v === 'files') { renderFiles(); pollDl(); }
+  if (v === 'dev') { renderDev(); if (!UPD) checkUpdate(false); }
   $('#bSet').textContent = v === 'chat' ? '⚙️' : '✕';
   if (v === 'chat') { renderChat(); toBottom(); }
   if (v === 'models') { renderModels(); pollDl(); }
@@ -459,6 +508,8 @@ function show(v) {
 }
 window.__back = () => {
   if ($('#drawer').classList.contains('on')) { $('#drawer').classList.remove('on'); return true; }
+  if (cur === 'agent' && AG.on) { if (confirm('إيقاف الوكيل والخروج؟')) { agentStop('أوقفته'); show('chat'); } return true; }
+  if (cur === 'agent' && AG.open) { AG.open = false; renderAgent(); return true; }
   if (cur !== 'chat') { show('chat'); return true; }
   return false;
 };
@@ -475,6 +526,10 @@ $('#drawer .sh').onclick = () => $('#drawer').classList.remove('on');
 $('#dNew').onclick = () => { $('#drawer').classList.remove('on'); $('#bNew').onclick(); show('chat'); };
 $('#dModels').onclick = () => { $('#drawer').classList.remove('on'); show('models'); };
 $('#dWhy').onclick = () => { $('#drawer').classList.remove('on'); show('why'); };
+$('#dDev').onclick = () => { $('#drawer').classList.remove('on'); show('dev'); };
+$('#dFiles').onclick = () => { $('#drawer').classList.remove('on'); show('files'); };
+$('#dWeb').onclick = () => { $('#drawer').classList.remove('on'); openBrowser(browserUrl || 'https://duckduckgo.com/'); };
+$('#dAg').onclick = () => { $('#drawer').classList.remove('on'); AG.open = AG.on; show('agent'); };
 $('#clist').addEventListener('click', e => {
   const it = e.target.closest('.ci'); if (!it) return;
   const id = it.dataset.id;
@@ -491,8 +546,8 @@ $('#clist').addEventListener('click', e => {
 function startDownload(c) {
   if (!A) return;
   if (DEV.free && DEV.free < c.size + 200e6) { toast('المساحة غير كافية: تحتاج ' + GB(c.size)); return; }
-  A.download(HF(c.repo, c.file), c.file, c.name);
-  toast('⬇️ بدأ التنزيل في الخلفية');
+  A.download(HF(c.repo, c.file), c.file, 'model');
+  toast('⬇️ بدأ التنزيل – تابع التقدم هنا');
   setTimeout(pollDl, 500);
 }
 let dlTimer = null;
@@ -502,7 +557,9 @@ function pollDl() {
   try { DL = JSON.parse(A.downloads()); } catch (e) { DL = []; }
   const imp = JSON.parse(A.importState() || '{}');
   if (cur === 'models') renderModels();
-  if (DL.some(d => d.status !== 'ok' && d.status !== 'failed') || (imp.file && !imp.ok && !imp.error) || cur === 'models') dlTimer = setTimeout(pollDl, 1000);
+  if (cur === 'files') renderFiles();
+  dlBadge(); updWatch();
+  if (DL.some(d => DL_ON(d.status)) || (imp.file && !imp.ok && !imp.error) || cur === 'models' || cur === 'files') dlTimer = setTimeout(pollDl, 1000);
 }
 function bars(n) { return '<span class="bars">' + [1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('') + '</span>'; }
 function renderModels() {
@@ -520,7 +577,7 @@ function renderModels() {
     <p class="muted small" style="margin:8px 0 0">${isHonor ? 'Honor 400: معالج Snapdragon 7 Gen 3 (نواة A715 كبيرة + 3 متوسطة + 4 A510 صغيرة). التطبيق مبني بتعليمات dotprod و i8mm ومكتبة KleidiAI من Arm لهذه المعالجات تحديدا.' : 'التطبيق مبني بتعليمات Arm الحديثة (dotprod, i8mm) ومكتبة KleidiAI.'}</p></div>`;
   for (const c of CAT) {
     const f = files.find(x => x.file === c.file), d = DL.find(x => x.file === c.file);
-    const active = d && d.status !== 'ok' && d.status !== 'failed';
+    const active = d && DL_ON(d.status);
     const done = f && !active && f.size >= c.size * 0.999;
     const loaded = ST.loaded === c.file, loading = ST.loading === c.file, sel = S.set.model === c.file;
     const low = ram && ram < c.minRam;
@@ -529,8 +586,7 @@ function renderModels() {
       <div class="row small" style="margin:8px 0;gap:14px"><span>الجودة ${bars(c.q)}</span><span>السرعة ${bars(c.sp)}</span><span class="muted">${GB(c.size)} · ${c.est} (تقدير)</span></div>
       ${low ? `<div class="small" style="color:var(--warn)">⚠️ يحتاج نحو ${c.minRam} GB ذاكرة أو أكثر.</div>` : ''}`;
     if (active) {
-      const pct = d.total > 0 ? d.done * 100 / d.total : 0;
-      h += `<div class="prog"><i style="width:${pct.toFixed(1)}%"></i></div><div class="row small"><span>${d.status === 'paused' ? '⏸ متوقف مؤقتا (ينتظر الشبكة)' : d.status === 'pending' ? '⏳ في الانتظار' : '⬇️ ' + pct.toFixed(1) + '٪'} · ${GB(d.done)} / ${d.total > 0 ? GB(d.total) : '…'}</span><span class="sp"></span><button class="btn dng" data-m="cancel" data-f="${c.file}">إلغاء</button></div>`;
+      h += dlLine(d);
     } else if (done) {
       h += `<div class="row">${loaded ? '<span class="btn ok">✓ محمّل وجاهز</span>' : loading ? '<span class="btn">⏳ يحمّل…</span>' : `<button class="btn pri" data-m="use" data-f="${c.file}">${sel ? '▶ تحميل في الذاكرة' : 'استخدام هذا النموذج'}</button>`}<span class="sp"></span><button class="btn dng" data-m="del" data-f="${c.file}">حذف</button></div>`;
     } else {
@@ -538,8 +594,10 @@ function renderModels() {
     }
     h += '</div>';
   }
-  const others = files.filter(f => !catOf(f.file));
+  const others = files.filter(f => !catOf(f.file) && !dlActive(f.file));
+  const otherDl = DL.filter(d => d.kind === 'model' && !catOf(d.file) && d.status !== 'ok');
   h += `<div class="card"><h3>➕ نموذج آخر (GGUF)</h3><p class="muted small">أي نموذج بصيغة GGUF يدعمه llama.cpp. للأداء الأفضل على هاتفك اختر تكميم Q4_0.</p>
+    ${otherDl.map(d => `<div style="margin:8px 0"><div class="small" dir="ltr" style="text-align:left;overflow:hidden;text-overflow:ellipsis">${esc(d.file)}</div>${dlLine(d)}</div>`).join('')}
     ${others.map(f => `<div class="row" style="margin:6px 0"><span dir="ltr" class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(f.file)} · ${GB(f.size)}</span>${ST.loaded === f.file ? '<span class="tag g">محمّل</span>' : `<button class="btn" data-m="use" data-f="${esc(f.file)}">استخدام</button>`}<button class="btn dng" data-m="del" data-f="${esc(f.file)}">🗑</button></div>`).join('')}
     <div class="field"><label>رابط مباشر لملف .gguf</label><input id="curl" dir="ltr" placeholder="https://huggingface.co/…/resolve/main/model.gguf"></div>
     <div class="row"><button class="btn" data-m="url">⬇️ تنزيل الرابط</button><button class="btn" data-m="import">📁 استيراد من الهاتف</button></div>
@@ -553,7 +611,6 @@ $('#vModels').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
   const f = b.dataset.f, c = catOf(f), m = b.dataset.m;
   if (m === 'dl') startDownload(c);
-  else if (m === 'cancel') { A.cancelDownload(f); setTimeout(pollDl, 300); }
   else if (m === 'del') { if (confirm('حذف ملف النموذج من الهاتف؟')) { A.deleteModel(f); if (S.set.model === f) { S.set.model = ''; save(); } } }
   else if (m === 'use') { S.set.model = f; save(); A.load(f, S.set.ctx, S.set.threads); ST.loading = f; renderModels(); header(); }
   else if (m === 'import') A.importModel();
@@ -561,7 +618,7 @@ $('#vModels').addEventListener('click', e => {
     const u = $('#curl').value.trim();
     if (!/^https?:\/\/.+\.gguf(\?.*)?$/i.test(u)) { toast('الرابط يجب أن ينتهي بـ .gguf'); return; }
     const file = decodeURIComponent(u.split('?')[0].split('/').pop()).replace(/[^A-Za-z0-9._-]/g, '_');
-    A.download(u, file, file); toast('⬇️ بدأ التنزيل'); setTimeout(pollDl, 500);
+    A.download(u, file.endsWith('.gguf') ? file : file + '.gguf', 'model'); toast('⬇️ بدأ التنزيل – التقدم يظهر بالأسفل'); setTimeout(pollDl, 300);
   }
 });
 
@@ -592,6 +649,7 @@ function renderSet() {
     ${s.auto ? `<p class="muted small" dir="ltr" style="text-align:right">temperature ${p.temp} · top_p ${p.top_p} · top_k ${p.top_k} · presence ${p.presence}</p>` :
       rng('temp', 'الحرارة (الإبداع)', 0, 2, 0.05) + rng('top_p', 'top_p', 0.05, 1, 0.05) + rng('top_k', 'top_k', 0, 100, 1) + rng('min_p', 'min_p', 0, 0.5, 0.01) + rng('presence', 'عقوبة التكرار (presence)', 0, 2, 0.1) + rng('repeat', 'repeat penalty', 1, 1.5, 0.01)}
     ${rng('maxTok', 'أقصى طول للرد (رموز)', 256, 8192, 256)}
+    <div class="field"><label>لغة الإملاء الصوتي 🎤</label><select id="sVoice">${[['ar-SA', 'العربية'], ['ar-MA', 'الدارجة المغربية'], ['es-ES', 'Español'], ['en-US', 'English'], ['fr-FR', 'Français'], ['nl-NL', 'Nederlands']].map(([k, l]) => `<option value="${k}" ${voiceLang() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   </div>
   <div class="card"><h3>🧮 الأداء والذاكرة</h3>
     ${rng('ctx', 'طول السياق (ذاكرة المحادثة)', 2048, ram >= 11 ? 32768 : 16384, 2048, v => v + ' رمز')}
@@ -614,6 +672,7 @@ $('#vSet').addEventListener('input', e => {
 $('#vSet').addEventListener('change', e => {
   const k = e.target.dataset.k;
   if (k && e.target.type === 'checkbox') { S.set[k] = e.target.checked; save(); renderSet(); renderChips(); header(); }
+  if (e.target.id === 'sVoice') { S.set.voice = e.target.value; save(); }
   if (k === 'ctx' || k === 'threads') toast('يُطبّق عند الرسالة القادمة (إعادة تحميل النموذج)');
 });
 $('#vSet').addEventListener('click', e => {
@@ -664,16 +723,679 @@ function renderWhy() {
     <p class="ref">• <a href="https://www.gsmarena.com/honor_400_5g-13799.php">مواصفات Honor 400</a></p></div>`;
 }
 
+// ------------------------------------------------------------------ procedures agent (browser + digital certificate)
+const DOMAINS = ['gob.es', 'seg-social.es', 'agenciatributaria.es', 'redsara.es', 'fnmt.es', 'sepe.es', 'policia.es', 'dgt.es', 'mjusticia.es', '060.es',
+  'gencat.cat', 'bcn.cat', 'madrid.es', 'comunidad.madrid', 'juntadeandalucia.es', 'gva.es', 'valencia.es', 'euskadi.eus', 'xunta.gal', 'aragon.es',
+  'carm.es', 'jcyl.es', 'castillalamancha.es', 'gobiernodecanarias.org', 'caib.es', 'navarra.es', 'larioja.org', 'asturias.es', 'cantabria.es', 'juntaex.es',
+  'sevilla.org', 'zaragoza.es', 'malaga.eu'];
+const PROF = [['nombre', 'الاسم (Nombre)'], ['apellidos', 'اللقب (Apellidos)'], ['nie', 'NIE / DNI / Pasaporte'], ['nacimiento', 'تاريخ الميلاد (dd/mm/aaaa)'],
+  ['nacionalidad', 'الجنسية (Nacionalidad)'], ['telefono', 'الهاتف'], ['email', 'البريد الإلكتروني'], ['direccion', 'العنوان (Calle, número, piso)'],
+  ['cp', 'الرمز البريدي'], ['municipio', 'البلدية (Municipio)'], ['provincia', 'المقاطعة (Provincia)'], ['notas', 'ملاحظات إضافية للوكيل (اختياري)']];
+const TASKS = [
+  {i:'🗓️', t:'موعد مسبق – الأجانب (Extranjería)', url:'https://icp.administracionelectronica.gob.es/icpplus/index.html',
+   g:'Pedir cita previa de extranjería en la provincia de {provincia} para el trámite: TOMA DE HUELLAS (expedición de tarjeta). Elige la primera cita disponible y confírmala.'},
+  {i:'📄', t:'تقرير الحياة المهنية (Vida laboral)', url:'https://portal.seg-social.gob.es/',
+   g:'Obtener mi Informe de Vida Laboral identificándome con certificado electrónico y descargar el PDF.'},
+  {i:'💶', t:'مسودة الضرائب (Renta)', url:'https://sede.agenciatributaria.gob.es/',
+   g:'Entrar en Renta (borrador / Renta WEB) con certificado electrónico y decirme el resultado del borrador. No presentar la declaración.'},
+  {i:'🧾', t:'شهادة عدم وجود ديون ضريبية', url:'https://sede.agenciatributaria.gob.es/',
+   g:'Solicitar con certificado electrónico el certificado de estar al corriente de obligaciones tributarias y descargarlo.'},
+  {i:'📬', t:'الإشعارات الرسمية (DEHú)', url:'https://dehu.redsara.es/',
+   g:'Entrar con certificado electrónico y decirme qué notificaciones o comunicaciones tengo pendientes.'},
+  {i:'🗂️', t:'ملف المواطن (Carpeta Ciudadana)', url:'https://carpetaciudadana.gob.es/',
+   g:'Entrar con certificado electrónico y resumirme mis datos y los trámites o expedientes abiertos.'},
+  {i:'✍️', t:'إجراء آخر (اكتبه بنفسك)', url:'', g:''},
+];
+const AG = {on:false, open:false, paused:false, goal:'', url:'', steps:[], n:0, wait:null, job:null, seq:0, log:[], sig:''};
+S.prof = S.prof || {};
+S.set.agentAuto = !!S.set.agentAuto;
+S.set.domains = S.set.domains || DOMAINS.join('\n');
+S.set.agentMax = S.set.agentMax || 40;
+S.set.split = S.set.split || 60;
+
+// --- page observation: numbered visible interactive elements (runs inside the website)
+const OBS_JS = `(function(){try{
+var vis=function(e){var r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;var s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&s.opacity!=='0'};
+var lab=function(e){var t=(e.getAttribute('aria-label')||'');if(e.id){var l=document.querySelector('label[for="'+e.id+'"]');if(l)t=t||l.innerText}
+ if(!t&&e.closest('label'))t=e.closest('label').innerText;return (t||e.innerText||e.value||e.placeholder||e.title||e.name||'').replace(/\\s+/g,' ').trim().slice(0,70)};
+document.querySelectorAll('[data-ag]').forEach(function(e){e.removeAttribute('data-ag')});
+var q=document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[onclick]');
+var els=[],n=0;
+for(var i=0;i<q.length&&n<60;i++){var e=q[i];if(!vis(e)||e.disabled)continue;var tg=e.tagName.toLowerCase(),ty=(e.type||'').toLowerCase();
+ var o={id:n,tag:tg==='a'?'link':tg,type:ty,label:lab(e)};
+ if(tg==='input'&&ty!=='submit'&&ty!=='button'){o.label=lab(e);o.value=ty==='password'?(e.value?'***':''):(ty==='checkbox'||ty==='radio'?(e.checked?'checked':'unchecked'):e.value.slice(0,40))}
+ if(tg==='select'){o.value=(e.options[e.selectedIndex]||{}).text;o.options=[].slice.call(e.options,0,25).map(function(x){return x.text.trim().slice(0,90)})}
+ if(!o.label&&!o.options&&tg!=='input'&&tg!=='textarea')continue;
+ e.setAttribute('data-ag',n);els.push(o);n++}
+var txt=(document.body?document.body.innerText:'').replace(/\\n\\s*\\n+/g,'\\n').trim().slice(0,900);
+var cap=!!document.querySelector('iframe[src*="recaptcha"],.g-recaptcha,iframe[src*="hcaptcha"],img[src*="captcha" i],input[name*="captcha" i]');
+return JSON.stringify({url:location.href,title:document.title,text:txt,els:els,captcha:cap});
+}catch(x){return JSON.stringify({error:String(x)})}})()`;
+
+function execJs(a) {
+  const id = JSON.stringify(String(a.id)), tx = JSON.stringify(a.text || '');
+  const pre = `var e=document.querySelector('[data-ag='+JSON.stringify(${id})+']');if(!e)return 'missing';e.scrollIntoView({block:'center'});`;
+  const body = {
+    click: pre + `e.focus();e.click();return 'ok'`,
+    check: pre + `if(!e.checked)e.click();return 'ok'`,
+    type: pre + `e.focus();var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value');if(d&&d.set)d.set.call(e,${tx});else e.value=${tx};
+      e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();return 'ok'`,
+    select: pre + `var w=${tx}.toLowerCase().trim(),best=-1;for(var i=0;i<e.options.length;i++){var t=e.options[i].text.toLowerCase().trim();if(t===w){best=i;break}if(best<0&&(t.indexOf(w)>=0||w.indexOf(t)>=0)&&t.length>1)best=i}
+      if(best<0)return 'no_option';e.selectedIndex=best;e.dispatchEvent(new Event('change',{bubbles:true}));return 'ok'`,
+    scroll: `window.scrollBy(0,innerHeight*0.8);return 'ok'`,
+  }[a.do];
+  return body ? `(function(){try{${body}}catch(x){return 'error'}})()` : null;
+}
+
+// --- talking to the browser (results come back as 'bx' events)
+const bxWait = {};
+let loadWaiter = null;
+function bx(js, ms = 8000) {
+  return new Promise(res => {
+    const id = 'e' + (++AG.seq);
+    bxWait[id] = res;
+    A.browserEval(id, js);
+    setTimeout(() => { if (bxWait[id]) { delete bxWait[id]; res(null); } }, ms);
+  });
+}
+function waitLoad(ms) { return new Promise(res => { loadWaiter = res; setTimeout(() => { if (loadWaiter === res) { loadWaiter = null; res(false); } }, ms); }); }
+function agentBx(e) {
+  if (e.ev === 'eval') { const f = bxWait[e.id]; if (f) { delete bxWait[e.id]; let v = null; try { v = JSON.parse(e.r); } catch (x) {} f(v); } return; }
+  if (e.ev === 'loaded') { if (loadWaiter) { const f = loadWaiter; loadWaiter = null; setTimeout(() => f(true), 600); } }
+  const msg = {blocked:'⛔ منع الانتقال إلى موقع غير موثوق: ', cert_ok:'🔐 استُخدمت الشهادة: ', cert_none:'⚠️ لم تُختر شهادة', cert_fail:'❌ تعذّر استخدام الشهادة، اخترها من جديد',
+    download:'📥 حُفظ في التنزيلات: ', external:'↗ فُتح في تطبيق آخر (مثل Cliente @firma): أكمل التوقيع هناك ثم ارجع واضغط متابعة', no_app:'⚠️ يحتاج تطبيقا غير مثبت (مثل Cliente @firma móvil): ', file:'📎 الموقع يطلب ملفا: اختره أنت'}[e.ev];
+  if (msg) {
+    let v = e.v || '';
+    if (e.ev === 'cert_ok') { const m = v.match(/CN=([^,]+)/); v = m ? m[1] : ''; }
+    agentLog('sys', msg + (e.ev === 'external' || e.ev === 'file' ? '' : v));
+    if (AG.on && (e.ev === 'external' || e.ev === 'file')) agentPause();
+  }
+}
+
+// --- the loop
+function agentLog(k, t) { AG.log.push({k, t, at:Date.now()}); if (AG.log.length > 200) AG.log.shift(); if (cur === 'agent') renderAgentLog(); }
+function profText() {
+  const p = S.prof, out = [];
+  for (const [k, l] of PROF) if (p[k] && k !== 'notas') out.push(l.replace(/^[^(]*\(|\)$/g, '').split('(').pop().replace(')', '') + ': ' + p[k]);
+  if (p.notas) out.push('Notas: ' + p.notas);
+  return out.join('; ') || '(none)';
+}
+const SYS_AGENT = `You control a web browser on Spanish government websites to complete a task for the user. Each turn you see the GOAL, the USER DATA, your last steps (HISTORY) and the current PAGE: url, visible text and numbered elements like [12] button "Aceptar".
+Answer with ONE JSON action:
+click(id) · type(id,text) fill a field · select(id,text) choose an option · check(id) tick a box · scroll · back · wait · goto(url) · ask(text) ask the user · done(text) finished.
+Rules:
+- Use only USER DATA. Never invent personal data; if something is missing use ask.
+- Captcha, SMS code, PIN or a choice only the user can make: use ask.
+- To identify, prefer "Certificado electrónico" / "DNIe / Certificado" / "Cl@ve" with certificate.
+- Fill all needed fields of a form before pressing its button.
+- Do not repeat an action that did not change the page; try another way.
+- "why" and the text of ask/done are short and in Arabic.`;
+const GBNF = `root ::= "{\\"why\\":" str ",\\"do\\":" act "}"
+act ::= "\\"click\\",\\"id\\":" num | "\\"type\\",\\"id\\":" num ",\\"text\\":" str | "\\"select\\",\\"id\\":" num ",\\"text\\":" str | "\\"check\\",\\"id\\":" num | "\\"scroll\\"" | "\\"back\\"" | "\\"wait\\"" | "\\"goto\\",\\"url\\":" str | "\\"ask\\",\\"text\\":" str | "\\"done\\",\\"text\\":" str
+str ::= "\\"" chr{0,140} "\\""
+chr ::= [^"\\\\\\x00-\\x1f] | "\\\\" ["\\\\/nt]
+num ::= [0-9] | [1-9] [0-9] | [1-9] [0-9] [0-9]`;
+function pageText(pg) {
+  const els = pg.els.map(e => `[${e.id}] ${e.tag}${e.type && e.tag === 'input' ? ':' + e.type : ''} "${e.label}"` + (e.value ? ` value="${e.value}"` : '') + (e.options ? ' options: ' + e.options.map(o => `"${o}"`).join(' | ') : '')).join('\n');
+  return `PAGE: ${pg.url}\nTITLE: ${pg.title}\nTEXT: ${pg.text.replace(/\n/g, ' · ')}\nELEMENTS:\n${els || '(none)'}`;
+}
+function agentPrompt(pg) {
+  const hist = AG.steps.slice(-10).map((s, i) => `${AG.steps.length - Math.min(10, AG.steps.length) + i + 1}. ${s}`).join('\n') || '(start)';
+  return `GOAL: ${AG.goal}\nUSER DATA: ${profText()}\nHISTORY:\n${hist}\n${pageText(pg)}`;
+}
+const SIGN_RE = /firm|enviar|presentar|confirm|registr|tramitar|solicitar|reservar|finaliz|aceptar y|submit|sign/i;
+const PAY_RE = /pag(ar|o)|abonar|tarjeta|importe|tpv|cobro|pay/i;
+function agentGenerate(pg) {
+  return new Promise(res => {
+    const model = pickModel();
+    const msg = 'ag' + (++AG.seq);
+    AG.job = {msg, res};
+    A.generate(JSON.stringify({chat:'agent', msg, model, ctx:Math.max(4096, S.set.ctx), threads:S.set.threads, thinking:false, max_tokens:220,
+      temp:0.2, top_p:0.9, top_k:20, min_p:0, presence:0, repeat:1.0, grammar:GBNF,
+      messages:[{role:'system', content:SYS_AGENT}, {role:'user', content:agentPrompt(pg)}]}));
+  });
+}
+function agentJob(j) {
+  const J = AG.job;
+  if (!J || J.msg !== j.msg) { if (j.result) A.ack(j.msg); return; }
+  AG.phase = j.phase === 'prompt' ? `📖 يقرأ الصفحة ${j.total ? Math.round(j.done * 100 / j.total) : 0}٪` : j.phase === 'gen' ? '✍️ يقرّر…' : '⏳';
+  if (cur === 'agent') { const st = $('#agSt'); if (st) st.textContent = AG.phase; }
+  if (j.result) { AG.job = null; A.ack(j.msg); J.res({text:j.text || '', r:j.result}); }
+}
+function agentAsk(text, kind, el) {
+  return new Promise(res => { AG.wait = {text, kind, res, el}; agentLog(kind === 'confirm' ? 'confirm' : 'ask', text); renderAgent(); });
+}
+async function agentStep() {
+  if (!AG.on || AG.paused) return;
+  if (AG.n >= S.set.agentMax) { agentStop('بلغ الحد الأقصى للخطوات (' + S.set.agentMax + ')'); return; }
+  let pg = await bx(OBS_JS);
+  try { pg = typeof pg === 'string' ? JSON.parse(pg) : pg; } catch (e) { pg = null; }
+  if (!AG.on || AG.paused) return;
+  if (!pg || pg.error) { await waitLoad(2500); if (AG.on) setTimeout(agentStep, 200); return; }
+  const sig = pg.url + '|' + pg.els.length + '|' + pg.text.slice(0, 200) + pg.els.map(e => e.value || '').join(',');
+  if (AG.lastAct) { AG.steps.push(AG.lastAct + (sig === AG.sig ? ' -> no change' : ' -> page changed')); AG.lastAct = null; }
+  AG.sig = sig;
+  if (pg.captcha && AG.capUrl !== pg.url) {
+    AG.capUrl = pg.url;
+    const a = await agentAsk('🧩 في الصفحة اختبار «لست روبوتا». حلّه بنفسك في الأعلى ثم اضغط «تم».', 'captcha');
+    if (!AG.on) return;
+    AG.steps.push('user solved the captcha' + (a ? ': ' + a : ''));
+    setTimeout(agentStep, 300); return;
+  }
+  const out = await agentGenerate(pg);
+  if (!AG.on) return;
+  if (out.r.status) { agentStop('خطأ في النموذج: ' + errText(out.r.error)); return; }
+  let a;
+  try { a = JSON.parse(out.text); } catch (e) { AG.steps.push('invalid answer'); AG.n++; setTimeout(agentStep, 200); return; }
+  AG.n++;
+  const el = a.id !== undefined ? pg.els.find(e => e.id === a.id) : null;
+  const label = el ? `${el.tag} "${el.label}"` : '';
+  const desc = {click:'ضغط', type:'كتب', select:'اختار', check:'أشّر', scroll:'نزل في الصفحة', back:'رجع', wait:'انتظر', goto:'فتح', ask:'سأل', done:'انتهى'}[a.do] || a.do;
+  agentLog('act', `${a.why ? a.why + ' — ' : ''}${desc}${label ? ' ' + label : ''}${a.text && a.do !== 'ask' && a.do !== 'done' ? ' «' + a.text + '»' : ''}${a.url ? ' ' + a.url : ''}`);
+  if (a.do === 'done') { agentStop('✅ ' + (a.text || 'انتهى'), true); return; }
+  if (a.do === 'ask') {
+    const ans = await agentAsk(a.text || 'أحتاج معلومة منك', 'ask');
+    if (!AG.on) return;
+    AG.steps.push(`asked "${(a.text || '').slice(0, 80)}" -> USER ANSWER: ${ans}`);
+    setTimeout(agentStep, 200); return;
+  }
+  if ((a.do === 'click' || a.do === 'check') && !el) { AG.steps.push(`${a.do} [${a.id}] -> no such element`); setTimeout(agentStep, 200); return; }
+  // safety gates: payments always, signing/sending unless the user enabled full auto
+  if (a.do === 'click' && el) {
+    const pay = PAY_RE.test(el.label + ' ' + pg.title), sign = SIGN_RE.test(el.label);
+    if (pay || (sign && !S.set.agentAuto)) {
+      const ok = await agentAsk(`${pay ? '💳 دفع' : '✍️ خطوة نهائية'}: الوكيل يريد الضغط على «${el.label}». هل تسمح؟`, 'confirm', el);
+      if (!AG.on) return;
+      if (!ok) { AG.steps.push(`click [${el.id}] "${el.label}" -> USER REFUSED, do not do it`); setTimeout(agentStep, 200); return; }
+    }
+  }
+  AG.lastAct = `${a.do}${a.id !== undefined ? ' [' + a.id + ']' : ''}${el ? ' "' + el.label + '"' : ''}${a.text && a.do !== 'ask' ? ' = "' + a.text + '"' : ''}${a.url ? ' ' + a.url : ''}`;
+  if (a.do === 'goto') { A.browserGo(a.url); await waitLoad(15000); }
+  else if (a.do === 'back') { A.browserBack(); await waitLoad(8000); }
+  else if (a.do === 'wait') { await waitLoad(4000); }
+  else {
+    const r = await bx(execJs(a));
+    if (r && r !== 'ok') AG.lastAct += ' (' + r + ')';
+    if (a.do === 'click') await waitLoad(6000); else await new Promise(r => setTimeout(r, 400));
+  }
+  if (AG.on) setTimeout(agentStep, 250);
+}
+function agentStart(goal, url) {
+  if (!A || !A.browserGo) return;
+  if (!pickModel()) { toast('نزّل نموذجا أولا'); show('models'); return; }
+  if (running) { toast('انتظر انتهاء رد المحادثة'); return; }
+  Object.assign(AG, {on:true, open:true, paused:false, goal, url, steps:[], n:0, wait:null, log:[], sig:'', lastAct:null, capUrl:null});
+  const dom = S.set.domains.split(/[\s,]+/).filter(Boolean);
+  if (!url && browserUrl) { try { dom.push(new URL(browserUrl).hostname); } catch (e) {} }
+  A.browserAllow(JSON.stringify(dom), true);
+  A.browserMode(S.set.split);
+  agentLog('sys', '🎯 ' + goal);
+  if (url) { A.browserGo(url); waitLoad(15000).then(() => agentStep()); } else agentStep();
+  renderAgent();
+}
+function agentStop(why, ok) {
+  if (AG.wait) { const w = AG.wait; AG.wait = null; w.res(w.kind === 'confirm' ? false : ''); }
+  if (AG.job) { A.stop(); }
+  AG.on = false; AG.paused = false;
+  A && A.browserAllow && A.browserAllow(JSON.stringify(S.set.domains.split(/[\s,]+/).filter(Boolean)), false);
+  agentLog(ok ? 'done' : 'sys', why);
+  if (!AG.open) A.browserMode(0);
+  if (!AG.on && !document.hidden) toast(why.slice(0, 80));
+  renderAgent();
+}
+function agentPause() { AG.paused = true; if (AG.job) A.stop(); renderAgent(); }
+function agentResume() { if (!AG.on) return; AG.paused = false; AG.lastAct = AG.lastAct || 'user acted manually'; renderAgent(); agentStep(); }
+
+// --- agent screens
+function renderAgentLog() {
+  const el = $('#agLog'); if (!el) return;
+  el.innerHTML = AG.log.map(l => `<div class="al ${l.k}">${esc(l.t)}</div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function renderAgent() {
+  if (cur !== 'agent') return;
+  const v = $('#vAgent');
+  if (AG.open) {
+    const w = AG.wait;
+    v.innerHTML = `<div class="row" style="margin-bottom:8px;flex-wrap:nowrap;gap:4px"><button class="btn" id="bwBack">◀</button><button class="btn" id="bwRel">⟳</button>
+        <input id="addr" dir="ltr" value="${esc(browserUrl)}" placeholder="رابط أو بحث" style="flex:1;min-width:0;padding:8px 10px"><button class="btn" id="bwGo">➜</button></div>
+      <div class="row" style="margin-bottom:8px;gap:6px"><button class="btn" id="bwAsk">🧠 لخّص الصفحة</button><button class="btn" id="bwDl">📥</button>${AG.on ? '' : '<button class="btn" id="bwAgent">🤖 مهمة للوكيل هنا</button>'}</div>
+      <div class="row" style="margin-bottom:6px"><b>${AG.on ? '🏛️ ' + (AG.paused ? '⏸ متوقف مؤقتا' : 'الوكيل يعمل') : AG.log.some(l => l.k === 'act') ? '🏛️ انتهى' : '🌐 المتصفح'}</b><span class="muted small">خطوة ${AG.n}/${S.set.agentMax}</span><span class="sp"></span>
+      <button class="btn" id="agSz">↕</button>${AG.on ? (AG.paused ? '<button class="btn pri" id="agGo">▶ متابعة</button>' : '<button class="btn" id="agPa">⏸ يدوي</button>') + '<button class="btn dng" id="agX">■</button>' : '<button class="btn" id="agClose">✕ إغلاق</button>'}</div>
+      ${AG.on && !AG.paused && !w ? `<div class="muted small" id="agSt">${AG.phase || '⏳'}</div>` : ''}
+      ${w ? `<div class="card" style="border-color:var(--ac);margin:6px 0"><div dir="auto">${esc(w.text)}</div>
+        ${w.kind === 'confirm' ? '<div class="row" style="margin-top:8px"><button class="btn ok" id="agYes">✓ اسمح</button><button class="btn dng" id="agNo">✕ لا</button></div>'
+        : w.kind === 'captcha' ? '<div class="row" style="margin-top:8px"><button class="btn pri" id="agAns">تم</button></div>'
+        : '<div class="row" style="margin-top:8px"><input id="agIn" dir="auto" placeholder="جوابك…" style="flex:1"><button class="btn pri" id="agAns">إرسال</button></div>'}</div>` : ''}
+      ${AG.paused ? '<p class="muted small">تحكّم بالموقع بنفسك في الأعلى، ثم اضغط «متابعة» ليكمل الوكيل من حيث وصلت.</p>' : ''}
+      <div id="agLog" class="aglog"></div>`;
+    renderAgentLog();
+    const i = $('#agIn'); if (i) i.focus();
+    return;
+  }
+  const alias = A && A.certAlias ? A.certAlias() : '';
+  const p = S.prof;
+  v.innerHTML = `<h2>🏛️ الإجراءات الإدارية</h2>
+  <p class="muted small">وكيل يتصفح مواقع الإدارة الإسبانية بشهادتك الرقمية، يملأ الاستمارات وينفّذ الخطوات، وأنت ترى كل شيء مباشرة. كل شيء يعمل على هاتفك، ولا تخرج بياناتك إلى أي خادم.</p>
+  <div class="card"><h3>🔐 الشهادة الرقمية</h3>
+    <p class="small">${alias ? '✅ الشهادة المختارة: <b dir="ltr">' + esc(alias) + '</b>' : 'لم تُختر شهادة بعد. ستظهر نافذة أندرويد لاختيارها عند أول موقع يطلبها.'}</p>
+    <details><summary class="muted small">كيف أضع شهادة FNMT في الهاتف؟</summary><ol class="small muted" style="padding-inline-start:1.2em">
+      <li>صدّر الشهادة من الحاسوب كملف <b dir="ltr">.p12</b> أو <b dir="ltr">.pfx</b> مع كلمة سر (أو نزّلها مباشرة من موقع FNMT على الهاتف).</li>
+      <li>انقل الملف إلى الهاتف، ثم اضغط «تثبيت شهادة» واختر الملف وأدخل كلمة السر، واختر «VPN والتطبيقات».</li>
+      <li>عند أول دخول يطلب الموقع شهادة، اخترها مرة واحدة فيتذكرها التطبيق.</li></ol></details>
+    <div class="row" style="margin-top:8px"><button class="btn" id="agCert">➕ تثبيت شهادة</button>${alias ? '<button class="btn dng" id="agForget">نسيان الشهادة</button>' : ''}</div>
+    <p class="muted small">للتوقيع على وثائق (وليس الدخول فقط) تطلب بعض المواقع تطبيق <b>Cliente @firma móvil</b> من Google Play؛ يفتح تلقائيا وتؤكد فيه بنفسك.</p></div>
+  <div class="card"><h3>👤 بياناتك</h3><p class="muted small">يستخدمها الوكيل لملء الاستمارات فقط، ولا يخترع أي معلومة غير موجودة هنا.</p>
+    ${PROF.map(([k, l]) => `<div class="field"><label>${l}</label>${k === 'notas' ? `<textarea data-pf="${k}" rows="2" dir="auto">${esc(p[k] || '')}</textarea>` : `<input data-pf="${k}" dir="auto" value="${esc(p[k] || '')}">`}</div>`).join('')}</div>
+  <div class="card"><h3>📋 اختر إجراءً</h3><div class="ex">${TASKS.map((t, i) => `<button data-t="${i}">${t.i} ${esc(t.t)}</button>`).join('')}</div>
+    <div id="agForm"></div></div>
+  <div class="card"><h3>⚙️ إعدادات الوكيل</h3>
+    ${tog('agentAuto', '⚡ تنفيذ التوقيع والإرسال دون سؤالي', 'عند التفعيل يضغط الوكيل «Firmar / Enviar / Presentar / Confirmar» وحده. الدفع يُسأل عنه دائما.')}
+    ${rng('agentMax', 'أقصى عدد للخطوات', 10, 100, 5)}
+    ${rng('split', 'مساحة الموقع على الشاشة ٪', 35, 85, 5)}
+    <div class="field"><label>المواقع المسموح للوكيل بدخولها (حماية من الصفحات الخبيثة)</label><textarea id="agDom" rows="4" dir="ltr">${esc(S.set.domains)}</textarea></div>
+    <p class="muted small">⏱️ كل خطوة تأخذ نحو 20–60 ثانية على هاتفك مع Qwen3.5 4B (قراءة الصفحة ثم القرار). يكمل في الخلفية، لكن اترك التطبيق مفتوحا لأفضل نتيجة.</p>
+    <button class="btn" id="agManual">🌐 فتح المتصفح يدويا</button></div>`;
+}
+function agentForm(i) {
+  const t = TASKS[i];
+  const g = t.g.replace(/\{(\w+)\}/g, (m, k) => S.prof[k] || '…');
+  $('#agForm').innerHTML = `<div class="field"><label>الهدف (يمكنك تعديله؛ الإسبانية أدق مع مواقع الإدارة)</label><textarea id="agGoal" rows="4" dir="auto">${esc(g)}</textarea></div>
+    <div class="field"><label>رابط البداية</label><input id="agUrl" dir="ltr" value="${esc(t.url)}" placeholder="https://sede…gob.es"></div>
+    <button class="btn pri" id="agStart">▶ ابدأ</button>`;
+  $('#agGoal').focus();
+}
+$('#vAgent').addEventListener('input', e => {
+  const k = e.target.dataset.pf; if (k) { S.prof[k] = e.target.value; save(); return; }
+  if (e.target.id === 'agDom') { S.set.domains = e.target.value; save(); return; }
+  const r = e.target.dataset.k; if (r && e.target.type === 'range') { S.set[r] = +e.target.value; $('#v_' + r).textContent = S.set[r]; save(); }
+});
+$('#vAgent').addEventListener('change', e => {
+  const k = e.target.dataset.k;
+  if (k === 'agentAuto') {
+    if (e.target.checked && !confirm('سيضغط الوكيل أزرار التوقيع والإرسال وحده باسمك. النموذج قد يخطئ، وأنت تتحمل النتيجة. تفعيل؟')) { e.target.checked = false; return; }
+    S.set.agentAuto = e.target.checked; save();
+  }
+});
+$('#vAgent').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t !== undefined) { agentForm(+b.dataset.t); return; }
+  const w = AG.wait;
+  switch (b.id) {
+    case 'bwBack': A.browserBack(); break;
+    case 'bwRel': A.browserReload(); break;
+    case 'bwGo': goAddr($('#addr').value); break;
+    case 'bwAsk': askAboutPage(); break;
+    case 'bwDl': show('files'); break;
+    case 'bwAgent': { const g = prompt('ماذا تريد أن يفعل الوكيل في هذا الموقع؟'); if (g) agentStart(g, ''); break; }
+    case 'agStart': {
+      const g = $('#agGoal').value.trim(), u = $('#agUrl').value.trim();
+      if (!g) { toast('اكتب الهدف'); return; }
+      if (u && !/^https:\/\//.test(u)) { toast('الرابط يجب أن يبدأ بـ https://'); return; }
+      agentStart(g, u); break;
+    }
+    case 'agCert': A.installCert(); break;
+    case 'agForget': if (confirm('نسيان الشهادة المختارة وتسجيل الخروج من المواقع؟')) { A.forgetCert(); setTimeout(renderAgent, 300); } break;
+    case 'agManual': openBrowser('https://administracion.gob.es/'); break;
+    case 'agSz': { const sz = [40, 60, 85]; const k = (sz.indexOf(S.set.split) + 1) % sz.length; S.set.split = sz[k < 0 ? 1 : k]; save(); A.browserMode(S.set.split); break; }
+    case 'agPa': agentPause(); break;
+    case 'agGo': agentResume(); break;
+    case 'agX': agentStop('⏹ أوقفته'); break;
+    case 'agClose': AG.open = false; A.browserMode(0); renderAgent(); break;
+    case 'agYes': if (w) { AG.wait = null; agentLog('user', '✓ سمحت'); w.res(true); renderAgent(); } break;
+    case 'agNo': if (w) { AG.wait = null; agentLog('user', '✕ رفضت'); w.res(false); renderAgent(); } break;
+    case 'agAns': if (w) { const v = $('#agIn') ? $('#agIn').value.trim() : ''; if (w.kind === 'ask' && !v) return; AG.wait = null; agentLog('user', v || '✓ تم'); w.res(v); renderAgent(); } break;
+  }
+});
+$('#vAgent').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'agIn') $('#agAns').click(); if (e.key === 'Enter' && e.target.id === 'addr') goAddr(e.target.value); });
+$('#bAg').onclick = () => show('agent');
+$('#bDl').onclick = () => show('files');
+
+// ------------------------------------------------------------------ downloads center: any link, GitHub releases, files on the phone
+function dlBadge() { const n = DL.filter(d => DL_ON(d.status)).length; const b = $('#bDl'); if (b) b.textContent = n ? '⬇️' + n : '📥'; }
+function nameFromUrl(u) {
+  try { const p = new URL(u); return decodeURIComponent(p.pathname.split('/').filter(Boolean).pop() || p.hostname); } catch (e) { return 'file'; }
+}
+let GH = null;   // {repo, releases:[...]} or {error}
+async function ghLookup(repo) {
+  GH = {repo, loading:true}; renderFiles();
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=6`, {headers:{Accept:'application/vnd.github+json'}});
+    if (r.status === 404) throw new Error('المستودع غير موجود أو خاص');
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    const rel = await r.json();
+    let def = 'main';
+    try { const ri = await fetch(`https://api.github.com/repos/${repo}`); if (ri.ok) def = (await ri.json()).default_branch || def; } catch (e) {}
+    GH = {repo, releases:rel, branch:def};
+  } catch (e) { GH = {repo, error:String(e.message || e)}; }
+  renderFiles();
+}
+function startAnyDownload(raw) {
+  let u = raw.trim();
+  if (!u) return;
+  let m = u.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/) || u.match(/^([\w.-]+)\/([\w.-]+)$/);
+  if (m && !/^https?:\/\/(?!(www\.)?github\.com)/.test(u)) { ghLookup(m[1] + '/' + m[2]); return; }
+  m = u.match(/^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/blob\/(.+)$/);
+  if (m) u = `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+  if (!/^https?:\/\//.test(u)) { toast('اكتب رابطا يبدأ بـ https:// أو owner/repo من GitHub'); return; }
+  const f = nameFromUrl(u);
+  A.download(u, f, f.endsWith('.gguf') ? 'model' : 'file');
+  toast('⬇️ بدأ تنزيل ' + f);
+  setTimeout(pollDl, 300);
+}
+function fileActs(kind, name) {
+  return `<button class="btn" data-fo="open" data-k="${kind}" data-n="${esc(name)}">${/\.apk$/i.test(name) ? '📲 تثبيت' : '📂 فتح'}</button><button class="btn" data-fo="share" data-k="${kind}" data-n="${esc(name)}">↗</button>`;
+}
+function renderFiles() {
+  if (!A) return;
+  let files = []; try { files = JSON.parse(A.files()); } catch (e) {}
+  const act = DL.filter(d => d.status !== 'ok');
+  let h = `<h2>📥 التنزيلات والأدوات</h2>
+  <div class="card"><h3>تنزيل من أي رابط</h3>
+    <p class="muted small">ضع رابط ملف مباشر (APK، ZIP، PDF، نموذج .gguf…) أو مستودع GitHub مثل <b dir="ltr">owner/repo</b> لترى إصداراته وتنزّل منها. يكمل في الخلفية ويستأنف إذا انقطع الإنترنت.</p>
+    <div class="row"><input id="anyUrl" dir="ltr" placeholder="https://… أو github.com/owner/repo" style="flex:1"><button class="btn pri" id="anyGo">⬇️</button></div></div>`;
+  if (GH) {
+    h += `<div class="card"><h3 dir="ltr" style="text-align:right">🐙 ${esc(GH.repo)}</h3>`;
+    if (GH.loading) h += '<p class="muted">⏳ يبحث…</p>';
+    else if (GH.error) h += `<p class="err small">${esc(GH.error)}</p>`;
+    else {
+      if (!GH.releases.length) h += '<p class="muted small">لا توجد إصدارات منشورة.</p>';
+      for (const r of GH.releases.slice(0, 4)) {
+        h += `<div style="margin:8px 0"><b dir="auto">${esc(r.name || r.tag_name)}</b> <span class="muted small">${esc(r.tag_name)} · ${new Date(r.published_at).toLocaleDateString('ar')}${r.prerelease ? ' · تجريبي' : ''}</span>`;
+        for (const a of r.assets) h += `<div class="row small" style="margin:4px 0"><span dir="ltr" style="flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(a.name)}</span><span class="muted">${MB(a.size)}</span><button class="btn" data-gh="${esc(a.browser_download_url)}" data-n="${esc(a.name)}">⬇️</button></div>`;
+        h += `<div class="row small"><span class="muted" style="flex:1">الكود المصدري</span><button class="btn" data-gh="https://github.com/${esc(GH.repo)}/archive/refs/tags/${esc(r.tag_name)}.zip" data-n="${esc(GH.repo.split('/')[1] + '-' + r.tag_name)}.zip">⬇️ ZIP</button></div></div>`;
+      }
+      h += `<div class="row small"><span class="muted" style="flex:1">آخر نسخة من الفرع ${esc(GH.branch)}</span><button class="btn" data-gh="https://github.com/${esc(GH.repo)}/archive/refs/heads/${esc(GH.branch)}.zip" data-n="${esc(GH.repo.split('/')[1])}-${esc(GH.branch)}.zip">⬇️ ZIP</button></div>`;
+    }
+    h += '</div>';
+  }
+  if (act.length) h += `<div class="card"><h3>⏳ جارٍ التنزيل</h3>${act.map(d => `<div style="margin:8px 0"><div class="small" dir="ltr" style="text-align:left;overflow:hidden;text-overflow:ellipsis">${esc(d.file)}</div>${dlLine(d)}</div>`).join('')}</div>`;
+  h += `<div class="card"><h3>📁 ملفاتي</h3>${files.length ? files.map(f => `<div class="row" style="margin:6px 0;flex-wrap:nowrap"><span dir="ltr" class="small" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(f.file)}<br><span class="muted">${MB(f.size)}</span></span>${fileActs('file', f.file)}<button class="btn dng" data-fo="del" data-n="${esc(f.file)}">🗑</button></div>`).join('') : '<p class="muted small">لا توجد ملفات بعد. النماذج تظهر في صفحة النماذج.</p>'}
+    <p class="muted small">ملفات APK: عند أول تثبيت يطلب أندرويد السماح للتطبيق بتثبيت التطبيقات. ثبّت فقط ما تثق بمصدره.</p></div>`;
+  const ae = document.activeElement && document.activeElement.id === 'anyUrl' ? $('#anyUrl').value : null;
+  $('#vFiles').innerHTML = h;
+  if (ae !== null) { const i = $('#anyUrl'); i.value = ae; i.focus(); }
+}
+$('#vFiles').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'anyGo') { startAnyDownload($('#anyUrl').value); $('#anyUrl').value = ''; return; }
+  if (b.dataset.gh) { A.download(b.dataset.gh, b.dataset.n, b.dataset.n.endsWith('.gguf') ? 'model' : 'file'); toast('⬇️ ' + b.dataset.n); setTimeout(pollDl, 300); return; }
+  const fo = b.dataset.fo;
+  if (fo === 'open') A.openFile(b.dataset.k, b.dataset.n);
+  else if (fo === 'share') A.shareFile(b.dataset.k, b.dataset.n);
+  else if (fo === 'del' && confirm('حذف ' + b.dataset.n + '؟')) { A.deleteFile(b.dataset.n); renderFiles(); }
+});
+$('#vFiles').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'anyUrl') $('#anyGo').click(); });
+
+// ------------------------------------------------------------------ browser helpers (manual browsing + "ask the AI about this page")
+let browserUrl = '';
+function openBrowser(url) {
+  show('agent');
+  AG.open = true;
+  if (!AG.on) A.browserAllow('[]', false);
+  A.browserMode(S.set.split);
+  if (url) A.browserGo(url);
+  renderAgent();
+}
+function goAddr(v) {
+  v = v.trim(); if (!v) return;
+  if (!/^https?:\/\//.test(v)) v = /^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(v) ? 'https://' + v : 'https://duckduckgo.com/?q=' + encodeURIComponent(v);
+  A.browserGo(v);
+}
+async function askAboutPage() {
+  const t = await bx(`(function(){return JSON.stringify({u:location.href,t:document.title,x:(document.body?document.body.innerText:'').replace(/\\n\\s*\\n+/g,'\\n').slice(0,7000)})})()`);
+  let pg; try { pg = JSON.parse(t); } catch (e) { toast('تعذّرت قراءة الصفحة'); return; }
+  if (running) { toast('انتظر انتهاء الرد الحالي'); return; }
+  const c = newChat();
+  c.title = '🌐 ' + (pg.t || pg.u).slice(0, 36);
+  c.msgs.push({id:uid(), role:'user', content:`لخّص لي هذه الصفحة بالعربية في نقاط، واذكر أهم ما يجب أن أعرفه أو أفعله:\n\n[${pg.t}](${pg.u})\n\n${pg.x}`});
+  save(); show('chat'); ask();
+}
+
+// ------------------------------------------------------------------ voice input and read aloud
+let listening = false;
+function voiceLang() { return S.set.voice || 'ar-SA'; }
+function langOf(t) { return /[؀-ۿ]/.test(t) ? 'ar' : /[ñáéíóú¿¡]/i.test(t) ? 'es-ES' : 'en-US'; }
+function plain(md) { return md.replace(/```[\s\S]*?```/g, ' ').replace(/[#*`>|_~-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+// ------------------------------------------------------------------ self-development: updates, AI-written plugins, error log, safe mode
+S.plugins = S.plugins || [];
+S.pstore = S.pstore || {};
+const ERRLOG = [];
+function logErr(src, msg) { ERRLOG.push({src, msg:String(msg).slice(0, 400), t:Date.now()}); if (ERRLOG.length > 50) ERRLOG.shift(); if (cur === 'dev') renderDev(); }
+window.addEventListener('error', e => logErr('app', (e.message || '') + (e.lineno ? ' @' + e.lineno : '')));
+window.addEventListener('unhandledrejection', e => logErr('app', e.reason && e.reason.message || e.reason));
+
+const PLUG = {chips:[], actions:[], answer:[]};
+function plugErr(p, e) {
+  p.errors = (p.errors || []).concat({msg:String(e && e.message || e).slice(0, 300), stack:String(e && e.stack || '').split('\n').slice(0, 3).join(' | '), t:Date.now()}).slice(-5);
+  save(); logErr('🧩 ' + p.name, e && e.message || e);
+}
+function mkApi(p) {
+  const wrap = fn => (...a) => { try { return fn(...a); } catch (e) { plugErr(p, e); } };
+  return {
+    addChip: (l, fn) => PLUG.chips.push({p:p.id, l:String(l), fn:wrap(fn)}),
+    addMsgAction: (l, fn) => PLUG.actions.push({p:p.id, l:String(l), fn:wrap(fn)}),
+    onAnswer: fn => PLUG.answer.push({p:p.id, fn:wrap(fn)}),
+    input: () => inp.value, setInput: t => { inp.value = String(t); grow(); },
+    send: t => { inp.value = String(t); grow(); send(); },
+    toast: t => toast(String(t)),
+    css: t => { const st = document.createElement('style'); st.dataset.p = p.id; st.textContent = t; document.head.appendChild(st); },
+    store: {get: k => (S.pstore[p.id] || {})[k], set: (k, v) => { (S.pstore[p.id] = S.pstore[p.id] || {})[k] = v; save(); }},
+    copy: t => A && A.copy(String(t)), speak: t => A && A.speak(plain(String(t)), langOf(String(t))),
+    lastAnswer: () => { const c = chat(); const m = c && [...c.msgs].reverse().find(x => x.role === 'assistant' && !x.pending); return m ? m.content : ''; },
+  };
+}
+function loadPlugins() {
+  PLUG.chips = []; PLUG.actions = []; PLUG.answer = [];
+  document.querySelectorAll('style[data-p]').forEach(e => e.remove());
+  for (const p of S.plugins) {
+    if (!p.on) continue;
+    try { new Function('app', '"use strict";\n' + p.code)(mkApi(p)); } catch (e) { plugErr(p, e); }
+  }
+  renderChips();
+}
+// safe mode: if the last start never finished (a plugin froze or broke the app), start with plugins off
+(function () {
+  let crashed = false;
+  try { crashed = localStorage.getItem('boot') === 'pending'; localStorage.setItem('boot', 'pending'); } catch (e) {}
+  if (crashed && S.plugins.some(p => p.on)) { S.plugins.forEach(p => p.on = false); save(); setTimeout(() => toast('🛟 الوضع الآمن: أُوقفت الإضافات لأن التطبيق لم يكتمل تشغيله في المرة السابقة', 6000), 800); }
+  setTimeout(() => { try { localStorage.setItem('boot', 'ok'); } catch (e) {} }, 4000);
+})();
+
+const SYS_DEV = `You write small JavaScript plugins for an Arabic chat app that runs on Android (WebView, modern JS, no imports, no external libraries).
+Your code is the BODY of a function that receives \`app\`. Available API (nothing else):
+app.addChip(label, fn) — a button under the message box
+app.addMsgAction(label, fn(text)) — a button under every AI answer; fn gets that answer's text
+app.onAnswer(fn(text)) — called when an AI answer is complete
+app.input() / app.setInput(text) — read / replace the message box
+app.send(text) — send a message to the AI as the user
+app.lastAnswer() — text of the last AI answer
+app.toast(text) — short notice · app.copy(text) · app.speak(text) — read aloud
+app.css(cssText) — add styles · app.store.get(key) / app.store.set(key, value) — saved data
+Rules:
+- Register buttons ONCE at the top level (never inside onAnswer or another callback).
+- When the AI should produce something (summary, translation, explanation, ideas), call app.send with a clear instruction; never fake or hardcode results.
+- Short labels with an emoji; Arabic texts; handle empty text; never use eval, fetch or Android. Under 60 lines.
+Example (request: "a button that translates the last answer to English, and a word counter under answers"):
+\`\`\`js
+app.addChip('🌐 ترجم', () => {
+  const t = app.lastAnswer();
+  if (!t) { app.toast('لا يوجد رد بعد'); return; }
+  app.send('ترجم هذا النص إلى الإنجليزية:\\n\\n' + t);
+});
+app.addMsgAction('🔢 كلمات', text => {
+  const n = text.trim() ? text.trim().split(/\\s+/).length : 0;
+  app.toast(n + ' كلمة');
+});
+\`\`\`
+Answer: one short Arabic sentence explaining the plugin, then the code in ONE \`\`\`js block.`;
+const DV = {busy:false, out:'', draft:null, mode:null, target:null, status:''};
+function devGenerate(userText) {
+  const model = pickModel();
+  if (!model) { toast('نزّل نموذجا أولا'); show('models'); return; }
+  if (running || DV.busy) { toast('انتظر انتهاء العمل الحالي'); return; }
+  DV.busy = true; DV.out = ''; DV.draft = null; DV.status = '⏳ يبدأ…';
+  const msg = 'dev' + uid();
+  DV.msg = msg;
+  A.generate(JSON.stringify({chat:'dev', msg, model, ctx:Math.max(4096, S.set.ctx), threads:S.set.threads, thinking:false, max_tokens:1500,
+    temp:0.6, top_p:0.9, top_k:20, min_p:0, presence:0, repeat:1.0, messages:[{role:'system', content:SYS_DEV}, {role:'user', content:userText}]}));
+  renderDev();
+}
+function devJob(j) {
+  if (j.msg !== DV.msg) { if (j.result) A.ack(j.msg); return; }
+  DV.out = j.text || '';
+  DV.status = j.phase === 'prompt' ? `📖 يقرأ ${j.total ? Math.round(j.done * 100 / j.total) : 0}٪` : `✍️ يكتب الكود… ${j.n || 0} رمز`;
+  if (j.result) {
+    A.ack(j.msg); DV.busy = false;
+    const m = DV.out.match(/```(?:js|javascript)?\s*\n([\s\S]*?)(```|$)/);
+    if (j.result.status) DV.status = '❌ ' + errText(j.result.error);
+    else if (!m || !m[1].trim()) DV.status = '❌ لم يكتب النموذج كودا. أعد صياغة الطلب.';
+    else {
+      const code = m[1].trim(), expl = DV.out.slice(0, DV.out.indexOf('```')).trim();
+      let err = '';
+      try { new Function('app', code); } catch (e) { err = e.message; }
+      DV.draft = {code, expl, err};
+      DV.status = err ? '⚠️ في الكود خطأ صياغة: ' + err : '✅ جاهز للتجربة';
+    }
+  }
+  if (cur === 'dev') renderDev();
+}
+function devApply() {
+  const d = DV.draft; if (!d) return;
+  if (DV.mode === 'fix' || DV.mode === 'edit') {
+    const p = S.plugins.find(x => x.id === DV.target);
+    if (p) { p.versions = (p.versions || []).concat({code:p.code, t:Date.now()}).slice(-10); p.code = d.code; p.errors = []; p.on = true; if (d.expl) p.desc = d.expl; }
+  } else {
+    S.plugins.push({id:uid(), name:(DV.req || 'إضافة').slice(0, 40), desc:d.expl, code:d.code, on:true, versions:[], errors:[], t:Date.now()});
+  }
+  DV.draft = null; DV.mode = null; save(); loadPlugins(); renderDev();
+  toast('🧩 فُعّلت الإضافة. جرّبها في المحادثة');
+}
+
+// --- updates from the GitHub release of this app
+const UPD_API = 'https://api.github.com/repos/Yangosaid/newbot/releases/tags/ai';
+let UPD = null;
+async function checkUpdate(manual) {
+  if (!A || !A.appVersion) return;
+  try {
+    const r = await fetch(UPD_API, {headers:{Accept:'application/vnd.github+json'}});
+    const j = await r.json();
+    const m = (j.name || '').match(/build (\d+)/);
+    const asset = (j.assets || []).find(a => a.name === 'ai-sandbox.apk');
+    UPD = {n:m ? +m[1] : 0, cur:+A.appVersion(), url:asset && asset.browser_download_url, size:asset && asset.size, date:j.published_at};
+    S.updChecked = Date.now(); save();
+    if (UPD.n > UPD.cur) { if (!manual) toast('🔄 يوجد تحديث جديد للتطبيق (نسخة ' + UPD.n + '). من 🧩 التطوير', 5000); }
+    else if (manual) toast('✅ عندك آخر نسخة (' + UPD.cur + ')');
+  } catch (e) { UPD = {error:String(e.message || e)}; if (manual) toast('تعذّر التحقق من التحديث'); }
+  if (cur === 'dev') renderDev();
+}
+function doUpdate() {
+  if (!UPD || !UPD.url) return;
+  S.updFile = `ai-sandbox-${UPD.n}.apk`; save();
+  A.download(UPD.url, S.updFile, 'file');
+  toast('⬇️ يُنزّل التحديث… سيفتح التثبيت تلقائيا');
+  setTimeout(pollDl, 300);
+}
+function updWatch() {   // open the installer once the update APK is downloaded
+  if (!S.updFile) return;
+  const d = DL.find(x => x.file === S.updFile);
+  if (d && d.status === 'ok') { const f = S.updFile; S.updFile = null; save(); A.openFile('file', f); }
+}
+
+function renderDev() {
+  if (cur !== 'dev') return;
+  const curV = A && A.appVersion ? A.appVersion() : '?';
+  let h = `<h2>🧩 تطوير التطبيق</h2>
+  <div class="card"><h3>🔄 التحديثات</h3>
+    <p class="small">النسخة الحالية: <b>${curV}</b>${UPD && UPD.n ? ` · آخر نسخة منشورة: <b>${UPD.n}</b>` : ''}</p>
+    ${UPD && UPD.n > UPD.cur ? `<button class="btn pri" id="dvUpd">⬇️ تحديث إلى ${UPD.n} (${MB(UPD.size || 0)})</button>` : `<button class="btn" id="dvChk">التحقق من التحديث</button>`}
+    <p class="muted small">التحديث يُثبَّت فوق النسخة الحالية، ومحادثاتك ونماذجك وإضافاتك تبقى كما هي.</p></div>
+  <div class="card"><h3>✨ أضف ميزة بطلب منك</h3>
+    <p class="muted small">صف ما تريد، فيكتب الذكاء إضافة صغيرة (كود) تعمل داخل التطبيق: أزرار جديدة، أدوات للردود، اختصارات، ألوان… أمثلة: «زر يترجم آخر رد إلى الإسبانية»، «زر يحوّل الرد إلى نقاط مختصرة»، «عدّاد كلمات تحت كل رد»، «ثيم بألوان خضراء».</p>
+    <textarea id="dvReq" rows="3" dir="auto" placeholder="ماذا تريد أن أضيف؟">${esc(DV.reqDraft || '')}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="dvGo" ${DV.busy ? 'disabled' : ''}>🤖 اكتب الإضافة</button>${DV.busy ? '<button class="btn dng" id="dvStop">■</button>' : ''}<span class="muted small">${esc(DV.status)}</span></div>
+    ${DV.busy && DV.out ? `<pre class="small" style="max-height:200px;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap">${esc(DV.out.slice(-1500))}</pre>` : ''}
+    ${DV.draft ? `<div class="card" style="margin-top:10px;border-color:var(--ac)"><div dir="auto" class="small">${esc(DV.draft.expl)}</div>
+      <pre style="max-height:260px;overflow:auto;direction:ltr;text-align:left;font-size:12px;background:#0a0c10;padding:8px;border-radius:8px">${esc(DV.draft.code)}</pre>
+      <div class="row">${DV.draft.err ? '<button class="btn" id="dvRefix">🔧 أصلح خطأ الصياغة</button>' : '<button class="btn pri" id="dvApply">✓ تفعيل</button>'}<button class="btn" id="dvDrop">تجاهل</button></div></div>` : ''}
+  </div>`;
+  h += `<div class="card"><h3>📦 الإضافات (${S.plugins.length})</h3>${S.plugins.length ? S.plugins.map(p => `<div style="border-top:1px solid var(--line);padding:8px 0">
+      <label class="tog" style="padding:0"><span class="t"><b dir="auto">${esc(p.name)}</b><div class="muted small" dir="auto">${esc((p.desc || '').slice(0, 140))}</div></span><span class="sw"><input type="checkbox" data-pon="${p.id}" ${p.on ? 'checked' : ''}><span></span></span></label>
+      ${(p.errors || []).length ? `<div class="small err">🐞 ${p.errors.length} خطأ: ${esc(p.errors[p.errors.length - 1].msg)}</div>` : ''}
+      <div class="row" style="margin-top:6px;gap:4px">${(p.errors || []).length ? `<button class="btn pri" data-pfix="${p.id}">🔧 أصلح أخطاءه</button>` : ''}<button class="btn" data-pedit="${p.id}">✎ طوّره</button>${(p.versions || []).length ? `<button class="btn" data-pback="${p.id}">↩ النسخة السابقة</button>` : ''}<button class="btn dng" data-pdel="${p.id}">🗑</button></div>
+      <details><summary class="muted small">الكود</summary><pre style="max-height:220px;overflow:auto;direction:ltr;text-align:left;font-size:12px">${esc(p.code)}</pre></details></div>`).join('') : '<p class="muted small">لا توجد إضافات بعد.</p>'}</div>
+  <div class="card"><h3>🐞 سجل الأخطاء</h3>${ERRLOG.length ? ERRLOG.slice(-12).reverse().map(e => `<div class="small" style="margin:4px 0"><span class="muted">${new Date(e.t).toLocaleTimeString('ar')} · ${esc(e.src)}</span><br><span dir="ltr">${esc(e.msg)}</span></div>`).join('') + '<button class="btn" id="dvClr">مسح</button>' : '<p class="muted small">لا أخطاء في هذه الجلسة 👍</p>'}</div>
+  <div class="card"><h3>ℹ️ حدود التطوير الذاتي</h3><p class="muted small">النموذج على الهاتف يكتب ويصلح إضافات صغيرة ويحدّث التطبيق من GitHub. أما إعادة بناء التطبيق كله (المحرك وكود أندرويد) فتحتاج حاسوبا وأدوات بناء، وتتم بطلب تطوير يُبنى على GitHub ثم يصلك هنا كتحديث. إذا علِق التطبيق بسبب إضافة، يعود تلقائيا في «الوضع الآمن» بإضافات متوقفة.</p></div>`;
+  const ae = document.activeElement && document.activeElement.id === 'dvReq';
+  $('#vDev').innerHTML = h;
+  if (ae) { const t = $('#dvReq'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+}
+$('#vDev').addEventListener('input', e => { if (e.target.id === 'dvReq') DV.reqDraft = e.target.value; });
+$('#vDev').addEventListener('change', e => {
+  const id = e.target.dataset.pon; if (!id) return;
+  const p = S.plugins.find(x => x.id === id); if (p) { p.on = e.target.checked; save(); loadPlugins(); }
+});
+$('#vDev').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const P = id => S.plugins.find(x => x.id === id);
+  if (b.id === 'dvChk') checkUpdate(true);
+  else if (b.id === 'dvUpd') doUpdate();
+  else if (b.id === 'dvGo') { const r = ($('#dvReq').value || '').trim(); if (!r) { toast('اكتب ما تريد'); return; } DV.req = r; DV.mode = 'new'; devGenerate('Write a plugin that does this: ' + r); }
+  else if (b.id === 'dvStop') { A.stop(); }
+  else if (b.id === 'dvApply') devApply();
+  else if (b.id === 'dvDrop') { DV.draft = null; renderDev(); }
+  else if (b.id === 'dvRefix') devGenerate(`This plugin code has a syntax error: ${DV.draft.err}\nFix it and return the complete corrected code.\n\`\`\`js\n${DV.draft.code}\n\`\`\``);
+  else if (b.id === 'dvClr') { ERRLOG.length = 0; renderDev(); }
+  else if (b.dataset.pfix) { const p = P(b.dataset.pfix); DV.mode = 'fix'; DV.target = p.id; devGenerate(`This plugin ("${p.name}") fails with these errors:\n${p.errors.map(x => '- ' + x.msg + (x.stack ? ' (' + x.stack + ')' : '')).join('\n')}\nFind the cause, fix it and return the complete corrected code.\n\`\`\`js\n${p.code}\n\`\`\``); }
+  else if (b.dataset.pedit) { const p = P(b.dataset.pedit); const r = prompt('كيف تريد تطوير «' + p.name + '»؟'); if (!r) return; DV.mode = 'edit'; DV.target = p.id; devGenerate(`Improve this plugin: ${r}\nReturn the complete new code.\n\`\`\`js\n${p.code}\n\`\`\``); }
+  else if (b.dataset.pback) { const p = P(b.dataset.pback); const v = p.versions.pop(); p.code = v.code; p.errors = []; save(); loadPlugins(); renderDev(); toast('↩ رجعت للنسخة السابقة'); }
+  else if (b.dataset.pdel) { const p = P(b.dataset.pdel); if (confirm('حذف «' + p.name + '»؟')) { S.plugins = S.plugins.filter(x => x !== p); delete S.pstore[p.id]; save(); loadPlugins(); renderDev(); } }
+});
+
 // ------------------------------------------------------------------ composer
 const inp = $('#inp');
 function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; }
 inp.addEventListener('input', grow);
 $('#send').onclick = send;
+$('#bMic').onclick = () => {
+  if (!A) return;
+  if (listening) { A.stopListen(); return; }
+  listening = true; $('#bMic').classList.add('rec'); micBase = inp.value ? inp.value + ' ' : '';
+  A.listen(voiceLang());
+};
+let micBase = '';
+function onSpeech(e) {
+  if (e.ready) return;
+  if (e.err) {
+    listening = false; $('#bMic').classList.remove('rec');
+    const m = {perm:'اسمح بالميكروفون ثم أعد المحاولة', none:'لا توجد خدمة تعرّف على الصوت (ثبّت تطبيق Google)', '7':'لم أسمع شيئا', empty:'لم أسمع شيئا', '6':'لم أسمع شيئا'}[e.err];
+    toast(m || 'خطأ في الميكروفون (' + e.err + ')'); return;
+  }
+  inp.value = micBase + e.text; grow();
+  if (e.final) { listening = false; $('#bMic').classList.remove('rec'); inp.focus(); }
+}
+$('#bAtt').onclick = () => $('#fAtt').click();
+$('#fAtt').onchange = () => {
+  const f = $('#fAtt').files[0]; $('#fAtt').value = '';
+  if (!f) return;
+  if (f.size > 400000) { toast('الملف كبير جدا (الحد 400KB نص)'); return; }
+  const r = new FileReader();
+  r.onload = () => {
+    const txt = String(r.result);
+    if (/\u0000/.test(txt.slice(0, 2000))) { toast('هذا ليس ملفا نصيا'); return; }
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    inp.value = (inp.value ? inp.value + '\n\n' : '') + `📎 ${f.name}:\n\`\`\`${ext}\n${txt}\n\`\`\`\n`;
+    grow(); inp.focus();
+    toast('أُرفق الملف (~' + Math.round(txt.length / 3.5) + ' رمز). تأكد أن طول السياق يكفي');
+  };
+  r.readAsText(f);
+};
 
 // ------------------------------------------------------------------ start
 if (!S.cur || !chat()) { if (S.chats[0]) S.cur = S.chats[0].id; }
-renderChips();
+loadPlugins();
 window.__resume();
+if (A && A.appVersion && Date.now() - (S.updChecked || 0) > 86400000) setTimeout(() => checkUpdate(false), 5000);
 if (!A) { renderChat(); header(); }
 pollDl();
 </script>

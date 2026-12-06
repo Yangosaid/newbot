@@ -53,7 +53,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_com_sandbox_ai_Native_info(JNIEnv *
 
 // roles: String[]; contents: byte[][] (UTF-8); f: temp, top_p, min_p, presence, repeat; i: top_k, max_tokens, thinking, seed
 extern "C" JNIEXPORT jstring JNICALL Java_com_sandbox_ai_Native_generate(JNIEnv * env, jclass, jobjectArray roles, jobjectArray contents,
-                                                                        jfloatArray f, jintArray i, jobject cbObj) {
+                                                                        jfloatArray f, jintArray i, jstring grammar, jobject cbObj) {
     std::vector<std::pair<std::string, std::string>> msgs;
     jsize n = env->GetArrayLength(roles);
     for (jsize k = 0; k < n; k++) {
@@ -69,6 +69,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_sandbox_ai_Native_generate(JNIEnv 
     env->GetFloatArrayRegion(f, 0, 5, fv);
     env->GetIntArrayRegion(i, 0, 4, iv);
     p.temp = fv[0]; p.top_p = fv[1]; p.min_p = fv[2]; p.presence = fv[3]; p.repeat = fv[4];
+    p.grammar = jstr(env, grammar);
     p.top_k = iv[0]; p.max_tokens = iv[1]; p.thinking = iv[2] != 0; p.seed = iv[3] < 0 ? 0xFFFFFFFFu : (unsigned) iv[3];
 
     jclass cls = env->GetObjectClass(cbObj);

@@ -16,7 +16,7 @@ final class Native {
     static native void abort();
     static native String bench(int pp, int tg);
     static native byte[] info();
-    static native String generate(String[] roles, byte[][] contents, float[] f, int[] i, Callback cb);
+    static native String generate(String[] roles, byte[][] contents, float[] f, int[] i, String grammar, Callback cb);
 
     private Native() {}
 }

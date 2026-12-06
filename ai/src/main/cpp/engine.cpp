@@ -286,7 +286,9 @@ GenResult eng_generate(const Msgs & msgs_in, const GenParams & p, GenCallbacks &
     sp.penalty_present = p.presence;
     sp.penalty_repeat = p.repeat;
     sp.seed = p.seed;
+    if (!p.grammar.empty()) sp.grammar = common_grammar(COMMON_GRAMMAR_TYPE_USER, p.grammar);
     common_sampler * smpl = common_sampler_init(g_model, sp);
+    if (!smpl) { r.status = 5; r.error = "grammar"; r.stop = "error"; return r; }
     const llama_vocab * vocab = llama_model_get_vocab(g_model);
 
     std::string pend, raw;

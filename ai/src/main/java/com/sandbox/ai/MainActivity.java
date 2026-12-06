@@ -11,7 +11,16 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.webkit.ValueCallback;
+import java.util.ArrayList;
+import java.util.Locale;
+import android.view.View;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -25,6 +34,13 @@ public class MainActivity extends Activity {
     private WebView web;
     private Core core;
     private Core.Listener myListener;
+    private Browser browser;
+    private LinearLayout root;
+    private static final int ATTACH = 9;
+    private ValueCallback<Uri[]> attachCb;
+    private SpeechRecognizer sr;
+    private TextToSpeech tts;
+    private boolean ttsReady;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -36,7 +52,14 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setTextZoom(100);
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (attachCb != null) attachCb.onReceiveValue(null);
+                attachCb = cb;
+                try { startActivityForResult(p.createIntent(), ATTACH); } catch (Exception e) { attachCb = null; return false; }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 if (url.startsWith("http")) { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); return true; }
@@ -45,11 +68,18 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setBackgroundColor(0xFF0F1115);
-        setContentView(web);
+        browser = new Browser(this, json -> web.evaluateJavascript("window.__ev&&__ev(" + JSONObject.quote(json) + ")", null));
+        browser.view.setVisibility(View.GONE);
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.addView(browser.view, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 0f));
+        root.addView(web, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        setContentView(root);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         web.loadUrl("file:///android_asset/index.html");
         myListener = json -> web.evaluateJavascript("window.__ev&&__ev(" + JSONObject.quote(json) + ")", null);
         core.listener = myListener;
+        core.resumeDownloads();
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
     }
@@ -62,7 +92,73 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() { core.uiVisible = false; super.onPause(); }
 
+    private void js(String json) { web.evaluateJavascript("window.__ev&&__ev(" + JSONObject.quote(json) + ")", null); }
+
+    private void listen(String lang) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 2);
+            js("{\"t\":\"speech\",\"err\":\"perm\"}");
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { js("{\"t\":\"speech\",\"err\":\"none\"}"); return; }
+        if (sr != null) sr.destroy();
+        sr = SpeechRecognizer.createSpeechRecognizer(this);
+        sr.setRecognitionListener(new RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle b) { js("{\"t\":\"speech\",\"ready\":true}"); }
+            @Override public void onBeginningOfSpeech() {}
+            @Override public void onRmsChanged(float v) {}
+            @Override public void onBufferReceived(byte[] b) {}
+            @Override public void onEndOfSpeech() {}
+            @Override public void onError(int e) { js("{\"t\":\"speech\",\"err\":\"" + e + "\"}"); }
+            @Override public void onEvent(int t, Bundle b) {}
+            @Override public void onPartialResults(Bundle b) { send(b, false); }
+            @Override public void onResults(Bundle b) { send(b, true); }
+            private void send(Bundle b, boolean fin) {
+                ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (r == null || r.isEmpty()) { if (fin) js("{\"t\":\"speech\",\"err\":\"empty\"}"); return; }
+                try { js(new JSONObject().put("t", "speech").put("text", r.get(0)).put("final", fin).toString()); } catch (Exception ignored) {}
+            }
+        });
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        sr.startListening(i);
+    }
+
+    private void speak(String text, String lang) {
+        if (tts == null) {
+            tts = new TextToSpeech(this, st -> { ttsReady = st == TextToSpeech.SUCCESS; if (ttsReady) speak(text, lang); });
+            return;
+        }
+        if (!ttsReady) return;
+        tts.setLanguage(Locale.forLanguageTag(lang));
+        tts.stop();
+        // TextToSpeech has a max input length: speak in chunks
+        int max = Math.max(500, TextToSpeech.getMaxSpeechInputLength() - 100);
+        for (int k = 0, n = 0; k < text.length(); k += max, n++)
+            tts.speak(text.substring(k, Math.min(text.length(), k + max)), n == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "s" + n);
+    }
+
+    private void openOrShare(String kind, String name, boolean share) {
+        Uri u = FilesProvider.uri(kind, name);
+        String mime = FilesProvider.mime(name);
+        Intent i;
+        if (share) i = Intent.createChooser(new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null);
+        else {
+            if (mime.equals("application/vnd.android.package-archive") && Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                js("{\"t\":\"toast\",\"text\":\"اسمح للتطبيق بتثبيت التطبيقات ثم اضغط فتح مرة أخرى\"}");
+                return;
+            }
+            i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        try { startActivity(i); } catch (Exception e) { js("{\"t\":\"toast\",\"text\":\"لا يوجد تطبيق يفتح هذا النوع من الملفات\"}"); }
+    }
+
     @Override protected void onDestroy() {
+        if (sr != null) sr.destroy();
+        if (tts != null) tts.shutdown();
         if (core.listener == myListener) core.listener = null;
         web.destroy();
         super.onDestroy();
@@ -74,16 +170,29 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == Browser.FILE_PICK) { browser.onFileResult(res, data); return; }
+        if (req == ATTACH) { if (attachCb != null) attachCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); attachCb = null; return; }
         if (req == PICK && res == RESULT_OK && data != null && data.getData() != null) core.importUri(data.getData());
     }
 
     final class Bridge {
+        @JavascriptInterface public int appVersion() {
+            try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); } catch (Exception e) { return 0; }
+        }
         @JavascriptInterface public String state() { return core.stateJson(); }
         @JavascriptInterface public String device() { return core.device(); }
         @JavascriptInterface public String models() { return core.models(); }
         @JavascriptInterface public String downloads() { return core.downloads(); }
-        @JavascriptInterface public void download(String url, String file, String title) { core.download(url, file, title); }
-        @JavascriptInterface public void cancelDownload(String file) { core.cancelDownload(file); }
+        @JavascriptInterface public String download(String url, String file, String kind) { return core.download(url, file, kind, ""); }
+        @JavascriptInterface public void dlAction(String id, String what) { core.dlAction(id, what); }
+        @JavascriptInterface public String files() { return core.files(); }
+        @JavascriptInterface public void deleteFile(String name) { core.deleteFile(name); }
+        @JavascriptInterface public void openFile(String kind, String name) { runOnUiThread(() -> openOrShare(kind, name, false)); }
+        @JavascriptInterface public void shareFile(String kind, String name) { runOnUiThread(() -> openOrShare(kind, name, true)); }
+        @JavascriptInterface public void listen(String lang) { runOnUiThread(() -> listen(lang)); }
+        @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) sr.stopListening(); }); }
+        @JavascriptInterface public void speak(String text, String lang) { runOnUiThread(() -> speak(text, lang)); }
+        @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
         @JavascriptInterface public void deleteModel(String file) { core.deleteModel(file); }
         @JavascriptInterface public void load(String file, int ctx, int threads) { core.load(file, ctx, threads); }
         @JavascriptInterface public void unload() { core.unload(); }
@@ -130,6 +239,28 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
             });
         }
+        // ---------------------------------------------------------- agent browser
+        /** pct = share of the screen for the website (0 hides it) */
+        @JavascriptInterface public void browserMode(int pct) {
+            runOnUiThread(() -> {
+                LinearLayout.LayoutParams b = (LinearLayout.LayoutParams) browser.view.getLayoutParams();
+                LinearLayout.LayoutParams w = (LinearLayout.LayoutParams) web.getLayoutParams();
+                b.weight = pct; w.weight = Math.max(1, 100 - pct);
+                browser.view.setVisibility(pct > 0 ? View.VISIBLE : View.GONE);
+                browser.view.setLayoutParams(b); web.setLayoutParams(w);
+            });
+        }
+        @JavascriptInterface public void browserGo(String url) { browser.go(url); }
+        @JavascriptInterface public void browserBack() { browser.back(); }
+        @JavascriptInterface public void browserReload() { browser.reload(); }
+        @JavascriptInterface public void browserEval(String id, String js) { browser.eval(id, js); }
+        @JavascriptInterface public void browserAllow(String json, boolean lock) { browser.setAllow(json, lock); }
+        @JavascriptInterface public String certAlias() { return browser.certAlias(); }
+        @JavascriptInterface public void forgetCert() { browser.forgetCert(); }
+        @JavascriptInterface public void installCert() {
+            runOnUiThread(() -> { try { startActivity(android.security.KeyChain.createInstallIntent()); } catch (Exception e) { startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS)); } });
+        }
+
         @JavascriptInterface public void appSettings() {
             runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
         }

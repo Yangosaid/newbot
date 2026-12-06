@@ -1,7 +1,6 @@
 package com.sandbox.ai;
 
 import android.app.ActivityManager;
-import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -194,7 +193,7 @@ final class Core {
                                  (float) req.optDouble("presence", 1.5), (float) req.optDouble("repeat", 1.0)};
                     int[] i = {req.optInt("top_k", 20), req.optInt("max_tokens", 2048), req.optBoolean("thinking") ? 1 : 0, req.optInt("seed", -1)};
                     updateNotif(app.getString(R.string.n_reading));
-                    result = Native.generate(roles, contents, f, i, new Native.Callback() {
+                    result = Native.generate(roles, contents, f, i, req.optString("grammar", ""), new Native.Callback() {
                         @Override public void onStart(boolean open) {
                             synchronized (Core.this) { jobThink = open; phase = "prompt"; }
                             schedulePush();
@@ -320,53 +319,223 @@ final class Core {
         });
     }
 
-    // ---------------------------------------------------------------- downloads (system DownloadManager: resumes, survives app exit)
-    void download(String url, String file, String title) {
-        DownloadManager dm = (DownloadManager) app.getSystemService(Context.DOWNLOAD_SERVICE);
-        long old = prefs.getLong("dl_" + file, -1);
-        if (old >= 0) dm.remove(old);
+    // ---------------------------------------------------------------- downloads: own resumable downloader
+    // (Android's DownloadManager gave no visible progress for custom links and is unreliable on some phones)
+    static final class Dl {
+        String id, url, file, kind, status = "queued", err = "", headers = "";
+        long done, total = -1, t0;
+        double speed;
+        volatile boolean cancel, pause;
+        JSONObject json() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("id", id).put("url", url).put("file", file).put("kind", kind).put("status", status).put("err", err)
+                 .put("done", done).put("total", total).put("speed", speed).put("headers", headers);
+            } catch (Exception ignored) {}
+            return o;
+        }
+    }
+    private final java.util.LinkedHashMap<String, Dl> dls = new java.util.LinkedHashMap<>();
+    private final ExecutorService dlPool = Executors.newFixedThreadPool(3, r -> new Thread(r, "dl"));
+    private long lastDlNotif;
+
+    File filesDir() {
+        File d = app.getExternalFilesDir("Download");
+        if (d == null) d = new File(app.getFilesDir(), "Download");
         //noinspection ResultOfMethodCallIgnored
-        new File(modelsDir(), file).delete();
-        DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
-        r.setDestinationInExternalFilesDir(app, "models", file);
-        r.setTitle(title);
-        r.setDescription(file);
-        r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-        r.setAllowedOverMetered(true);
-        r.setAllowedOverRoaming(true);
-        long id = dm.enqueue(r);
-        prefs.edit().putLong("dl_" + file, id).apply();
+        d.mkdirs();
+        return d;
     }
 
-    void cancelDownload(String file) {
-        DownloadManager dm = (DownloadManager) app.getSystemService(Context.DOWNLOAD_SERVICE);
-        long id = prefs.getLong("dl_" + file, -1);
-        if (id >= 0) dm.remove(id);
-        prefs.edit().remove("dl_" + file).apply();
+    File dlFile(Dl d) { return new File("model".equals(d.kind) ? modelsDir() : filesDir(), d.file); }
+
+    private void saveDls() {
+        JSONArray a = new JSONArray();
+        synchronized (dls) { for (Dl d : dls.values()) a.put(d.json()); }
+        prefs.edit().putString("dls", a.toString()).apply();
+    }
+
+    /** Load the download list once and continue unfinished downloads (after the app was closed or killed). */
+    void resumeDownloads() {
+        synchronized (dls) {
+            if (!dls.isEmpty()) return;
+            try {
+                JSONArray a = new JSONArray(prefs.getString("dls", "[]"));
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    Dl d = new Dl();
+                    d.id = o.getString("id"); d.url = o.getString("url"); d.file = o.getString("file"); d.kind = o.optString("kind", "file");
+                    d.status = o.optString("status"); d.err = o.optString("err"); d.total = o.optLong("total", -1); d.headers = o.optString("headers");
+                    d.done = dlFile(d).exists() && "ok".equals(d.status) ? dlFile(d).length() : new File(dlFile(d).getPath() + ".part").length();
+                    dls.put(d.id, d);
+                }
+            } catch (Exception ignored) {}
+        }
+        for (Dl d : new java.util.ArrayList<>(dls.values()))
+            if ("running".equals(d.status) || "queued".equals(d.status)) { d.status = "queued"; start(d); }
+    }
+
+    static String safeName(String n) {
+        n = n.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        if (n.isEmpty() || n.equals(".") || n.equals("..")) n = "file";
+        return n.length() > 120 ? n.substring(n.length() - 120) : n;
+    }
+
+    /** kind: "model" (models folder) or "file" (app Download folder). headers: "Name: value\n" lines (cookies for sites). */
+    String download(String url, String file, String kind, String headers) {
+        Dl d = new Dl();
+        d.id = Long.toString(System.currentTimeMillis(), 36) + (int) (Math.random() * 1000);
+        d.url = url; d.kind = kind == null || kind.isEmpty() ? (file.endsWith(".gguf") ? "model" : "file") : kind;
+        d.headers = headers == null ? "" : headers;
+        String name = safeName(file);
+        synchronized (dls) {   // a new download of the same file replaces the old entry
+            for (Dl o : new java.util.ArrayList<>(dls.values()))
+                if (o.file.equals(name) && o.kind.equals(d.kind)) { o.cancel = true; dls.remove(o.id); }
+        }
+        d.file = name;
         //noinspection ResultOfMethodCallIgnored
-        new File(modelsDir(), file).delete();
+        new File(dlFile(d).getPath() + ".part").delete();
+        synchronized (dls) { dls.put(d.id, d); }
+        saveDls();
+        start(d);
+        return d.id;
+    }
+
+    private void start(Dl d) {
+        d.cancel = false; d.pause = false; d.status = "queued"; d.err = "";
+        beginWork();
+        dlPool.execute(() -> {
+            try { run(d); } finally { saveDls(); endWork(); emit("{\"t\":\"dl\"}"); }
+        });
+    }
+
+    private void run(Dl d) {
+        File out = dlFile(d), part = new File(out.getPath() + ".part");
+        int fails = 0;
+        String url = d.url;
+        while (!d.cancel && !d.pause) {
+            java.net.HttpURLConnection c = null;
+            try {
+                d.status = "running";
+                long have = part.length();
+                d.done = have;
+                c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(20000);
+                c.setReadTimeout(30000);
+                c.setInstanceFollowRedirects(true);
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 15) AiSandbox/1.0");
+                for (String h : d.headers.split("\n")) {
+                    int k = h.indexOf(':');
+                    if (k > 0) c.setRequestProperty(h.substring(0, k).trim(), h.substring(k + 1).trim());
+                }
+                if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
+                int code = c.getResponseCode();
+                if (code == 416 && have > 0 && d.total > 0 && have >= d.total) { finish(d, part, out); return; }
+                if (code == 200 && have > 0) { have = 0; d.done = 0; }                 // server ignored Range: restart
+                if (code != 200 && code != 206) {
+                    if (code >= 400 && code < 500 && code != 408 && code != 429) { d.status = "failed"; d.err = "HTTP " + code; return; }
+                    throw new java.io.IOException("HTTP " + code);
+                }
+                long len = c.getContentLengthLong();
+                d.total = len > 0 ? have + len : -1;
+                saveDls();
+                try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(part, have > 0)) {
+                    byte[] buf = new byte[256 * 1024];
+                    int n;
+                    long tick = System.currentTimeMillis(), tickBytes = d.done;
+                    while ((n = in.read(buf)) > 0) {
+                        if (d.cancel || d.pause) break;
+                        os.write(buf, 0, n);
+                        d.done += n;
+                        fails = 0;
+                        long now = System.currentTimeMillis();
+                        if (now - tick >= 1000) {
+                            d.speed = (d.done - tickBytes) * 1000.0 / (now - tick);
+                            tick = now; tickBytes = d.done;
+                            dlNotif(d);
+                        }
+                    }
+                }
+                if (d.cancel || d.pause) break;
+                if (d.total < 0 || d.done >= d.total) { finish(d, part, out); return; }
+                throw new java.io.IOException("connection closed early");
+            } catch (Exception e) {
+                d.speed = 0;
+                if (d.cancel || d.pause) break;
+                if (++fails > 30) { d.status = "failed"; d.err = String.valueOf(e.getMessage()); return; }
+                d.status = "retry"; d.err = String.valueOf(e.getMessage());
+                emit("{\"t\":\"dl\"}");
+                try { Thread.sleep(Math.min(30000, 1500L * fails)); } catch (InterruptedException ie) { return; }
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+        d.speed = 0;
+        if (d.cancel) { //noinspection ResultOfMethodCallIgnored
+            part.delete(); d.status = "canceled"; synchronized (dls) { if (dls.get(d.id) == d) dls.remove(d.id); } }
+        else if (d.pause) d.status = "paused";
+    }
+
+    private void finish(Dl d, File part, File out) {
+        //noinspection ResultOfMethodCallIgnored
+        out.delete();
+        //noinspection ResultOfMethodCallIgnored
+        part.renameTo(out);
+        d.status = "ok"; d.speed = 0; d.done = out.length(); d.total = d.done;
+        emit("{\"t\":\"models\"}");
+        if (!uiVisible) LlmService.notifyDone(app, "📥 " + d.file);
+    }
+
+    private void dlNotif(Dl d) {
+        long now = System.currentTimeMillis();
+        if (now - lastDlNotif < 1500) return;
+        lastDlNotif = now;
+        String pct = d.total > 0 ? (d.done * 100 / d.total) + "٪" : (d.done >> 20) + " MB";
+        updateNotif("⬇️ " + d.file + " · " + pct + " · " + String.format(java.util.Locale.US, "%.1f MB/s", d.speed / 1048576));
+    }
+
+    void dlAction(String id, String what) {
+        Dl d;
+        synchronized (dls) { d = dls.get(id); }
+        if (d == null) return;
+        switch (what) {
+            case "pause": d.pause = true; break;
+            case "resume": if (!"running".equals(d.status) && !"ok".equals(d.status)) start(d); break;
+            case "cancel": d.cancel = true; if (!"running".equals(d.status) && !"retry".equals(d.status) && !"queued".equals(d.status)) {
+                //noinspection ResultOfMethodCallIgnored
+                new File(dlFile(d).getPath() + ".part").delete(); synchronized (dls) { dls.remove(id); } } break;
+            case "remove": d.cancel = true; synchronized (dls) { dls.remove(id); } break;                        // keep the file
+            case "delete": d.cancel = true; //noinspection ResultOfMethodCallIgnored
+                dlFile(d).delete(); //noinspection ResultOfMethodCallIgnored
+                new File(dlFile(d).getPath() + ".part").delete(); synchronized (dls) { dls.remove(id); } break;
+        }
+        saveDls();
+        emit("{\"t\":\"dl\"}");
     }
 
     String downloads() {
         JSONArray a = new JSONArray();
-        DownloadManager dm = (DownloadManager) app.getSystemService(Context.DOWNLOAD_SERVICE);
-        for (Map.Entry<String, ?> e : prefs.getAll().entrySet()) {
-            if (!e.getKey().startsWith("dl_")) continue;
-            String file = e.getKey().substring(3);
-            long id = (Long) e.getValue();
-            try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
-                if (c == null || !c.moveToFirst()) { prefs.edit().remove(e.getKey()).apply(); continue; }
-                int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
-                long done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
-                long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
-                int reason = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
-                String s = st == DownloadManager.STATUS_SUCCESSFUL ? "ok" : st == DownloadManager.STATUS_FAILED ? "failed"
-                         : st == DownloadManager.STATUS_PAUSED ? "paused" : st == DownloadManager.STATUS_PENDING ? "pending" : "running";
-                a.put(new JSONObject().put("file", file).put("status", s).put("done", done).put("total", total).put("reason", reason));
-                if (st == DownloadManager.STATUS_SUCCESSFUL) prefs.edit().remove(e.getKey()).apply();
-            } catch (Exception ignored) {}
+        synchronized (dls) { for (Dl d : dls.values()) { JSONObject o = d.json(); try { o.put("path", dlFile(d).getAbsolutePath()); } catch (Exception ignored) {} a.put(o); } }
+        return a.toString();
+    }
+
+    /** Files in the app Download folder (tools, documents, APKs) */
+    String files() {
+        JSONArray a = new JSONArray();
+        File[] fs = filesDir().listFiles();
+        if (fs != null) {
+            java.util.Arrays.sort(fs, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
+            for (File f : fs) {
+                if (f.getName().endsWith(".part")) continue;
+                try { a.put(new JSONObject().put("file", f.getName()).put("size", f.length()).put("t", f.lastModified())); } catch (Exception ignored) {}
+            }
         }
         return a.toString();
+    }
+
+    void deleteFile(String name) {
+        //noinspection ResultOfMethodCallIgnored
+        new File(filesDir(), safeName(name)).delete();
     }
 
     // ---------------------------------------------------------------- import a .gguf picked by the user
