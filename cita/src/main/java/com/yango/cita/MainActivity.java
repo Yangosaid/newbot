@@ -97,7 +97,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void checkNow() { runOnUiThread(hunter::checkNow); }
         @JavascriptInterface public void captchaDone() { runOnUiThread(hunter::captchaDone); }
         @JavascriptInterface public void sendCode(String c) { runOnUiThread(() -> hunter.sendCode(c)); }
-        @JavascriptInterface public void clearLog() { hunter.p.edit().remove("log").apply(); }
+        @JavascriptInterface public void clearLog() { hunter.p.edit().remove("log").apply(); Diag.clear(); }
+        @JavascriptInterface public String exportLogs() {
+            final String[] r = {""};
+            java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> { try { Diag.line("export requested\n" + Diag.info(MainActivity.this, hunter.browser().view)); } finally { l.countDown(); } });
+            try { l.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            r[0] = Diag.export(MainActivity.this, hunter.browser == null ? null : hunter.browser.view);
+            return r[0];
+        }
         @JavascriptInterface public void showSite(int pct) { runOnUiThread(() -> MainActivity.this.showSite(pct)); }
         @JavascriptInterface public void openSite() { runOnUiThread(() -> { MainActivity.this.showSite(60); if (!hunter.on()) hunter.browser().go(Hunter.START); }); }
         @JavascriptInterface public void siteBack() { hunter.browser().back(); }

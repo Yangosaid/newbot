@@ -52,6 +52,7 @@ final class Hunter {
         app = c;
         p = c.getSharedPreferences("cita", Context.MODE_PRIVATE);
         ctx = new MutableContextWrapper(c);
+        Diag.init(c);
         String s = "";
         try (InputStream in = c.getAssets().open("hunt.js")) { s = new String(in.readAllBytes(), StandardCharsets.UTF_8); } catch (Exception ignored) {}
         script = s;
@@ -83,9 +84,23 @@ final class Hunter {
             String ev = e.optString("ev");
             if ("loaded".equals(ev) && loadWaiter != null) { Runnable r = loadWaiter; loadWaiter = null; h.postDelayed(r, 700); }
             else if ("cert_ok".equals(ev)) log("🔐 استُخدمت الشهادة الرقمية", "");
+            else if ("neterror".equals(ev)) log("📶 خطأ شبكة: " + e.optString("v"), "err");
+            else if ("httperror".equals(ev)) log("🌐 رد الموقع " + e.optString("v") + " (" + clip(e.optString("url"), 60) + ")", "err");
+            else if ("sslerror".equals(ev)) log("🔒 خطأ شهادة الموقع (SSL)", "err");
+            else if ("jsalert".equals(ev)) log("💬 رسالة الموقع: " + clip(e.optString("v"), 160), "");
+            else if ("blocked".equals(ev)) log("🚫 منع الانتقال لموقع خارج القائمة: " + clip(e.optString("v"), 80), "err");
+            else if ("cert_none".equals(ev)) log("🔐 الموقع طلب الشهادة ولم تُختر بعد", "err");
+            else if ("gone".equals(ev)) { log("💥 توقف محرك المتصفح: يعيد إنشاءه", "err"); recreate(); }
             else if ("cert_fail".equals(ev)) log("❌ تعذّر استخدام الشهادة: اخترها من جديد", "err");
             else if ("download".equals(ev)) log("📥 حُفظ في التنزيلات: " + e.optString("v"), "");
         } catch (Exception ignored) {}
+    }
+
+    /** the WebView's renderer died: throw it away and start the check again with a new one */
+    private void recreate() {
+        try { if (browser.view.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) browser.view.getParent()).removeView(browser.view); browser.view.destroy(); } catch (Exception ignored) {}
+        browser = null;
+        if (on()) { cycleId++; loadWaiter = null; userWaiter = null; status = "idle"; schedule(30000); }
     }
 
     JSONObject cfg() { try { return new JSONObject(p.getString("cfg", "{}")); } catch (Exception e) { return new JSONObject(); } }
@@ -111,6 +126,7 @@ final class Hunter {
         loadWaiter = null; userWaiter = null; cycleId++;
         status = "idle"; next = 0;
         if (why != null) log(why, "");
+        Diag.line("stopped: " + why);
         HuntService.stop(app);
         changed();
     }
@@ -127,6 +143,7 @@ final class Hunter {
         HuntService.update(app, "🔎 يفحص الآن…");
         changed();
         String start = cfg().optString("start", START);
+        Diag.line("========== check #" + p.getInt("checks", 0) + " cycle " + id + " → " + start);
         browser().view.stopLoading();
         browser.go(start.isEmpty() ? START : start);
         waitLoad(id, 25000, () -> step(id));
@@ -147,7 +164,9 @@ final class Hunter {
             if (id != cycleId) return;
             JSONObject r = null;
             try { if (raw != null && !"null".equals(raw)) r = new JSONObject(raw); } catch (Exception ignored) {}
-            if (r == null) { waitLoad(id, 8000, () -> step(id)); return; }
+            if (r == null) { Diag.line("step " + steps + ": script returned " + raw + " url=" + browser.view.getUrl()); waitLoad(id, 8000, () -> step(id)); return; }
+            Diag.line("step " + steps + ": " + r.optString("act") + " msg=" + clip(r.optString("msg"), 300) + " url=" + r.optString("url")
+                    + " title=\"" + r.optString("title") + "\" rs=" + r.optString("rs") + " text=" + clip(r.optString("text"), 700));
             handle(id, r);
         });
     }
@@ -156,7 +175,7 @@ final class Hunter {
         String act = r.optString("act"), msg = r.optString("msg");
         String sig = act + "|" + r.optString("url") + "|" + clip(r.optString("text"), 120);
         same = sig.equals(last) ? same + 1 : 0; last = sig;
-        if (!"none".equals(act)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
+        if (!"none".equals(act) && !"unknown".equals(act) && !"error".equals(act)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
         switch (act) {
             case "none": log("— لا توجد مواعيد الآن", "none"); end(id, delay()); return;
             case "success": {
@@ -190,10 +209,14 @@ final class Hunter {
                 browser.go(cfg().optString("start", START)); waitLoad(id, 20000, () -> step(id)); return;
             case "office_none": log("⚠️ المواعيد في مكاتب غير مكاتبك المفضلة: يكمل البحث", ""); end(id, delay()); return;
             case "unknown": case "error":
-                if (++unknown >= 3 || same >= 2) { log("❓ صفحة غير متوقعة: " + r.optString("title") + " — " + clip(r.optString("text"), 160), "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
+                if (unknown == 0 || same == 0) Diag.snapshot(browser.view, act + steps);
+                // an empty page is usually still loading (or the site's anti-bot JavaScript check that reloads it): wait longer
+                if (r.optString("text").trim().isEmpty() && ++unknown < 6) { waitLoad(id, 6000, () -> h.postDelayed(() -> step(id), 800)); return; }
+                if (++unknown >= 3 || same >= 2) {
+                    Diag.snapshot(browser.view, "giveup" + steps); log("❓ صفحة غير متوقعة" + ("error".equals(act) ? " (خطأ: " + clip(msg, 100) + ")" : "") + ": " + clip(r.optString("url"), 90) + " «" + r.optString("title") + "» " + (r.optString("text").trim().isEmpty() ? "(صفحة فارغة)" : clip(r.optString("text"), 160)) + " — صدّر السجل التفصيلي وأرسله", "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
                 h.postDelayed(() -> step(id), 1500); return;
         }
-        if (same >= 2) { log("❓ الصفحة لا تتغير: يعيد لاحقا", "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
+        if (same >= 2) { Diag.snapshot(browser.view, "stuck_" + act); log("❓ الصفحة لا تتغير: يعيد لاحقا", "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
         waitLoad(id, 20000, () -> h.postDelayed(() -> step(id), 400));
     }
 
@@ -217,6 +240,7 @@ final class Hunter {
 
     private void schedule(long ms) {
         if (!on()) return;
+        Diag.line("next check in " + ms / 1000 + "s");
         status = "waiting"; next = System.currentTimeMillis() + ms;
         p.edit().putLong("next", next).apply();
         Calendar c = Calendar.getInstance(); c.setTimeInMillis(next);

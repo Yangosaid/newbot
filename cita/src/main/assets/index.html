@@ -203,7 +203,8 @@ function render() {
   const seenH = {}; (ST.seen || []).forEach(t => { const k = new Date(t).getHours(); seenH[k] = (seenH[k] || 0) + 1; });
   if ((ST.seen || []).length) h += `<div class="card"><h3>📊 متى ظهرت المواعيد</h3><p class="small">${Object.keys(seenH).sort((a, b) => a - b).map(k => `${k}:00 ← ${seenH[k]}`).join(' · ')}</p><p class="muted small">يفحص أكثر في هذه الساعات تلقائيا.</p></div>`;
   h += `<div class="card"><h3>📜 السجل</h3><div class="small">${(ST.log || []).slice(-50).reverse().map(l => `<div class="al ${l.k === 'success' ? 'ok' : l.k === 'blocked' || l.k === 'unknown' ? 'err' : ''}"><span class="muted">${new Date(l.t).toLocaleString('ar', {weekday:'short', hour:'2-digit', minute:'2-digit'})}</span> ${esc(l.m)}</div>`).join('') || '<p class="muted">لا شيء بعد</p>'}</div>
-    ${(ST.log || []).length ? '<button class="btn" id="bClr">مسح السجل</button>' : ''}</div>`;
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="bExp">📤 تصدير السجل التفصيلي</button>${(ST.log || []).length ? '<button class="btn" id="bClr">مسح السجل</button>' : ''}</div>
+    <p class="muted small">ملف zip فيه كل خطوات المتصفح وأخطاء الشبكة ونسخة وصورة من كل صفحة لم يفهمها. بياناتك (NIE، الاسم، الهاتف، البريد) تُستبدل برموز قبل التصدير.</p></div>`;
   const ae = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
   $('#v').innerHTML = h;
   if (ae) { const e = $(`[data-k="${ae}"]`); if (e && e.tagName === 'INPUT' && e.type !== 'checkbox') { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }
@@ -233,6 +234,7 @@ $('#v').addEventListener('click', e => {
     case 'bAuto': A.openAutostart(); break;
     case 'bTest': A.testAlert(); break;
     case 'bClr': A.clearLog(); loadState(); render(); break;
+    case 'bExp': { const e = A.exportLogs(); if (e) toast('تعذّر التصدير: ' + e, 5000); break; }
     case 'bShare': { try { A.share(JSON.parse(ST.booked).text); } catch (x) {} break; }
   }
   setTimeout(() => { loadState(); render(); }, 300);

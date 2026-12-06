@@ -59,11 +59,40 @@ final class Browser {
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(view, true);
         view.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return route(r.getUrl().toString()); }
-            @Override public void onPageFinished(WebView v, String url) { ev("loaded", url); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                boolean b = route(r.getUrl().toString());
+                Diag.line("→ nav " + (r.isRedirect() ? "redirect " : "") + (b ? "(handled here) " : "") + r.getUrl());
+                return b;
+            }
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) { Diag.line("▶ start " + url); }
+            @Override public void onPageFinished(WebView v, String url) { Diag.line("■ finished " + url + " title=\"" + v.getTitle() + "\" progress=" + v.getProgress()); ev("loaded", url); }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, android.webkit.WebResourceError e) {
+                Diag.line("✖ error " + (r.isForMainFrame() ? "MAIN " : "") + e.getErrorCode() + " " + e.getDescription() + " " + r.getUrl());
+                if (r.isForMainFrame()) ev("neterror", e.getErrorCode() + " " + e.getDescription());
+            }
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, android.webkit.WebResourceResponse e) {
+                Diag.line("✖ http " + (r.isForMainFrame() ? "MAIN " : "") + e.getStatusCode() + " " + e.getReasonPhrase() + " " + r.getUrl());
+                if (r.isForMainFrame()) ev("httperror", String.valueOf(e.getStatusCode()));
+            }
+            @Override public void onReceivedSslError(WebView v, android.webkit.SslErrorHandler h, android.net.http.SslError e) {
+                Diag.line("✖ ssl primary=" + e.getPrimaryError() + " " + e.getUrl() + " cert=" + e.getCertificate());
+                h.cancel();
+                ev("sslerror", e.getUrl());
+            }
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                Diag.line("💥 renderer gone crash=" + d.didCrash());
+                ev("gone", "");
+                return true;
+            }
             @Override public void onReceivedClientCertRequest(WebView v, ClientCertRequest req) { clientCert(req); }
         });
         view.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                Diag.line("console " + m.messageLevel() + " " + m.message() + " @" + m.sourceId() + ":" + m.lineNumber());
+                return true;
+            }
+            @Override public boolean onJsAlert(WebView w, String url, String msg, android.webkit.JsResult r) { ev("jsalert", msg); r.confirm(); return true; }
+            @Override public boolean onJsConfirm(WebView w, String url, String msg, android.webkit.JsResult r) { Diag.line("js confirm (yes): " + msg); r.confirm(); return true; }
             @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
                 fileCb = cb;
@@ -91,6 +120,7 @@ final class Browser {
     }
 
     private void ev(String type, String v) {
+        if (!"loaded".equals(type)) Diag.line("ev " + type + " " + v);
         try { emit.accept(new JSONObject().put("t", "bx").put("ev", type).put("v", v).put("url", String.valueOf(view.getUrl())).toString()); } catch (Exception ignored) {}
     }
 
