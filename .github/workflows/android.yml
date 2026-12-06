@@ -49,6 +49,7 @@ jobs:
           cp dutch/build/outputs/apk/release/dutch-release.apk leer-nederlands.apk
           cp math/build/outputs/apk/release/math-release.apk riyadiyat.apk
           cp ai/build/outputs/apk/release/ai-release.apk ai-sandbox.apk
+          cp cita/build/outputs/apk/release/cita-release.apk cita-huellas.apk
           ls -la *.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -79,6 +80,8 @@ jobs:
             "Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}. Download bus-battle.apk on the phone and install it." bus-battle.apk
           publish vidsaver "VidSaver APK (build ${GITHUB_RUN_NUMBER})" \
             "TikTok / YouTube / Shorts downloader. Most phones: vidsaver-arm64.apk. Older 32-bit phones: vidsaver-armv7.apk." vidsaver-arm64.apk vidsaver-armv7.apk
+          publish cita "موعد البصمات / Cita huellas (build ${GITHUB_RUN_NUMBER})" \
+            "Hunts a police fingerprint appointment (toma de huellas, ICP cita previa) in the background with your digital certificate and books it automatically. No AI. Download cita-huellas.apk." cita-huellas.apk
           publish ai "مختبر الذكاء / AI Sandbox (build ${GITHUB_RUN_NUMBER})" \
             "Run open-source AI models on the phone, offline (llama.cpp, tuned for Snapdragon 7 Gen 3 / Honor 400). Recommended model: Qwen3.5 4B Q4_0, downloaded inside the app. Keeps writing with the screen locked. Download ai-sandbox.apk." ai-sandbox.apk
           publish math "رياضيات من الصفر / Math from zero (build ${GITHUB_RUN_NUMBER})" \

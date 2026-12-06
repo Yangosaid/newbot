@@ -204,3 +204,12 @@
 - **اختبار المحرك على الحاسوب:** `ai/tools/host_test.cpp`، ويختبر الذاكرة والتفكير والإيقاف وحذف الرسائل القديمة. أما `ai/tools/agent_test.cpp` فيختبر خطوة واحدة من الوكيل بقواعد GBNF.
 - **مصادر llama.cpp:** تُنزَّل تلقائيا إلى `ai/third_party` عند البناء.
 - **التحميل:** https://github.com/Yangosaid/newbot/releases/download/ai/ai-sandbox.apk
+
+## موعد البصمات / Cita huellas (`cita/`)
+
+Standalone app (no AI) that hunts an ICP cita previa appointment — default: Barcelona, POLICÍA – TOMA DE HUELLAS —
+with the user's digital certificate (Cl@ve) and books the first free slot. A foreground service with a wake lock runs
+the checks in a hidden WebView (`assets/hunt.js` recognises each page by its text), restarts after reboot, and never
+stops until the booking is confirmed or the user stops it. Checks every 2 min on weekday mornings 7:54–10:15 and in
+hours where slots appeared before, 10–20 min the rest of the day, 45 min at night; backs off 40 min if the site blocks.
+Captchas and SMS codes are never bypassed: the phone rings and the user solves them (after 10 min it continues).
