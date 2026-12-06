@@ -31,6 +31,16 @@
   if(tel){set(tel,cfg.phone);var ems=[q('#emailUNO'),q('#emailDOS')].filter(Boolean);
     if(!ems.length)ems=[].slice.call(document.querySelectorAll('input[type=email],input[name*="mail" i]')).filter(vis);
     ems.forEach(function(e){set(e,cfg.email);});return R('contact',click(/siguiente|aceptar|enviar/i));}
+  var tgs=[].slice.call(document.querySelectorAll('select[id^="tramiteGrupo"],select[name^="tramiteGrupo"]'));
+  if(tgs.length){   /* procedure page (it also has an office list #sede: changing that reloads the page, so leave it on any office) */
+    var tre=new RegExp(cfg.tramite,'i'),hit=null,hs=null;
+    tgs.forEach(function(s){if(hit)return;var o=[].slice.call(s.options).find(function(o){return o.value&&o.value!=='-1'&&tre.test(o.text);});if(o){hit=o;hs=s;}});
+    if(!hit)return R('tramite_none',tgs.map(function(s){return [].slice.call(s.options).map(function(o){return o.text.trim();}).join(' | ');}).join(' || ').slice(0,600));
+    if(hs.value!==hit.value){hs.value=hit.value;hs.dispatchEvent(new Event('change',{bubbles:true}));return R('tramite_sel',hit.text.trim());}
+    var ac=q('#btnAceptar')||btns().find(function(e){return /^aceptar$/i.test(lab(e));});
+    if(ac){ac.click();return R('tramite',hit.text.trim()+' → Aceptar');}
+    if(typeof window.envia==='function'){window.envia();return R('tramite',hit.text.trim()+' → envia()');}
+    return R('tramite_sel',hit.text.trim()+' (waiting for Aceptar)');}
   var sede=q('#idSede')||[].slice.call(document.querySelectorAll('select')).filter(vis).find(function(s){return /oficina|sede/i.test(s.id+s.name+((s.labels&&s.labels[0]&&s.labels[0].innerText)||''));});
   if(sede){var os=[].slice.call(sede.options).filter(function(o){return o.value&&o.value!=='0'&&!/seleccion/i.test(o.text);});
     var pref=(cfg.offices||'').split(',').map(function(x){return x.trim().toLowerCase();}).filter(Boolean);

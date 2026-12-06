@@ -176,7 +176,7 @@ final class Hunter {
         String act = r.optString("act"), msg = r.optString("msg");
         String sig = act + "|" + r.optString("url") + "|" + clip(r.optString("text"), 120);
         same = sig.equals(last) ? same + 1 : 0; last = sig;
-        if (!"none".equals(act) && !"unknown".equals(act) && !"error".equals(act)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
+        if (!"none".equals(act) && !"unknown".equals(act) && !"error".equals(act) && !"tramite_none".equals(act) && !("tramite_sel".equals(act) && same > 0)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
         switch (act) {
             case "none": log("— لا توجد مواعيد الآن", "none"); end(id, delay()); return;
             case "success": {
@@ -204,6 +204,10 @@ final class Hunter {
                 waitUser(id, "code", 10 * 60000);
                 return;
             case "code_sent": code = ""; break;
+            case "tramite_sel":   // the page reacts without loading a new one (shows the Aceptar button)
+                if (same >= 4) break;
+                h.postDelayed(() -> step(id), 1200); return;
+            case "tramite_none": log("⚠️ الإجراء غير موجود في هذه المقاطعة. الموجود: " + clip(msg, 400), "unknown"); end(id, delay()); return;
             case "blocked": log("⛔ الموقع يحدّ الطلبات المتكررة: ينتظر 40 دقيقة ثم يكمل", "blocked"); end(id, 40 * 60000); return;
             case "expired":
                 if (same > 0) { end(id, 60000); return; }
@@ -308,6 +312,7 @@ final class Hunter {
         switch (a) {
             case "province": return "🗺️ اختار المقاطعة";
             case "tramite": return "📋 اختار الإجراء";
+            case "tramite_sel": return "📋 حدّد الإجراء";
             case "enter": return "🚪 دخل";
             case "clave": return "🔐 Cl@ve بالشهادة";
             case "form": return "🪪 ملأ البيانات";
