@@ -39,6 +39,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_sandbox_ai_Native_load(JNIEnv * en
     return ascii(env, eng_load(jstr(env, path), n_ctx, n_threads));
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_sandbox_ai_Native_cacheDir(JNIEnv * env, jclass, jstring d) { eng_cache_dir(jstr(env, d)); }
 extern "C" JNIEXPORT void JNICALL Java_com_sandbox_ai_Native_unload(JNIEnv *, jclass) { eng_unload(); }
 extern "C" JNIEXPORT void JNICALL Java_com_sandbox_ai_Native_abort(JNIEnv *, jclass) { eng_abort(); }
 extern "C" JNIEXPORT jstring JNICALL Java_com_sandbox_ai_Native_bench(JNIEnv * env, jclass, jint pp, jint tg) { return ascii(env, eng_bench(pp, tg)); }

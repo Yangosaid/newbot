@@ -9,6 +9,8 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <cstring>
+#include <functional>
 #include <mutex>
 #include <sstream>
 
@@ -32,6 +34,8 @@ static std::vector<llama_token>   g_sys_tokens;   // a new conversation with the
 static std::string                g_sys_key;      // system text + thinking flag behind g_sys_len
 static size_t                     g_sys_len = 0;
 static std::vector<llama_token>   g_sys_pref;     // those tokens
+static std::string                g_cache_dir;    // the system snapshot is also kept on disk, so it survives restarts
+static std::string                g_model_path;
 static Msgs                       g_last_req;     // last request and the exact prompt tokens it produced
 static std::vector<llama_token>   g_last_target;
 
@@ -99,6 +103,7 @@ std::string eng_load(const std::string & path, int n_ctx, int n_threads) {
     mp.n_gpu_layers = 0;
     g_model = llama_model_load_from_file(path.c_str(), mp);
     if (!g_model) return "load_failed";
+    g_model_path = path;
 
     const int train = llama_model_n_ctx_train(g_model);
     if (train > 0 && n_ctx > train) n_ctx = train;
@@ -158,6 +163,45 @@ static bool ends_open_think(const std::string & prompt, const common_chat_params
     if (e == std::string::npos) return false;
     std::string t = prompt.substr(0, e + 1);
     return t.size() >= tag.size() && t.compare(t.size() - tag.size(), tag.size(), tag) == 0;
+}
+
+void eng_cache_dir(const std::string & dir) { std::lock_guard<std::mutex> lk(g_mx); g_cache_dir = dir; }
+
+// One file per model: header (magic, hash of model+ctx+tokens), tokens, memory state.
+static std::string sys_file() {
+    if (g_cache_dir.empty()) return "";
+    char b[32]; snprintf(b, sizeof b, "%016zx", std::hash<std::string>{}(g_model_path));
+    return g_cache_dir + "/sys-" + b + ".bin";
+}
+static size_t sys_hash(const std::vector<llama_token> & t) {
+    std::string k = g_model_path + "|" + std::to_string(g_n_ctx) + "|";
+    k.append(reinterpret_cast<const char *>(t.data()), t.size() * sizeof(llama_token));
+    return std::hash<std::string>{}(k);
+}
+static void sys_save() {
+    std::string f = sys_file(); if (f.empty() || g_sys_tokens.empty()) return;
+    FILE * fp = fopen((f + ".tmp").c_str(), "wb"); if (!fp) return;
+    uint32_t magic = 0x53595331, n = (uint32_t) g_sys_tokens.size(); uint64_t h = sys_hash(g_sys_tokens), sz = g_sys_snap.size();
+    bool ok = fwrite(&magic, 4, 1, fp) == 1 && fwrite(&h, 8, 1, fp) == 1 && fwrite(&n, 4, 1, fp) == 1 &&
+              fwrite(g_sys_tokens.data(), sizeof(llama_token), n, fp) == n && fwrite(&sz, 8, 1, fp) == 1 && fwrite(g_sys_snap.data(), 1, sz, fp) == sz;
+    fclose(fp);
+    if (ok) rename((f + ".tmp").c_str(), f.c_str()); else remove((f + ".tmp").c_str());
+}
+// load the saved snapshot if it is exactly for these instruction tokens
+static bool sys_load(const std::vector<llama_token> & want) {
+    std::string f = sys_file(); if (f.empty() || want.empty()) return false;
+    FILE * fp = fopen(f.c_str(), "rb"); if (!fp) return false;
+    uint32_t magic = 0, n = 0; uint64_t h = 0, sz = 0; bool ok = false;
+    if (fread(&magic, 4, 1, fp) == 1 && magic == 0x53595331 && fread(&h, 8, 1, fp) == 1 && h == sys_hash(want) &&
+        fread(&n, 4, 1, fp) == 1 && n == want.size()) {
+        std::vector<llama_token> t(n);
+        if (fread(t.data(), sizeof(llama_token), n, fp) == n && t == want && fread(&sz, 8, 1, fp) == 1 && sz < ((uint64_t) 1 << 30)) {
+            std::vector<uint8_t> st(sz);
+            if (fread(st.data(), 1, sz, fp) == sz) { g_sys_snap.swap(st); g_sys_tokens = t; ok = true; }
+        }
+    }
+    fclose(fp);
+    return ok;
 }
 
 // Number of prompt tokens that any conversation starting with this system message shares: the common prefix of two
@@ -244,30 +288,35 @@ GenResult eng_generate(const Msgs & msgs_in, const GenParams & p, GenCallbacks &
     g_last_req = msgs_in;
     g_last_target = target;
 
+    size_t sys_end = system_prefix_len(msgs, p.thinking);
+    if (sys_end && sys_end == g_sys_pref.size() && !(g_sys_tokens.size() == sys_end && g_sys_tokens == g_sys_pref) &&
+        std::equal(g_sys_pref.begin(), g_sys_pref.end(), target.begin()) && target.size() > sys_end) sys_load(g_sys_pref);
+
     // Reuse the longest common prefix that is already in memory.
     llama_memory_t mem = llama_get_memory(g_ctx);
     size_t n = 0;
     while (n < g_tokens.size() && n < target.size() && g_tokens[n] == target[n]) n++;
     if (n == target.size() && n > 0) n--;   // always compute the last prompt token to get logits
-    if (n < g_tokens.size()) {
-        if (!llama_memory_seq_rm(mem, 0, (llama_pos) n, -1)) {   // recurrent / hybrid memory cannot cut in the middle
-            llama_memory_clear(mem, true);
-            n = 0;
-            // ...but a snapshot taken before the last prompt token of an earlier turn may still be a prefix
-            // (regenerate / edit the last message): restore it instead of recomputing everything.
-            size_t sn = g_snap_tokens.size(), ss = g_sys_tokens.size();
-            bool snap_ok = sn > 0 && sn < target.size() && std::equal(g_snap_tokens.begin(), g_snap_tokens.end(), target.begin());
-            bool sys_ok = ss > 0 && ss < target.size() && std::equal(g_sys_tokens.begin(), g_sys_tokens.end(), target.begin());
-            if (snap_ok && sn >= ss && llama_state_seq_set_data(g_ctx, g_snap.data(), g_snap.size(), 0) > 0) {
-                n = sn;
-            } else if (sys_ok && llama_state_seq_set_data(g_ctx, g_sys_snap.data(), g_sys_snap.size(), 0) > 0) {
-                n = ss;   // a new conversation with the same instructions: skip re-reading them
-            } else {
-                llama_memory_clear(mem, true);
-            }
-        }
-        g_tokens.assign(target.begin(), target.begin() + n);
+    if (n < g_tokens.size() && !llama_memory_seq_rm(mem, 0, (llama_pos) n, -1)) {   // recurrent / hybrid memory cannot cut in the middle
+        llama_memory_clear(mem, true);
+        n = 0;
     }
+    // A saved snapshot that covers more of this prompt than memory does: the state before the last prompt token of an
+    // earlier turn (regenerate / edit the last message), or the one after the instructions (a new conversation,
+    // also right after the app starts, from disk).
+    {
+        size_t sn = g_snap_tokens.size(), ss = g_sys_tokens.size();
+        bool snap_ok = sn > n && sn < target.size() && std::equal(g_snap_tokens.begin(), g_snap_tokens.end(), target.begin());
+        bool sys_ok = ss > n && ss < target.size() && std::equal(g_sys_tokens.begin(), g_sys_tokens.end(), target.begin());
+        if (snap_ok || sys_ok) {
+            bool use_snap = snap_ok && (!sys_ok || sn >= ss);
+            llama_memory_clear(mem, true);
+            const auto & st = use_snap ? g_snap : g_sys_snap;
+            if (llama_state_seq_set_data(g_ctx, st.data(), st.size(), 0) > 0) n = use_snap ? sn : ss;
+            else { llama_memory_clear(mem, true); n = 0; }
+        }
+    }
+    g_tokens.assign(target.begin(), target.begin() + n);
     g_cache_ok = false;
     if (cb.start) cb.start(ends_open_think(prompt_text, cpar));
 
@@ -275,7 +324,6 @@ GenResult eng_generate(const Msgs & msgs_in, const GenParams & p, GenCallbacks &
     common_batch batch(g_ctx);
     const int total = (int) (target.size() - n);
     const size_t last = target.size() - 1;
-    size_t sys_end = system_prefix_len(msgs, p.thinking);
     if (sys_end <= n || sys_end >= last || g_sys_pref.size() != sys_end || !std::equal(g_sys_pref.begin(), g_sys_pref.end(), target.begin()) ||
         (g_sys_tokens.size() == sys_end && std::equal(g_sys_tokens.begin(), g_sys_tokens.end(), target.begin()))) sys_end = 0;
     for (size_t i = n; i < target.size();) {
@@ -285,7 +333,7 @@ GenResult eng_generate(const Msgs & msgs_in, const GenParams & p, GenCallbacks &
             size_t sz = llama_state_seq_get_size(g_ctx, 0);
             if (sz && sz < (size_t) 400 << 20) {
                 g_sys_snap.resize(sz);
-                if (llama_state_seq_get_data(g_ctx, g_sys_snap.data(), sz, 0) == sz) g_sys_tokens.assign(target.begin(), target.begin() + sys_end);
+                if (llama_state_seq_get_data(g_ctx, g_sys_snap.data(), sz, 0) == sz) { g_sys_tokens.assign(target.begin(), target.begin() + sys_end); sys_save(); }
                 else { g_sys_snap.clear(); g_sys_tokens.clear(); }
             }
         }

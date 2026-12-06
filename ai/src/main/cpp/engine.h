@@ -43,3 +43,4 @@ GenResult   eng_generate(const std::vector<std::pair<std::string, std::string>> 
 void        eng_abort();
 std::string eng_bench(int pp, int tg);   // JSON {pp,tg} tokens per second
 std::string eng_info();                  // JSON with model and system information
+void        eng_cache_dir(const std::string & dir);  // where the system-prompt snapshot is saved between runs

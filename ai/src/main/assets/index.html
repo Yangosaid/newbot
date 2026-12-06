@@ -188,7 +188,7 @@ const PRESETS = [
   ['كاتب', 'أنت كاتب مبدع باللغة العربية. اكتب بأسلوب جميل وواضح ومتنوع.'],
   ['بدون', ''],
 ];
-const DEF = {model:'', ctx:4096, threads:4, thinking:false, auto:true, temp:0.7, top_p:0.8, top_k:20, min_p:0, presence:1.5, repeat:1.0, maxTok:2048, sys:PRESETS[0][1], preset:'مساعد', agent:true};
+const DEF = {model:'', ctx:8192, threads:4, thinking:false, auto:true, temp:0.7, top_p:0.8, top_k:20, min_p:0, presence:1.5, repeat:1.0, maxTok:2048, sys:PRESETS[0][1], preset:'مساعد', agent:true};
 let S = load();
 function load() {
   let s = null;
@@ -287,7 +287,7 @@ function msgHTML(m, i, c) {
   let h = `<div class="msg assistant" data-id="${m.id}">`;
   if (m.pending && m.phase !== 'gen' && m.phase !== 'tool' && !m.think && !m.content && !(m.steps && m.steps.length && m.phase === 'queued')) {
     const pct = m.total ? Math.round(m.done * 100 / m.total) : 0;
-    h += `<div class="bub"><div class="muted">${m.phase === 'prompt' ? '📖 يقرأ المحادثة… ' + pct + '٪' : (ST.loading ? '🧠 يحمّل النموذج في الذاكرة…' : '⏳ يبدأ…')}</div><div class="prog"><i style="width:${pct}%"></i></div></div>`;
+    h += `<div class="bub"><div class="muted">${m.phase === 'prompt' ? '📖 يقرأ المحادثة… ' + pct + '٪' : (WARM ? '⚙️ يكمل تجهيز النموذج…' : ST.loading ? '🧠 يحمّل النموذج في الذاكرة…' : '⏳ يبدأ…')}</div><div class="prog"><i style="width:${pct}%"></i></div></div>`;
   } else {
     h += stepsHTML(m);
     if (m.phase === 'tool') h += `<div class="bub"><div class="muted">🛠️ ينفّذ الأدوات…</div></div>`;
@@ -402,7 +402,7 @@ function ask() {
   c.msgs.push(am); save();
   running = am.id;
   renderChat(); toBottom(); setSend();
-  const req = Object.assign({chat:c.id, msg:am.id, model, ctx:agentCtx(), threads:S.set.threads, messages:msgs, thinking:S.set.thinking, max_tokens:S.set.maxTok}, agentParams());
+  const req = Object.assign({chat:c.id, msg:am.id, model, ctx:CTX(), threads:S.set.threads, messages:msgs, thinking:S.set.thinking, max_tokens:S.set.maxTok}, agentParams());
   if (A) A.generate(JSON.stringify(req)); else toast('يعمل فقط داخل التطبيق');
 }
 function setSend() {
@@ -417,6 +417,7 @@ function findMsg(chatId, msgId) {
 }
 function onJob(j) {
   if (!j || !j.msg) return;
+  if (j.chat === 'warm') { if (j.result) { A && A.ack(j.msg); WARM = false; header(); } return; }
   if (j.chat === 'agent') { agentJob(j); return; }
   if (j.chat === 'dev') { devJob(j); return; }
   const {c, m} = findMsg(j.chat, j.msg.split('~')[0]);
@@ -494,7 +495,7 @@ function header() {
   $('#mName').textContent = f ? (c ? c.name : f.replace(/\.gguf$/, '')) : 'لا يوجد نموذج';
   const dot = $('#dot');
   dot.className = 'dot' + (ST.loading || running ? ' busy' : ST.loaded ? ' on' : '');
-  $('#mSub').textContent = ST.loading ? 'يحمّل في الذاكرة…' : running ? 'يعمل… (يستمر في الخلفية)' : ST.loaded ? `جاهز · سياق ${ST.ctx} · ${S.set.thinking ? 'تفكير' : 'سريع'}` : f ? 'يُحمّل عند أول رسالة' : 'اضغط لاختيار نموذج';
+  $('#mSub').textContent = WARM && !running ? '⚙️ يجهّز في الخلفية…' : ST.loading ? 'يحمّل في الذاكرة…' : running ? 'يعمل… (يستمر في الخلفية)' : ST.loaded ? `جاهز · سياق ${ST.ctx} · ${S.set.thinking ? 'تفكير' : 'سريع'}` : f ? 'يُحمّل عند أول رسالة' : 'اضغط لاختيار نموذج';
 }
 
 // ------------------------------------------------------------------ chips under the composer
@@ -509,7 +510,7 @@ $('#chips').addEventListener('click', e => {
   if (b.dataset.c === 'agent') { S.set.agent = !S.set.agent; toast(S.set.agent ? '🤖 الوكيل: يبحث في الإنترنت ويقرأ الصفحات ويحسب ويستعمل الأدوات والهاتف' : '💬 محادثة عادية بدون أدوات'); }
   else if (b.dataset.c === 'think') { S.set.thinking = !S.set.thinking; toast(S.set.thinking ? '💭 وضع التفكير: أدق في المسائل الصعبة لكنه أبطأ' : '⚡ الوضع السريع'); }
   else { const p = PRESETS.find(x => x[0] === b.dataset.p); S.set.preset = p[0]; S.set.sys = p[1]; toast('الدور: ' + p[0]); }
-  save(); renderChips(); header();
+  save(); renderChips(); header(); warmSoon();
 });
 
 // ------------------------------------------------------------------ views
@@ -640,7 +641,7 @@ $('#vModels').addEventListener('click', e => {
   const f = b.dataset.f, c = catOf(f), m = b.dataset.m;
   if (m === 'dl') startDownload(c);
   else if (m === 'del') { if (confirm('حذف ملف النموذج من الهاتف؟')) { A.deleteModel(f); if (S.set.model === f) { S.set.model = ''; save(); } } }
-  else if (m === 'use') { S.set.model = f; save(); A.load(f, S.set.ctx, S.set.threads); ST.loading = f; renderModels(); header(); }
+  else if (m === 'use') { S.set.model = f; save(); warmKey = ''; warmSoon(300); ST.loading = f; renderModels(); header(); }
   else if (m === 'import') A.importModel();
   else if (m === 'hf') hfGo($('#curl').value.trim());
   else if (m === 'hfrepo') { if (b.dataset.dlId) A.dlAction(b.dataset.dlId, 'cancel'); hfRepo(b.dataset.r); }
@@ -766,7 +767,7 @@ $('#vSet').addEventListener('click', e => {
     case 'sBat': A && A.requestBattery(); break;
     case 'sAuto': A && A.openAutostart(); break;
     case 'sBench':
-      if (!ST.loaded) { const m = pickModel(); if (!m) { toast('نزّل نموذجا أولا'); return; } A.load(m, S.set.ctx, S.set.threads); }
+      if (!ST.loaded) { const m = pickModel(); if (!m) { toast('نزّل نموذجا أولا'); return; } A.load(m, CTX(), S.set.threads); }
       benchRes = '⏳ يقيس… (نحو 20–60 ثانية)'; $('#benchOut').textContent = benchRes; A && A.bench(); break;
     case 'sUnload': A && A.unload(); toast('تم إفراغ الذاكرة'); break;
     case 'sExport': A && A.share(JSON.stringify(S.chats.map(c => ({title:c.title, msgs:c.msgs.map(m => ({role:m.role, content:m.content}))})), null, 1)); break;
@@ -776,7 +777,7 @@ $('#vSet').addEventListener('click', e => {
 });
 $('#vSet').addEventListener('click', e => {
   const d = e.target.closest('[data-mem]');
-  if (d) { S.mem.splice(+d.dataset.mem, 1); save(); renderSet(); return; }
+  if (d) { S.mem.splice(+d.dataset.mem, 1); save(); renderSet(); warmSoon(); return; }
   if (e.target.id === 'memAdd') { const v = $('#memIn').value.trim(); if (v) { S.mem.push(v); save(); renderSet(); } }
 });
 function benchDone(r) {
@@ -939,7 +940,7 @@ function agentGenerate(pg) {
     const model = pickModel();
     const msg = 'ag' + (++AG.seq);
     AG.job = {msg, res};
-    A.generate(JSON.stringify({chat:'agent', msg, model, ctx:Math.max(4096, S.set.ctx), threads:S.set.threads, thinking:false, max_tokens:220,
+    A.generate(JSON.stringify({chat:'agent', msg, model, ctx:CTX(), threads:S.set.threads, thinking:false, max_tokens:220,
       temp:0.2, top_p:0.9, top_k:20, min_p:0, presence:0, repeat:1.0, grammar:GBNF,
       messages:[{role:'system', content:SYS_AGENT}, {role:'user', content:agentPrompt(pg)}]}));
   });
@@ -1332,7 +1333,7 @@ function devGenerate(userText) {
   DV.busy = true; DV.out = ''; DV.draft = null; DV.status = '⏳ يبدأ…';
   const msg = 'dev' + uid();
   DV.msg = msg;
-  A.generate(JSON.stringify({chat:'dev', msg, model, ctx:Math.max(4096, S.set.ctx), threads:S.set.threads, thinking:false, max_tokens:1500,
+  A.generate(JSON.stringify({chat:'dev', msg, model, ctx:CTX(), threads:S.set.threads, thinking:false, max_tokens:1500,
     temp:0.6, top_p:0.9, top_k:20, min_p:0, presence:0, repeat:1.0, messages:[{role:'system', content:SYS_DEV}, {role:'user', content:userText}]}));
   renderDev();
 }
@@ -1557,20 +1558,19 @@ async function browserPage() {
 }
 
 const TOOLS = [
-  ['web_search', 'Search the internet. Returns titles, links and snippets. Then use open_url to read the best pages.', {query:'search words; use the language of the wanted pages'}, ['query']],
-  ['open_url', 'Read a web page, file or JSON API (GitHub, Wikipedia, any site). Returns its text and links.', {url:'full URL'}, ['url']],
-  ['run_js', 'Run JavaScript in a sandbox (no internet) for math, dates, unit conversions, text or data processing. Print with console.log or return a value.', {code:'JavaScript code'}, ['code']],
-  ['browser_task', 'Control a real browser step by step to do a task on a website: fill forms, click, search inside a site, log in with the user\'s digital certificate on Spanish government sites. Slow (about 30 s per step); use only when open_url is not enough.', {goal:'what to achieve, with all needed details', url:'start URL'}, ['goal', 'url']],
-  ['browser_page', 'Read the page that is open now in the app browser.', {}, []],
-  ['open_link', 'Open a link or an app for the user: https://…, tel:NUMBER (dialer), sms:NUMBER?body=TEXT, mailto:ADDRESS?subject=…&body=…, geo:0,0?q=PLACE (maps), https://wa.me/NUMBER?text=TEXT (WhatsApp). Nothing is sent without the user.', {url:'the link'}, ['url']],
-  ['set_alarm', 'Set an alarm in the clock app.', {hour:'0-23', minute:'0-59', label:'text'}, ['hour', 'minute']],
-  ['set_timer', 'Start a countdown timer.', {seconds:'duration in seconds', label:'text'}, ['seconds']],
-  ['add_event', 'Add an event to the calendar (opens it prefilled for the user to save).', {title:'title', start:'YYYY-MM-DD HH:MM', end:'YYYY-MM-DD HH:MM', location:'place', notes:'details'}, ['title', 'start']],
-  ['write_file', 'Save a text file (notes, code, CSV, HTML, Markdown…) in the app Downloads, where the user can open or share it.', {name:'file name with extension', content:'full text'}, ['name', 'content']],
-  ['read_file', 'Read a text file from the app Downloads.', {name:'file name'}, ['name']],
-  ['list_files', 'List the files in the app Downloads.', {}, []],
-  ['download', 'Download a file from a URL to the app Downloads (continues in the background). .gguf files go to the models.', {url:'direct file URL', name:'file name (optional)'}, ['url']],
-  ['remember', 'Save a lasting fact about the user or their preferences, for future conversations.', {fact:'short fact'}, ['fact']],
+  ['web_search', 'Search the internet; returns titles, links, snippets.', {query:'search words'}, ['query']],
+  ['open_url', 'Read a web page, file or JSON API; returns text and links.', {url:'URL'}, ['url']],
+  ['run_js', 'Run JavaScript (no internet) for math, dates, data. Use console.log or return.', {code:'code'}, ['code']],
+  ['browser_task', 'Operate a real browser on a website step by step (forms, clicks, certificate login on Spanish government sites). Slow; only when open_url is not enough.', {goal:'task with all details', url:'start URL'}, ['goal', 'url']],
+  ['open_link', 'Open a link/app for the user: https:, tel:, sms:N?body=, mailto:, geo:0,0?q=place, https://wa.me/N?text=', {url:'link'}, ['url']],
+  ['set_alarm', 'Set an alarm.', {hour:'0-23', minute:'0-59', label:'text'}, ['hour', 'minute']],
+  ['set_timer', 'Start a timer.', {seconds:'seconds', label:'text'}, ['seconds']],
+  ['add_event', 'Add a calendar event.', {title:'title', start:'YYYY-MM-DD HH:MM', end:'YYYY-MM-DD HH:MM', location:'place'}, ['title', 'start']],
+  ['write_file', 'Save a text file the user can open or share.', {name:'name.ext', content:'text'}, ['name', 'content']],
+  ['read_file', 'Read a saved file.', {name:'file name'}, ['name']],
+  ['list_files', 'List saved files.', {}, []],
+  ['download', 'Download a file from a URL (.gguf go to models).', {url:'URL', name:'file name'}, ['url']],
+  ['remember', 'Remember a lasting fact about the user.', {fact:'fact'}, ['fact']],
 ];
 const TOOL_ICON = {web_search:'🔎', open_url:'🌐', run_js:'🧮', browser_task:'🤖', browser_page:'📄', open_link:'🔗', set_alarm:'⏰', set_timer:'⏱️', add_event:'📅',
   write_file:'💾', read_file:'📖', list_files:'📁', download:'⬇️', remember:'🧠'};
@@ -1684,11 +1684,26 @@ async function agentStepDone(c, m, raw, calls) {
 function continueAgent(c, m) {
   const model = pickModel(); if (!model) return;
   m.phase = 'queued'; m.job = m.id + '~' + (m.steps || []).length;
-  const req = Object.assign({chat:c.id, msg:m.job, model, ctx:agentCtx(), threads:S.set.threads, messages:buildMsgs(c), thinking:S.set.thinking, max_tokens:S.set.maxTok}, agentParams());
+  const req = Object.assign({chat:c.id, msg:m.job, model, ctx:CTX(), threads:S.set.threads, messages:buildMsgs(c), thinking:S.set.thinking, max_tokens:S.set.maxTok}, agentParams());
   renderMsg(m.id);
   A.generate(JSON.stringify(req));
 }
-const agentCtx = () => S.set.agent ? Math.max(8192, S.set.ctx) : S.set.ctx;
+// ONE context size for every job (chat, agent, browser agent, plugins): a different size would reload the whole model
+const CTX = () => Math.max(8192, S.set.ctx);
+// warm-up: load the model and read the instructions in the background while the user types; the engine keeps
+// (and saves to disk) a snapshot after them, so the first message only reads its own words
+let WARM = false, warmKey = '', warmT = null;
+function warmSoon(ms = 2500) { clearTimeout(warmT); warmT = setTimeout(warmUp, ms); }
+function warmUp() {
+  if (!A || running || WARM || AG.on || DV.busy) return;
+  const model = pickModel(); if (!model) return;
+  const sys = S.set.agent ? agentSys() : S.set.sys.trim();
+  const key = model + '|' + S.set.thinking + '|' + sys;
+  if (key === warmKey && ST.loaded === model) return;
+  warmKey = key; WARM = true; header();
+  const msgs = sys ? [{role:'system', content:sys}, {role:'user', content:'.'}] : [{role:'user', content:'.'}];
+  A.generate(JSON.stringify(Object.assign({chat:'warm', msg:'warm' + uid(), model, ctx:CTX(), threads:S.set.threads, messages:msgs, thinking:S.set.thinking, max_tokens:0}, params())));
+}
 function agentParams() {   // tool calls need precise syntax: no presence penalty on repeated tags
   const p = params();
   return S.set.agent && S.set.auto ? Object.assign({}, p, {presence:0, temp:S.set.thinking ? 0.8 : 0.6, top_p:0.95}) : p;
@@ -1756,6 +1771,7 @@ $('#fAtt').onchange = () => {
 if (!S.cur || !chat()) { if (S.chats[0]) S.cur = S.chats[0].id; }
 loadPlugins();
 window.__resume();
+warmSoon(1500);
 if (A && A.appVersion && Date.now() - (S.updChecked || 0) > 86400000) setTimeout(() => checkUpdate(false), 5000);
 if (!A) { renderChat(); header(); }
 pollDl();

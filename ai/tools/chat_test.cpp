@@ -8,6 +8,7 @@
 #include <sstream>
 int main(int argc, char ** argv) {
     if (argc < 3) return 1;
+    if (getenv("CACHE")) eng_cache_dir(getenv("CACHE"));
     std::string err = eng_load(argv[1], getenv("CTX") ? atoi(getenv("CTX")) : 8192, 4);
     if (!err.empty()) { printf("load %s\n", err.c_str()); return 1; }
     std::ifstream in(argv[2]); std::string line, role, buf;

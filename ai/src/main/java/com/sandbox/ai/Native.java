@@ -13,6 +13,7 @@ final class Native {
     static native void init();
     static native String load(String path, int nCtx, int nThreads);
     static native void unload();
+    static native void cacheDir(String dir);
     static native void abort();
     static native String bench(int pp, int tg);
     static native byte[] info();

@@ -57,6 +57,8 @@ final class Core {
     private int progDone, progTotal, nGen;
     private long tGen0, lastSave, lastNotif;
     private volatile boolean stopFlag;
+    private String pendingReq;       // guarded by this
+    private boolean cacheSet;        // worker thread only
     private int busy;
 
     // import
@@ -165,7 +167,11 @@ final class Core {
         final JSONObject req;
         try { req = new JSONObject(reqJson); } catch (Exception e) { return; }
         synchronized (this) {
-            if (jobRunning) return;
+            if (jobRunning) {
+                // a real request while the background warm-up runs: start it right after (the warm-up's work is reused)
+                if ("warm".equals(jobChat) && !"warm".equals(req.optString("chat"))) pendingReq = reqJson;
+                return;
+            }
             jobRunning = true;
             jobChat = req.optString("chat"); jobMsg = req.optString("msg");
             phase = "queued"; jobText.setLength(0); jobResult = null; jobThink = false;
@@ -177,6 +183,8 @@ final class Core {
             String result;
             try {
                 Process.setThreadPriority(-4);
+                if (!cacheSet) { File cd = new File(app.getCacheDir(), "llm"); //noinspection ResultOfMethodCallIgnored
+                    cd.mkdirs(); Native.cacheDir(cd.getAbsolutePath()); cacheSet = true; }
                 String err = loadSync(req.optString("model"), req.optInt("ctx", 4096), req.optInt("threads", 4));
                 if (!err.isEmpty()) {
                     result = new JSONObject().put("status", 9).put("error", "load:" + err).put("stop", "error").toString();
@@ -231,10 +239,14 @@ final class Core {
                 jobResult = res; jobRunning = false; phase = "done";
                 preview = jobText.toString();
             }
-            saveJob();
+            boolean warm = "warm".equals(jobChat);
+            String next;
+            synchronized (this) { next = pendingReq; pendingReq = null; }
+            if (!warm) saveJob();
             emit(jobJson().toString());
-            if (!uiVisible) LlmService.notifyDone(app, answerPart(preview));
+            if (!uiVisible && !warm) LlmService.notifyDone(app, answerPart(preview));
             endWork();
+            if (next != null) main.post(() -> generate(next));
         });
     }
 
@@ -244,7 +256,16 @@ final class Core {
         return a.length() > 160 ? a.substring(0, 160) + "…" : a;
     }
 
-    void stop() { stopFlag = true; Native.abort(); }
+    void stop() {
+        String pr;
+        synchronized (this) { pr = pendingReq; pendingReq = null; }
+        if (pr != null) try {   // the user stopped a request still waiting behind the warm-up: report it as stopped
+            JSONObject q = new JSONObject(pr);
+            emit(new JSONObject().put("t", "job").put("chat", q.optString("chat")).put("msg", q.optString("msg")).put("phase", "done").put("text", "")
+                .put("running", false).put("result", new JSONObject().put("status", 0).put("stop", "abort").put("n_prompt", 0).put("n_eval", 0).put("n_gen", 0)).toString());
+        } catch (Exception ignored) {}
+        stopFlag = true; Native.abort();
+    }
 
     private void saveJob() { prefs.edit().putString("job", jobJson().toString()).apply(); }
 
