@@ -104,6 +104,11 @@ h2{font-size:19px;margin:4px 0 12px}
 .ex button{text-align:start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
 .ref{font-size:13px;color:var(--tx2);margin:4px 0}
 a{color:#a78bfa}
+.steps{margin:2px 0 6px;display:flex;flex-direction:column;gap:4px}
+.step{background:var(--bg2,#151a22);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+.step summary{cursor:pointer;list-style:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .tb{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin-top:6px;word-break:break-word}
+.spin{display:inline-block;animation:sp 1.2s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -159,6 +164,9 @@ const CAT = [
   {file:'Qwen3.5-4B-Q4_0.gguf', repo:'unsloth/Qwen3.5-4B-GGUF', size:2583221408, name:'Qwen3.5 4B', tag:'⭐ الأقوى لهاتفك', cls:'',
    q:5, sp:2, est:'≈ 6–9 رمز/ث', minRam:7,
    d:'أعلى نموذج مفتوح في الاختبارات بين ما يتسع لذاكرة هاتفك: MMLU‑Pro ‏79.1 و IFEval ‏89.8 و LiveCodeBench ‏55.8 (حسب بطاقة Qwen). يدعم العربية و201 لغة، ووضع التفكير.'},
+  {file:'Huihui-Qwen3.5-4B-abliterated.Q4_K_S.gguf', repo:'mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF', size:2557007168, name:'Qwen3.5 4B Abliterated', tag:'🔓 بدون رفض', cls:'',
+   q:5, sp:2, est:'≈ 5–8 رمز/ث', minRam:7,
+   d:'نسخة من Qwen3.5 4B أُزيلت منها آلية الرفض (abliterated، من huihui-ai). نفس الذكاء والعربية والتفكير والأدوات تقريبا، لكنه لا يرفض الطلبات. تكميم Q4_K_S (لا توجد نسخة Q4_0 لهذا النموذج، وQ4_K_S هو الأسرع المتاح على معالجك). أنت مسؤول عن استخدامه.'},
   {file:'Qwen3.5-2B-Q4_0.gguf', repo:'unsloth/Qwen3.5-2B-GGUF', size:1214873856, name:'Qwen3.5 2B', tag:'⚡ أسرع بمرتين', cls:'g',
    q:3, sp:4, est:'≈ 14–20 رمز/ث', minRam:4, d:'نصف الحجم وضعف السرعة تقريبا. جيد للمحادثة اليومية والترجمة والأسئلة السريعة.'},
   {file:'Qwen3.5-0.8B-Q4_0.gguf', repo:'unsloth/Qwen3.5-0.8B-GGUF', size:507154688, name:'Qwen3.5 0.8B', tag:'🪶 للتجربة', cls:'g',
@@ -180,13 +188,14 @@ const PRESETS = [
   ['كاتب', 'أنت كاتب مبدع باللغة العربية. اكتب بأسلوب جميل وواضح ومتنوع.'],
   ['بدون', ''],
 ];
-const DEF = {model:'', ctx:4096, threads:4, thinking:false, auto:true, temp:0.7, top_p:0.8, top_k:20, min_p:0, presence:1.5, repeat:1.0, maxTok:2048, sys:PRESETS[0][1], preset:'مساعد'};
+const DEF = {model:'', ctx:4096, threads:4, thinking:false, auto:true, temp:0.7, top_p:0.8, top_k:20, min_p:0, presence:1.5, repeat:1.0, maxTok:2048, sys:PRESETS[0][1], preset:'مساعد', agent:true};
 let S = load();
 function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem('ai1')); } catch (e) {}
   if (!s) s = {chats:[], cur:null};
   s.set = Object.assign({}, DEF, s.set || {});
+  s.mem = s.mem || [];
   return s;
 }
 function save() { try { localStorage.setItem('ai1', JSON.stringify(S)); } catch (e) {} }
@@ -276,12 +285,17 @@ function msgHTML(m, i, c) {
     <div class="acts"><button data-a="copy">⧉ نسخ</button><button data-a="edit">✎ تعديل</button></div></div>`;
   const last = i === c.msgs.length - 1;
   let h = `<div class="msg assistant" data-id="${m.id}">`;
-  if (m.pending && m.phase !== 'gen' && !m.think && !m.content) {
+  if (m.pending && m.phase !== 'gen' && m.phase !== 'tool' && !m.think && !m.content && !(m.steps && m.steps.length && m.phase === 'queued')) {
     const pct = m.total ? Math.round(m.done * 100 / m.total) : 0;
     h += `<div class="bub"><div class="muted">${m.phase === 'prompt' ? '📖 يقرأ المحادثة… ' + pct + '٪' : (ST.loading ? '🧠 يحمّل النموذج في الذاكرة…' : '⏳ يبدأ…')}</div><div class="prog"><i style="width:${pct}%"></i></div></div>`;
   } else {
+    h += stepsHTML(m);
+    if (m.phase === 'tool') h += `<div class="bub"><div class="muted">🛠️ ينفّذ الأدوات…</div></div>`;
     if (m.think) h += `<details class="think" ${m.thinking ? 'open' : ''}><summary>💭 ${m.thinking ? 'يفكّر…' : 'التفكير (' + m.think.length + ' حرف)'}</summary><div class="tb">${esc(m.think)}</div></details>`;
-    h += `<div class="bub${m.pending && !m.thinking ? ' cursor' : ''}">${md(m.content || '')}</div>`;
+    let shown = m.content || '';
+    const tc = m.pending ? shown.indexOf('<tool_call>') : -1;
+    if (tc >= 0) shown = shown.slice(0, tc);
+    if (m.phase !== 'tool' && (shown || !m.steps || m.pending)) h += `<div class="bub${m.pending && !m.thinking ? ' cursor' : ''}">${md(shown)}${tc >= 0 ? '<div class="muted">🛠️ يجهّز أداة…</div>' : ''}</div>`;
   }
   if (m.err) h += `<div class="meta err">⚠️ ${esc(errText(m.err))}</div>`;
   if (m.stats) h += `<div class="meta">${m.stats}</div>`;
@@ -315,7 +329,8 @@ function welcomeHTML() {
     <div class="row" style="margin-top:10px"><button class="btn pri" data-go="dl0">⬇️ تنزيل (${GB(CAT[0].size)})</button><button class="btn" data-go="models">كل النماذج</button></div></div>
     <p class="muted small">التنزيل يكمل في الخلفية حتى لو أغلقت التطبيق. يفضّل استخدام Wi‑Fi.</p></div>`;
   return `<div class="welcome"><div class="big">✨</div><h2>كيف أساعدك؟</h2><p class="muted small">يعمل على هاتفك بالكامل، ويكمل الكتابة حتى لو أقفلت الشاشة.</p>
-    <div class="ex">${['اشرح لي الثقب الأسود بأسلوب بسيط', 'اكتب دالة بايثون تعكس نصا', 'ترجم: The future belongs to those who learn', 'أعطني خطة لتعلم الهولندية في 3 أشهر'].map(t => `<button data-ex="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+    <div class="ex">${(S.set.agent ? ['ما آخر الأخبار عن الذكاء الاصطناعي اليوم؟ مع المصادر', 'كم يوما بقي حتى 1 مارس؟ وما يوم الأسبوع؟', 'ابحث عن أحدث إصدار من llama.cpp على GitHub', 'ضع منبّها الساعة 7:30 باسم «العمل»', 'اكتب خطة أسبوعية لتعلم الهولندية واحفظها في ملف']
+  : ['اشرح لي الثقب الأسود بأسلوب بسيط', 'اكتب دالة بايثون تعكس نصا', 'ترجم: The future belongs to those who learn', 'أعطني خطة لتعلم الهولندية في 3 أشهر']).map(t => `<button data-ex="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
 }
 
 chatEl.addEventListener('click', e => {
@@ -324,6 +339,7 @@ chatEl.addEventListener('click', e => {
   const ex = e.target.closest('[data-ex]'); if (ex) { $('#inp').value = ex.dataset.ex; grow(); $('#inp').focus(); return; }
   const go = e.target.closest('[data-go]');
   if (go) { if (go.dataset.go === 'dl0') { startDownload(CAT[0]); show('models'); } else show('models'); return; }
+  const of = e.target.closest('[data-of]'); if (of) { A && A.openFile('file', of.dataset.of); return; }
   const b = e.target.closest('[data-a]'); if (!b) return;
   const id = b.closest('.msg').dataset.id, c = chat(), i = c.msgs.findIndex(m => m.id === id), m = c.msgs[i];
   const a = b.dataset.a;
@@ -365,7 +381,7 @@ function pickModel() {
   return best || null;
 }
 function send() {
-  if (running) { A && A.stop(); return; }
+  if (running) { if (!stopAgentTools()) A && A.stop(); return; }
   const t = $('#inp').value.trim(); if (!t) return;
   if (!pickModel()) { toast('نزّل نموذجا أولا'); show('models'); return; }
   let c = chat() || newChat();
@@ -379,18 +395,14 @@ function send() {
 function ask() {
   const c = chat(); const model = pickModel();
   if (!c || !model) return;
-  const msgs = [];
-  if (S.set.sys.trim()) msgs.push({role:'system', content:S.set.sys.trim()});
-  for (const m of c.msgs) {
-    if (m.role === 'user') msgs.push({role:'user', content:m.content});
-    else if (m.content || m.think) msgs.push({role:'assistant', content:m.content || m.think});
-  }
+  const msgs = buildMsgs(c);
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return;
-  const am = {id:uid(), role:'assistant', content:'', pending:true, phase:'queued', model};
+  const am = {id:uid(), role:'assistant', content:'', pending:true, phase:'queued', model, agent:!!S.set.agent};
+  am.job = am.id;
   c.msgs.push(am); save();
   running = am.id;
   renderChat(); toBottom(); setSend();
-  const req = Object.assign({chat:c.id, msg:am.id, model, ctx:S.set.ctx, threads:S.set.threads, messages:msgs, thinking:S.set.thinking, max_tokens:S.set.maxTok}, params());
+  const req = Object.assign({chat:c.id, msg:am.id, model, ctx:agentCtx(), threads:S.set.threads, messages:msgs, thinking:S.set.thinking, max_tokens:S.set.maxTok}, agentParams());
   if (A) A.generate(JSON.stringify(req)); else toast('يعمل فقط داخل التطبيق');
 }
 function setSend() {
@@ -407,16 +419,27 @@ function onJob(j) {
   if (!j || !j.msg) return;
   if (j.chat === 'agent') { agentJob(j); return; }
   if (j.chat === 'dev') { devJob(j); return; }
-  const {c, m} = findMsg(j.chat, j.msg);
+  const {c, m} = findMsg(j.chat, j.msg.split('~')[0]);
   if (!m) { if (j.result) A && A.ack(j.msg); return; }
-  if (!m.pending && !j.running) { A && A.ack(j.msg); return; }   // already stored
+  if ((!m.pending || (m.job && m.job !== j.msg)) && !j.running) { A && A.ack(j.msg); return; }   // already stored / an older step
   const sp = split(j.text || '', j.think);
   m.think = sp.think; m.content = sp.answer; m.thinking = sp.thinking && j.running;
   m.phase = j.phase; m.done = j.done; m.total = j.total;
   if (j.running) running = m.id;
+  if (j.result && m.agent && !j.result.status && j.result.stop !== 'abort' && (m.steps || []).length < 12) {
+    const calls = parseCalls(m.content);
+    if (calls.length) {
+      A && A.ack(j.msg);
+      const k = m.content.lastIndexOf('</tool_call>');
+      const raw = (k >= 0 ? m.content.slice(0, k + 12) : m.content).trim();
+      agentStepDone(c, m, raw, calls);
+      return;
+    }
+  }
   if (j.result) {
     const r = j.result;
-    m.pending = false; m.thinking = false; delete m.phase; delete m.done; delete m.total;
+    m.pending = false; m.thinking = false; delete m.phase; delete m.done; delete m.total; delete m.job;
+    if (m.content.includes('<tool_call>')) m.content = m.content.replace(/<tool_call>[\s\S]*$/, '').trim() || '⚠️ توقف الوكيل: بلغ الحد الأقصى للخطوات.';
     if (r.status) m.err = r.error || 'error';
     const parts = [];
     if (r.n_gen) parts.push(`⚡ ${(r.n_gen * 1000 / Math.max(1, r.t_gen)).toFixed(1)} رمز/ث`, `${r.n_gen} رمز`);
@@ -426,7 +449,9 @@ function onJob(j) {
     if (r.stop === 'abort') parts.push('⏹ أوقفته');
     if (r.stop === 'ctx') parts.push('⚠️ امتلأت ذاكرة السياق');
     m.stats = parts.map(esc).join(' · ');
-    if (!m.content && !m.think && !m.err && r.stop === 'abort') { c.msgs.splice(c.msgs.indexOf(m), 1); }
+    if (m.steps && m.steps.length) parts.unshift(`🛠️ ${m.steps.reduce((n, x) => n + x.calls.length, 0)} أدوات`);
+    m.stats = parts.map(esc).join(' · ');
+    if (!m.content && !m.think && !m.err && r.stop === 'abort' && !(m.steps && m.steps.length)) { c.msgs.splice(c.msgs.indexOf(m), 1); }
     running = null; setSend();
     save(); A && A.ack(j.msg);
     if (!m.err && m.content) for (const h of PLUG.answer) h.fn(m.content);
@@ -443,7 +468,7 @@ function onState(s) {
   if (s.job) onJob(s.job);
   // a pending message without a job anywhere: the process died mid-answer
   if (s.job && (s.job.chat === 'agent' || s.job.chat === 'dev')) return;
-  if (!s.job || !s.job.running) for (const c of S.chats) for (const m of c.msgs) if (m.pending && (!s.job || s.job.msg !== m.id)) {
+  if (!s.job || !s.job.running) for (const c of S.chats) for (const m of c.msgs) if (m.pending && m.id !== toolBusy && (!s.job || s.job.msg.split('~')[0] !== m.id)) {
     m.pending = false; m.err = 'killed'; if (running === m.id) running = null;
   }
   header();
@@ -457,6 +482,7 @@ window.__ev = str => {
   else if (e.t === 'models') { if (cur === 'models') renderModels(); pollDl(); }
   else if (e.t === 'bx') { agentBx(e); if (e.url && e.url !== 'null') { browserUrl = e.url; const a = $('#addr'); if (a && document.activeElement !== a) a.value = e.url; } }
   else if (e.t === 'dl') { pollDl(); }
+  else if (e.t === 'http') { const f = httpWait[e.id]; if (f) { delete httpWait[e.id]; f(e); } }
   else if (e.t === 'toast') toast(e.text, 4000);
   else if (e.t === 'speech') onSpeech(e);
 };
@@ -473,14 +499,15 @@ function header() {
 
 // ------------------------------------------------------------------ chips under the composer
 function renderChips() {
-  $('#chips').innerHTML = `<button class="chip ${S.set.thinking ? 'on' : ''}" data-c="think">💭 تفكير ${S.set.thinking ? 'مفعّل' : ''}</button>` +
+  $('#chips').innerHTML = `<button class="chip ${S.set.agent ? 'on' : ''}" data-c="agent">🤖 وكيل ${S.set.agent ? 'مفعّل' : ''}</button><button class="chip ${S.set.thinking ? 'on' : ''}" data-c="think">💭 تفكير ${S.set.thinking ? 'مفعّل' : ''}</button>` +
     PLUG.chips.map((c, i) => `<button class="chip" data-c="plug" data-i="${i}">${esc(c.l)}</button>`).join('') +
     PRESETS.map(p => `<button class="chip ${S.set.preset === p[0] ? 'on' : ''}" data-c="p" data-p="${p[0]}">${p[0]}</button>`).join('');
 }
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   if (b.dataset.c === 'plug') { const c = PLUG.chips[+b.dataset.i]; if (c) c.fn(); return; }
-  if (b.dataset.c === 'think') { S.set.thinking = !S.set.thinking; toast(S.set.thinking ? '💭 وضع التفكير: أدق في المسائل الصعبة لكنه أبطأ' : '⚡ الوضع السريع'); }
+  if (b.dataset.c === 'agent') { S.set.agent = !S.set.agent; toast(S.set.agent ? '🤖 الوكيل: يبحث في الإنترنت ويقرأ الصفحات ويحسب ويستعمل الأدوات والهاتف' : '💬 محادثة عادية بدون أدوات'); }
+  else if (b.dataset.c === 'think') { S.set.thinking = !S.set.thinking; toast(S.set.thinking ? '💭 وضع التفكير: أدق في المسائل الصعبة لكنه أبطأ' : '⚡ الوضع السريع'); }
   else { const p = PRESETS.find(x => x[0] === b.dataset.p); S.set.preset = p[0]; S.set.sys = p[1]; toast('الدور: ' + p[0]); }
   save(); renderChips(); header();
 });
@@ -597,10 +624,11 @@ function renderModels() {
   const others = files.filter(f => !catOf(f.file) && !dlActive(f.file));
   const otherDl = DL.filter(d => d.kind === 'model' && !catOf(d.file) && d.status !== 'ok');
   h += `<div class="card"><h3>➕ نموذج آخر (GGUF)</h3><p class="muted small">أي نموذج بصيغة GGUF يدعمه llama.cpp. للأداء الأفضل على هاتفك اختر تكميم Q4_0.</p>
-    ${otherDl.map(d => `<div style="margin:8px 0"><div class="small" dir="ltr" style="text-align:left;overflow:hidden;text-overflow:ellipsis">${esc(d.file)}</div>${dlLine(d)}</div>`).join('')}
+    ${otherDl.map(d => `<div style="margin:8px 0"><div class="small" dir="ltr" style="text-align:left;overflow:hidden;text-overflow:ellipsis">${esc(d.file)}</div>${dlLine(d)}${d.status === 'failed' && /40[34]/.test(d.err || '') && hfRepoOf(d.url) ? `<p class="small err">هذا الملف غير موجود بهذا الاسم في المستودع. <button class="btn" data-m="hfrepo" data-r="${esc(hfRepoOf(d.url))}" data-dl-id="${d.id}">📂 اعرض الملفات الموجودة</button></p>` : ''}</div>`).join('')}
     ${others.map(f => `<div class="row" style="margin:6px 0"><span dir="ltr" class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(f.file)} · ${GB(f.size)}</span>${ST.loaded === f.file ? '<span class="tag g">محمّل</span>' : `<button class="btn" data-m="use" data-f="${esc(f.file)}">استخدام</button>`}<button class="btn dng" data-m="del" data-f="${esc(f.file)}">🗑</button></div>`).join('')}
-    <div class="field"><label>رابط مباشر لملف .gguf</label><input id="curl" dir="ltr" placeholder="https://huggingface.co/…/resolve/main/model.gguf"></div>
-    <div class="row"><button class="btn" data-m="url">⬇️ تنزيل الرابط</button><button class="btn" data-m="import">📁 استيراد من الهاتف</button></div>
+    <div class="field"><label>🤗 ابحث في Hugging Face: اسم نموذج، أو مستودع، أو أي رابط</label><input id="curl" dir="ltr" placeholder="qwen3.5 4b abliterated · owner/repo · https://…"></div>
+    <div class="row"><button class="btn pri" data-m="hf">🔎 بحث / عرض الملفات</button><button class="btn" data-m="import">📁 استيراد من الهاتف</button></div>
+    ${hfHTML()}
     ${(() => { const s = JSON.parse(A.importState() || '{}'); return s.file ? `<p class="small muted">${s.ok ? '✅ تم استيراد ' : s.error ? '❌ فشل استيراد ' : '⏳ يستورد… ' + (s.total > 0 ? Math.round(s.done * 100 / s.total) + '٪ ' : '')}${esc(s.file)}</p>` : ''; })()}
   </div>`;
   const ae = document.activeElement && document.activeElement.id === 'curl' ? $('#curl').value : null;
@@ -614,13 +642,64 @@ $('#vModels').addEventListener('click', e => {
   else if (m === 'del') { if (confirm('حذف ملف النموذج من الهاتف؟')) { A.deleteModel(f); if (S.set.model === f) { S.set.model = ''; save(); } } }
   else if (m === 'use') { S.set.model = f; save(); A.load(f, S.set.ctx, S.set.threads); ST.loading = f; renderModels(); header(); }
   else if (m === 'import') A.importModel();
-  else if (m === 'url') {
-    const u = $('#curl').value.trim();
-    if (!/^https?:\/\/.+\.gguf(\?.*)?$/i.test(u)) { toast('الرابط يجب أن ينتهي بـ .gguf'); return; }
-    const file = decodeURIComponent(u.split('?')[0].split('/').pop()).replace(/[^A-Za-z0-9._-]/g, '_');
-    A.download(u, file.endsWith('.gguf') ? file : file + '.gguf', 'model'); toast('⬇️ بدأ التنزيل – التقدم يظهر بالأسفل'); setTimeout(pollDl, 300);
+  else if (m === 'hf') hfGo($('#curl').value.trim());
+  else if (m === 'hfrepo') { if (b.dataset.dlId) A.dlAction(b.dataset.dlId, 'cancel'); hfRepo(b.dataset.r); }
+  else if (m === 'hfget') {
+    const f = b.dataset.f, repo = HFB.repo;
+    A.download(`https://huggingface.co/${repo}/resolve/main/${f.split('/').map(encodeURIComponent).join('/')}?download=true`, f.split('/').pop(), 'model');
+    toast('⬇️ بدأ التنزيل – التقدم يظهر هنا وفي 📥'); setTimeout(pollDl, 300);
   }
 });
+
+// ------------------------------------------------------------------ Hugging Face browser: only real files, never a guessed name
+const HFB = {loading:false, err:'', note:'', results:null, repo:null, files:null};
+const hfRepoOf = u => { const m = String(u || '').match(/huggingface\.co\/(?!api\/|datasets\/|spaces\/)([\w.-]+\/[\w.-]+)/); return m ? m[1] : null; };
+const QRANK = ['Q4_0', 'IQ4_NL', 'Q4_K_S', 'Q4_K_M', 'IQ4_XS', 'Q4_1', 'Q5_K_S', 'Q5_K_M', 'Q5_0', 'Q3_K_L', 'Q3_K_M', 'IQ3_M', 'Q6_K', 'Q3_K_S', 'Q8_0', 'Q2_K', 'BF16', 'F16'];
+const quantOf = f => { const m = f.toUpperCase().match(/(IQ\d_[A-Z]+|Q\d_K_[SML]|Q\d_K|Q\d_\d|BF16|F16|F32)/); return m ? m[1] : ''; };
+const qr = f => { const i = QRANK.indexOf(quantOf(f)); return i < 0 ? 99 : i; };
+async function hfJson(u) { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+function hfGo(q) {
+  if (!q) { toast('اكتب اسم نموذج أو رابطا'); return; }
+  const repo = hfRepoOf(q) || (/^[\w.-]+\/[\w.-]+$/.test(q) ? q : null);
+  if (repo) { const f = q.match(/\/(?:resolve|blob)\/[^/]+\/(.+?\.gguf)/i); hfRepo(repo, f ? decodeURIComponent(f[1]) : null); return; }
+  if (/^https?:\/\/.+\.gguf(\?.*)?$/i.test(q)) {   // a direct link elsewhere
+    const file = decodeURIComponent(q.split('?')[0].split('/').pop()).replace(/[^A-Za-z0-9._-]/g, '_');
+    A.download(q, file, 'model'); toast('⬇️ بدأ التنزيل'); setTimeout(pollDl, 300); return;
+  }
+  Object.assign(HFB, {loading:true, err:'', note:'', results:null, repo:null, files:null}); renderModels();
+  hfJson('https://huggingface.co/api/models?search=' + encodeURIComponent(q.replace(/\s+/g, ' ')) + '&filter=gguf&sort=downloads&direction=-1&limit=15')
+    .then(r => { HFB.results = r; if (!r.length) HFB.err = 'لا نتائج. جرّب كلمات أقل (مثلا: qwen3.5 4b).'; })
+    .catch(e => HFB.err = 'تعذّر البحث: ' + e.message).finally(() => { HFB.loading = false; renderModels(); });
+}
+function hfRepo(repo, wanted) {
+  Object.assign(HFB, {loading:true, err:'', note:'', repo, files:null}); renderModels();
+  hfJson(`https://huggingface.co/api/models/${repo}/tree/main?recursive=true`).then(t => {
+    const all = t.filter(x => x.type === 'file' && /\.gguf$/i.test(x.path));
+    HFB.files = all.filter(x => !/mmproj/i.test(x.path)).sort((a, b) => qr(a.path) - qr(b.path) || a.size - b.size);
+    if (wanted && !all.some(x => x.path === wanted)) HFB.note = `❗ الملف «${wanted}» غير موجود في هذا المستودع، لذلك فشل التنزيل (HTTP 404). اختر من الملفات الموجودة:`;
+    if (!HFB.files.length) HFB.err = all.length ? 'المستودع فيه ملفات رؤية فقط (mmproj).' : 'لا توجد ملفات GGUF في هذا المستودع. ابحث عن نسخة اسمها ينتهي بـ GGUF (مثل mradermacher أو unsloth أو bartowski).';
+  }).catch(e => HFB.err = /404/.test(e.message) ? 'المستودع غير موجود أو خاص.' : 'تعذّر الاتصال: ' + e.message)
+    .finally(() => { HFB.loading = false; renderModels(); });
+}
+function hfHTML() {
+  if (HFB.loading) return '<p class="muted small">⏳ يبحث…</p>';
+  let h = HFB.err ? `<p class="small err">${esc(HFB.err)}</p>` : '';
+  if (HFB.repo && HFB.files) {
+    const ram = (DEV.ram || 8 * 1073741824) / 1073741824, best = HFB.files.find(f => f.size / 1073741824 < ram * 0.62);
+    h += `<div style="margin-top:10px"><b dir="ltr" class="small">🤗 ${esc(HFB.repo)}</b>${HFB.note ? `<p class="small err">${esc(HFB.note)}</p>` : ''}
+      <p class="muted small">Q4_0 هو الأسرع على هاتفك (معالج Snapdragon يسرّعه بمرتين). Q4_K_M أدق قليلا وأبطأ في قراءة الرسائل.</p>`;
+    for (const f of HFB.files) {
+      const gb = f.size / 1073741824, fit = gb < ram * 0.62;
+      h += `<div class="row small" style="margin:5px 0"><span dir="ltr" style="flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(f.path)}</span>
+        ${f === best ? '<span class="tag g">⭐ الأنسب</span>' : ''}${fit ? '' : '<span class="tag w">كبير</span>'}<span class="muted">${GB(f.size)}</span>
+        ${haveModels().some(x => x.file === f.path.split('/').pop()) ? '<span class="tag g">✓</span>' : `<button class="btn" data-m="hfget" data-f="${esc(f.path)}">⬇️</button>`}</div>`;
+    }
+    h += '</div>';
+  } else if (HFB.results && HFB.results.length) {
+    h += '<div style="margin-top:10px">' + HFB.results.map(r => `<div class="row small" style="margin:5px 0"><span dir="ltr" style="flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(r.id)}</span><span class="muted">⬇${r.downloads > 999 ? Math.round(r.downloads / 1000) + 'k' : r.downloads || 0}</span><button class="btn" data-m="hfrepo" data-r="${esc(r.id)}">📂 الملفات</button></div>`).join('') + '</div>';
+  }
+  return h;
+}
 
 // ------------------------------------------------------------------ settings view
 function rng(k, label, min, max, step, fmt) {
@@ -643,6 +722,11 @@ function renderSet() {
   <div class="card"><h3>🎭 تعليمات النظام (الدور)</h3>
     <div class="chips" id="sPre">${PRESETS.map(x => `<button class="chip ${s.preset === x[0] ? 'on' : ''}" data-p="${x[0]}">${x[0]}</button>`).join('')}</div>
     <textarea id="sSys" rows="4" dir="auto" placeholder="مثال: أنت خبير طبخ مغربي…">${esc(s.sys)}</textarea></div>
+  <div class="card"><h3>🤖 الوكيل</h3>
+    ${tog('agent', 'وضع الوكيل في المحادثة', 'يبحث في الإنترنت ويقرأ الصفحات، يحسب بدقة، يحفظ ويقرأ الملفات، ينزّل، يضبط المنبّه والمؤقت والتقويم، يفتح التطبيقات والروابط، ويشغّل المتصفح لمهام المواقع.')}
+    <p class="muted small">🧠 ذاكرة الوكيل (يتذكرها في كل المحادثات):</p>
+    ${(S.mem || []).length ? S.mem.map((x, i) => `<div class="row small" style="margin:3px 0"><span dir="auto" style="flex:1">• ${esc(x)}</span><button class="btn" data-mem="${i}">✕</button></div>`).join('') : '<p class="muted small">فارغة. قل له مثلا: «تذكّر أن اسمي سعيد وأنني أعيش في مدريد».</p>'}
+    <div class="row" style="margin-top:6px"><input id="memIn" dir="auto" placeholder="أضف معلومة…" style="flex:1"><button class="btn" id="memAdd">＋</button></div></div>
   <div class="card"><h3>🎛️ التوليد</h3>
     ${tog('thinking', '💭 وضع التفكير', 'يفكر قبل الإجابة: أدق في الرياضيات والبرمجة والمنطق، لكنه يكتب مئات الرموز الإضافية.')}
     ${tog('auto', 'إعدادات العيّنة الموصى بها', 'القيم الرسمية من بطاقة النموذج وتتغير تلقائيا مع وضع التفكير')}
@@ -689,6 +773,11 @@ $('#vSet').addEventListener('click', e => {
     case 'sWipe': if (!running && confirm('حذف كل المحادثات نهائيا؟')) { S.chats = []; S.cur = null; save(); toast('تم الحذف'); } break;
     case 'sWhy': show('why'); break;
   }
+});
+$('#vSet').addEventListener('click', e => {
+  const d = e.target.closest('[data-mem]');
+  if (d) { S.mem.splice(+d.dataset.mem, 1); save(); renderSet(); return; }
+  if (e.target.id === 'memAdd') { const v = $('#memIn').value.trim(); if (v) { S.mem.push(v); save(); renderSet(); } }
 });
 function benchDone(r) {
   benchRes = r.error ? '❌ ' + esc(r.error) : `⚡ الكتابة: <b>${r.tg.toFixed(1)}</b> رمز/ث · 📖 القراءة: <b>${r.pp.toFixed(0)}</b> رمز/ث <span class="muted">(${esc((catOf(ST.loaded) || {}).name || ST.loaded || '')}، ${ST.threads} أنوية)</span>`;
@@ -820,7 +909,7 @@ function profText() {
   if (p.notas) out.push('Notas: ' + p.notas);
   return out.join('; ') || '(none)';
 }
-const SYS_AGENT = `You control a web browser on Spanish government websites to complete a task for the user. Each turn you see the GOAL, the USER DATA, your last steps (HISTORY) and the current PAGE: url, visible text and numbered elements like [12] button "Aceptar".
+const SYS_AGENT = `You control a web browser on websites (often Spanish government sites) to complete a task for the user. Each turn you see the GOAL, the USER DATA, your last steps (HISTORY) and the current PAGE: url, visible text and numbered elements like [12] button "Aceptar".
 Answer with ONE JSON action:
 click(id) · type(id,text) fill a field · select(id,text) choose an option · check(id) tick a box · scroll · back · wait · goto(url) · ask(text) ask the user · done(text) finished.
 Rules:
@@ -863,7 +952,7 @@ function agentJob(j) {
   if (j.result) { AG.job = null; A.ack(j.msg); J.res({text:j.text || '', r:j.result}); }
 }
 function agentAsk(text, kind, el) {
-  return new Promise(res => { AG.wait = {text, kind, res, el}; agentLog(kind === 'confirm' ? 'confirm' : 'ask', text); renderAgent(); });
+  return new Promise(res => { AG.wait = {text, kind, res, el}; agentLog(kind === 'confirm' ? 'confirm' : 'ask', text); if (cur !== 'agent') { show('agent'); toast('🤖 الوكيل يحتاج ردك', 4000); } renderAgent(); });
 }
 async function agentStep() {
   if (!AG.on || AG.paused) return;
@@ -920,14 +1009,16 @@ async function agentStep() {
   }
   if (AG.on) setTimeout(agentStep, 250);
 }
-function agentStart(goal, url) {
+function agentStart(goal, url, opt = {}) {
   if (!A || !A.browserGo) return;
   if (!pickModel()) { toast('نزّل نموذجا أولا'); show('models'); return; }
-  if (running) { toast('انتظر انتهاء رد المحادثة'); return; }
+  if (running && !opt.fromChat) { toast('انتظر انتهاء رد المحادثة'); return; }
+  AG.any = !!opt.any; AG.fromChat = !!opt.fromChat;
   Object.assign(AG, {on:true, open:true, paused:false, goal, url, steps:[], n:0, wait:null, log:[], sig:'', lastAct:null, capUrl:null});
+  if (opt.fromChat) AG.open = false;   // the browser closes again when the chat's task ends
   const dom = S.set.domains.split(/[\s,]+/).filter(Boolean);
   if (!url && browserUrl) { try { dom.push(new URL(browserUrl).hostname); } catch (e) {} }
-  A.browserAllow(JSON.stringify(dom), true);
+  A.browserAllow(JSON.stringify(dom), !AG.any);   // any site: navigation is free, the certificate still goes only to the allowed sites
   A.browserMode(S.set.split);
   agentLog('sys', '🎯 ' + goal);
   if (url) { A.browserGo(url); waitLoad(15000).then(() => agentStep()); } else agentStep();
@@ -939,6 +1030,10 @@ function agentStop(why, ok) {
   AG.on = false; AG.paused = false;
   A && A.browserAllow && A.browserAllow(JSON.stringify(S.set.domains.split(/[\s,]+/).filter(Boolean)), false);
   agentLog(ok ? 'done' : 'sys', why);
+  if (webTaskWait) {
+    const w = webTaskWait; webTaskWait = null;
+    browserPage().then(pg => w(`${ok ? 'FINISHED' : 'STOPPED'}: ${why}\nSteps: ${AG.steps.slice(-8).join(' | ')}\n\nCurrent page:\n${pg}`));
+  }
   if (!AG.open) A.browserMode(0);
   if (!AG.on && !document.hidden) toast(why.slice(0, 80));
   renderAgent();
@@ -1353,6 +1448,272 @@ $('#vDev').addEventListener('click', e => {
 });
 
 // ------------------------------------------------------------------ composer
+// ------------------------------------------------------------------ the chat agent: tools in the native Qwen3.5 format
+const httpWait = {};
+function http(url, o = {}) {
+  return new Promise(res => {
+    if (!A || !A.http) { res({err:'no bridge'}); return; }
+    const id = 'h' + uid(); httpWait[id] = res;
+    setTimeout(() => { if (httpWait[id]) { delete httpWait[id]; res({err:'timeout'}); } }, 45000);
+    A.http(id, url, o.method || 'GET', o.headers || '', o.body || '');
+  });
+}
+const clip = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + `\n…[cut, ${s.length - n} more chars]` : s; };
+function absUrl(h, base) { try { return new URL(h, base).href; } catch (e) { return ''; } }
+function htmlToText(html, base) {
+  html = html.replace(/<(br|hr)[^>]*>/gi, '\n').replace(/<\/(p|div|li|h[1-6]|tr|section|article|blockquote|pre|table|ul|ol|dd|dt)>/gi, '$&\n')
+    .replace(/<(h[1-6])[^>]*>/gi, '$&## ').replace(/<li[^>]*>/gi, '$&• ').replace(/<\/t[dh]>/gi, ' | ');
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('script,style,noscript,svg,iframe,template,nav,footer,form,aside,[aria-hidden="true"],[hidden]').forEach(e => e.remove());
+  const root = d.querySelector('article') || d.querySelector('main,[role="main"]') || d.body || d.documentElement;
+  const links = [], seen = new Set();
+  root.querySelectorAll('a[href]').forEach(a => {
+    const t = a.textContent.replace(/\s+/g, ' ').trim(), u = absUrl(a.getAttribute('href'), base);
+    if (t.length > 2 && /^https?:/.test(u) && !seen.has(u) && links.length < 25) { seen.add(u); links.push(`[${t.slice(0, 70)}](${u})`); }
+  });
+  const text = (root.textContent || '').split('\n').map(l => l.replace(/[ \t ]+/g, ' ').trim()).filter(Boolean).join('\n').replace(/\n{3,}/g, '\n\n');
+  return {title:(d.title || '').trim(), text, links};
+}
+async function webSearch(q) {
+  const parse = (body, sel) => {
+    const d = new DOMParser().parseFromString(body, 'text/html'), out = [];
+    for (const r of d.querySelectorAll(sel.item)) {
+      const a = r.querySelector(sel.a); if (!a) continue;
+      let u = a.getAttribute('href') || '';
+      const m = u.match(/[?&]uddg=([^&]+)/); if (m) u = decodeURIComponent(m[1]);
+      if (u.startsWith('//')) u = 'https:' + u;
+      if (!/^https?:/.test(u) || /duckduckgo\.com\/y\.js|bing\.com\/aclick/.test(u)) continue;
+      const sn = r.querySelector(sel.sn);
+      out.push({t:a.textContent.trim(), u, s:sn ? sn.textContent.replace(/\s+/g, ' ').trim() : ''});
+      if (out.length >= 7) break;
+    }
+    return out;
+  };
+  const engines = [
+    ['https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q), {item:'.result', a:'.result__a', sn:'.result__snippet'}],
+    ['https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(q), {item:'tr', a:'a.result-link', sn:'.result-snippet'}],
+    ['https://www.bing.com/search?q=' + encodeURIComponent(q), {item:'li.b_algo', a:'h2 a', sn:'p'}],
+  ];
+  let res = [];
+  for (const [u, sel] of engines) {
+    const r = await http(u);
+    if (r.body) res = parse(r.body, sel);
+    if (sel.item === 'tr' && res.length) {   // lite: snippets live in the next rows
+      const d = new DOMParser().parseFromString(r.body, 'text/html'), sn = [...d.querySelectorAll('.result-snippet')].map(e => e.textContent.trim());
+      res.forEach((x, i) => x.s = sn[i] || '');
+    }
+    if (res.length) break;
+  }
+  if (!res.length) return 'No results (the search engines did not answer). Try other words, or open a known site with open_url.';
+  return res.map((x, i) => `${i + 1}. ${x.t}\n${x.u}\n${x.s}`).join('\n\n');
+}
+async function openUrl(url) {
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  url = url.replace(/^(https:\/\/github\.com\/[^/]+\/[^/]+)\/blob\//, '$1/raw/');
+  const r = await http(url);
+  if (r.err) return 'Error: ' + r.err;
+  let out = `URL: ${r.url || url}\nHTTP ${r.status}\n`;
+  if (r.bin) return out + `Binary file (${r.type}, ${MB(r.size || 0)}). Use download to save it.`;
+  const b = r.body || '';
+  if (/json/.test(r.type) || /^\s*[\[{]/.test(b)) { try { return out + clip(JSON.stringify(JSON.parse(b), null, 1), 3500); } catch (e) {} }
+  if (/html|xml/.test(r.type) || /^\s*</.test(b)) {
+    const p = htmlToText(b, r.url || url);
+    return out + `TITLE: ${p.title}\n\n${clip(p.text, 3200)}\n\nLINKS:\n${p.links.slice(0, 15).join('\n')}`;
+  }
+  return out + clip(b, 3500);
+}
+function runJs(code) {
+  return new Promise(res => {
+    const src = `const out=[];const f=x=>typeof x==='object'?JSON.stringify(x):String(x);console.log=console.info=console.warn=console.error=(...a)=>out.push(a.map(f).join(' '));
+onmessage=async e=>{try{let fn;try{fn=new Function('"use strict";return (async()=>('+e.data+'\\n))()')}catch(x){fn=new Function('"use strict";return (async()=>{'+e.data+'\\n})()')}const r=await fn();postMessage({out,r:r===undefined?undefined:f(r)})}catch(x){postMessage({out,err:String(x)})}};`;
+    let w;
+    try { w = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'}))); }
+    catch (e) { try { const out = []; const r = new Function('console', code)({log:(...a) => out.push(a.join(' '))}); res(out.join('\n') + (r !== undefined ? '\n=> ' + r : '')); } catch (x) { res('Error: ' + x); } return; }
+    const t = setTimeout(() => { w.terminate(); res('Error: timeout (5 s)'); }, 5000);
+    w.onmessage = e => { clearTimeout(t); w.terminate(); const d = e.data; res(clip(((d.out || []).join('\n') + (d.err ? '\nError: ' + d.err : d.r !== undefined ? '\n=> ' + d.r : '')).trim() || '(no output: use console.log or return)', 2500)); };
+    w.onerror = e => { clearTimeout(t); w.terminate(); res('Error: ' + e.message); };
+    w.postMessage(code);
+  });
+}
+function parseWhen(s) {   // "YYYY-MM-DD HH:MM" in local time
+  const m = String(s || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 9), +(m[5] || 0)).getTime() : NaN;
+}
+// a website task with the browser agent, from the chat: resolves with the outcome when the agent stops
+let webTaskWait = null;
+function browserTask(goal, url) {
+  return new Promise(res => {
+    if (!A || !A.browserGo) { res('Error: browser not available'); return; }
+    webTaskWait = res;
+    agentStart(goal, url, {any:true, fromChat:true});
+  });
+}
+async function browserPage() {
+  if (!A || !A.browserEval) return 'Error: browser not available';
+  const pg = await bx(OBS_JS, 6000);
+  let p = pg; try { p = typeof pg === 'string' ? JSON.parse(pg) : pg; } catch (e) {}
+  if (!p || p.error) return 'The browser has no page open.';
+  return `URL: ${p.url}\nTITLE: ${p.title}\n\n${clip(p.text, 3000)}`;
+}
+
+const TOOLS = [
+  ['web_search', 'Search the internet. Returns titles, links and snippets. Then use open_url to read the best pages.', {query:'search words; use the language of the wanted pages'}, ['query']],
+  ['open_url', 'Read a web page, file or JSON API (GitHub, Wikipedia, any site). Returns its text and links.', {url:'full URL'}, ['url']],
+  ['run_js', 'Run JavaScript in a sandbox (no internet) for math, dates, unit conversions, text or data processing. Print with console.log or return a value.', {code:'JavaScript code'}, ['code']],
+  ['browser_task', 'Control a real browser step by step to do a task on a website: fill forms, click, search inside a site, log in with the user\'s digital certificate on Spanish government sites. Slow (about 30 s per step); use only when open_url is not enough.', {goal:'what to achieve, with all needed details', url:'start URL'}, ['goal', 'url']],
+  ['browser_page', 'Read the page that is open now in the app browser.', {}, []],
+  ['open_link', 'Open a link or an app for the user: https://…, tel:NUMBER (dialer), sms:NUMBER?body=TEXT, mailto:ADDRESS?subject=…&body=…, geo:0,0?q=PLACE (maps), https://wa.me/NUMBER?text=TEXT (WhatsApp). Nothing is sent without the user.', {url:'the link'}, ['url']],
+  ['set_alarm', 'Set an alarm in the clock app.', {hour:'0-23', minute:'0-59', label:'text'}, ['hour', 'minute']],
+  ['set_timer', 'Start a countdown timer.', {seconds:'duration in seconds', label:'text'}, ['seconds']],
+  ['add_event', 'Add an event to the calendar (opens it prefilled for the user to save).', {title:'title', start:'YYYY-MM-DD HH:MM', end:'YYYY-MM-DD HH:MM', location:'place', notes:'details'}, ['title', 'start']],
+  ['write_file', 'Save a text file (notes, code, CSV, HTML, Markdown…) in the app Downloads, where the user can open or share it.', {name:'file name with extension', content:'full text'}, ['name', 'content']],
+  ['read_file', 'Read a text file from the app Downloads.', {name:'file name'}, ['name']],
+  ['list_files', 'List the files in the app Downloads.', {}, []],
+  ['download', 'Download a file from a URL to the app Downloads (continues in the background). .gguf files go to the models.', {url:'direct file URL', name:'file name (optional)'}, ['url']],
+  ['remember', 'Save a lasting fact about the user or their preferences, for future conversations.', {fact:'short fact'}, ['fact']],
+];
+const TOOL_ICON = {web_search:'🔎', open_url:'🌐', run_js:'🧮', browser_task:'🤖', browser_page:'📄', open_link:'🔗', set_alarm:'⏰', set_timer:'⏱️', add_event:'📅',
+  write_file:'💾', read_file:'📖', list_files:'📁', download:'⬇️', remember:'🧠'};
+const TOOL_AR = {web_search:'بحث', open_url:'قراءة', run_js:'حساب', browser_task:'مهمة في المتصفح', browser_page:'قراءة صفحة المتصفح', open_link:'فتح', set_alarm:'منبّه', set_timer:'مؤقت',
+  add_event:'موعد في التقويم', write_file:'حفظ ملف', read_file:'قراءة ملف', list_files:'الملفات', download:'تنزيل', remember:'تذكّر'};
+function toolsBlock() {   // exactly the text the Qwen3.5 chat template writes for tools
+  const defs = TOOLS.map(([name, description, props, required]) => JSON.stringify({type:'function', function:{name, description,
+    parameters:{type:'object', properties:Object.fromEntries(Object.entries(props).map(([k, d]) => [k, {type:/^(hour|minute|seconds)$/.test(k) ? 'integer' : 'string', description:d}])), required}}}));
+  return '# Tools\n\nYou have access to the following functions:\n\n<tools>\n' + defs.join('\n') + '\n</tools>' +
+    '\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT>';
+}
+function agentSys() {
+  const d = new Date(), days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  // date only: the instructions must stay identical all day so the engine reuses them (for the time the model uses run_js)
+  const now = `${days[d.getDay()]} ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const mem = (S.mem || []).length ? '\nWhat you know about the user (from earlier conversations):\n' + S.mem.map(x => '- ' + x).join('\n') + '\n' : '';
+  const role = S.set.sys.trim() ? '\nRole and style requested by the user: ' + S.set.sys.trim() + '\n' : '';
+  return `You are a smart, capable AI agent running on the user's Android phone. Today: ${now} (${Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid'}; exact time: run_js with new Date().toLocaleString('ar', {timeZone:'Europe/Madrid'})). The user lives in Spain and usually writes in Arabic.
+You can act with tools: search the internet and read pages, compute, save and read files, download, set alarms, timers and calendar events, open apps and links, and operate a browser for tasks on websites.
+How you work:
+- Understand what the user really wants. Use web_search ONLY for information that changes over time (news, prices, weather, schedules, versions, laws) or that you really do not know. Writing, translation, explanations, plans, lists, recipes, code and general knowledge: answer from yourself without searching.
+- Current or changing facts (news, prices, weather, schedules, laws, versions) or anything you are not sure of: web_search, then open_url on the best results, then answer. Never invent facts, numbers, links or tool results.
+- Exact math, dates and data: run_js.
+- When the user wants to keep a result (list, plan, code, notes), write it in your answer and also save it with write_file.
+- Chain tools step by step; after each result decide the next step; stop when you have enough. If a tool fails, try another way.
+- Missing personal information or an unclear request: ask the user briefly.
+- Final answer in the user's language, well organized, with the source links you used.${mem}${role}
+${toolsBlock()}`;
+}
+function parseCalls(text) {
+  const calls = [];
+  const re = /<tool_call>\s*([\s\S]*?)(?:<\/tool_call>|$)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const body = m[1];
+    const f = body.match(/<function=([\w.-]+)>([\s\S]*?)(?:<\/function>|$)/);
+    if (f) {
+      const args = {}, pr = /<parameter=([\w.-]+)>\n?([\s\S]*?)\n?<\/parameter>/g; let p;
+      while ((p = pr.exec(f[2]))) args[p[1]] = p[2];
+      calls.push({name:f[1], args});
+    } else {
+      try { const j = JSON.parse(body.trim()); calls.push({name:j.name, args:j.arguments || j.parameters || {}}); } catch (e) {}
+    }
+  }
+  return calls;
+}
+async function runTool(name, a, ctx) {
+  const s = k => String(a[k] == null ? '' : a[k]).trim();
+  try {
+    switch (name) {
+      case 'web_search': return await webSearch(s('query'));
+      case 'open_url': return await openUrl(s('url'));
+      case 'run_js': return await runJs(s('code'));
+      case 'browser_task': return await browserTask(s('goal'), s('url'));
+      case 'browser_page': return await browserPage();
+      case 'open_link': { const e = A.openExternal(s('url')); return e ? 'Error: ' + e : 'Opened for the user.'; }
+      case 'set_alarm': { const e = A.alarm(parseInt(s('hour')) || 0, parseInt(s('minute')) || 0, s('label')); return e ? 'Error: ' + e : 'Alarm set.'; }
+      case 'set_timer': { const e = A.timer(parseInt(s('seconds')) || 60, s('label')); return e ? 'Error: ' + e : 'Timer started.'; }
+      case 'add_event': {
+        const st = parseWhen(s('start')); if (isNaN(st)) return 'Error: start must be YYYY-MM-DD HH:MM';
+        const en = parseWhen(s('end'));
+        const e = A.calendar(s('title'), st, isNaN(en) || en <= st ? st + 3600000 : en, s('location'), s('notes'));
+        return e ? 'Error: ' + e : 'The calendar opened with the event filled in; the user saves it.';
+      }
+      case 'write_file': { const n = A.writeFile(s('name') || 'note.txt', String(a.content || '')); if (!n) return 'Error: could not save'; ctx.files.push(n); return 'Saved as ' + n; }
+      case 'read_file': { const t = A.readFile(s('name'), 60000); return t == null ? 'Error: no such file. Use list_files.' : clip(t, 3500); }
+      case 'list_files': { const f = JSON.parse(A.files()); return f.length ? f.map(x => `${x.file} (${MB(x.size)})`).join('\n') : 'No files.'; }
+      case 'download': {
+        const u = s('url'); if (!/^https?:\/\//.test(u)) return 'Error: needs a full http(s) URL';
+        let n = s('name') || decodeURIComponent(u.split('?')[0].split('/').pop() || 'file');
+        const id = A.download(u, n, /\.gguf$/i.test(n) ? 'model' : 'file'); setTimeout(pollDl, 500);
+        return `Download started (${n}); it continues in the background and appears in 📥.` + (id ? '' : '');
+      }
+      case 'remember': { const f = s('fact'); if (f) { S.mem = (S.mem || []).filter(x => x !== f).concat(f).slice(-40); save(); } return 'Saved to memory.'; }
+      default: return `Error: unknown tool "${name}". Available: ${TOOLS.map(t => t[0]).join(', ')}`;
+    }
+  } catch (e) { return 'Error: ' + (e.message || e); }
+}
+// history for the engine: each step = assistant text with its tool calls + one user turn with the results (the template's own shape)
+function buildMsgs(c) {
+  const msgs = [{role:'system', content:S.set.agent ? agentSys() : S.set.sys.trim()}];
+  if (!msgs[0].content) msgs.shift();
+  for (const m of c.msgs) {
+    if (m.role === 'user') { msgs.push({role:'user', content:m.content}); continue; }
+    for (const st of m.steps || []) {
+      msgs.push({role:'assistant', content:st.raw});
+      msgs.push({role:'user', content:st.calls.map(x => '<tool_response>\n' + x.result + '\n</tool_response>').join('\n')});
+    }
+    if (!m.pending && (m.content || m.think)) msgs.push({role:'assistant', content:m.content || m.think});
+  }
+  return msgs;
+}
+let toolBusy = null;   // message id while its tools run
+async function agentStepDone(c, m, raw, calls) {
+  const st = {raw, think:m.think || '', calls:calls.map(x => ({name:x.name, args:x.args, result:''}))};
+  m.steps = (m.steps || []).concat(st);
+  m.think = ''; m.content = ''; m.phase = 'tool';
+  toolBusy = m.id; renderMsg(m.id); save();
+  const ctx = {files:[]};
+  for (const x of st.calls) {
+    x.running = true; renderMsg(m.id);
+    x.result = clip(await runTool(x.name, x.args, ctx), 4000);
+    x.running = false;
+    if (ctx.files.length) x.file = ctx.files[ctx.files.length - 1];
+    if (toolBusy !== m.id) return;   // stopped by the user
+    renderMsg(m.id);
+  }
+  toolBusy = null; save();
+  continueAgent(c, m);
+}
+function continueAgent(c, m) {
+  const model = pickModel(); if (!model) return;
+  m.phase = 'queued'; m.job = m.id + '~' + (m.steps || []).length;
+  const req = Object.assign({chat:c.id, msg:m.job, model, ctx:agentCtx(), threads:S.set.threads, messages:buildMsgs(c), thinking:S.set.thinking, max_tokens:S.set.maxTok}, agentParams());
+  renderMsg(m.id);
+  A.generate(JSON.stringify(req));
+}
+const agentCtx = () => S.set.agent ? Math.max(8192, S.set.ctx) : S.set.ctx;
+function agentParams() {   // tool calls need precise syntax: no presence penalty on repeated tags
+  const p = params();
+  return S.set.agent && S.set.auto ? Object.assign({}, p, {presence:0, temp:S.set.thinking ? 0.8 : 0.6, top_p:0.95}) : p;
+}
+function stopAgentTools() {
+  if (!toolBusy) return false;
+  const c = chat(), m = c && c.msgs.find(x => x.id === toolBusy);
+  toolBusy = null;
+  if (AG.on && webTaskWait) agentStop('أوقفه المستخدم');
+  if (m) { m.pending = false; m.phase = null; m.stats = '⏹ أوقفته'; running = null; setSend(); save(); renderChat(); }
+  return true;
+}
+function stepsHTML(m) {
+  if (!m.steps || !m.steps.length) return '';
+  return '<div class="steps">' + m.steps.map(st => st.calls.map(x => {
+    const arg = x.args.query || x.args.url || x.args.goal || x.args.name || x.args.title || x.args.fact || x.args.label || (x.args.code ? x.args.code.split('\n')[0] : '') || '';
+    const err = /^Error/.test(x.result);
+    return `<details class="step"><summary>${x.running ? '<span class="spin">⏳</span>' : (TOOL_ICON[x.name] || '🔧')} ${esc(TOOL_AR[x.name] || x.name)}${arg ? ': <span dir="auto">' + esc(String(arg).slice(0, 70)) + '</span>' : ''} ${x.running ? '' : err ? '⚠️' : '✓'}</summary>
+      ${st.think ? `<div class="tb muted">💭 ${esc(st.think.slice(0, 1500))}</div>` : ''}
+      ${x.args.code ? `<pre class="tb" dir="ltr">${esc(x.args.code)}</pre>` : ''}
+      <div class="tb" dir="auto">${esc(x.result ? x.result.slice(0, 2500) : '…')}</div>
+      ${x.file ? `<button class="btn" data-of="${esc(x.file)}">📄 فتح ${esc(x.file)}</button>` : ''}</details>`;
+  }).join('')).join('') + '</div>';
+}
+
 const inp = $('#inp');
 function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; }
 inp.addEventListener('input', grow);

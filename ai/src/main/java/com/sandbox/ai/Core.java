@@ -538,6 +538,71 @@ final class Core {
         new File(filesDir(), safeName(name)).delete();
     }
 
+    // ---------------------------------------------------------------- tools for the chat agent
+    private final ExecutorService net = Executors.newFixedThreadPool(3, r -> new Thread(r, "net"));
+    static final String UA = "Mozilla/5.0 (Linux; Android 15; HONOR 400) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+
+    /** Fetches a URL in the background (no CORS limits, unlike the WebView page). Emits {t:'http', id, status, url, type, body|err}. */
+    void http(String id, String url, String method, String headers, String body) {
+        net.execute(() -> {
+            JSONObject o = new JSONObject();
+            java.net.HttpURLConnection c = null;
+            try {
+                o.put("t", "http").put("id", id);
+                c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(15000); c.setReadTimeout(25000);
+                c.setInstanceFollowRedirects(true);
+                c.setRequestMethod(method == null || method.isEmpty() ? "GET" : method);
+                c.setRequestProperty("User-Agent", UA);
+                c.setRequestProperty("Accept-Language", "es-ES,es;q=0.9,ar;q=0.8,en;q=0.7");
+                if (headers != null) for (String line : headers.split("\n")) {
+                    int k = line.indexOf(':');
+                    if (k > 0) c.setRequestProperty(line.substring(0, k).trim(), line.substring(k + 1).trim());
+                }
+                if (body != null && !body.isEmpty()) {
+                    c.setDoOutput(true);
+                    try (OutputStream os = c.getOutputStream()) { os.write(body.getBytes(StandardCharsets.UTF_8)); }
+                }
+                int st = c.getResponseCode();
+                String type = c.getContentType() == null ? "" : c.getContentType();
+                o.put("status", st).put("url", c.getURL().toString()).put("type", type);
+                InputStream in = st >= 400 ? c.getErrorStream() : c.getInputStream();
+                byte[] buf = new byte[16384];
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                if (in != null) try (InputStream is = in) { int n; while ((n = is.read(buf)) > 0 && bo.size() < 1500000) bo.write(buf, 0, n); }
+                java.nio.charset.Charset cs = StandardCharsets.UTF_8;
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("charset=([\\w-]+)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(type);
+                if (m.find()) try { cs = java.nio.charset.Charset.forName(m.group(1)); } catch (Exception ignored) {}
+                boolean bin = !type.isEmpty() && !(type.contains("text") || type.contains("json") || type.contains("xml") || type.contains("javascript"));
+                o.put("body", bin ? "" : new String(bo.toByteArray(), cs)).put("bin", bin).put("size", bo.size());
+            } catch (Exception e) {
+                try { o.put("err", e.getClass().getSimpleName() + ": " + e.getMessage()); } catch (Exception ignored) {}
+            } finally { if (c != null) c.disconnect(); }
+            emit(o.toString());
+        });
+    }
+
+    /** Text of a file in the app Download folder (null if missing). */
+    String readFile(String name, int max) {
+        File f = new File(filesDir(), safeName(name));
+        if (!f.isFile()) return null;
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            byte[] b = new byte[(int) Math.min(f.length(), Math.max(1, max))];
+            int off = 0, n;
+            while (off < b.length && (n = in.read(b, off, b.length - off)) > 0) off += n;
+            return new String(b, 0, off, StandardCharsets.UTF_8);
+        } catch (Exception e) { return null; }
+    }
+
+    /** Writes a text file to the app Download folder; returns the saved name or "" on error. */
+    String writeFile(String name, String text) {
+        String n = safeName(name);
+        try (OutputStream os = new FileOutputStream(new File(filesDir(), n))) {
+            os.write(text.getBytes(StandardCharsets.UTF_8));
+            return n;
+        } catch (Exception e) { return ""; }
+    }
+
     // ---------------------------------------------------------------- import a .gguf picked by the user
     void importUri(Uri uri) {
         beginWork();

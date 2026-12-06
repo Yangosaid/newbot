@@ -110,6 +110,8 @@ final class Browser {
     }
 
     private void clientCert(ClientCertRequest req) {
+        // the certificate identifies the user: only show it to the allowed (government) sites, never to other pages
+        if (!allowed("https://" + req.getHost() + "/")) { req.ignore(); ev("cert_refused", req.getHost()); return; }
         String saved = prefs.getString("alias", null);
         if (saved != null) { proceed(req, saved, true); return; }
         act.runOnUiThread(() -> KeyChain.choosePrivateKeyAlias(act, alias -> {

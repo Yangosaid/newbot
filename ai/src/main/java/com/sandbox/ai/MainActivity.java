@@ -187,6 +187,24 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void dlAction(String id, String what) { core.dlAction(id, what); }
         @JavascriptInterface public String files() { return core.files(); }
         @JavascriptInterface public void deleteFile(String name) { core.deleteFile(name); }
+        @JavascriptInterface public void http(String id, String url, String method, String headers, String body) { core.http(id, url, method, headers, body); }
+        @JavascriptInterface public String readFile(String name, int max) { return core.readFile(name, max); }
+        @JavascriptInterface public String writeFile(String name, String text) { return core.writeFile(name, text); }
+        @JavascriptInterface public String openExternal(String url) { return startSafe(externalIntent(url)); }
+        @JavascriptInterface public String alarm(int hour, int minute, String label) {
+            return startSafe(new Intent(android.provider.AlarmClock.ACTION_SET_ALARM).putExtra(android.provider.AlarmClock.EXTRA_HOUR, hour)
+                .putExtra(android.provider.AlarmClock.EXTRA_MINUTES, minute).putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, label));
+        }
+        @JavascriptInterface public String timer(int seconds, String label) {
+            return startSafe(new Intent(android.provider.AlarmClock.ACTION_SET_TIMER).putExtra(android.provider.AlarmClock.EXTRA_LENGTH, seconds)
+                .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, label).putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false));
+        }
+        @JavascriptInterface public String calendar(String title, long start, long end, String location, String notes) {
+            return startSafe(new Intent(Intent.ACTION_INSERT).setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, start).putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, end)
+                .putExtra(android.provider.CalendarContract.Events.TITLE, title).putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, location)
+                .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, notes));
+        }
         @JavascriptInterface public void openFile(String kind, String name) { runOnUiThread(() -> openOrShare(kind, name, false)); }
         @JavascriptInterface public void shareFile(String kind, String name) { runOnUiThread(() -> openOrShare(kind, name, true)); }
         @JavascriptInterface public void listen(String lang) { runOnUiThread(() -> listen(lang)); }
@@ -264,5 +282,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void appSettings() {
             runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
         }
+    }
+
+    private Intent externalIntent(String url) {
+        try {
+            if (url.startsWith("intent:")) return Intent.parseUri(url, Intent.URI_INTENT_SCHEME).addCategory(Intent.CATEGORY_BROWSABLE).setComponent(null);
+        } catch (Exception ignored) {}
+        return new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+    }
+    /** "" when opened, else an error text for the agent */
+    private String startSafe(Intent i) {
+        try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); return ""; }
+        catch (android.content.ActivityNotFoundException e) { return "no app can open this"; }
+        catch (Exception e) { return String.valueOf(e.getMessage()); }
     }
 }

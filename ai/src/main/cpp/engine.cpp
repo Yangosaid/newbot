@@ -27,6 +27,11 @@ static Msgs                       g_msgs;      // conversation behind g_tokens; 
 static bool                       g_cache_ok = false;
 static std::vector<uint8_t>       g_snap;         // memory state of seq 0 just before the last prompt token
 static std::vector<llama_token>   g_snap_tokens;
+static std::vector<uint8_t>       g_sys_snap;     // memory state right after the system prompt (and the next turn's header):
+static std::vector<llama_token>   g_sys_tokens;   // a new conversation with the same instructions starts from here
+static std::string                g_sys_key;      // system text + thinking flag behind g_sys_len
+static size_t                     g_sys_len = 0;
+static std::vector<llama_token>   g_sys_pref;     // those tokens
 static Msgs                       g_last_req;     // last request and the exact prompt tokens it produced
 static std::vector<llama_token>   g_last_target;
 
@@ -81,6 +86,7 @@ static void unload_locked() {
     if (g_model) { llama_model_free(g_model); g_model = nullptr; }
     g_tokens.clear(); g_msgs.clear(); g_cache_ok = false;
     g_snap.clear(); g_snap.shrink_to_fit(); g_snap_tokens.clear(); g_last_req.clear(); g_last_target.clear();
+    g_sys_snap.clear(); g_sys_snap.shrink_to_fit(); g_sys_tokens.clear(); g_sys_key.clear(); g_sys_len = 0; g_sys_pref.clear();
 }
 
 std::string eng_load(const std::string & path, int n_ctx, int n_threads) {
@@ -152,6 +158,23 @@ static bool ends_open_think(const std::string & prompt, const common_chat_params
     if (e == std::string::npos) return false;
     std::string t = prompt.substr(0, e + 1);
     return t.size() >= tag.size() && t.compare(t.size() - tag.size(), tag.size(), tag) == 0;
+}
+
+// Number of prompt tokens that any conversation starting with this system message shares: the common prefix of two
+// renders that differ only in the user text (template-agnostic; includes the user turn header).
+static size_t system_prefix_len(const Msgs & msgs, bool thinking) {
+    if (msgs.size() < 2 || msgs[0].first != "system" || msgs[0].second.size() < 200) return 0;
+    std::string key = msgs[0].second + (thinking ? "\x01" : "\x00");
+    if (key == g_sys_key) return g_sys_len;
+    size_t n = 0;
+    try {
+        auto a = tokenize_prompt(render({msgs[0], {"user", "Hello"}}, true, thinking).prompt.str());
+        auto b = tokenize_prompt(render({msgs[0], {"user", "?"}}, true, thinking).prompt.str());
+        while (n < a.size() && n < b.size() && a[n] == b[n]) n++;
+        g_sys_pref.assign(a.begin(), a.begin() + n);
+    } catch (...) { n = 0; g_sys_pref.clear(); }
+    g_sys_key = key; g_sys_len = n;
+    return n;
 }
 
 GenResult eng_generate(const Msgs & msgs_in, const GenParams & p, GenCallbacks & cb) {
@@ -232,10 +255,13 @@ GenResult eng_generate(const Msgs & msgs_in, const GenParams & p, GenCallbacks &
             n = 0;
             // ...but a snapshot taken before the last prompt token of an earlier turn may still be a prefix
             // (regenerate / edit the last message): restore it instead of recomputing everything.
-            size_t sn = g_snap_tokens.size();
-            if (sn > 0 && sn < target.size() && std::equal(g_snap_tokens.begin(), g_snap_tokens.end(), target.begin()) &&
-                llama_state_seq_set_data(g_ctx, g_snap.data(), g_snap.size(), 0) > 0) {
+            size_t sn = g_snap_tokens.size(), ss = g_sys_tokens.size();
+            bool snap_ok = sn > 0 && sn < target.size() && std::equal(g_snap_tokens.begin(), g_snap_tokens.end(), target.begin());
+            bool sys_ok = ss > 0 && ss < target.size() && std::equal(g_sys_tokens.begin(), g_sys_tokens.end(), target.begin());
+            if (snap_ok && sn >= ss && llama_state_seq_set_data(g_ctx, g_snap.data(), g_snap.size(), 0) > 0) {
                 n = sn;
+            } else if (sys_ok && llama_state_seq_set_data(g_ctx, g_sys_snap.data(), g_sys_snap.size(), 0) > 0) {
+                n = ss;   // a new conversation with the same instructions: skip re-reading them
             } else {
                 llama_memory_clear(mem, true);
             }
@@ -249,8 +275,20 @@ GenResult eng_generate(const Msgs & msgs_in, const GenParams & p, GenCallbacks &
     common_batch batch(g_ctx);
     const int total = (int) (target.size() - n);
     const size_t last = target.size() - 1;
+    size_t sys_end = system_prefix_len(msgs, p.thinking);
+    if (sys_end <= n || sys_end >= last || g_sys_pref.size() != sys_end || !std::equal(g_sys_pref.begin(), g_sys_pref.end(), target.begin()) ||
+        (g_sys_tokens.size() == sys_end && std::equal(g_sys_tokens.begin(), g_sys_tokens.end(), target.begin()))) sys_end = 0;
     for (size_t i = n; i < target.size();) {
         size_t cnt = std::min((size_t) N_BATCH, target.size() - i);
+        if (sys_end && i < sys_end && i + cnt > sys_end) cnt = sys_end - i;   // stop after the instructions: snapshot them
+        if (sys_end && i == sys_end) {
+            size_t sz = llama_state_seq_get_size(g_ctx, 0);
+            if (sz && sz < (size_t) 400 << 20) {
+                g_sys_snap.resize(sz);
+                if (llama_state_seq_get_data(g_ctx, g_sys_snap.data(), sz, 0) == sz) g_sys_tokens.assign(target.begin(), target.begin() + sys_end);
+                else { g_sys_snap.clear(); g_sys_tokens.clear(); }
+            }
+        }
         if (i < last && i + cnt > last) cnt = last - i;          // stop just before the last token: snapshot, then decode it
         if (i == last && last > n) {
             size_t sz = llama_state_seq_get_size(g_ctx, 0);
