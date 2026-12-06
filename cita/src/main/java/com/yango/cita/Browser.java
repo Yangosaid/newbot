@@ -76,8 +76,15 @@ final class Browser {
             }
             @Override public void onReceivedSslError(WebView v, android.webkit.SslErrorHandler h, android.net.http.SslError e) {
                 Diag.line("✖ ssl primary=" + e.getPrimaryError() + " " + e.getUrl() + " cert=" + e.getCertificate());
-                h.cancel();
-                ev("sslerror", e.getUrl());
+                String host = Uri.parse(e.getUrl()).getHost();
+                if (host == null || !allowed(e.getUrl())) { h.cancel(); ev("sslerror", e.getUrl()); return; }
+                new Thread(() -> {     // fetch the missing intermediate certificate and verify the full chain (see ChainFix)
+                    String why = ChainFix.verify(e, host);
+                    ui.post(() -> {
+                        if (why.isEmpty()) { h.proceed(); ev("ssl_fixed", host); }
+                        else { Diag.line("✖ ssl refused " + host + ": " + why); h.cancel(); ev("sslerror", host + ": " + why); }
+                    });
+                }).start();
             }
             @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
                 Diag.line("💥 renderer gone crash=" + d.didCrash());
@@ -179,7 +186,7 @@ final class Browser {
     }
 
     // ------------------------------------------------------------- calls from the UI
-    void go(String url) { ui.post(() -> { if (lock && !allowed(url)) ev("blocked", url); else view.loadUrl(url); }); }
+    void go(String url) { ui.post(() -> { if (lock && !allowed(url) && !"about:blank".equals(url)) ev("blocked", url); else view.loadUrl(url); }); }
     void back() { ui.post(() -> { if (view.canGoBack()) view.goBack(); }); }
     void reload() { ui.post(view::reload); }
     void eval(String id, String js) {

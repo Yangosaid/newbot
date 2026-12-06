@@ -98,12 +98,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void captchaDone() { runOnUiThread(hunter::captchaDone); }
         @JavascriptInterface public void sendCode(String c) { runOnUiThread(() -> hunter.sendCode(c)); }
         @JavascriptInterface public void clearLog() { hunter.p.edit().remove("log").apply(); Diag.clear(); }
-        @JavascriptInterface public String exportLogs() {
-            final String[] r = {""};
+        @JavascriptInterface public String exportLogs() {   // WebView calls must be on the main thread
+            final String[] r = {"timeout"};
             java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
-            runOnUiThread(() -> { try { Diag.line("export requested\n" + Diag.info(MainActivity.this, hunter.browser().view)); } finally { l.countDown(); } });
-            try { l.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
-            r[0] = Diag.export(MainActivity.this, hunter.browser == null ? null : hunter.browser.view);
+            runOnUiThread(() -> {
+                try {
+                    WebView v = hunter.browser().view;
+                    Diag.line("export requested\n" + Diag.info(MainActivity.this, v));
+                    r[0] = Diag.export(MainActivity.this, v);
+                } catch (Throwable t) { r[0] = String.valueOf(t); }
+                finally { l.countDown(); }
+            });
+            try { l.await(20, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
             return r[0];
         }
         @JavascriptInterface public void showSite(int pct) { runOnUiThread(() -> MainActivity.this.showSite(pct)); }

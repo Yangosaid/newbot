@@ -44,7 +44,7 @@ final class Hunter {
     long next;
     private int steps, same, unknown;
     private String last = "", code = "";
-    private boolean seenNow;
+    private boolean seenNow, sslNoted;
     private Runnable loadWaiter, userWaiter;
     private int cycleId;
 
@@ -86,7 +86,8 @@ final class Hunter {
             else if ("cert_ok".equals(ev)) log("🔐 استُخدمت الشهادة الرقمية", "");
             else if ("neterror".equals(ev)) log("📶 خطأ شبكة: " + e.optString("v"), "err");
             else if ("httperror".equals(ev)) log("🌐 رد الموقع " + e.optString("v") + " (" + clip(e.optString("url"), 60) + ")", "err");
-            else if ("sslerror".equals(ev)) log("🔒 خطأ شهادة الموقع (SSL)", "err");
+            else if ("sslerror".equals(ev)) log("🔒 خطأ شهادة الموقع (SSL): " + clip(e.optString("v"), 160), "err");
+            else if ("ssl_fixed".equals(ev)) { if (!sslNoted) { sslNoted = true; log("🔗 أُكملت سلسلة شهادة الموقع وتم التحقق منها", ""); } }
             else if ("jsalert".equals(ev)) log("💬 رسالة الموقع: " + clip(e.optString("v"), 160), "");
             else if ("blocked".equals(ev)) log("🚫 منع الانتقال لموقع خارج القائمة: " + clip(e.optString("v"), 80), "err");
             else if ("cert_none".equals(ev)) log("🔐 الموقع طلب الشهادة ولم تُختر بعد", "err");
