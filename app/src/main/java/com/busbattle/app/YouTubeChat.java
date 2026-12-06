@@ -443,7 +443,10 @@ public final class YouTubeChat implements LiveSource {
         log("Chat del directo " + vid + " abierto");
         status(true, "Conectado al chat de YouTube");
         int mode = everConnected ? CATCHUP : HISTORY;
+        long statsAt = 0;
         while (running) {
+            /* viewers watching now, every 30 s, from the same public metadata the watch page shows (web reader) */
+            if (System.currentTimeMillis() - statsAt > 30000) { statsAt = System.currentTimeMillis(); webViewers(key, ver, vid); }
             JSONObject body = new JSONObject()
                     .put("context", new JSONObject().put("client", new JSONObject().put("clientName", "WEB").put("clientVersion", ver).put("hl", "es").put("gl", "ES")))
                     .put("continuation", cont);
@@ -468,6 +471,30 @@ public final class YouTubeChat implements LiveSource {
             Thread.sleep(wait);
         }
         return "Detenido";
+    }
+
+    /** Web reader: the live's "watching now" count from the watch page's metadata update; sent as a stats event (likes unknown = -1). */
+    private void webViewers(String key, String ver, String vid) {
+        try {
+            JSONObject body = new JSONObject().put("context", new JSONObject().put("client", new JSONObject().put("clientName", "WEB").put("clientVersion", ver).put("hl", "es").put("gl", "ES"))).put("videoId", vid);
+            JSONObject res = new JSONObject(post(base + "/youtubei/v1/updated_metadata?key=" + key + "&prettyPrint=false", body.toString()));
+            JSONArray acts = res.optJSONArray("actions");
+            if (acts == null) return;
+            for (int i = 0; i < acts.length(); i++) {
+                JSONObject u = acts.optJSONObject(i) == null ? null : acts.optJSONObject(i).optJSONObject("updateViewershipAction");
+                JSONObject vc = u == null ? null : u.optJSONObject("viewCount");
+                vc = vc == null ? null : vc.optJSONObject("videoViewCountRenderer");
+                if (vc == null || !vc.optBoolean("isLive", false)) continue;   /* only "watching now", never the video's total views */
+                JSONObject t = vc.optJSONObject("viewCount");
+                String txt = "";
+                if (t != null) { txt = t.optString("simpleText", ""); JSONArray runs = t.optJSONArray("runs"); if (txt.isEmpty() && runs != null) for (int k = 0; k < runs.length(); k++) txt += runs.optJSONObject(k) == null ? "" : runs.optJSONObject(k).optString("text", ""); }
+                Matcher nm = Pattern.compile("[0-9][0-9.,\\u00a0 ]*").matcher(txt);
+                String raw = nm.find() ? nm.group().replaceAll("[^0-9]", "") : "";
+                if (raw.isEmpty()) return;
+                send(new JSONObject().put("type", "stats").put("viewers", Long.parseLong(raw)).put("likes", -1));
+                return;
+            }
+        } catch (Exception ignored) {}
     }
 
     /** Prefer "Live chat" (every message) over "Top chat" (filtered by YouTube). */
