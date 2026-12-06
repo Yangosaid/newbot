@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>مختبر الذكاء</title>
+<style>
+:root{--bg:#0f1115;--bg2:#161922;--bg3:#1e2230;--line:#2a2f40;--tx:#e8eaf0;--tx2:#9aa3b8;--ac:#7c5cff;--ac2:#5eead4;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:none}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:6px;padding:10px 10px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bg2);border-bottom:1px solid var(--line);flex:none}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.ib:active{background:var(--bg3)}
+#mchip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:var(--bg3);text-align:start}
+#mchip .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:15px}
+#mchip .sub{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.busy{background:var(--warn);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.view{display:none;padding:14px 14px 30px}.view.on{display:block}
+#chat{padding:12px 12px 20px}
+.msg{margin:10px 0;display:flex;flex-direction:column}
+.msg.user{align-items:flex-start}
+.bub{max-width:88%;padding:10px 14px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--line);overflow-wrap:anywhere}
+.user .bub{background:#2b2350;border-color:#3d3270;border-top-right-radius:4px;white-space:pre-wrap}
+.assistant .bub{max-width:100%;width:100%;background:transparent;border:0;padding:4px 2px}
+.bub p{margin:.35em 0}.bub h1,.bub h2,.bub h3{font-size:1.08em;margin:.7em 0 .3em}
+.bub ul,.bub ol{margin:.3em 0;padding-inline-start:1.4em}
+.bub code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;direction:ltr;unicode-bidi:embed}
+.bub pre{background:#0a0c10;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;direction:ltr;text-align:left;position:relative;margin:.5em 0}
+.bub pre code{background:none;padding:0;font-size:13px;white-space:pre}
+.bub pre .cp{position:absolute;top:6px;right:6px;font-size:12px;background:var(--bg3);padding:2px 8px;border-radius:6px;color:var(--tx2)}
+.bub table{border-collapse:collapse;margin:.5em 0;font-size:.92em;display:block;overflow-x:auto}
+.bub td,.bub th{border:1px solid var(--line);padding:4px 8px}
+.bub blockquote{border-inline-start:3px solid var(--ac);margin:.4em 0;padding:2px 10px;color:var(--tx2)}
+.think{margin:2px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-size:14px;color:var(--tx2)}
+.think summary{padding:8px 12px;cursor:pointer;list-style:none;user-select:none}
+.think summary::-webkit-details-marker{display:none}
+.think .tb{padding:0 12px 10px;white-space:pre-wrap;max-height:320px;overflow-y:auto;direction:auto}
+.meta{font-size:12px;color:var(--tx2);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.acts{display:flex;gap:2px;margin-top:2px}
+.acts button{font-size:13px;color:var(--tx2);padding:4px 8px;border-radius:8px}
+.acts button:active{background:var(--bg3)}
+.prog{height:6px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .2s}
+.cursor::after{content:"▍";animation:pulse .8s infinite;color:var(--ac2)}
+.err{color:var(--bad)}
+footer{flex:none;background:var(--bg2);border-top:1px solid var(--line);padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#comp{display:flex;align-items:flex-end;gap:6px}
+#inp{max-height:160px;min-height:44px;border-radius:22px;padding:10px 16px;line-height:1.45}
+#send{width:46px;height:46px;border-radius:50%;background:var(--ac);font-size:20px;flex:none;display:grid;place-items:center}
+#send.stop{background:var(--bad)}
+#send:disabled{opacity:.4}
+.chips{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;padding:4px 12px;border-radius:999px;background:var(--bg3);border:1px solid var(--line);font-size:13px;color:var(--tx2)}
+.chip.on{background:#2b2350;border-color:var(--ac);color:var(--tx)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 6px;font-size:16px}
+.muted{color:var(--tx2);font-size:14px}
+.small{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:11px;background:var(--bg3);border:1px solid var(--line);font-size:14.5px;font-weight:600}
+.btn.pri{background:var(--ac);border-color:var(--ac)}
+.btn.ok{background:#14532d;border-color:#166534}
+.btn.dng{color:var(--bad)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#2b2350;color:#cbbfff;margin-inline-start:6px;vertical-align:2px}
+.tag.g{background:#0f3d33;color:var(--ac2)}.tag.w{background:#3d300f;color:var(--warn)}
+.bars{display:flex;gap:3px;align-items:center}.bars i{width:14px;height:6px;border-radius:3px;background:var(--bg3)}.bars i.f{background:var(--ac2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--tx2);font-weight:500}
+.field{margin:12px 0}.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--tx2);margin-bottom:4px}
+input[type=range]{padding:0;background:none;border:0;accent-color:var(--ac)}
+.sw{position:relative;width:46px;height:26px;flex:none}.sw input{display:none}
+.sw span{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--line);border-radius:999px;transition:.2s}
+.sw span::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#888;transition:.2s}
+.sw input:checked+span{background:var(--ac)}.sw input:checked+span::after{right:23px;background:#fff}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}
+.tog .t{flex:1}
+h2{font-size:19px;margin:4px 0 12px}
+#drawer{position:fixed;inset:0;display:none;z-index:20}
+#drawer.on{display:block}
+#drawer .sh{position:absolute;inset:0;background:#0009}
+#drawer .pn{position:absolute;top:0;bottom:0;right:0;width:min(84%,340px);background:var(--bg2);border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#clist{flex:1;overflow-y:auto;padding:6px}
+.ci{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:10px;margin:2px 0}
+.ci.on{background:var(--bg3)}.ci .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .d{color:var(--tx2);font-size:12px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;display:none;z-index:30;max-width:90%;text-align:center}
+.welcome{text-align:center;padding:24px 8px}
+.welcome .big{font-size:46px}
+.ex{display:grid;gap:8px;margin-top:14px}
+.ex button{text-align:start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.ref{font-size:13px;color:var(--tx2);margin:4px 0}
+a{color:#a78bfa}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" id="bMenu" aria-label="المحادثات">☰</button>
+    <button id="mchip"><span class="dot" id="dot"></span><span style="min-width:0"><div class="nm" id="mName">لا يوجد نموذج</div><div class="sub" id="mSub">اضغط لاختيار نموذج</div></span></button>
+    <button class="ib" id="bNew" aria-label="محادثة جديدة">✚</button>
+    <button class="ib" id="bSet" aria-label="الإعدادات">⚙️</button>
+  </header>
+  <main id="main">
+    <section class="view on" id="vChat"><div id="chat"></div></section>
+    <section class="view" id="vModels"></section>
+    <section class="view" id="vSet"></section>
+    <section class="view" id="vWhy"></section>
+  </main>
+  <footer id="foot">
+    <div class="chips" id="chips"></div>
+    <div id="comp">
+      <textarea id="inp" rows="1" placeholder="اكتب رسالتك…" dir="auto"></textarea>
+      <button id="send" aria-label="إرسال">➤</button>
+    </div>
+  </footer>
+</div>
+<div id="drawer"><div class="sh"></div><div class="pn">
+  <div class="row" style="padding:12px"><b style="font-size:17px">المحادثات</b><span class="sp"></span><button class="btn pri" id="dNew">✚ جديدة</button></div>
+  <div id="clist"></div>
+  <div style="padding:10px;border-top:1px solid var(--line)" class="row">
+    <button class="btn" id="dModels">🧠 النماذج</button><button class="btn" id="dWhy">🔬 لماذا هذا النموذج؟</button>
+  </div>
+</div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const A = window.Android || null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const GB = b => (b / 1073741824).toFixed(b >= 1e10 ? 0 : 1) + ' GB';
+function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', ms); }
+
+// ------------------------------------------------------------------ models catalog (sizes are the exact Hugging Face files)
+const HF = (repo, file) => `https://huggingface.co/${repo}/resolve/main/${file}?download=true`;
+const CAT = [
+  {file:'Qwen3.5-4B-Q4_0.gguf', repo:'unsloth/Qwen3.5-4B-GGUF', size:2583221408, name:'Qwen3.5 4B', tag:'⭐ الأقوى لهاتفك', cls:'',
+   q:5, sp:2, est:'≈ 6–9 رمز/ث', minRam:7,
+   d:'أعلى نموذج مفتوح في الاختبارات بين ما يتسع لذاكرة هاتفك: MMLU‑Pro ‏79.1 و IFEval ‏89.8 و LiveCodeBench ‏55.8 (حسب بطاقة Qwen). يدعم العربية و201 لغة، ووضع التفكير.'},
+  {file:'Qwen3.5-2B-Q4_0.gguf', repo:'unsloth/Qwen3.5-2B-GGUF', size:1214873856, name:'Qwen3.5 2B', tag:'⚡ أسرع بمرتين', cls:'g',
+   q:3, sp:4, est:'≈ 14–20 رمز/ث', minRam:4, d:'نصف الحجم وضعف السرعة تقريبا. جيد للمحادثة اليومية والترجمة والأسئلة السريعة.'},
+  {file:'Qwen3.5-0.8B-Q4_0.gguf', repo:'unsloth/Qwen3.5-0.8B-GGUF', size:507154688, name:'Qwen3.5 0.8B', tag:'🪶 للتجربة', cls:'g',
+   q:1, sp:5, est:'≈ 30+ رمز/ث', minRam:2, d:'صغير جدا وسريع جدا، لكنه يخطئ كثيرا في المعلومات. مفيد لتجربة التطبيق بسرعة.'},
+  {file:'gemma-4-E2B-it-Q4_0.gguf', repo:'unsloth/gemma-4-E2B-it-GGUF', size:3041378400, name:'Gemma 4 E2B', tag:'بديل من Google', cls:'',
+   q:3, sp:3, est:'≈ 10–15 رمز/ث', minRam:6, d:'نموذج Google المفتوح (Apache 2.0). أداؤه أقل من Qwen3.5 4B في الاختبارات، لكنه أسلوب مختلف ومفيد للمقارنة.'},
+  {file:'Qwen3.5-9B-Q4_0.gguf', repo:'unsloth/Qwen3.5-9B-GGUF', size:5379417312, name:'Qwen3.5 9B', tag:'🧪 تجريبي – 12GB فقط', cls:'w',
+   q:5, sp:1, est:'≈ 2–4 رمز/ث', minRam:11, d:'أذكى، لكنه بطيء على Snapdragon 7 Gen 3 ويحتاج نسخة 12GB من الهاتف. للتجربة فقط.'},
+];
+const catOf = f => CAT.find(c => c.file === f);
+const DEFAULT_MODEL = CAT[0].file;
+
+// ------------------------------------------------------------------ state
+const PRESETS = [
+  ['مساعد', 'أنت مساعد ذكي ودقيق. أجب بالعربية الفصحى المبسطة ما لم يُطلب غير ذلك. كن مختصرا وواضحا، وإذا لم تكن متأكدا فقل ذلك.'],
+  ['مترجم', 'أنت مترجم محترف. ترجم النص الذي يرسله المستخدم: من العربية إلى الإنجليزية، ومن أي لغة أخرى إلى العربية. أعطِ الترجمة فقط دون شرح.'],
+  ['مبرمج', 'You are an expert software engineer. Write correct, minimal, well-structured code with brief explanations. Explain in Arabic when the user writes in Arabic.'],
+  ['معلم', 'أنت معلم صبور. اشرح خطوة بخطوة بأمثلة بسيطة، ثم اسأل سؤالا قصيرا للتأكد من الفهم.'],
+  ['كاتب', 'أنت كاتب مبدع باللغة العربية. اكتب بأسلوب جميل وواضح ومتنوع.'],
+  ['بدون', ''],
+];
+const DEF = {model:'', ctx:4096, threads:4, thinking:false, auto:true, temp:0.7, top_p:0.8, top_k:20, min_p:0, presence:1.5, repeat:1.0, maxTok:2048, sys:PRESETS[0][1], preset:'مساعد'};
+let S = load();
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('ai1')); } catch (e) {}
+  if (!s) s = {chats:[], cur:null};
+  s.set = Object.assign({}, DEF, s.set || {});
+  return s;
+}
+function save() { try { localStorage.setItem('ai1', JSON.stringify(S)); } catch (e) {} }
+function chat() { return S.chats.find(c => c.id === S.cur) || null; }
+function newChat() { const c = {id:uid(), title:'محادثة جديدة', t:Date.now(), msgs:[]}; S.chats.unshift(c); S.cur = c.id; save(); return c; }
+let ST = {loaded:null, loading:null, info:{}};   // native state
+let DEV = {};
+let running = null;                              // msg id being generated
+
+// ------------------------------------------------------------------ sampling: recommended values from the model cards
+function params() {
+  const s = S.set, th = s.thinking;
+  if (!s.auto) return {temp:s.temp, top_p:s.top_p, top_k:s.top_k, min_p:s.min_p, presence:s.presence, repeat:s.repeat};
+  const m = (s.model || '').toLowerCase();
+  if (m.startsWith('gemma')) return {temp:1.0, top_p:0.95, top_k:64, min_p:0, presence:0, repeat:1.0};
+  // Qwen3.5: thinking 1.0/0.95/20, non-thinking 0.7/0.8/20, presence 1.5 (model card, general tasks)
+  return th ? {temp:1.0, top_p:0.95, top_k:20, min_p:0, presence:1.5, repeat:1.0} : {temp:0.7, top_p:0.8, top_k:20, min_p:0, presence:1.5, repeat:1.0};
+}
+
+// ------------------------------------------------------------------ markdown (small, safe: everything is escaped first)
+function inline(t) {
+  return t.replace(/`([^`\n]+)`/g, (m, c) => '<code>' + c + '</code>')
+    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:؛،]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+}
+function md(src) {
+  const out = [], lines = esc(src).split('\n');
+  let i = 0, list = null;
+  const closeList = () => { if (list) { out.push('</' + list + '>'); list = null; } };
+  while (i < lines.length) {
+    let l = lines[i];
+    const fence = l.match(/^\s*```(\w*)/);
+    if (fence) {
+      closeList();
+      const buf = []; i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      out.push('<pre><button class="cp">نسخ</button><code>' + buf.join('\n') + '</code></pre>');
+      continue;
+    }
+    if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      closeList();
+      const row = (r, tag) => '<tr>' + r.trim().replace(/^\||\|$/g, '').split('|').map(c => `<${tag} dir="auto">${inline(c.trim())}</${tag}>`).join('') + '</tr>';
+      let h = '<table>' + row(l, 'th'); i += 2;
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) h += row(lines[i++], 'td');
+      out.push(h + '</table>');
+      continue;
+    }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { closeList(); out.push(`<h3 dir="auto">${inline(m[2])}</h3>`); i++; continue; }
+    if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { closeList(); out.push('<ul dir="auto">'); list = 'ul'; } out.push('<li>' + inline(m[1]) + '</li>'); i++; continue; }
+    if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { closeList(); out.push('<ol dir="auto">'); list = 'ol'; } out.push('<li>' + inline(m[1]) + '</li>'); i++; continue; }
+    if ((m = l.match(/^&gt;\s?(.*)/))) { closeList(); out.push('<blockquote dir="auto">' + inline(m[1]) + '</blockquote>'); i++; continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { closeList(); out.push('<hr style="border:0;border-top:1px solid var(--line)">'); i++; continue; }
+    if (!l.trim()) { closeList(); i++; continue; }
+    closeList();
+    const para = [l]; i++;
+    while (i < lines.length && lines[i].trim() && !/^\s*(```|#{1,4}\s|[-*•]\s|\d+[.)]\s|&gt;|\|)/.test(lines[i])) para.push(lines[i++]);
+    out.push('<p dir="auto">' + inline(para.join('<br>')) + '</p>');
+  }
+  closeList();
+  return out.join('');
+}
+
+// ------------------------------------------------------------------ think / answer split
+function split(text, open) {
+  let t = text, think = '', thinking = false;
+  if (!open) { const m = t.match(/^\s*<think>/); if (m) { t = t.slice(m[0].length); open = true; } }
+  if (open) {
+    const k = t.indexOf('</think>');
+    if (k < 0) { think = t; t = ''; thinking = true; } else { think = t.slice(0, k); t = t.slice(k + 8); }
+  }
+  return {think:think.trim(), answer:t.replace(/^\s+/, ''), thinking};
+}
+
+// ------------------------------------------------------------------ chat rendering
+const chatEl = $('#chat'), mainEl = $('#main');
+function nearBottom() { return mainEl.scrollHeight - mainEl.scrollTop - mainEl.clientHeight < 140; }
+function toBottom() { mainEl.scrollTop = mainEl.scrollHeight; }
+const ERR = {too_long:'الرسالة أطول من ذاكرة السياق. زد «طول السياق» من الإعدادات أو اختصرها.', no_model:'لا يوجد نموذج محمّل.',
+  'load:missing':'ملف النموذج غير موجود. نزّله من صفحة النماذج.', 'load:load_failed':'تعذّر تحميل النموذج: الملف ناقص أو الذاكرة غير كافية. أغلق التطبيقات الأخرى أو اختر نموذجا أصغر.',
+  'load:context_failed':'الذاكرة غير كافية لهذا الطول من السياق. قلّل «طول السياق».', crash:'حدث خطأ غير متوقع.', killed:'انقطع التوليد (أغلق النظام التطبيق). فعّل خيارات العمل في الخلفية من الإعدادات.'};
+const errText = e => ERR[e] || (String(e).startsWith('load:') ? ERR['load:load_failed'] : 'خطأ: ' + e);
+
+function msgHTML(m, i, c) {
+  if (m.role === 'user') return `<div class="msg user" data-id="${m.id}"><div class="bub" dir="auto">${esc(m.content)}</div>
+    <div class="acts"><button data-a="copy">⧉ نسخ</button><button data-a="edit">✎ تعديل</button></div></div>`;
+  const last = i === c.msgs.length - 1;
+  let h = `<div class="msg assistant" data-id="${m.id}">`;
+  if (m.pending && m.phase !== 'gen' && !m.think && !m.content) {
+    const pct = m.total ? Math.round(m.done * 100 / m.total) : 0;
+    h += `<div class="bub"><div class="muted">${m.phase === 'prompt' ? '📖 يقرأ المحادثة… ' + pct + '٪' : (ST.loading ? '🧠 يحمّل النموذج في الذاكرة…' : '⏳ يبدأ…')}</div><div class="prog"><i style="width:${pct}%"></i></div></div>`;
+  } else {
+    if (m.think) h += `<details class="think" ${m.thinking ? 'open' : ''}><summary>💭 ${m.thinking ? 'يفكّر…' : 'التفكير (' + m.think.length + ' حرف)'}</summary><div class="tb">${esc(m.think)}</div></details>`;
+    h += `<div class="bub${m.pending && !m.thinking ? ' cursor' : ''}">${md(m.content || '')}</div>`;
+  }
+  if (m.err) h += `<div class="meta err">⚠️ ${esc(errText(m.err))}</div>`;
+  if (m.stats) h += `<div class="meta">${m.stats}</div>`;
+  if (!m.pending) h += `<div class="acts"><button data-a="copy">⧉ نسخ</button><button data-a="share">↗ مشاركة</button>${last ? '<button data-a="regen">↻ إعادة</button>' : ''}<button data-a="del">🗑</button></div>`;
+  return h + '</div>';
+}
+
+function renderChat() {
+  const c = chat();
+  if (!c || !c.msgs.length) { chatEl.innerHTML = welcomeHTML(); return; }
+  chatEl.innerHTML = c.msgs.map((m, i) => msgHTML(m, i, c)).join('');
+}
+function renderMsg(id) {
+  const c = chat(); if (!c) return;
+  const i = c.msgs.findIndex(m => m.id === id); if (i < 0) return;
+  const el = chatEl.querySelector(`[data-id="${id}"]`);
+  const stick = nearBottom();
+  // keep the thinking box open/closed as the user left it
+  const det = el && el.querySelector('details'); const wasOpen = det ? det.open : null;
+  const html = msgHTML(c.msgs[i], i, c);
+  if (el) el.outerHTML = html; else renderChat();
+  const nd = chatEl.querySelector(`[data-id="${id}"] details`);
+  if (nd && wasOpen !== null && c.msgs[i].thinking) nd.open = wasOpen;
+  if (stick) toBottom();
+}
+function welcomeHTML() {
+  const have = haveModels();
+  if (!have.length) return `<div class="welcome"><div class="big">🧠</div><h2>مختبر ذكاء يعمل على هاتفك</h2>
+    <p class="muted">كل شيء يعمل محليا بدون إنترنت بعد تنزيل النموذج. لا تُرسل محادثاتك إلى أي خادم.</p>
+    <div class="card" style="text-align:start"><h3>${CAT[0].name}<span class="tag">${CAT[0].tag}</span></h3><div class="muted small">${CAT[0].d}</div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" data-go="dl0">⬇️ تنزيل (${GB(CAT[0].size)})</button><button class="btn" data-go="models">كل النماذج</button></div></div>
+    <p class="muted small">التنزيل يكمل في الخلفية حتى لو أغلقت التطبيق. يفضّل استخدام Wi‑Fi.</p></div>`;
+  return `<div class="welcome"><div class="big">✨</div><h2>كيف أساعدك؟</h2><p class="muted small">يعمل على هاتفك بالكامل، ويكمل الكتابة حتى لو أقفلت الشاشة.</p>
+    <div class="ex">${['اشرح لي الثقب الأسود بأسلوب بسيط', 'اكتب دالة بايثون تعكس نصا', 'ترجم: The future belongs to those who learn', 'أعطني خطة لتعلم الهولندية في 3 أشهر'].map(t => `<button data-ex="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+}
+
+chatEl.addEventListener('click', e => {
+  const cp = e.target.closest('.cp');
+  if (cp) { A && A.copy(cp.nextElementSibling.textContent); toast('تم النسخ'); return; }
+  const ex = e.target.closest('[data-ex]'); if (ex) { $('#inp').value = ex.dataset.ex; grow(); $('#inp').focus(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (go.dataset.go === 'dl0') { startDownload(CAT[0]); show('models'); } else show('models'); return; }
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = b.closest('.msg').dataset.id, c = chat(), i = c.msgs.findIndex(m => m.id === id), m = c.msgs[i];
+  const a = b.dataset.a;
+  if (a === 'copy') { A && A.copy(m.content); toast('تم النسخ'); }
+  else if (a === 'share') A && A.share(m.content);
+  else if (a === 'del') { if (running) return; c.msgs.splice(i, 1); save(); renderChat(); }
+  else if (a === 'regen') { if (running) return; c.msgs.splice(i, 1); save(); ask(); }
+  else if (a === 'edit') { if (running) return; $('#inp').value = m.content; c.msgs.splice(i); save(); renderChat(); grow(); $('#inp').focus(); }
+});
+
+// ------------------------------------------------------------------ sending
+function haveModels() { try { return JSON.parse(A ? A.models() : '[]').filter(f => !dlActive(f.file)); } catch (e) { return []; } }
+let DL = [];
+function dlActive(file) { return DL.some(d => d.file === file && d.status !== 'ok' && d.status !== 'failed'); }
+function pickModel() {
+  const have = haveModels().map(f => f.file);
+  if (S.set.model && have.includes(S.set.model)) return S.set.model;
+  const best = CAT.map(c => c.file).find(f => have.includes(f)) || have[0];
+  if (best) { S.set.model = best; save(); }
+  return best || null;
+}
+function send() {
+  if (running) { A && A.stop(); return; }
+  const t = $('#inp').value.trim(); if (!t) return;
+  if (!pickModel()) { toast('نزّل نموذجا أولا'); show('models'); return; }
+  let c = chat() || newChat();
+  c.msgs.push({id:uid(), role:'user', content:t});
+  if (c.title === 'محادثة جديدة') c.title = t.slice(0, 40);
+  c.t = Date.now();
+  $('#inp').value = ''; grow();
+  save();
+  ask();
+}
+function ask() {
+  const c = chat(); const model = pickModel();
+  if (!c || !model) return;
+  const msgs = [];
+  if (S.set.sys.trim()) msgs.push({role:'system', content:S.set.sys.trim()});
+  for (const m of c.msgs) {
+    if (m.role === 'user') msgs.push({role:'user', content:m.content});
+    else if (m.content || m.think) msgs.push({role:'assistant', content:m.content || m.think});
+  }
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return;
+  const am = {id:uid(), role:'assistant', content:'', pending:true, phase:'queued', model};
+  c.msgs.push(am); save();
+  running = am.id;
+  renderChat(); toBottom(); setSend();
+  const req = Object.assign({chat:c.id, msg:am.id, model, ctx:S.set.ctx, threads:S.set.threads, messages:msgs, thinking:S.set.thinking, max_tokens:S.set.maxTok}, params());
+  if (A) A.generate(JSON.stringify(req)); else toast('يعمل فقط داخل التطبيق');
+}
+function setSend() {
+  const b = $('#send');
+  b.classList.toggle('stop', !!running); b.textContent = running ? '■' : '➤';
+}
+
+// ------------------------------------------------------------------ events from Java
+function findMsg(chatId, msgId) {
+  const c = S.chats.find(x => x.id === chatId); if (!c) return {};
+  return {c, m:c.msgs.find(x => x.id === msgId)};
+}
+function onJob(j) {
+  if (!j || !j.msg) return;
+  const {c, m} = findMsg(j.chat, j.msg);
+  if (!m) { if (j.result) A && A.ack(j.msg); return; }
+  if (!m.pending && !j.running) { A && A.ack(j.msg); return; }   // already stored
+  const sp = split(j.text || '', j.think);
+  m.think = sp.think; m.content = sp.answer; m.thinking = sp.thinking && j.running;
+  m.phase = j.phase; m.done = j.done; m.total = j.total;
+  if (j.running) running = m.id;
+  if (j.result) {
+    const r = j.result;
+    m.pending = false; m.thinking = false; delete m.phase; delete m.done; delete m.total;
+    if (r.status) m.err = r.error || 'error';
+    const parts = [];
+    if (r.n_gen) parts.push(`⚡ ${(r.n_gen * 1000 / Math.max(1, r.t_gen)).toFixed(1)} رمز/ث`, `${r.n_gen} رمز`);
+    if (r.n_prompt) parts.push(`📖 ${r.n_eval} جديد${r.n_prompt > r.n_eval ? ' + ' + (r.n_prompt - r.n_eval) + ' من الذاكرة' : ''} في ${(r.t_prompt / 1000).toFixed(1)}ث`);
+    if (r.trimmed) parts.push(`✂️ حُذفت ${r.trimmed} رسائل قديمة لتتسع الذاكرة`);
+    if (r.stop === 'max') parts.push('⚠️ بلغ الحد الأقصى للطول');
+    if (r.stop === 'abort') parts.push('⏹ أوقفته');
+    if (r.stop === 'ctx') parts.push('⚠️ امتلأت ذاكرة السياق');
+    m.stats = parts.map(esc).join(' · ');
+    if (!m.content && !m.think && !m.err && r.stop === 'abort') { c.msgs.splice(c.msgs.indexOf(m), 1); }
+    running = null; setSend();
+    save(); A && A.ack(j.msg);
+    if (chat() === c) renderChat();
+    return;
+  }
+  setSend();
+  if (chat() === c) renderMsg(m.id);
+  saveSoon();
+}
+let svT; function saveSoon() { clearTimeout(svT); svT = setTimeout(save, 1500); }
+function onState(s) {
+  ST = s;
+  if (s.job) onJob(s.job);
+  // a pending message without a job anywhere: the process died mid-answer
+  if (!s.job || !s.job.running) for (const c of S.chats) for (const m of c.msgs) if (m.pending && (!s.job || s.job.msg !== m.id)) {
+    m.pending = false; m.err = 'killed'; if (running === m.id) running = null;
+  }
+  header();
+}
+window.__ev = str => {
+  let e; try { e = JSON.parse(str); } catch (x) { return; }
+  if (e.t === 'job') onJob(e);
+  else if (e.t === 'state') { ST = e; header(); if (cur === 'chat') { const c = chat(); if (c && running) renderMsg(running); } if (cur === 'models') renderModels(); }
+  else if (e.t === 'load') { if (!e.ok) toast(errText('load:' + e.err), 5000); else toast('✅ النموذج جاهز'); if (cur === 'models') renderModels(); }
+  else if (e.t === 'bench') benchDone(e.r);
+  else if (e.t === 'models') { if (cur === 'models') renderModels(); }
+};
+window.__resume = () => { if (!A) return; try { onState(JSON.parse(A.state())); DEV = JSON.parse(A.device()); } catch (e) {} if (cur === 'chat') renderChat(); else if (cur === 'models') renderModels(); else if (cur === 'settings') renderSet(); };
+
+// ------------------------------------------------------------------ header
+function header() {
+  const f = ST.loaded || S.set.model, c = catOf(f);
+  $('#mName').textContent = f ? (c ? c.name : f.replace(/\.gguf$/, '')) : 'لا يوجد نموذج';
+  const dot = $('#dot');
+  dot.className = 'dot' + (ST.loading || running ? ' busy' : ST.loaded ? ' on' : '');
+  $('#mSub').textContent = ST.loading ? 'يحمّل في الذاكرة…' : running ? 'يعمل… (يستمر في الخلفية)' : ST.loaded ? `جاهز · سياق ${ST.ctx} · ${S.set.thinking ? 'تفكير' : 'سريع'}` : f ? 'يُحمّل عند أول رسالة' : 'اضغط لاختيار نموذج';
+}
+
+// ------------------------------------------------------------------ chips under the composer
+function renderChips() {
+  $('#chips').innerHTML = `<button class="chip ${S.set.thinking ? 'on' : ''}" data-c="think">💭 تفكير ${S.set.thinking ? 'مفعّل' : ''}</button>` +
+    PRESETS.map(p => `<button class="chip ${S.set.preset === p[0] ? 'on' : ''}" data-c="p" data-p="${p[0]}">${p[0]}</button>`).join('');
+}
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.c === 'think') { S.set.thinking = !S.set.thinking; toast(S.set.thinking ? '💭 وضع التفكير: أدق في المسائل الصعبة لكنه أبطأ' : '⚡ الوضع السريع'); }
+  else { const p = PRESETS.find(x => x[0] === b.dataset.p); S.set.preset = p[0]; S.set.sys = p[1]; toast('الدور: ' + p[0]); }
+  save(); renderChips(); header();
+});
+
+// ------------------------------------------------------------------ views
+let cur = 'chat';
+const VIEWS = {chat:'#vChat', models:'#vModels', settings:'#vSet', why:'#vWhy'};
+function show(v) {
+  cur = v;
+  for (const k in VIEWS) $(VIEWS[k]).classList.toggle('on', k === v);
+  $('#foot').style.display = v === 'chat' ? '' : 'none';
+  $('#bNew').style.display = v === 'chat' ? '' : 'none';
+  $('#bSet').textContent = v === 'chat' ? '⚙️' : '✕';
+  if (v === 'chat') { renderChat(); toBottom(); }
+  if (v === 'models') { renderModels(); pollDl(); }
+  if (v === 'settings') renderSet();
+  if (v === 'why') renderWhy();
+  if (v !== 'chat') mainEl.scrollTop = 0;
+}
+window.__back = () => {
+  if ($('#drawer').classList.contains('on')) { $('#drawer').classList.remove('on'); return true; }
+  if (cur !== 'chat') { show('chat'); return true; }
+  return false;
+};
+$('#bSet').onclick = () => show(cur === 'chat' ? 'settings' : 'chat');
+$('#mchip').onclick = () => show('models');
+$('#bNew').onclick = () => { if (running) { toast('انتظر حتى ينتهي الرد أو أوقفه'); return; } const c = chat(); if (c && !c.msgs.length) return; newChat(); renderChat(); renderDrawer(); };
+
+// ------------------------------------------------------------------ drawer
+function renderDrawer() {
+  $('#clist').innerHTML = S.chats.length ? S.chats.map(c => `<div class="ci ${c.id === S.cur ? 'on' : ''}" data-id="${c.id}"><span class="t" dir="auto">${esc(c.title)}</span><span class="d">${new Date(c.t).toLocaleDateString('ar')}</span><button class="ib" data-del="1" style="width:32px;height:32px;font-size:15px">🗑</button></div>`).join('') : '<p class="muted" style="padding:12px">لا توجد محادثات بعد</p>';
+}
+$('#bMenu').onclick = () => { renderDrawer(); $('#drawer').classList.add('on'); };
+$('#drawer .sh').onclick = () => $('#drawer').classList.remove('on');
+$('#dNew').onclick = () => { $('#drawer').classList.remove('on'); $('#bNew').onclick(); show('chat'); };
+$('#dModels').onclick = () => { $('#drawer').classList.remove('on'); show('models'); };
+$('#dWhy').onclick = () => { $('#drawer').classList.remove('on'); show('why'); };
+$('#clist').addEventListener('click', e => {
+  const it = e.target.closest('.ci'); if (!it) return;
+  const id = it.dataset.id;
+  if (e.target.closest('[data-del]')) {
+    const c = S.chats.find(x => x.id === id);
+    if (c && c.msgs.some(m => m.pending)) { toast('هذه المحادثة تعمل الآن'); return; }
+    if (!confirm('حذف المحادثة؟')) return;
+    S.chats = S.chats.filter(x => x.id !== id); if (S.cur === id) S.cur = S.chats[0] ? S.chats[0].id : null; save(); renderDrawer(); renderChat(); return;
+  }
+  S.cur = id; save(); $('#drawer').classList.remove('on'); show('chat');
+});
+
+// ------------------------------------------------------------------ models view
+function startDownload(c) {
+  if (!A) return;
+  if (DEV.free && DEV.free < c.size + 200e6) { toast('المساحة غير كافية: تحتاج ' + GB(c.size)); return; }
+  A.download(HF(c.repo, c.file), c.file, c.name);
+  toast('⬇️ بدأ التنزيل في الخلفية');
+  setTimeout(pollDl, 500);
+}
+let dlTimer = null;
+function pollDl() {
+  clearTimeout(dlTimer);
+  if (!A) return;
+  try { DL = JSON.parse(A.downloads()); } catch (e) { DL = []; }
+  const imp = JSON.parse(A.importState() || '{}');
+  if (cur === 'models') renderModels();
+  if (DL.some(d => d.status !== 'ok' && d.status !== 'failed') || (imp.file && !imp.ok && !imp.error) || cur === 'models') dlTimer = setTimeout(pollDl, 1000);
+}
+function bars(n) { return '<span class="bars">' + [1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('') + '</span>'; }
+function renderModels() {
+  if (!A) { $('#vModels').innerHTML = '<p class="muted">افتح هذه الصفحة داخل التطبيق.</p>'; return; }
+  try { DEV = JSON.parse(A.device()); } catch (e) {}
+  let files = []; try { files = JSON.parse(A.models()); } catch (e) {}
+  const ram = DEV.ram ? DEV.ram / 1073741824 : 0;
+  const isHonor = /honor|huawei/i.test(DEV.maker || '');
+  let h = `<h2>🧠 النماذج</h2>
+  <div class="card"><h3>📱 هاتفك</h3><div class="kv">
+    <b>الجهاز</b><span>${esc((DEV.maker || '') + ' ' + (DEV.model || ''))}</span>
+    <b>المعالج</b><span dir="ltr" style="text-align:right">${esc(DEV.soc || '?')} · ${DEV.cores || '?'} أنوية</span>
+    <b>الذاكرة</b><span>${ram ? ram.toFixed(1) + ' GB' : '?'} (المتاح الآن ${DEV.avail ? GB(DEV.avail) : '?'})</span>
+    <b>المساحة الحرة</b><span>${DEV.free ? GB(DEV.free) : '?'}</span></div>
+    <p class="muted small" style="margin:8px 0 0">${isHonor ? 'Honor 400: معالج Snapdragon 7 Gen 3 (نواة A715 كبيرة + 3 متوسطة + 4 A510 صغيرة). التطبيق مبني بتعليمات dotprod و i8mm ومكتبة KleidiAI من Arm لهذه المعالجات تحديدا.' : 'التطبيق مبني بتعليمات Arm الحديثة (dotprod, i8mm) ومكتبة KleidiAI.'}</p></div>`;
+  for (const c of CAT) {
+    const f = files.find(x => x.file === c.file), d = DL.find(x => x.file === c.file);
+    const active = d && d.status !== 'ok' && d.status !== 'failed';
+    const done = f && !active && f.size >= c.size * 0.999;
+    const loaded = ST.loaded === c.file, loading = ST.loading === c.file, sel = S.set.model === c.file;
+    const low = ram && ram < c.minRam;
+    h += `<div class="card"><h3>${c.name}<span class="tag ${c.cls}">${c.tag}</span></h3>
+      <div class="muted small">${c.d}</div>
+      <div class="row small" style="margin:8px 0;gap:14px"><span>الجودة ${bars(c.q)}</span><span>السرعة ${bars(c.sp)}</span><span class="muted">${GB(c.size)} · ${c.est} (تقدير)</span></div>
+      ${low ? `<div class="small" style="color:var(--warn)">⚠️ يحتاج نحو ${c.minRam} GB ذاكرة أو أكثر.</div>` : ''}`;
+    if (active) {
+      const pct = d.total > 0 ? d.done * 100 / d.total : 0;
+      h += `<div class="prog"><i style="width:${pct.toFixed(1)}%"></i></div><div class="row small"><span>${d.status === 'paused' ? '⏸ متوقف مؤقتا (ينتظر الشبكة)' : d.status === 'pending' ? '⏳ في الانتظار' : '⬇️ ' + pct.toFixed(1) + '٪'} · ${GB(d.done)} / ${d.total > 0 ? GB(d.total) : '…'}</span><span class="sp"></span><button class="btn dng" data-m="cancel" data-f="${c.file}">إلغاء</button></div>`;
+    } else if (done) {
+      h += `<div class="row">${loaded ? '<span class="btn ok">✓ محمّل وجاهز</span>' : loading ? '<span class="btn">⏳ يحمّل…</span>' : `<button class="btn pri" data-m="use" data-f="${c.file}">${sel ? '▶ تحميل في الذاكرة' : 'استخدام هذا النموذج'}</button>`}<span class="sp"></span><button class="btn dng" data-m="del" data-f="${c.file}">حذف</button></div>`;
+    } else {
+      h += `${d && d.status === 'failed' ? '<div class="small err">فشل التنزيل، أعد المحاولة.</div>' : ''}${f ? '<div class="small muted">ملف ناقص.</div>' : ''}<button class="btn ${c === CAT[0] ? 'pri' : ''}" data-m="dl" data-f="${c.file}">⬇️ تنزيل ${GB(c.size)}</button>`;
+    }
+    h += '</div>';
+  }
+  const others = files.filter(f => !catOf(f.file));
+  h += `<div class="card"><h3>➕ نموذج آخر (GGUF)</h3><p class="muted small">أي نموذج بصيغة GGUF يدعمه llama.cpp. للأداء الأفضل على هاتفك اختر تكميم Q4_0.</p>
+    ${others.map(f => `<div class="row" style="margin:6px 0"><span dir="ltr" class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(f.file)} · ${GB(f.size)}</span>${ST.loaded === f.file ? '<span class="tag g">محمّل</span>' : `<button class="btn" data-m="use" data-f="${esc(f.file)}">استخدام</button>`}<button class="btn dng" data-m="del" data-f="${esc(f.file)}">🗑</button></div>`).join('')}
+    <div class="field"><label>رابط مباشر لملف .gguf</label><input id="curl" dir="ltr" placeholder="https://huggingface.co/…/resolve/main/model.gguf"></div>
+    <div class="row"><button class="btn" data-m="url">⬇️ تنزيل الرابط</button><button class="btn" data-m="import">📁 استيراد من الهاتف</button></div>
+    ${(() => { const s = JSON.parse(A.importState() || '{}'); return s.file ? `<p class="small muted">${s.ok ? '✅ تم استيراد ' : s.error ? '❌ فشل استيراد ' : '⏳ يستورد… ' + (s.total > 0 ? Math.round(s.done * 100 / s.total) + '٪ ' : '')}${esc(s.file)}</p>` : ''; })()}
+  </div>`;
+  const ae = document.activeElement && document.activeElement.id === 'curl' ? $('#curl').value : null;
+  $('#vModels').innerHTML = h;
+  if (ae !== null) { const i = $('#curl'); i.value = ae; i.focus(); }
+}
+$('#vModels').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  const f = b.dataset.f, c = catOf(f), m = b.dataset.m;
+  if (m === 'dl') startDownload(c);
+  else if (m === 'cancel') { A.cancelDownload(f); setTimeout(pollDl, 300); }
+  else if (m === 'del') { if (confirm('حذف ملف النموذج من الهاتف؟')) { A.deleteModel(f); if (S.set.model === f) { S.set.model = ''; save(); } } }
+  else if (m === 'use') { S.set.model = f; save(); A.load(f, S.set.ctx, S.set.threads); ST.loading = f; renderModels(); header(); }
+  else if (m === 'import') A.importModel();
+  else if (m === 'url') {
+    const u = $('#curl').value.trim();
+    if (!/^https?:\/\/.+\.gguf(\?.*)?$/i.test(u)) { toast('الرابط يجب أن ينتهي بـ .gguf'); return; }
+    const file = decodeURIComponent(u.split('?')[0].split('/').pop()).replace(/[^A-Za-z0-9._-]/g, '_');
+    A.download(u, file, file); toast('⬇️ بدأ التنزيل'); setTimeout(pollDl, 500);
+  }
+});
+
+// ------------------------------------------------------------------ settings view
+function rng(k, label, min, max, step, fmt) {
+  const v = S.set[k];
+  return `<div class="field"><label><span>${label}</span><b id="v_${k}">${fmt ? fmt(v) : v}</b></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`;
+}
+function tog(k, label, sub) {
+  return `<label class="tog"><span class="t">${label}${sub ? `<div class="muted small">${sub}</div>` : ''}</span><span class="sw"><input type="checkbox" data-k="${k}" ${S.set[k] ? 'checked' : ''}><span></span></span></label>`;
+}
+let benchRes = '';
+function renderSet() {
+  try { if (A) DEV = JSON.parse(A.device()); } catch (e) {}
+  const s = S.set, p = params(), ram = DEV.ram ? DEV.ram / 1073741824 : 8;
+  $('#vSet').innerHTML = `<h2>⚙️ الإعدادات</h2>
+  <div class="card"><h3>🌙 العمل في الخلفية وعند قفل الشاشة</h3>
+    <p class="muted small">أثناء الكتابة يشغّل التطبيق خدمة أمامية بإشعار ثابت ويمنع المعالج من النوم، فيكمل الرد مع إطفاء الشاشة، وتصلك رسالة عند انتهائه. هواتف Honor تغلق التطبيقات بقوة لتوفير البطارية، لذلك نفّذ الخطوتين:</p>
+    <div class="tog"><span class="t">1. استثناء من تحسين البطارية<div class="muted small">${DEV.battery ? '✅ مفعّل' : '❌ غير مفعّل بعد'}</div></span><button class="btn ${DEV.battery ? '' : 'pri'}" id="sBat">${DEV.battery ? 'تم' : 'تفعيل'}</button></div>
+    <div class="tog"><span class="t">2. تشغيل التطبيقات (Honor)<div class="muted small">ابحث عن «مختبر الذكاء» ← أوقف «إدارة تلقائية» ← فعّل: التشغيل التلقائي، والتشغيل الثانوي، والتشغيل في الخلفية.</div></span><button class="btn" id="sAuto">فتح</button></div>
+    <p class="muted small" style="margin:6px 0 0">نصيحة: لا تمسح التطبيق من قائمة التطبيقات الأخيرة أثناء الكتابة.</p></div>
+  <div class="card"><h3>🎭 تعليمات النظام (الدور)</h3>
+    <div class="chips" id="sPre">${PRESETS.map(x => `<button class="chip ${s.preset === x[0] ? 'on' : ''}" data-p="${x[0]}">${x[0]}</button>`).join('')}</div>
+    <textarea id="sSys" rows="4" dir="auto" placeholder="مثال: أنت خبير طبخ مغربي…">${esc(s.sys)}</textarea></div>
+  <div class="card"><h3>🎛️ التوليد</h3>
+    ${tog('thinking', '💭 وضع التفكير', 'يفكر قبل الإجابة: أدق في الرياضيات والبرمجة والمنطق، لكنه يكتب مئات الرموز الإضافية.')}
+    ${tog('auto', 'إعدادات العيّنة الموصى بها', 'القيم الرسمية من بطاقة النموذج وتتغير تلقائيا مع وضع التفكير')}
+    ${s.auto ? `<p class="muted small" dir="ltr" style="text-align:right">temperature ${p.temp} · top_p ${p.top_p} · top_k ${p.top_k} · presence ${p.presence}</p>` :
+      rng('temp', 'الحرارة (الإبداع)', 0, 2, 0.05) + rng('top_p', 'top_p', 0.05, 1, 0.05) + rng('top_k', 'top_k', 0, 100, 1) + rng('min_p', 'min_p', 0, 0.5, 0.01) + rng('presence', 'عقوبة التكرار (presence)', 0, 2, 0.1) + rng('repeat', 'repeat penalty', 1, 1.5, 0.01)}
+    ${rng('maxTok', 'أقصى طول للرد (رموز)', 256, 8192, 256)}
+  </div>
+  <div class="card"><h3>🧮 الأداء والذاكرة</h3>
+    ${rng('ctx', 'طول السياق (ذاكرة المحادثة)', 2048, ram >= 11 ? 32768 : 16384, 2048, v => v + ' رمز')}
+    <p class="muted small" style="margin-top:-6px">4096 مناسب لهاتف 8GB. Qwen3.5 يستخدم انتباها هجينا فذاكرته صغيرة، لكن السياق الأطول يبطئ قراءة المحادثات الطويلة.</p>
+    ${rng('threads', 'عدد الأنوية', 1, 8, 1)}
+    <p class="muted small" style="margin-top:-6px">الأفضل 4 على Snapdragon 7 Gen 3: الأنوية الأربع القوية. الزيادة تضيف أنوية A510 البطيئة فتبطئ غالبا.</p>
+    <div class="row"><button class="btn" id="sBench">⏱️ اختبار السرعة</button>${ST.loaded ? '<button class="btn" id="sUnload">إفراغ الذاكرة</button>' : ''}</div>
+    <div id="benchOut" class="small" style="margin-top:8px">${benchRes}</div>
+    ${ST.info && ST.info.system ? `<details style="margin-top:8px"><summary class="muted small">معلومات تقنية</summary><div class="small muted" dir="ltr" style="text-align:left;word-break:break-all">${esc(ST.info.desc || '')}<br>${esc(ST.info.system)}</div></details>` : ''}
+  </div>
+  <div class="card"><h3>🗂️ البيانات</h3><p class="muted small">المحادثات محفوظة على هاتفك فقط.</p>
+    <div class="row"><button class="btn" id="sExport">↗ تصدير المحادثات</button><button class="btn dng" id="sWipe">حذف كل المحادثات</button></div></div>
+  <div class="card"><button class="btn" id="sWhy">🔬 لماذا هذا النموذج؟ (الدراسات)</button></div>`;
+}
+$('#vSet').addEventListener('input', e => {
+  const k = e.target.dataset.k;
+  if (k && e.target.type === 'range') { S.set[k] = +e.target.value; $('#v_' + k).textContent = k === 'ctx' ? S.set[k] + ' رمز' : S.set[k]; save(); }
+  if (e.target.id === 'sSys') { S.set.sys = e.target.value; S.set.preset = ''; save(); }
+});
+$('#vSet').addEventListener('change', e => {
+  const k = e.target.dataset.k;
+  if (k && e.target.type === 'checkbox') { S.set[k] = e.target.checked; save(); renderSet(); renderChips(); header(); }
+  if (k === 'ctx' || k === 'threads') toast('يُطبّق عند الرسالة القادمة (إعادة تحميل النموذج)');
+});
+$('#vSet').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.p !== undefined) { const p = PRESETS.find(x => x[0] === t.dataset.p); S.set.preset = p[0]; S.set.sys = p[1]; save(); renderSet(); renderChips(); return; }
+  switch (t.id) {
+    case 'sBat': A && A.requestBattery(); break;
+    case 'sAuto': A && A.openAutostart(); break;
+    case 'sBench':
+      if (!ST.loaded) { const m = pickModel(); if (!m) { toast('نزّل نموذجا أولا'); return; } A.load(m, S.set.ctx, S.set.threads); }
+      benchRes = '⏳ يقيس… (نحو 20–60 ثانية)'; $('#benchOut').textContent = benchRes; A && A.bench(); break;
+    case 'sUnload': A && A.unload(); toast('تم إفراغ الذاكرة'); break;
+    case 'sExport': A && A.share(JSON.stringify(S.chats.map(c => ({title:c.title, msgs:c.msgs.map(m => ({role:m.role, content:m.content}))})), null, 1)); break;
+    case 'sWipe': if (!running && confirm('حذف كل المحادثات نهائيا؟')) { S.chats = []; S.cur = null; save(); toast('تم الحذف'); } break;
+    case 'sWhy': show('why'); break;
+  }
+});
+function benchDone(r) {
+  benchRes = r.error ? '❌ ' + esc(r.error) : `⚡ الكتابة: <b>${r.tg.toFixed(1)}</b> رمز/ث · 📖 القراءة: <b>${r.pp.toFixed(0)}</b> رمز/ث <span class="muted">(${esc((catOf(ST.loaded) || {}).name || ST.loaded || '')}، ${ST.threads} أنوية)</span>`;
+  const o = $('#benchOut'); if (o) o.innerHTML = benchRes;
+}
+
+// ------------------------------------------------------------------ research page
+function renderWhy() {
+  $('#vWhy').innerHTML = `<h2>🔬 لماذا Qwen3.5 4B؟</h2>
+  <div class="card"><h3>1. أقوى نموذج يتسع لهاتفك</h3>
+    <p class="muted">هاتف Honor 400 فيه 8 أو 12 GB ذاكرة، ونظام Android يستهلك جزءا كبيرا منها. عمليا يتسع نموذج بحجم 2.5–3 GB براحة. قارنا أقوى النماذج المفتوحة الصغيرة (ديسمبر 2026):</p>
+    <table style="width:100%;font-size:13.5px;border-collapse:collapse;margin:6px 0">
+      <tr><th style="text-align:start">النموذج</th><th>MMLU‑Pro</th><th>LiveCodeBench</th><th>الحجم Q4</th></tr>
+      <tr><td><b>Qwen3.5 4B</b></td><td><b>79.1</b></td><td><b>55.8</b></td><td>2.6 GB</td></tr>
+      <tr><td>Gemma 4 E4B</td><td>69.4</td><td>52.0</td><td>4.8 GB ✗</td></tr>
+      <tr><td>Gemma 4 E2B</td><td>أقل</td><td>أقل</td><td>3.0 GB</td></tr>
+    </table>
+    <p class="ref">الأرقام من بطاقات النماذج الرسمية كما تنقلها مقارنات مستقلة. Gemma 4 E4B أضعف وأكبر من أن يناسب هاتف 8GB.</p></div>
+  <div class="card"><h3>2. لماذا تكميم Q4_0 بالذات؟</h3>
+    <p class="muted">التكميم 4‑بت يحافظ على معظم جودة النموذج ويقلل حجمه للربع تقريبا. اخترنا Q4_0 بدل Q4_K_M الشائع لأن llama.cpp يعيد ترتيب أوزان Q4_0 لتعليمات i8mm في معالجات Arm، ولأن نوى KleidiAI من Arm مصممة له. وثّق أحدهم على هاتف Snapdragon 7 Gen 3 أن قراءة الأوامر بـ Q4_0 كانت ضعف سرعتها بـ Q4_K_M (20 مقابل 10 رمز/ث) بنفس سرعة الكتابة.</p></div>
+  <div class="card"><h3>3. لماذا Qwen3.5 سريع على الهاتف؟</h3>
+    <p class="muted">بنية هجينة: ثلاثة أرباع الطبقات «انتباه خطي» (Gated DeltaNet) ذاكرته ثابتة الحجم، والربع فقط انتباه كامل. فذاكرة المحادثة الطويلة أصغر بكثير من النماذج التقليدية.</p></div>
+  <div class="card"><h3>4. إعدادات مدروسة</h3>
+    <p class="muted">• العيّنة: القيم الرسمية لـ Qwen3.5. الوضع السريع: حرارة 0.7، top_p ‏0.8، top_k ‏20، presence ‏1.5. وضع التفكير: 1.0 / 0.95 / 20. وفريق Qwen لا ينصح بالتوليد الجشع (حرارة 0) لأنه يسبب التكرار.<br>
+    • 4 أنوية: الكتابة محدودة بسرعة الذاكرة، وإضافة الأنوية الصغيرة تبطئ التزامن.<br>
+    • ذاكرة المحادثة: يعيد استخدام ما قرأه سابقا، فلا يعيد قراءة المحادثة كلها مع كل رسالة. وزر «إعادة» فوري تقريبا بفضل لقطة من الذاكرة.</p></div>
+  <div class="card"><h3>المصادر</h3>
+    <p class="ref">• <a href="https://huggingface.co/Qwen/Qwen3.5-4B">بطاقة Qwen3.5‑4B</a> · <a href="https://unsloth.ai/docs/models/qwen3.5">Unsloth: Qwen3.5</a></p>
+    <p class="ref">• <a href="https://ai.rs/ai-developer/gemma-4-vs-qwen-3-5-vs-llama-4-compared">Gemma 4 vs Qwen 3.5</a> · <a href="https://datalearner.com/en/ai-models/pretrained-models/google-gemma-4-e4b">Gemma 4 E4B</a></p>
+    <p class="ref">• <a href="https://huggingface.co/divakar7c5/wealthwand-qwen3-4b-instruct-2507-gguf">قياس Q4_0 مقابل Q4_K_M على Snapdragon 7 Gen 3</a></p>
+    <p class="ref">• <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> (المحرك، الإصدار v1.1.1) · <a href="https://github.com/ARM-software/kleidiai">KleidiAI</a></p>
+    <p class="ref">• <a href="https://www.gsmarena.com/honor_400_5g-13799.php">مواصفات Honor 400</a></p></div>`;
+}
+
+// ------------------------------------------------------------------ composer
+const inp = $('#inp');
+function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; }
+inp.addEventListener('input', grow);
+$('#send').onclick = send;
+
+// ------------------------------------------------------------------ start
+if (!S.cur || !chat()) { if (S.chats[0]) S.cur = S.chats[0].id; }
+renderChips();
+window.__resume();
+if (!A) { renderChat(); header(); }
+pollDl();
+</script>
+</body>
+</html>

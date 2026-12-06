@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مختبر الذكاء</string>
+    <string name="ch_work">العمل في الخلفية</string>
+    <string name="ch_done">اكتمال الردود</string>
+    <string name="n_working">يعمل…</string>
+    <string name="n_loading">تحميل النموذج في الذاكرة…</string>
+    <string name="n_reading">يقرأ رسالتك…</string>
+    <string name="n_reading_p">يقرأ رسالتك… %1$d٪</string>
+    <string name="n_writing">يكتب… %1$d رمز (%2$.1f/ث)</string>
+    <string name="n_bench">اختبار السرعة…</string>
+    <string name="n_done">✅ اكتمل الرد</string>
+    <string name="n_stop">إيقاف</string>
+</resources>
