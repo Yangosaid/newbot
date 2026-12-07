@@ -196,7 +196,8 @@ final class Hunter {
         } catch (Exception ignored) {}
         String sig = act + "|" + r.optString("url") + "|" + clip(r.optString("text"), 120);
         same = sig.equals(last) ? same + 1 : 0; last = sig;
-        if (!"none".equals(act) && !"unknown".equals(act) && !"error".equals(act) && !"tramite_none".equals(act) && !("tramite_sel".equals(act) && same > 0)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
+        if (!"unknown".equals(act) && !"error".equals(act)) unknown = 0;   // a recognised page: forget earlier blank / unknown pages
+        if (!"none".equals(act) && !"wait".equals(act) && !"unknown".equals(act) && !"error".equals(act) && !"tramite_none".equals(act) && !("tramite_sel".equals(act) && same > 0)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
         switch (act) {
             case "none": log("— لا توجد مواعيد الآن", "none"); end(id, delay()); return;
             case "success": {
@@ -224,6 +225,8 @@ final class Hunter {
                 waitUser(id, "code", 10 * 60000);
                 return;
             case "code_sent": code = ""; break;
+            case "wait":   // "Redirigiendo..." pages: wait for the next page, they move on by themselves
+                waitLoad(id, 15000, () -> h.postDelayed(() -> step(id), 500)); return;
             case "wrong":   // followed an information link: start this check again
                 Diag.snapshot(browser.view, "wrong" + steps);
                 if (same > 0 || steps > 25) { end(id, 60000); return; }

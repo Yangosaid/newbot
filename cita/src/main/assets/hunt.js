@@ -14,6 +14,7 @@
   var R=function(act,msg){return {act:act,msg:msg||'',url:location.href,title:document.title,rs:document.readyState,text:T.slice(0,700)};};
   window.confirm=function(){return true;};window.alert=function(){};
   if(/requested url was rejected|too many requests|demasiadas (peticiones|solicitudes)|access denied|acceso denegado/i.test(T))return R('blocked');
+  if(/redirigiendo|redireccionando|espere,? por favor|cargando\.\.\.|procesando/i.test(T)&&T.length<400)return R('wait',T.trim().slice(0,80));   /* transitional page that moves on by itself */
   var cap=[].slice.call(document.querySelectorAll('iframe')).find(function(f){var s=f.src||'';return vis(f)&&(/recaptcha\/api2\/bframe|hcaptcha/.test(s)||(/recaptcha\/api2\/anchor/.test(s)&&!/size=invisible/.test(s)&&f.offsetHeight>40));})
     ||q('img[src*="captcha" i]')||q('input[name*="captcha" i]');
   if(cap)return R('captcha');
