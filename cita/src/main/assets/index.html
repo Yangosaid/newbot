@@ -132,6 +132,7 @@ const A = window.Android || null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t, ms = 3000) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', ms); }
+const PROVS = 'A Coruña|Albacete|Alicante|Almería|Araba|Asturias|Ávila|Badajoz|Barcelona|Bizkaia|Burgos|Cáceres|Cádiz|Cantabria|Castellón|Ceuta|Ciudad Real|Córdoba|Cuenca|Gipuzkoa|Girona|Granada|Guadalajara|Huelva|Huesca|Illes Balears|Jaén|La Rioja|Las Palmas|León|Lleida|Lugo|Madrid|Málaga|Melilla|Murcia|Navarra|Ourense|Palencia|Pontevedra|Salamanca|S.Cruz Tenerife|Segovia|Sevilla|Soria|Tarragona|Teruel|Toledo|Valencia|Valladolid|Zamora|Zaragoza'.split('|');
 const TRAMITES = [
   ['HUELLAS', 'بصمات وبطاقة الإقامة (POLICÍA – TOMA DE HUELLAS)'],
   ['CERTIFICADOS', 'شهادات تسجيل الأجانب / NIE (POLICÍA – CERTIFICADOS)'],
@@ -194,7 +195,7 @@ function render() {
     <p class="muted small">الشهادة تبقى في مخزن أندرويد الآمن، والتطبيق لا يرسلها إلا لمواقع الحكومة (gob.es).</p></div>
   <div class="card"><h3>🪪 بياناتك</h3>${FIELDS.map(f => `<div class="field"><label>${f[1]}</label><input data-k="${f[0]}" dir="${f[2]}" value="${esc(c[f[0]] || '')}"${f[0] === 'phone' || f[0] === 'year' ? ' inputmode="numeric"' : f[0] === 'email' ? ' inputmode="email"' : ''}></div>`).join('')}</div>
   <div class="card"><h3>⚙️ الموعد</h3>
-    <div class="field"><label>المقاطعة (كما في الموقع)</label><input data-k="prov" value="${esc(c.prov)}" dir="ltr"></div>
+    <div class="field"><label>المقاطعة ${c.prov !== 'Barcelona' ? '<span class="err">⚠️ ليست برشلونة</span>' : ''}</label><select data-k="prov" dir="ltr">${PROVS.map(p => `<option ${c.prov === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}${PROVS.includes(c.prov) ? '' : `<option selected>${esc(c.prov)}</option>`}</select></div>
     <div class="field"><label>الإجراء</label><select data-k="tramite">${TRAMITES.map(t => `<option value="${t[0]}" ${c.tramite === t[0] ? 'selected' : ''}>${esc(t[1])}</option>`).join('')}${TRAMITES.some(t => t[0] === c.tramite) ? '' : `<option value="${esc(c.tramite)}" selected>${esc(c.tramite)}</option>`}</select></div>
     <div class="field"><label>المكاتب المفضلة (اختياري، مفصولة بفاصلة؛ فارغ = أي مكتب)</label><input data-k="offices" value="${esc(c.offices)}" dir="ltr" placeholder="Rambla Guipúscoa, Sabadell"></div>
     <label class="tog"><span class="t">⚡ حجز تلقائي لأول موعد<div class="muted small">بدونه ينبّهك فقط لتختار (المواعيد تختفي خلال ثوان)</div></span><span class="sw"><input type="checkbox" data-k="auto" ${c.auto ? 'checked' : ''}><span></span></span></label>
