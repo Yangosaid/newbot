@@ -60,7 +60,7 @@
   var tr=opt(new RegExp(cfg.tramite,'i'));if(tr)return R('tramite',tr+' → '+(click(/aceptar/i)||'?'));
   var pv=opt(new RegExp('^\\s*'+cfg.prov+'\\s*$','i'));if(pv)return R('province',pv+' → '+(click(/aceptar/i)||'?'));
   var bClave=document.querySelector('#btnAccesoClave'),bSin=document.querySelector('#btnEntrar');   /* info page (acInfo): the choices are clickable boxes */
-  if(bClave||bSin){var pickB=(cfg.cert&&bClave)?bClave:(bSin||bClave);
+  if(cfg.cert?bClave:(bSin||bClave)){var pickB=cfg.cert?bClave:(bSin||bClave);
     if(pickB===bClave&&window.jQuery){window.jQuery(bClave).trigger('click');}else{pickB.click();}
     return R('enter',(pickB===bClave?'Presentación con Cl@ve':'Presentación sin Cl@ve'));}
   if(cfg.cert){var cc=click(/acceder con cl@ve|acceso con cl@ve|con cl@ve|identificarse|certificado/i,/sin cl@ve|sin clave/i)||click(/cl@ve|clave/i,/sin cl@ve|sin clave/i);if(cc)return R('enter',cc);}
