@@ -107,9 +107,12 @@ final class Hunter {
 
     JSONObject cfg() { try { return new JSONObject(p.getString("cfg", "{}")); } catch (Exception e) { return new JSONObject(); } }
     boolean on() { return p.getBoolean("on", false); }
+    volatile boolean once;            // a single check started by the user (automatic mode off)
+    boolean active() { return on() || once; }
 
     // ------------------------------------------------------------------ control
     void start() {
+        once = false;
         p.edit().putBoolean("on", true).remove("booked").apply();
         log("▶ بدأ الصيد: لن يتوقف حتى يحجز موعدا", "");
         HuntService.start(app, "🎯 يبدأ الفحص…");
@@ -125,7 +128,7 @@ final class Hunter {
     void stop(String why) {
         p.edit().putBoolean("on", false).apply();
         h.removeCallbacksAndMessages(null);
-        loadWaiter = null; userWaiter = null; cycleId++;
+        loadWaiter = null; userWaiter = null; cycleId++; once = false;
         status = "idle"; next = 0;
         if (why != null) log(why, "");
         Diag.line("stopped: " + why);
@@ -133,12 +136,22 @@ final class Hunter {
         changed();
     }
     void checkNow() { if (on() && !"checking".equals(status)) { h.removeCallbacksAndMessages(null); h.post(this::cycle); } }
+    /** one complete check now; with automatic mode off it stops afterwards (it still books if it finds a slot) */
+    void runOnce() {
+        if (on()) { checkNow(); return; }
+        if (once) return;
+        once = true;
+        log("🔎 فحص لمرة واحدة", "");
+        HuntService.start(app, "🔎 فحص لمرة واحدة…");
+        h.removeCallbacksAndMessages(null);
+        h.post(this::cycle);
+    }
     void captchaDone() { if (userWaiter != null) { Runnable r = userWaiter; userWaiter = null; status = "checking"; changed(); h.post(r); } }
     void sendCode(String c) { code = c == null ? "" : c.trim(); captchaDone(); }
 
     // ------------------------------------------------------------------ one check
     private void cycle() {
-        if (!on()) return;
+        if (!active()) return;
         final int id = ++cycleId;
         status = "checking"; steps = 0; same = 0; unknown = 0; last = ""; seenNow = false; code = "";
         p.edit().putInt("checks", p.getInt("checks", 0) + 1).apply();
@@ -158,7 +171,7 @@ final class Hunter {
     }
 
     private void step(int id) {
-        if (!on() || id != cycleId) return;
+        if (!active() || id != cycleId) return;
         if (++steps > 35) { end(id, delay()); return; }
         JSONObject c = cfg();
         try { c.put("code", code); } catch (Exception ignored) {}
@@ -255,6 +268,13 @@ final class Hunter {
     }
 
     private void schedule(long ms) {
+        if (once && !on()) {   // the single check is over
+            once = false; cycleId++; status = "idle"; next = 0;
+            log("⏹ انتهى الفحص لمرة واحدة", "");
+            HuntService.stop(app);
+            changed();
+            return;
+        }
         if (!on()) return;
         Diag.line("next check in " + ms / 1000 + "s");
         status = "waiting"; next = System.currentTimeMillis() + ms;
@@ -311,7 +331,7 @@ final class Hunter {
     }
     String state() {   // called from the page's bridge thread: no WebView work here
         try {
-            return new JSONObject().put("on", on()).put("status", status).put("next", next).put("checks", p.getInt("checks", 0))
+            return new JSONObject().put("on", on()).put("once", once).put("status", status).put("next", next).put("checks", p.getInt("checks", 0))
                 .put("seen", new JSONArray(p.getString("seen", "[]"))).put("log", new JSONArray(p.getString("log", "[]")))
                 .put("booked", p.getString("booked", "")).put("cfg", cfg()).put("cert", app.getSharedPreferences("browser", Context.MODE_PRIVATE).getString("alias", "")).toString();
         } catch (Exception e) { return "{}"; }

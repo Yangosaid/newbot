@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void checkNow() { runOnUiThread(hunter::checkNow); }
         @JavascriptInterface public void captchaDone() { runOnUiThread(hunter::captchaDone); }
         @JavascriptInterface public void sendCode(String c) { runOnUiThread(() -> hunter.sendCode(c)); }
+        @JavascriptInterface public void runOnce() { runOnUiThread(() -> hunter.runOnce()); }
         @JavascriptInterface public void clearLog() { hunter.p.edit().remove("log").remove("pages").apply(); Diag.clear(); }
         @JavascriptInterface public String exportLogs() {   // WebView calls must be on the main thread
             final String[] r = {"timeout"};

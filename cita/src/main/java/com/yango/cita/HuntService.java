@@ -86,7 +86,7 @@ public class HuntService extends Service {
         if (Build.VERSION.SDK_INT >= 34) startForeground(ID_WORK, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(ID_WORK, n);
         Hunter hu = Hunter.get(this);
-        if (!hu.on()) { stopSelf(); return START_NOT_STICKY; }
+        if (!hu.active()) { stopSelf(); return START_NOT_STICKY; }
         hu.resume();           // restarted by the system (it killed the app) or after a reboot: carry on
         return START_STICKY;
     }
