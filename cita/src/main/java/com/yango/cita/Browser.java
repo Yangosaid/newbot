@@ -177,7 +177,7 @@ final class Browser {
                 X509Certificate[] chain = KeyChain.getCertificateChain(act, alias);
                 if (key == null || chain == null) throw new IllegalStateException();
                 req.proceed(key, chain);
-                ev("cert_ok", chain[0].getSubjectX500Principal().getName());
+                ev("cert_ok", "issuer: " + chain[0].getIssuerX500Principal().getName());   // never the holder's name / NIE
             } catch (Exception e) {
                 prefs.edit().remove("alias").apply();
                 if (retryIfGone) clientCert(req); else { req.cancel(); ev("cert_fail", ""); }
