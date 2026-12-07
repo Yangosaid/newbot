@@ -60,7 +60,12 @@
     var y=q('#txtAnnoCitado');if(y)set(y,cfg.year);
     var pais=q('#txtPaisNac');if(pais&&cfg.country){var o=[].slice.call(pais.options).find(function(o){return o.text.trim().toUpperCase()===cfg.country.toUpperCase();})||[].slice.call(pais.options).find(function(o){return o.text.toUpperCase().indexOf(cfg.country.toUpperCase())>=0;});
       if(o){pais.value=o.value;pais.dispatchEvent(new Event('change',{bubbles:true}));try{window.jQuery(pais).selectpicker('refresh');}catch(e){}}}
-    return R('form',click(/aceptar|enviar|siguiente/i));}
+    /* like a person: fill first, submit a few seconds later, once the site's hidden anti-bot fields are filled */
+    if(!cfg.filled)return R('form_fill',(nie.value?'NIE ✓ ':'NIE ✗ ')+(pais&&pais.value!=='0'?'país ✓':'país ✗'));
+    var fm=nie.form||document.querySelector('#citadoForm');
+    var tok=fm?[].slice.call(fm.querySelectorAll('input[type=hidden]')).filter(function(h){return /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(h.name)&&!h.value;}).length:0;
+    if(tok&&(cfg.tokwait||0)<4)return R('form_wait',tok+' hidden field(s) still empty');
+    return R('form',click(/aceptar|enviar|siguiente/i)+(tok?' (hidden fields still empty)':''));}
   var tr=opt(new RegExp(cfg.tramite,'i'));if(tr)return R('tramite',tr+' → '+(click(/aceptar/i)||'?'));
   var pv=opt(new RegExp('^\\s*'+cfg.prov+'\\s*$','i'));if(pv)return R('province',pv+' → '+(click(/aceptar/i)||'?'));
   var bClave=document.querySelector('#btnAccesoClave'),bSin=document.querySelector('#btnEntrar');   /* info page (acInfo): the choices are clickable boxes */

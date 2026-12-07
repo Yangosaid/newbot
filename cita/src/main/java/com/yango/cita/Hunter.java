@@ -43,7 +43,8 @@ final class Hunter {
     // state of the running check (main thread only)
     String status = "idle";          // idle | checking | waiting | captcha | code | found
     long next;
-    private int steps, same, unknown;
+    private int steps, same, unknown, formWaits;
+    private boolean formFilled;
     private String last = "", code = "";
     private boolean seenNow, sslNoted;
     private Runnable loadWaiter, userWaiter;
@@ -153,7 +154,7 @@ final class Hunter {
     private void cycle() {
         if (!active()) return;
         final int id = ++cycleId;
-        status = "checking"; steps = 0; same = 0; unknown = 0; last = ""; seenNow = false; code = "";
+        status = "checking"; steps = 0; same = 0; unknown = 0; formWaits = 0; formFilled = false; last = ""; seenNow = false; code = "";
         p.edit().putInt("checks", p.getInt("checks", 0) + 1).apply();
         HuntService.update(app, "🔎 يفحص الآن…");
         changed();
@@ -174,7 +175,7 @@ final class Hunter {
         if (!active() || id != cycleId) return;
         if (++steps > 35) { end(id, delay()); return; }
         JSONObject c = cfg();
-        try { c.put("code", code); } catch (Exception ignored) {}
+        try { c.put("code", code).put("filled", formFilled).put("tokwait", formWaits); } catch (Exception ignored) {}
         browser.view.evaluateJavascript(script.replace("__CFG__", c.toString()), raw -> {
             if (id != cycleId) return;
             JSONObject r = null;
@@ -197,7 +198,7 @@ final class Hunter {
         String sig = act + "|" + r.optString("url") + "|" + clip(r.optString("text"), 120);
         same = sig.equals(last) ? same + 1 : 0; last = sig;
         if (!"unknown".equals(act) && !"error".equals(act)) unknown = 0;   // a recognised page: forget earlier blank / unknown pages
-        if (!"none".equals(act) && !"wait".equals(act) && !"unknown".equals(act) && !"error".equals(act) && !"tramite_none".equals(act) && !("tramite_sel".equals(act) && same > 0)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
+        if (!"none".equals(act) && !"wait".equals(act) && !"form_wait".equals(act) && !"unknown".equals(act) && !"error".equals(act) && !"tramite_none".equals(act) && !("tramite_sel".equals(act) && same > 0)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
         switch (act) {
             case "none": log("— لا توجد مواعيد الآن", "none"); end(id, delay()); return;
             case "success": {
@@ -225,6 +226,10 @@ final class Hunter {
                 waitUser(id, "code", 10 * 60000);
                 return;
             case "code_sent": code = ""; break;
+            case "form_fill":   // fields filled: submit 3-5 s later, as a person would
+                formFilled = true;
+                h.postDelayed(() -> step(id), 3000 + (long) (Math.random() * 2000)); return;
+            case "form_wait": formWaits++; h.postDelayed(() -> step(id), 1500); return;
             case "wait":   // "Redirigiendo..." pages: wait for the next page, they move on by themselves
                 waitLoad(id, 15000, () -> h.postDelayed(() -> step(id), 500)); return;
             case "wrong":   // followed an information link: start this check again
@@ -347,6 +352,7 @@ final class Hunter {
             case "province": return "🗺️ اختار المقاطعة";
             case "tramite": return "📋 اختار الإجراء";
             case "tramite_sel": return "📋 حدّد الإجراء";
+            case "form_fill": return "🪪 عبّأ البيانات (ينتظر ثوان قبل Aceptar)";
             case "wrong": return "↩️ رابط معلومات بالخطأ: يعيد";
             case "enter": return "🚪 دخل";
             case "clave": return "🔐 Cl@ve بالشهادة";
