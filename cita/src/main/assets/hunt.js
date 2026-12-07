@@ -3,7 +3,9 @@
   var vis=function(e){var s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&(e.offsetParent!==null||s.position==='fixed')&&!e.disabled;};
   var lab=function(e){return ((e.value&&e.tagName==='INPUT')?e.value:(e.innerText||e.textContent||e.title||'')).replace(/\s+/g,' ').trim();};
   var btns=function(){return [].slice.call(document.querySelectorAll('input[type=button],input[type=submit],button,a')).filter(vis);};
-  var click=function(re,not){var b=btns().find(function(e){var l=lab(e);return re.test(l)&&!(not&&not.test(l));});if(b){b.click();return lab(b)||'ok';}return null;};
+  var INFO=/m[aá]s informaci|qu[eé] es|c[oó]mo (funciona|registrar)|ayuda|descarg/i;
+  var click=function(re,not){var c=btns().filter(function(e){var l=lab(e);return re.test(l)&&!(not&&not.test(l))&&!INFO.test(l)&&!/clave_Home|clave\.gob\.es\/clave(\.html)?$/i.test(e.href||'');});
+    c.sort(function(a,b){return (a.tagName==='A')-(b.tagName==='A');});var b=c[0];if(b){b.click();return lab(b)+(b.tagName==='A'?' [link]':'')||'ok';}return null;};
   var opt=function(re,selFilter){var ss=[].slice.call(document.querySelectorAll('select')).filter(function(s){return !selFilter||selFilter(s);});
     for(var i=0;i<ss.length;i++){var o=[].slice.call(ss[i].options).find(function(o){return o.value&&re.test(o.text);});
       if(o){ss[i].value=o.value;ss[i].dispatchEvent(new Event('change',{bubbles:true}));return o.text.trim();}}return null;};
@@ -20,6 +22,7 @@
   if(/sesi[oó]n (ha )?caducad|tiempo m[aá]ximo de|su sesi[oó]n ha expirado/i.test(T))return R('expired');
   var code=q('input[id*="odigo" i]')||q('input[name*="odigo" i]')||q('input[id*="verifica" i]')||q('input[name*="sms" i]');
   if(code&&/c[oó]digo|sms|verificaci/i.test(T)){if(cfg.code){set(code,cfg.code);return R('code_sent',click(/confirmar|aceptar|enviar|siguiente/i));}return R('code');}
+  if(/(^|\.)clave\.gob\.es$/.test(location.hostname)&&!/pasarela|se-|idp|login/i.test(location.hostname+location.pathname)&&!document.querySelector('form [type=submit],button[id*="cert" i],a[id*="cert" i]'))return R('wrong','Cl@ve information page');
   if(/clave\.gob\.es/.test(location.hostname)){var c1=click(/dnie|certificado electr/i);if(c1)return R('clave',c1);var c2=click(/^acceder$|continuar/i);if(c2)return R('clave',c2);return R('unknown','clave');}
   var radios=[].slice.call(document.querySelectorAll('input[type=radio]')).filter(function(r){return vis(r)&&(/cita/i.test(r.name+r.id));});
   if(radios.length){if(!cfg.auto)return R('found',radios.map(function(r){return (r.closest('tr,div,label')||r).innerText.replace(/\s+/g,' ').trim();}).slice(0,6).join(' | '));
@@ -56,7 +59,7 @@
     return R('form',click(/aceptar|enviar|siguiente/i));}
   var tr=opt(new RegExp(cfg.tramite,'i'));if(tr)return R('tramite',tr+' → '+(click(/aceptar/i)||'?'));
   var pv=opt(new RegExp('^\\s*'+cfg.prov+'\\s*$','i'));if(pv)return R('province',pv+' → '+(click(/aceptar/i)||'?'));
-  if(cfg.cert){var cc=click(/cl@ve|clave|certificado/i,/sin cl@ve|sin clave/i);if(cc)return R('enter',cc);}
+  if(cfg.cert){var cc=click(/acceder con cl@ve|acceso con cl@ve|con cl@ve|identificarse|certificado/i,/sin cl@ve|sin clave/i)||click(/cl@ve|clave/i,/sin cl@ve|sin clave/i);if(cc)return R('enter',cc);}
   var en=click(/^entrar$|acceder al procedimiento|presentaci[oó]n sin cl@ve|sin cl@ve/i);if(en)return R('enter',en);
   return R('unknown');
 }catch(e){return {act:'error',msg:String(e),url:location.href,text:''};}})(__CFG__)

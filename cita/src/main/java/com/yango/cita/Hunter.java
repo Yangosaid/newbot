@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.MutableContextWrapper;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -174,6 +175,12 @@ final class Hunter {
 
     private void handle(int id, JSONObject r) {
         String act = r.optString("act"), msg = r.optString("msg");
+        try {
+            String path = Uri.parse(r.optString("url")).getHost() + Uri.parse(r.optString("url")).getPath() + "#" + act;
+            JSONArray pages = new JSONArray(p.getString("pages", "[]"));
+            boolean known = false; for (int i = 0; i < pages.length(); i++) if (path.equals(pages.getString(i))) known = true;
+            if (!known && !"unknown".equals(act)) { pages.put(path); p.edit().putString("pages", pages.toString()).apply(); Diag.snapshot(browser.view, "new_" + act); }
+        } catch (Exception ignored) {}
         String sig = act + "|" + r.optString("url") + "|" + clip(r.optString("text"), 120);
         same = sig.equals(last) ? same + 1 : 0; last = sig;
         if (!"none".equals(act) && !"unknown".equals(act) && !"error".equals(act) && !"tramite_none".equals(act) && !("tramite_sel".equals(act) && same > 0)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
@@ -204,6 +211,10 @@ final class Hunter {
                 waitUser(id, "code", 10 * 60000);
                 return;
             case "code_sent": code = ""; break;
+            case "wrong":   // followed an information link: start this check again
+                Diag.snapshot(browser.view, "wrong" + steps);
+                if (same > 0 || steps > 25) { end(id, 60000); return; }
+                browser.go(cfg().optString("start", START)); waitLoad(id, 20000, () -> step(id)); return;
             case "tramite_sel":   // the page reacts without loading a new one (shows the Aceptar button)
                 if (same >= 4) break;
                 h.postDelayed(() -> step(id), 1200); return;
@@ -313,6 +324,7 @@ final class Hunter {
             case "province": return "🗺️ اختار المقاطعة";
             case "tramite": return "📋 اختار الإجراء";
             case "tramite_sel": return "📋 حدّد الإجراء";
+            case "wrong": return "↩️ رابط معلومات بالخطأ: يعيد";
             case "enter": return "🚪 دخل";
             case "clave": return "🔐 Cl@ve بالشهادة";
             case "form": return "🪪 ملأ البيانات";
