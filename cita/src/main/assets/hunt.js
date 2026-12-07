@@ -17,7 +17,8 @@
   var cap=[].slice.call(document.querySelectorAll('iframe')).find(function(f){var s=f.src||'';return vis(f)&&(/recaptcha\/api2\/bframe|hcaptcha/.test(s)||(/recaptcha\/api2\/anchor/.test(s)&&!/size=invisible/.test(s)&&f.offsetHeight>40));})
     ||q('img[src*="captcha" i]')||q('input[name*="captcha" i]');
   if(cap)return R('captcha');
-  if(/no hay citas disponibles|en este momento no hay citas/i.test(T))return R('none');
+  /* the data form (acEntrada) shows "no hay citas" as a generic notice: ignore it there and go on; trust it only on later pages */
+  if(/no hay citas disponibles|en este momento no hay citas/i.test(T)&&!document.querySelector('#txtIdCitado,#citadoForm'))return R('none');
   if(/cita (ha sido )?confirmada|justificante de (la )?cita|n[uú]mero de justificante|su cita ha sido/i.test(T)&&!q('#btnConfirmar'))return R('success',T.slice(0,1500));
   if(/sesi[oó]n (ha )?caducad|tiempo m[aá]ximo de|su sesi[oó]n ha expirado/i.test(T))return R('expired');
   var code=q('input[id*="odigo" i]')||q('input[name*="odigo" i]')||q('input[id*="verifica" i]')||q('input[name*="sms" i]');
