@@ -55,6 +55,11 @@ public final class TikTokLive implements LiveSource {
     private static final String[] SESSION_COOKIES = {"sessionid", "sessionid_ss", "sid_tt", "sid_guard", "tt-target-idc"};
 
     private final String user, key;
+    /* The viewer's own TikTok login (optional, kept only on the phone, sent only to TikTok): TikTok sends a guest
+       connection the taps and gifts but holds back most comments, so with a login the app sees them as that account does. */
+    private final String sessionId, targetIdc;
+    private volatile boolean useSession;
+    private volatile int chats;
     private final Listener out;
     private final OkHttpClient http;
     private final Map<String, String> cookies = new LinkedHashMap<>();
@@ -67,7 +72,12 @@ public final class TikTokLive implements LiveSource {
     private boolean seenGift;
     private final java.util.Set<String> unknown = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
-    public TikTokLive(String user, String key, Listener out) {
+    public TikTokLive(String user, String key, Listener out) { this(user, key, "", "", out); }
+
+    public TikTokLive(String user, String key, String sessionId, String targetIdc, Listener out) {
+        this.sessionId = sessionId == null ? "" : sessionId.trim();
+        this.targetIdc = targetIdc == null ? "" : targetIdc.trim();
+        this.useSession = !this.sessionId.isEmpty();
         this.user = normalize(user);
         this.key = key == null ? "" : key.trim();
         this.out = out;
@@ -251,7 +261,15 @@ public final class TikTokLive implements LiveSource {
         final ScheduledExecutorService hb = Executors.newSingleThreadScheduledExecutor();
         final long[] seq = {1};
 
-        Request wr = new Request.Builder().url(toHttp(url)).header("User-Agent", UA).header("Cookie", anonymousCookies()).build();
+        String jar = anonymousCookies();
+        final boolean authed = useSession;
+        if (authed) {
+            jar += (jar.isEmpty() ? "" : "; ") + "sessionid=" + sessionId + "; sessionid_ss=" + sessionId + "; sid_tt=" + sessionId
+                    + (targetIdc.isEmpty() ? "" : "; tt-target-idc=" + targetIdc);
+            log("Entrando con tu sesión de TikTok (para leer todos los comentarios)");
+        }
+        final long openedAt = System.currentTimeMillis();
+        Request wr = new Request.Builder().url(toHttp(url)).header("User-Agent", UA).header("Cookie", jar).build();
         ws = http.newWebSocket(wr, new WebSocketListener() {
             @Override public void onOpen(WebSocket w, Response r) {
                 opened.countDown();
@@ -284,6 +302,11 @@ public final class TikTokLive implements LiveSource {
             if (!opened.await(20, TimeUnit.SECONDS)) { ws.cancel(); throw new IOException("Tiempo agotado al abrir el WebSocket"); }
             closed.await();
         } finally {
+            // the login did not work (TikTok refused or dropped it at once): carry on as a guest rather than stay offline
+            if (authed && running && System.currentTimeMillis() - openedAt < 15000) {
+                useSession = false;
+                log("TikTok no aceptó la sesión en esta conexión: sigo como invitado. Vuelve a iniciar sesión si persiste.");
+            }
             hb.shutdownNow();
             WebSocket w = ws;
             ws = null;
@@ -450,6 +473,7 @@ public final class TikTokLive implements LiveSource {
         } catch (Exception e) { if (text.isEmpty()) throw e; }
         if (user != null) { try { who = Who.parse(user); } catch (Exception e) { log("Perfil no leído en un comentario: " + e.getMessage()); } }
         if (who == null) { who = new Who(); log("Comentario sin usuario: " + cut(text, 40)); }
+        if (chats++ == 0) log("Primer comentario recibido" + (useSession ? " (con sesión)" : " (como invitado)"));
         try { out.onEvent(who.json().put("type", "chat").put("text", text).toString()); } catch (Exception ignored) {}
     }
 

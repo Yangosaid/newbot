@@ -172,9 +172,64 @@ public class MainActivity extends Activity {
             live = new YouTubeChat(user, key, l);
         } else {
             log("Usuario @" + TikTokLive.normalize(user) + (key.isEmpty() ? ", sin clave Euler" : ", con clave Euler"));
-            live = new TikTokLive(user, key, l);
+            String sid = prefs.getString("tts", "");
+            if (!sid.isEmpty()) log("Sesión de TikTok guardada: se usará para leer los comentarios");
+            live = new TikTokLive(user, key, sid, prefs.getString("ttidc", ""), l);
         }
         live.start();
+    }
+
+    /* TikTok login in a full-screen web page: once TikTok sets its session cookie, it is saved on the phone and the
+       connection restarts with it. The cookie never goes anywhere but TikTok. */
+    private void tiktokLogin() {
+        final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        final WebView w = new WebView(this);
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setUserAgentString(TikTokLive.UA);
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setBuiltInZoomControls(true);
+        s.setDisplayZoomControls(false);
+        final android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+        cm.setAcceptCookie(true);
+        cm.setAcceptThirdPartyCookies(w, true);
+        w.setWebViewClient(new WebViewClient());
+        android.widget.FrameLayout f = new android.widget.FrameLayout(this);
+        f.addView(w, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        android.widget.Button close = new android.widget.Button(this);
+        close.setText("✕");
+        f.addView(close, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.END));
+        d.setContentView(f);
+        final Runnable[] poll = new Runnable[1];
+        poll[0] = () -> {
+            if (!d.isShowing()) return;
+            String c = cm.getCookie("https://www.tiktok.com");
+            String sid = cookieVal(c, "sessionid");
+            if (!sid.isEmpty()) {
+                prefs.edit().putString("tts", sid).putString("ttidc", cookieVal(c, "tt-target-idc")).apply();
+                cm.flush();
+                d.dismiss();
+                log("Sesión de TikTok iniciada");
+                js("window.__busLogin&&window.__busLogin(1)");
+                startLive();
+            } else ui.postDelayed(poll[0], 1000);
+        };
+        close.setOnClickListener(v -> d.dismiss());
+        d.setOnDismissListener(x -> { ui.removeCallbacks(poll[0]); w.stopLoading(); w.destroy(); });
+        d.show();
+        w.loadUrl("https://www.tiktok.com/login");
+        ui.postDelayed(poll[0], 1500);
+    }
+
+    static String cookieVal(String cookies, String name) {
+        if (cookies == null) return "";
+        for (String part : cookies.split(";")) {
+            String p = part.trim();
+            if (p.startsWith(name + "=")) return p.substring(name.length() + 1);
+        }
+        return "";
     }
 
     private void log(String line) {
@@ -368,6 +423,13 @@ public class MainActivity extends Activity {
                 final String code = "window.__busImg&&window.__busImg(" + JSONObject.quote(id) + "," + JSONObject.quote(data) + ")";
                 ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); });
             }, "avatar").start();
+        }
+
+        @JavascriptInterface public boolean tiktokSession() { return !prefs.getString("tts", "").isEmpty(); }
+        @JavascriptInterface public void tiktokLogin() { ui.post(MainActivity.this::tiktokLogin); }
+        @JavascriptInterface public void tiktokLogout() {
+            prefs.edit().remove("tts").remove("ttidc").apply();
+            ui.post(() -> { android.webkit.CookieManager.getInstance().removeAllCookies(null); log("Sesión de TikTok cerrada"); startLive(); });
         }
 
         @JavascriptInterface public void connect(String user, String key) {
