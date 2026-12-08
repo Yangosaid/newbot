@@ -205,6 +205,7 @@ input[type=text],select{background:#0c0820;color:var(--ink);border:1px solid var
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
 input[type=range]{flex:1}
 #st.ok{color:var(--ok)}#st.bad{color:var(--bad)}
+#cmLog{max-height:40vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:4px 0 0}
 #apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
 #monC{display:flex;gap:14px;font:800 20px/1 var(--display);margin:6px 0}
 </style>
@@ -277,6 +278,9 @@ input[type=range]{flex:1}
       <div class="ln" id="apKeyRow"><label for="apKey">Euler Stream key</label><input type="text" id="apKey" class="grow" placeholder="optional" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
       <div class="ln"><button class="btn go" id="apGo">Save and connect</button></div>
       <pre id="apLog"></pre>
+      <div class="ln"><b>💬 Every comment the app received</b><button class="btn" id="cmClr">Clear</button></div>
+      <p class="note">If a viewer says their answer did not show, look for their name here: if it is not in this list, TikTok never sent that comment to the app.</p>
+      <pre id="cmLog"></pre>
     </div>
   </div>
 </div>
@@ -407,13 +411,20 @@ var WORDS=(function(){var m={},es="cero uno dos tres cuatro cinco seis siete och
   ["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"].forEach(function(w,i){if(w)m[w]=i*10});
   ["","","","thirty","forty","fifty","sixty","seventy","eighty","ninety"].forEach(function(w,i){if(w)m[w]=i*10});
   "veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve".split(" ").forEach(function(w,i){m[w]=21+i});m.cien=100;m.hundred=100;return m})();
+/* Arabic number words: «خمسة», «خمسة عشر», «خمسة وعشرين», «مية» */
+var AR=(function(){var m={},L={"صفر":0,"واحد":1,"واحده":1,"احد":1,"اثنان":2,"اثنين":2,"اتنين":2,"اثنا":2,"ثلاثه":3,"ثلاث":3,"تلاته":3,"تلات":3,"اربعه":4,"اربع":4,"خمسه":5,"خمس":5,"سته":6,"ست":6,"سبعه":7,"سبع":7,"ثمانيه":8,"ثمان":8,"تمانيه":8,"ثماني":8,"تسعه":9,"تسع":9,"عشره":10,"عشر":10,"مئه":100,"مائه":100,"ميه":100,"مية":100};
+  for(var k in L)m[k]=L[k];["عشر","ثلاث","اربع","خمس","ست","سبع","ثمان","تسع"].forEach(function(w,i){m[w+"ون"]=m[w+"ين"]=(i+2)*10});m["تلاتين"]=30;m["تمانين"]=80;return m})();
+function arNum(t){t=String(t).replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/[\u064B-\u0652\u0640]/g,"");
+  var w=t.split(/[^\u0621-\u064A]+/).filter(Boolean),n=null;if(!w.length||w.length>5)return null;
+  for(var i=0;i<w.length;i++){var k=w[i];if(AR[k]===undefined&&k.charAt(0)==="و"&&AR[k.slice(1)]!==undefined)k=k.slice(1);var v=AR[k];if(v===undefined)continue;
+    if(n!==null&&n<10&&(v===10||(v>=20&&v<100&&v%10===0)))n+=v;else if(n===null)n=v;else break}return n}
 function wordsNum(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z]+/).filter(Boolean),n=null;if(w.length>4)return null;
   for(var i=0;i<w.length;i++){var v=WORDS[w[i]];if(v===undefined)continue;if(n!==null&&n%10===0&&n>=20&&n<100&&v<10)n+=v;else if(n===null)n=v;else break;
     if(w[i+1]==="y"||w[i+1]==="and")i++}return n}
 function readAns(t,a){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]}).replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296});
   t=t.replace(/@[^\s@]+/g," ");   /* "@name_2024 15": the digits in a mention are not the answer */
   var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});
-  if(nums.length>3){var u=[];nums.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});if(u.length===1)nums=u}   /* "15 15 15 15" */if(!nums.length){var wn=wordsNum(t);return wn}
+  if(nums.length>3){var u=[];nums.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});if(u.length===1)nums=u}   /* "15 15 15 15" */if(!nums.length){var wn=wordsNum(t);return wn!==null?wn:arNum(t)}
   var digitsOnly=t.match(/\d/g).join("");
   if(nums.every(function(x){return x<10})&&nums.length>=2&&nums.length<=4&&+digitsOnly===a)return a;
   if(nums.length>3)return null;
@@ -444,7 +455,8 @@ function fitQ(){var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||
   var tooWide=function(){return el.scrollWidth>c.clientWidth*0.96};
   while((used()>avail||tooWide())&&fs>12&&n++<40){fs*=0.94;el.style.fontSize=fs+"px"}}
 function lateCredit(p,n){p.pts+=2;p.ok++;p.up=now();feedChip(p,n,"ok");paintRank();saveRank()}
-function feedChip(p,n,cls){var f=$("feed"),c=document.createElement("div");c.className="fc "+cls;
+var AT="";
+function feedChip(p,n,cls){AT=(cls==="ok"?"✅ ":cls==="late"?"⏳ ":"❌ ")+n;var f=$("feed"),c=document.createElement("div");c.className="fc "+cls;
   c.innerHTML='<span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span><b>'+n+'</b>'+(cls==="ok"?" ✅":cls==="late"?" ⏳":" ❌");
   f.insertBefore(c,f.firstChild);while(f.children.length>8)f.removeChild(f.lastChild)}
 function answer(e){if(!R.q)return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e);
@@ -555,7 +567,7 @@ function onEvent(e){if(!e||!e.type)return;
   if(e.type==="remove"){if(e.user){P.delete(String(e.user));paintRank()}return}
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);toMix({bus:e});showHint(String(e.nick||e.user||""));monSoon();return}
   if(e.type==="like"){mon.l+=Math.max(1,e.count|0);toMix({bus:e});monSoon();return}
-  if(e.type==="chat"){mon.c++;answer(e);if(YT)toMix({bus:e});monSoon();return}}
+  if(e.type==="chat"){mon.c++;AT="—";try{answer(e)}finally{cmLog(e)}if(YT)toMix({bus:e});monSoon();return}}
 
 /* ---------- pause after 15 min without the host touching the screen ---------- */
 var PAUSED=false,lastHostTouch=now();
@@ -568,7 +580,8 @@ $("oDiff").onchange=function(){cfg.diff=this.value;save()};$("oTime").onchange=f
 $("oVol").oninput=function(){cfg.vol=+this.value;save()};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
 $("bNext").onclick=$("skip").onclick=function(){startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
-function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;if(o){fill();paintMon()}}
+function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;if(o){fill();paintMon();$("cmLog").textContent=CM.slice().reverse().join("\n")}}
+$("cmClr").onclick=function(){CM=[];$("cmLog").textContent=""};
 $("gear").onclick=function(){openSheet(true)};$("close").onclick=function(){openSheet(false)};
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.setAttribute("aria-selected",x===t?"true":"false");$(x.dataset.p).hidden=x!==t})}});
 function go(g,page){try{localStorage.setItem("game",g)}catch(e){}location.href=page}
@@ -587,6 +600,9 @@ var monT=0;function monSoon(){if(!monT)monT=setTimeout(function(){monT=0;paintMo
 
 /* ---------- connection (same bridge as the other games) ---------- */
 function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textContent=text||(ok?"Connected":"Not connected");$("dot").className=ok?"ok":""}
+var CM=[];function cmLog(e){var d=new Date(),h=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
+  CM.push(h+"  "+AT+"  "+String(e.nick||e.user||"?").slice(0,24)+": "+String(e.text||"").slice(0,80));if(CM.length>150)CM.shift();
+  if(!$("sheet").hidden){var el=$("cmLog");el.textContent=CM.slice().reverse().join("\n")}}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
 if(YT){$("apUserL").textContent="Your YouTube channel or live";$("apUser").placeholder="@yourchannel or live link";$("apKeyRow").firstChild.textContent="YouTube API key";$("apKey").placeholder="optional · empty = web reader";$("apKey").style.webkitTextSecurity="disc"}
 $("lnNote").textContent=!APP?"Preview: open this page from the app to get real comments.":YT?"Enter your channel (@user) and, if you have one, your YouTube API key BEFORE the live starts. Without a key the web reader is used.":"Enter your TikTok username. The app connects by itself when your live starts.";
