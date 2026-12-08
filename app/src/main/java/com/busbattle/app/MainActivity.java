@@ -187,7 +187,18 @@ public class MainActivity extends Activity {
     }
 
     /** JSON is JavaScript except for these two line separators. */
-    private static String safe(String json) { return json.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"); }
+    /* Every character outside plain ASCII is written as \\uXXXX, so a name with an unusual emoji or a broken
+       character can never break the batch of messages it travels in (one bad script would lose them all). */
+    private static String safe(String json) {
+        StringBuilder b = null;
+        for (int i = 0; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (c < 0x7f && c != 0) { if (b != null) b.append(c); continue; }
+            if (b == null) { b = new StringBuilder(json.length() + 32); b.append(json, 0, i); }
+            b.append(String.format("\\u%04x", (int) c));
+        }
+        return b == null ? json : b.toString();
+    }
 
     private void js(final String code) {
         if (!pageReady) return;

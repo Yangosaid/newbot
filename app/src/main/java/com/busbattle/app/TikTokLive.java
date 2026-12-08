@@ -111,8 +111,10 @@ public final class TikTokLive implements LiveSource {
                 status(false, "Buscando el directo de @" + user);
                 String roomId = roomId();
                 log("Sala " + roomId + ": pidiendo la conexión firmada");
+                long t0 = System.currentTimeMillis();
                 why = session(roomId);
-                fails = 0;
+                // a live that was running and just dropped: come back at once so no comments are missed
+                fails = System.currentTimeMillis() - t0 > 30000 ? -1 : 0;
             } catch (InterruptedException e) {
                 break;
             } catch (Exception e) {
@@ -120,7 +122,8 @@ public final class TikTokLive implements LiveSource {
                 fails++;
             }
             if (!running) break;
-            int wait = Math.min(60, retrySeconds * Math.max(1, fails));
+            if (why != null && why.contains("terminado")) fails = Math.max(fails, 0);
+            int wait = fails < 0 ? 1 : Math.min(60, retrySeconds * Math.max(1, fails));
             log(why + " · reintento en " + wait + " s");
             hint(why);
             status(false, "Sin conexión: " + cut(why, 140));
@@ -433,12 +436,17 @@ public final class TikTokLive implements LiveSource {
     void onChat(byte[] body) {
         Who who = null;
         String text = "";
-        Proto.Reader r = new Proto.Reader(body);
-        while (r.next()) {
-            if (r.field == 2 && r.wire == 2) who = Who.parse(r.bytes());
-            else if (r.field == 3 && r.wire == 2) text = r.string();
-            else r.skip();
-        }
+        byte[] user = null;
+        // read the text first and the user apart: an odd profile must never cost a comment
+        try {
+            Proto.Reader r = new Proto.Reader(body);
+            while (r.next()) {
+                if (r.field == 2 && r.wire == 2) user = r.bytes();
+                else if (r.field == 3 && r.wire == 2) text = r.string();
+                else r.skip();
+            }
+        } catch (Exception e) { if (text.isEmpty()) throw e; }
+        if (user != null) { try { who = Who.parse(user); } catch (Exception e) { log("Perfil no leído en un comentario: " + e.getMessage()); } }
         if (who == null) who = new Who();
         try { out.onEvent(who.json().put("type", "chat").put("text", text).toString()); } catch (Exception ignored) {}
     }

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Cairo:wght@700;800&display=swap">
 <style>
 /* Number Duel: a simple maths puzzle on screen, viewers answer in the comments. The first right answer is caught, the
-   game waits 3 s (others who also got it right join in), then announces the answer and the winners. Points build a
+   game waits a few seconds (others who also got it right join in), then announces the answer and the winners. Points build a
    ranking (most right answers first). One card shows supporters first, then the people tapping. */
 :root{
   color-scheme:dark;
@@ -43,6 +43,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #qTxt .q{color:var(--gold);text-shadow:0 0 18px rgba(255,201,60,.8);display:inline-block;animation:qm 1.4s ease-in-out infinite}
 @keyframes qm{50%{transform:scale(1.18) rotate(-6deg)}}
 #qAsk{position:relative;font:700 clamp(11px,1.6vh,17px)/1.15 var(--body);color:#ffd77a}
+#qAsk.open{color:#7dffb0;animation:askGlow 1s ease-in-out infinite}
+@keyframes askGlow{50%{text-shadow:0 0 14px rgba(80,255,160,.9)}}
 #qAsk b{font-family:"Cairo",var(--body)}
 #qStat{position:relative;font:800 clamp(13px,1.9vh,20px)/1 var(--display);letter-spacing:.04em;color:#cfe0ff;margin:-.6vh 0 .8vh;min-height:1em}
 #qStat b{color:#ff8a7a}#qStat i{font-style:normal;color:#7dffb0}
@@ -111,7 +113,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #tbar{position:absolute;top:45%;left:6%;right:6%;height:.7%;min-height:4px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
 #tfill{height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,#4ade80,#ffc93c,#ff5e5e);background-size:300% 100%;transform-origin:left;transition:transform .25s linear}
 
-/* the 3-second wait after the first right answer */
+/* the short wait after the first right answer (TikTok viewers see the live a few seconds late) */
 #catch{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,14,40,.82);border-radius:22px;z-index:2;text-align:center}
 #catch .big{font:800 clamp(60px,11vh,120px)/1 var(--display);color:#7dffb0;text-shadow:0 0 30px rgba(80,255,160,.8);animation:beat 1s ease-in-out infinite}
 #catch .lab{font:800 clamp(16px,2.6vh,28px)/1.2 var(--display);letter-spacing:.06em}
@@ -241,7 +243,7 @@ input[type=range]{flex:1}
         <p class="note">A simple maths puzzle appears and viewers answer in the comments. The app reads the answers by itself (also Arabic digits ٠١٢٣ and numbers in words: «quince», «fifteen», «treinta y dos»). The screen is in English · Spanish. «Mix» also includes trick questions 😈 (they look easy, but most people fall for them); the screen shows live how many try and how many get it wrong, and at the end the wrong answer most people gave. After the first right answer it waits 2 seconds with no countdown (anyone else right in that time scores too), then announces the answer: the first ones who got it right float up in bubbles with their photo and name; 3 seconds later the next question starts. It announces the answer and the winners: 1st +10, 2nd +6, 3rd +4, the rest +2; winning twice in a row adds a +2 streak 🔥. A right answer always counts, wherever it is in the comment (15, it's 15, 5×3=15, ١٥); someone who first sent 3 wrong answers still scores, but only +1 and after the others, and a comment with more than 3 numbers is ignored (anti-guessing). Puzzles are generated on the spot and never repeat: enough for many hours of live.</p>
         <div class="ln"><label for="oDiff">Difficulty</label><select id="oDiff"><option value="mix">🎯 Mix (easy and medium, some hard and tricks)</option><option value="easy">🙂 Easy</option><option value="mid">🤔 Medium</option><option value="hard">🧠 Hard (still simple)</option><option value="trick">😈 Lots of tricks</option><option value="logic">🧩 Logic (find the rule)</option></select></div>
         <div class="ln"><label for="oTime">Time per question</label><select id="oTime"><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
-        <div class="ln"><label for="oWait">Time to catch more right answers (no countdown)</label><select id="oWait"><option value="2">2 s</option><option value="0">At once</option><option value="3">3 s</option></select></div>
+        <div class="ln"><label for="oWait">After the first right answer, the question stays open for the others</label><select id="oWait"><option value="10">10 s (recommended)</option><option value="15">15 s</option><option value="20">20 s</option><option value="-1">Until the time runs out</option><option value="6">6 s</option><option value="3">3 s</option></select></div>
         <div class="ln"><label for="oVol">🔊 Sound</label><input type="range" id="oVol" min="0" max="100" step="5"></div>
         <label class="ln"><input type="checkbox" id="oPause"><span>⏸ Pause by itself if you don't touch the screen for 15 minutes (TikTok wants a person on the live)</span></label>
         <div class="ln"><button class="btn" id="bNext">⏭ Next question</button><button class="btn" id="bReset">🗑 Clear leaderboard</button></div>
@@ -285,8 +287,8 @@ var $=function(id){return document.getElementById(id)};
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{localStorage.setItem("game","math")}catch(e){}
-var DEF={diff:"mix",time:45,wait:2,vol:70,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
-var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v4){cfg.wait=2;cfg.v4=1}}catch(e){}
+var DEF={diff:"mix",time:45,wait:10,vol:70,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}}
 function now(){return performance.now()}
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
@@ -409,7 +411,9 @@ function wordsNum(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u0
   for(var i=0;i<w.length;i++){var v=WORDS[w[i]];if(v===undefined)continue;if(n!==null&&n%10===0&&n>=20&&n<100&&v<10)n+=v;else if(n===null)n=v;else break;
     if(w[i+1]==="y"||w[i+1]==="and")i++}return n}
 function readAns(t,a){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]}).replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296});
-  var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});if(!nums.length){var wn=wordsNum(t);return wn}
+  t=t.replace(/@[^\s@]+/g," ");   /* "@name_2024 15": the digits in a mention are not the answer */
+  var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});
+  if(nums.length>3){var u=[];nums.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});if(u.length===1)nums=u}   /* "15 15 15 15" */if(!nums.length){var wn=wordsNum(t);return wn}
   var digitsOnly=t.match(/\d/g).join("");
   if(nums.every(function(x){return x<10})&&nums.length>=2&&nums.length<=4&&+digitsOnly===a)return a;
   if(nums.length>3)return null;
@@ -425,9 +429,9 @@ function person(e){var id=String(e.user||e.nick||"?"),p=P.get(id);if(!p){p={id:i
 
 /* ---------- a round ---------- */
 var R={st:"idle",q:null,t0:0,end:0,catchAt:0,hits:[],wrong:{},lastWinner:"",timer:0};
-function startRound(){G.n++;R.q=newQ();R.st="ask";R.t0=now();R.end=R.t0+cfg.time*1000;R.hits=[];R.wrong={};
+function startRound(){if(R.q)R.prev={a:R.q.a,until:now()+8000,got:new Set(R.hits.map(function(h){return h.p.id}))};G.n++;R.q=newQ();R.st="ask";R.t0=now();R.end=R.t0+cfg.time*1000;R.hits=[];R.wrong={};
   $("round").textContent="Round "+G.n+" · Ronda "+G.n;$("lvl").textContent=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica"][R.q.lv];R.tries=0;R.bad=0;R.wc={};$("feed").innerHTML="";$("qcard").classList.remove("solved","unsolved");$("qStat").className="";R.hint=false;$("qHint").hidden=true;$("pBulb").classList.remove("lit");padClear();$("qStat").textContent="";$("qcard").classList.toggle("trick",R.q.lv===4);$("qLab").textContent=R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":"Solve it · Resuélvelo";
-  paintQ();$("catch").hidden=true;$("reveal").hidden=true;var c=$("qcard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");sfx("sparkle",.6)}
+  paintQ();$("qAsk").innerHTML="✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b>";$("qAsk").classList.remove("open");$("catch").hidden=true;$("reveal").hidden=true;var c=$("qcard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");sfx("sparkle",.6)}
 function paintQ(){var el=$("qTxt"),t=R.q.t;
   if(R.q.h){var W0=$("qcard").clientWidth,H0=$("qcard").clientHeight,rows=(R.q.h.match(/<tr>/g)||[]).length||4,cols=rows?((R.q.h.split("</tr>")[0].match(/<td>/g)||[]).length||4):4;
     el.style.fontSize=Math.max(14,Math.min(H0*0.7/(rows*1.25),W0*0.85/(cols*1.6),80))+"px";if(/sqrow/.test(R.q.h))el.style.fontSize=Math.max(14,H0*0.14)+"px";el.innerHTML=R.q.h;fitQ();return}
@@ -439,18 +443,23 @@ function fitQ(){var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||
   var used=function(){var h=0;["qLab","qTxt","qStat","qHint","qAsk"].forEach(function(id){var e=$(id);if(e.hidden)return;var st=getComputedStyle(e);h+=e.offsetHeight+parseFloat(st.marginTop)+parseFloat(st.marginBottom)});return h};
   var tooWide=function(){return el.scrollWidth>c.clientWidth*0.96};
   while((used()>avail||tooWide())&&fs>12&&n++<40){fs*=0.94;el.style.fontSize=fs+"px"}}
+function lateCredit(p,n){p.pts+=2;p.ok++;p.up=now();feedChip(p,n,"ok");paintRank();saveRank()}
 function feedChip(p,n,cls){var f=$("feed"),c=document.createElement("div");c.className="fc "+cls;
   c.innerHTML='<span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span><b>'+n+'</b>'+(cls==="ok"?" ✅":cls==="late"?" ⏳":" ❌");
   f.insertBefore(c,f.firstChild);while(f.children.length>8)f.removeChild(f.lastChild)}
 function answer(e){if(!R.q)return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e);
+  if(R.st==="reveal"){if(n===R.q.a&&!R.hits.some(function(h){return h.p===p})){var h={p:p,at:now(),late:false};R.hits.push(h);lateCredit(p,n);bubble(h,Math.max(3,R.hits.length-1),R.hits)}else feedChip(p,n,n===R.q.a?"ok":"bad");return}
   if(R.st!=="ask"&&R.st!=="catch"){feedChip(p,n,"late");return}
+  /* the live reaches viewers a few seconds late: a right answer to the previous question that arrives just after the new one starts still counts */
+  if(n!==R.q.a&&R.prev&&now()<R.prev.until&&n===R.prev.a&&!R.prev.got.has(p.id)){R.prev.got.add(p.id);lateCredit(p,n);return}
   var dup=R.hits.some(function(h){return h.p===p});feedChip(p,n,n===R.q.a?"ok":"bad");if(!dup)padPush(p,n,n===R.q.a);
   if(R.hits.some(function(h){return h.p===p}))return;
   R.tries++;
   if(n!==R.q.a){R.wrong[p.id]=(R.wrong[p.id]||0)+1;R.bad++;R.wc[n]=(R.wc[n]||0)+1;paintStat();return}
   paintStat();
   var hit={p:p,at:now(),late:(R.wrong[p.id]||0)>=3};R.hits.push(hit);paintStat();
-  if(R.st==="ask"){R.st="catch";R.catchAt=now();sfx("pop",.9)}}
+  if(R.st==="ask"){R.st="catch";R.catchAt=now();var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=R.end-R.catchAt;
+    $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>";$("qAsk").classList.add("open");sfx("pop",.9)}}
 function bubble(h,ord,list){var box=$("rWin");if(box.children.length>24)return;var p=h.p,g=h.late?1:ord<3?[10,6,4][ord]:2;if(ord===0&&!h.late&&p.streak>1)g+=2;
   var d=document.createElement("div");d.className="bb"+(ord===0?" first":"");d.style.left=(ord===0?40:[6,74,22,58,12,66,30,82,2][(ord-1)%9]+Math.random()*5)+"%";d.style.animationDelay=(ord*0.16)+"s";d.style.opacity="0";
   d.innerHTML='<div class="in"><div class="av">'+face(p)+'</div><div class="nm">'+(ord===0?"🥇 ":ord===1?"🥈 ":ord===2?"🥉 ":"✅ ")+esc(p.nick||p.id)+'</div><div class="pt">+'+g+'</div></div>';
@@ -488,7 +497,8 @@ function tick(){var t=now();
   if(R.st==="ask"&&!R.hint&&t-R.t0>cfg.time*550)showHint("");
   if(R.st==="ask"){var left=Math.max(0,R.end-t);$("timer").textContent=Math.ceil(left/1000);$("timer").classList.toggle("low",left<10000);
     $("tfill").style.transform="scaleX("+(left/(cfg.time*1000))+")";$("tfill").style.backgroundPosition=(100-left/(cfg.time*10))+"% 0";if(left<=0)reveal()}
-  else if(R.st==="catch"){if(t>=R.catchAt+(+cfg.wait||0)*1000+200)reveal()}
+  else if(R.st==="catch"){var lf=Math.max(0,R.end-t);$("timer").textContent=Math.ceil(lf/1000);$("timer").classList.toggle("low",lf<5000);
+    $("tfill").style.transform="scaleX("+(lf/R.span)+")";if(lf<=0)reveal()}
   else if(R.st==="reveal"){if(t>=R.next)startRound()}}
 setInterval(tick,200);
 
@@ -582,7 +592,7 @@ if(YT){$("apUserL").textContent="Your YouTube channel or live";$("apUser").place
 $("lnNote").textContent=!APP?"Preview: open this page from the app to get real comments.":YT?"Enter your channel (@user) and, if you have one, your YouTube API key BEFORE the live starts. Without a key the web reader is used.":"Enter your TikTok username. The app connects by itself when your live starts.";
 if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
   $("apGo").onclick=function(){var u=$("apUser").value.trim();if(!YT)u=u.replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
-  window.__bus=function(e){try{onEvent(e)}catch(x){}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
+  window.__bus=function(e){try{onEvent(e)}catch(x){try{appLog("⚠ "+x.message+" · "+JSON.stringify(e).slice(0,120))}catch(y){}}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
 else window.__bus=function(e){try{onEvent(e)}catch(x){}};
 
 /* ---------- floating stars over any app (native window, see FloatOverlay.java) ---------- */
