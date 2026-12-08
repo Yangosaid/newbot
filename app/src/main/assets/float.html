@@ -54,7 +54,10 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 .lc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;position:relative;z-index:1}
 .lc .nm{font:800 20px/1.05 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .lc .gf{display:flex;align-items:center;gap:5px;font:800 17px/1 var(--display)}
-.lc .gf img{width:28px;height:28px;object-fit:contain}.lc .gf .e{font-size:22px}
+.lc .gf img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,255,255,.7));animation:gfWob 1.6s ease-in-out infinite}
+.lc .gf .gn{font:700 13px/1.1 var(--display);opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.lc .gf b{font:900 19px/1 var(--display);color:#fff6b0;text-shadow:0 0 6px rgba(255,220,90,.9)}
+@keyframes gfWob{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}.lc .gf .e{font-size:32px;display:inline-block;animation:gfWob 1.6s ease-in-out infinite}
 .lc .bd{position:absolute;right:10px;top:6px;font-size:22px;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 .lc.pulse .ph{animation:lcPulse .5s ease}
 /* 🌹 under 10 coins: rose */
@@ -94,6 +97,31 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 @keyframes bdBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.15)}}
 @keyframes goldPulse{0%,100%{box-shadow:0 0 14px rgba(255,201,60,.6)}50%{box-shadow:0 0 30px rgba(255,201,60,1)}}
 @keyframes lcBurst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
+/* the card follows whatever size the host stretches the window to: a wide strip lays out in a row,
+   a square or tall window stacks photo, name and gift */
+#last{container-type:size;left:3px;right:30px;top:3px;bottom:3px}
+.lc{gap:3cqw;padding:5cqh 4cqw 5cqh 4cqh;border-radius:min(22px,20cqh)}
+.lc .ph{width:min(84cqh,30cqw);height:min(84cqh,30cqw);font-size:min(40cqh,14cqw);border-width:max(2px,min(3px,3cqh))}
+.lc .tx{gap:min(4cqh,6px)}
+.lc .nm{font-size:clamp(11px,min(28cqh,9cqw),46px)}
+.lc .gf{gap:1.5cqw;font-size:clamp(10px,min(22cqh,7cqw),40px)}
+.lc .gf img{width:clamp(18px,min(44cqh,15cqw),90px);height:clamp(18px,min(44cqh,15cqw),90px)}
+.lc .gf .e{font-size:clamp(16px,min(38cqh,13cqw),80px)}
+.lc .gf .gn{font-size:clamp(9px,min(17cqh,5.5cqw),28px);max-width:38cqw}
+.lc .gf b{font-size:clamp(11px,min(26cqh,8cqw),44px)}
+.lc .bd{font-size:clamp(12px,min(24cqh,8cqw),40px);right:3cqw;top:3cqh}
+@container (max-aspect-ratio:3/2){
+ .lc{flex-direction:column;justify-content:center;text-align:center;padding:5cqh 5cqw;gap:3cqh}
+ .lc .ph{width:min(42cqh,62cqw);height:min(42cqh,62cqw);font-size:min(20cqh,30cqw)}
+ .lc .tx{flex:none;width:100%;align-items:center}
+ .lc .nm{font-size:clamp(11px,min(12cqh,13cqw),46px);max-width:100%}
+ .lc .gf{justify-content:center;flex-wrap:wrap;font-size:clamp(10px,min(10cqh,11cqw),40px)}
+ .lc .gf img{width:clamp(18px,min(20cqh,24cqw),90px);height:clamp(18px,min(20cqh,24cqw),90px)}
+ .lc .gf .e{font-size:clamp(16px,min(17cqh,20cqw),80px)}
+ .lc .gf .gn{font-size:clamp(9px,min(8cqh,9cqw),28px);max-width:80cqw}
+ .lc .gf b{font-size:clamp(11px,min(11cqh,12cqw),44px)}
+ .lc .bd{font-size:clamp(12px,min(11cqh,12cqw),40px)}
+}
 </style>
 </head>
 <body>
@@ -160,9 +188,10 @@ function tryLast(){clearTimeout(LAST.timer);if(!LAST.pend)return;var t=now(),age
   if(LAST.cur){hold=1500;if(ltier(LAST.cur.coins)>ltier(LAST.pend.coins))hold=4000}
   if(age<hold){LAST.timer=setTimeout(tryLast,hold-age+20);return}
   LAST.cur=LAST.pend;LAST.pend=null;LAST.shownAt=t;paintLast(false)}
+function gname(g){g=String(g||"");return /^(x|\d+)?$/.test(g)?"":g}
 function paintLast(same){var c=LAST.cur,box=$("last");if(!c)return;var e=c.e,t=ltier(c.coins),old=box.firstChild;
   var gift=e.img?'<img alt="" referrerpolicy="no-referrer" src="'+esc(e.img)+'">':'<span class="e">'+esc(e.emoji||"🎁")+'</span>';
-  var html='<div class="ph">'+face(e)+'</div><div class="tx"><div class="nm">'+esc(e.nick||e.user||"")+'</div><div class="gf">'+gift+(c.count>1?'<span>×'+c.count+'</span>':'')+'</div></div><span class="bd">'+["🌹","⭐","👑","💎"][t]+'</span>';
+  var html='<div class="ph">'+face(e)+'</div><div class="tx"><div class="nm">'+esc(e.nick||e.user||"")+'</div><div class="gf">'+gift+'<span class="gn">'+esc(gname(e.gift))+'</span>'+(c.count>1?'<b>×'+c.count+'</b>':'')+'</div></div><span class="bd">'+["🌹","⭐","👑","💎"][t]+'</span>';
   if(t===3)for(var i=0;i<6;i++)html+='<span class="sp" style="left:'+(10+i*15)+'%;top:'+(i%2?70:12)+'%;animation-delay:'+(i*0.25)+'s">✨</span>';
   if(same&&old&&old.dataset.t===String(t)){old.innerHTML=html;old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");nudgeLast();return}
   var el=document.createElement("div");el.className="lc t"+t;el.dataset.t=String(t);el.innerHTML=html;
@@ -170,9 +199,10 @@ function paintLast(same){var c=LAST.cur,box=$("last");if(!c)return;var e=c.e,t=l
 
 /* every 7 s the card gives a little shake with a burst of sparkles (on a new card and a repeat too) */
 function nudgeLast(){var box=$("last"),el=box&&box.lastChild;if(!el||box.hidden)return;box.classList.remove("nudge");void box.offsetWidth;box.classList.add("nudge");
+  var ph=el.querySelector(".ph"),r0=el.getBoundingClientRect(),r1=ph?ph.getBoundingClientRect():r0,cx=r1.left-r0.left+r1.width/2-7,cy=r1.top-r0.top+r1.height/2-8,R=Math.max(r0.width,r0.height)/3;
   var t=+el.dataset.t||0,set=[["💖","✨"],["⭐","✨"],["✨","🌟","💛"],["💎","✨","🌟"]][t];
-  for(var i=0;i<6+t*3;i++){var sp=document.createElement("span");sp.className="burst";sp.textContent=set[i%set.length];sp.style.left="38px";sp.style.top="40px";
-    var a=Math.random()*6.28,d=40+Math.random()*70;sp.style.setProperty("--dx",Math.cos(a)*d+"px");sp.style.setProperty("--dy",Math.sin(a)*d*0.6+"px");el.appendChild(sp);setTimeout(function(x){return function(){x.remove()}}(sp),950)}}
+  for(var i=0;i<6+t*3;i++){var sp=document.createElement("span");sp.className="burst";sp.textContent=set[i%set.length];sp.style.left=cx+"px";sp.style.top=cy+"px";
+    var a=Math.random()*6.28,d=R*(.6+Math.random());sp.style.setProperty("--dx",Math.cos(a)*d+"px");sp.style.setProperty("--dy",Math.sin(a)*d*0.6+"px");el.appendChild(sp);setTimeout(function(x){return function(){x.remove()}}(sp),950)}}
 setInterval(nudgeLast,7000);
 window.__bus=function(e){try{if(!e||!e.type)return;
   if(cfg.mode==="last"){if(e.type==="gift")lastGift(e);return}

@@ -33,8 +33,9 @@ final class FloatOverlay {
     private final SharedPreferences prefs;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private WebView web;
-    private TextView handle;
-    private WindowManager.LayoutParams lp, hp;
+    private TextView handle, sizer;
+    private WindowManager.LayoutParams lp, hp, sp;
+    private String sizeKey = "all";
     private volatile boolean shown, ready;
     private String opts = "{}";
     private final java.util.concurrent.ConcurrentLinkedQueue<String> q = new java.util.concurrent.ConcurrentLinkedQueue<>();
@@ -61,7 +62,12 @@ final class FloatOverlay {
         float scale = 1f; boolean last = false;
         try { org.json.JSONObject o = new org.json.JSONObject(opts); scale = (float) o.optDouble("size", 1.0); last = "last".equals(o.optString("mode")); } catch (Exception ignored) {}
         /* "last supporter" mode: one small card, so the window covers as little of the game as possible */
-        int w = last ? dp(250 * scale) : dp(210 * scale), h = last ? dp(118 * scale) : Math.min(dm.heightPixels * 2 / 3, dp(430 * scale));
+        int w = last ? Math.min(dm.widthPixels - dp(16), dp(380 * scale)) : dp(210 * scale);
+        int h = last ? Math.max(dp(64), Math.round(dm.heightPixels * 0.085f * scale)) : Math.min(dm.heightPixels * 2 / 3, dp(430 * scale));
+        /* the host can stretch the window to any rectangle or square with the ⤡ handle; that size is kept per mode */
+        sizeKey = last ? "last" : "all";
+        w = prefs.getInt("float_w_" + sizeKey, w);
+        h = prefs.getInt("float_h_" + sizeKey, h);
 
         web = new WebView(ctx);
         web.setBackgroundColor(Color.TRANSPARENT);
@@ -118,7 +124,7 @@ final class FloatOverlay {
                     case MotionEvent.ACTION_UP:
                         if (moved) { prefs.edit().putInt("float_x", lp.x).putInt("float_y", lp.y).apply(); return true; }
                         long now = System.currentTimeMillis();
-                        if (now - lastUp < 350) { web.setVisibility(web.getVisibility() == View.VISIBLE ? View.INVISIBLE : View.VISIBLE); lastUp = 0; }
+                        if (now - lastUp < 350) { int vis = web.getVisibility() == View.VISIBLE ? View.INVISIBLE : View.VISIBLE; web.setVisibility(vis); if (sizer != null) sizer.setVisibility(vis); lastUp = 0; }
                         else lastUp = now;
                         return true;
                 }
@@ -126,6 +132,45 @@ final class FloatOverlay {
             }
         });
         wm.addView(handle, hp);
+
+        /* the resize handle at the bottom corner: drag it any way to make the card wider, taller, smaller or square */
+        sizer = new TextView(ctx);
+        sizer.setText("⤡");
+        sizer.setTextColor(Color.WHITE);
+        sizer.setTextSize(13);
+        sizer.setGravity(Gravity.CENTER);
+        GradientDrawable bg2 = new GradientDrawable();
+        bg2.setShape(GradientDrawable.OVAL);
+        bg2.setColor(0x66140d2a);
+        bg2.setStroke(dp(1), 0x55ffffff);
+        sizer.setBackground(bg2);
+        sp = new WindowManager.LayoutParams(dp(28), dp(28), type(),
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+        sp.gravity = Gravity.TOP | Gravity.START;
+        placeHandle();
+        sizer.setOnTouchListener(new View.OnTouchListener() {
+            float sx, sy; int ow, oh;
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                DisplayMetrics d = ctx.getResources().getDisplayMetrics();
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN: sx = e.getRawX(); sy = e.getRawY(); ow = lp.width; oh = lp.height; return true;
+                    case MotionEvent.ACTION_MOVE:
+                        lp.width = Math.max(dp(90), Math.min(d.widthPixels, ow + (int) (e.getRawX() - sx)));
+                        lp.height = Math.max(dp(48), Math.min(d.heightPixels, oh + (int) (e.getRawY() - sy)));
+                        try { wm.updateViewLayout(web, lp); } catch (Exception ignored) {}
+                        placeHandle(); return true;
+                    case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
+                        clampPos(d);
+                        try { wm.updateViewLayout(web, lp); } catch (Exception ignored) {}
+                        placeHandle();
+                        prefs.edit().putInt("float_w_" + sizeKey, lp.width).putInt("float_h_" + sizeKey, lp.height)
+                                .putInt("float_x", lp.x).putInt("float_y", lp.y).apply();
+                        return true;
+                }
+                return false;
+            }
+        });
+        wm.addView(sizer, sp);
         shown = true;
         prefs.edit().putBoolean("float_on", true).apply();
         ui.post(flusher);
@@ -139,6 +184,11 @@ final class FloatOverlay {
         hp.x = lp.x + lp.width - dp(28);
         hp.y = lp.y;
         if (handle != null && handle.isAttachedToWindow()) try { wm.updateViewLayout(handle, hp); } catch (Exception ignored) {}
+        if (sp != null) {
+            sp.x = lp.x + lp.width - dp(28);
+            sp.y = lp.y + lp.height - dp(28);
+            if (sizer != null && sizer.isAttachedToWindow()) try { wm.updateViewLayout(sizer, sp); } catch (Exception ignored) {}
+        }
     }
 
     void hide() {
@@ -146,9 +196,10 @@ final class FloatOverlay {
         shown = false; ready = false; q.clear();
         prefs.edit().putBoolean("float_on", false).apply();
         try { wm.removeView(handle); } catch (Exception ignored) {}
+        try { wm.removeView(sizer); } catch (Exception ignored) {}
         try { wm.removeView(web); } catch (Exception ignored) {}
         if (web != null) web.destroy();
-        web = null; handle = null;
+        web = null; handle = null; sizer = null;
     }
 
     /** About 20 s of made-up taps and gifts, so the host can check the stars over another app without a live. */
