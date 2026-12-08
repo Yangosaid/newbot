@@ -65,6 +65,7 @@ public final class TikTokLive implements LiveSource {
     private volatile WebSocket ws;
     private Thread thread;
     private boolean seenGift;
+    private final java.util.Set<String> unknown = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
     public TikTokLive(String user, String key, Listener out) {
         this.user = normalize(user);
@@ -324,6 +325,7 @@ public final class TikTokLive implements LiveSource {
                     while (c.next()) { if (c.field == 2 && c.wire == 0) action = c.varint(); else c.skip(); }
                     if (action == 3 || action == 4) { why[0] = "El directo ha terminado"; w.close(1000, null); }
                 }
+                else if (unknown.add(method)) log("Tipo de mensaje no usado: " + method + " (" + body.length + " B)");
             } catch (Exception e) { log(method + " no leído: " + e.getMessage()); }
         }
     }
@@ -357,7 +359,7 @@ public final class TikTokLive implements LiveSource {
             } else r.skip();
         }
         if (name.isEmpty() && giftId == 0) return;
-        if (who == null) who = new Who();
+        if (who == null) { who = new Who(); log("Comentario sin usuario: " + cut(text, 40)); }
         if (name.isEmpty()) name = "gift " + giftId;
         int count = Math.max(1, repeat);
         boolean end = repeatEnd > 0;
@@ -447,7 +449,7 @@ public final class TikTokLive implements LiveSource {
             }
         } catch (Exception e) { if (text.isEmpty()) throw e; }
         if (user != null) { try { who = Who.parse(user); } catch (Exception e) { log("Perfil no leído en un comentario: " + e.getMessage()); } }
-        if (who == null) who = new Who();
+        if (who == null) { who = new Who(); log("Comentario sin usuario: " + cut(text, 40)); }
         try { out.onEvent(who.json().put("type", "chat").put("text", text).toString()); } catch (Exception ignored) {}
     }
 
