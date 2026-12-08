@@ -141,6 +141,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
         <label class="ln"><input type="checkbox" id="oFlWall"><span>⭐ Fila con los 5 últimos que apoyan</span></label>
         <label class="ln"><input type="checkbox" id="oFlJoin"><span>👋 Los que entran al directo</span></label>
         <div class="ln"><label for="oFlSize">Tamaño</label><select id="oFlSize"><option value="0.8">Pequeño</option><option value="1">Normal</option><option value="1.25">Grande</option></select></div>
+        <div class="ln"><label for="oFlMode">Qué se ve</label><select id="oFlMode"><option value="all">Burbujas y tarjetas</option><option value="last">🏅 Solo la tarjeta del último que apoya</option></select></div>
+        <p class="note">«Solo la tarjeta del último que apoya»: una tarjeta pequeña que se queda fija hasta que apoya otra persona, con un diseño para cada valor (🌹 rosa · ⭐ plata · 👑 oro · 💎 diamante). No tapa los toques: el juego de debajo sigue funcionando; muévela con ✥ a una esquina libre.</p>
       </div>
     </div>
     <div class="pane" id="pLink" hidden>
@@ -1050,7 +1052,7 @@ document.addEventListener("visibilitychange",function(){var hv=$("hbVid");busySo
 [["oHost","host"],["oHostSize","hostSize"],["oHostShape","hostShape2"],["oHostMirror","hostMirror"],["oHostSup","hostSup"]].forEach(function(p){var el=$(p[0]);
   el.onchange=function(){cfg[p[1]]=el.type==="checkbox"?el.checked:el.value;save();if(p[1]==="host"&&cfg.host)HOST.busy=HOST.busy||cfg.hostIcon||"☕";hostLayout()}});
 /* ---------- floating stars over any app (native window, see FloatOverlay.java) ---------- */
-function flOpts(){return JSON.stringify({taps:cfg.flTaps,gifts:cfg.flGifts,wall:cfg.flWall,join:cfg.flJoin,size:+cfg.flSize||1})}
+function flOpts(){return JSON.stringify({taps:cfg.flTaps,gifts:cfg.flGifts,wall:cfg.flWall,join:cfg.flJoin,size:+cfg.flSize||1,mode:cfg.flMode||"all"})}
 function flState(){try{return APP&&BusApp.floatState?String(BusApp.floatState()):"none"}catch(e){return "none"}}
 function paintFloat(){var s=flState();$("bFloat").textContent=s==="on"?"Desactivar":"Activar";$("bFloat").classList.toggle("go",s!=="on");
   $("floatSt").textContent=s==="on"?"✅":s==="noperm"?"Falta el permiso":s==="none"?"Solo en la app":""}
@@ -1060,6 +1062,7 @@ $("bFloat").onclick=function(){if(!APP||!BusApp.floatShow)return;var on=flState(
   el.checked=!!cfg[p[1]];if(el.tagName==="SELECT")el.value=String(cfg[p[1]]);
   el.onchange=function(){cfg[p[1]]=el.tagName==="SELECT"?+el.value:el.checked;save();
     if(flState()==="on"){try{if(p[1]==="flSize")BusApp.floatShow(false,flOpts());BusApp.floatShow(true,flOpts())}catch(e){}}}});
+(function(){var el=$("oFlMode");if(!el)return;el.value=cfg.flMode||"all";el.onchange=function(){cfg.flMode=el.value;save();if(flState()==="on"){try{BusApp.floatShow(false,flOpts());BusApp.floatShow(true,flOpts())}catch(e){}}}})();
 document.addEventListener("visibilitychange",function(){if(!document.hidden)paintFloat()});
 paintFloat();
 function wake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}

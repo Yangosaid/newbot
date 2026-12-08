@@ -45,16 +45,65 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 #wall .m{width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);display:grid;place-items:center;font:800 15px/1 var(--display);flex:none;box-shadow:0 0 8px rgba(255,201,60,.5);animation:pop .4s cubic-bezier(.2,.9,.3,1.4)}
 #wall .m img{width:100%;height:100%;object-fit:cover}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:scale(1)}}
+/* "last supporter" mode: one card that stays until someone else supports; a look per value */
+#last{position:absolute;left:4px;right:32px;top:6px;bottom:6px}
+.lc{position:absolute;inset:0;display:flex;align-items:center;gap:9px;padding:6px 12px 6px 7px;border-radius:22px;color:#fff;overflow:hidden;animation:lcIn .55s cubic-bezier(.2,.9,.3,1.3) both;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.lc.out{animation:lcOut .3s ease-in both}
+.lc .ph{position:relative;width:66px;height:66px;border-radius:50%;flex:none;overflow:hidden;border:3px solid #fff;display:grid;place-items:center;font:800 28px/1 var(--display)}
+.lc .ph img{width:100%;height:100%;object-fit:cover}
+.lc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;position:relative;z-index:1}
+.lc .nm{font:800 20px/1.05 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lc .gf{display:flex;align-items:center;gap:5px;font:800 17px/1 var(--display)}
+.lc .gf img{width:28px;height:28px;object-fit:contain}.lc .gf .e{font-size:22px}
+.lc .bd{position:absolute;right:10px;top:6px;font-size:22px;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.lc.pulse .ph{animation:lcPulse .5s ease}
+/* 🌹 under 10 coins: rose */
+.lc.t0{background:linear-gradient(120deg,#5a1030,#b3245a 60%,#e8508a);border:2px solid #ffb3cf}
+/* ⭐ 10-99: silver blue */
+.lc.t1{background:linear-gradient(120deg,#0e2a4a,#2a6aa8 55%,#9fd4ff);border:2px solid #dff1ff}
+.lc.t1 .ph{border-color:#dff1ff;box-shadow:0 0 12px #9fd4ff}
+/* 👑 100-999: gold with a moving shine */
+.lc.t2{background:linear-gradient(120deg,#4a2a00,#b07a0a 50%,#ffd76a);border:2px solid #fff1b8;box-shadow:0 0 22px rgba(255,201,60,.8)}
+.lc.t2 .ph{border-color:#ffe08a}
+/* 💎 1000+: diamond, a rotating rainbow rim and sparkles */
+.lc.t3{background:#120a2a;border:3px solid transparent;background-image:linear-gradient(#170d36,#2a1260),conic-gradient(from var(--a,0deg),#ff2d7a,#ffc93c,#18d6ff,#8b5cf6,#ff2d7a);background-origin:border-box;background-clip:padding-box,border-box;animation:lcIn .55s cubic-bezier(.2,.9,.3,1.3) both,lcSpin 3s linear infinite;box-shadow:0 0 26px rgba(139,92,246,.9)}
+.lc.t3 .ph{border-color:#d9c9ff;box-shadow:0 0 16px #b48cff}
+.lc .sp{position:absolute;font-size:12px;animation:lcTw 1.6s ease-in-out infinite;pointer-events:none}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes lcSpin{to{--a:360deg}}
+@keyframes lcIn{0%{transform:translateY(-30px) scale(.85);opacity:0}100%{transform:none;opacity:1}}
+@keyframes lcOut{to{transform:translateY(20px) scale(.9);opacity:0}}
+@keyframes lcShine{to{left:120%}}
+@keyframes lcPulse{50%{transform:scale(1.12)}}
+@keyframes lcTw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+/* catching the eye: the card floats, its photo glows and breathes, a shine runs across it, the badge bounces,
+   and every 7 s it gives a little shake with a burst of sparkles */
+#last{animation:lcBob 2.6s ease-in-out infinite}
+#last.nudge{animation:lcNudge .75s cubic-bezier(.3,1.6,.5,1)}
+.lc:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:lcShine 2.4s linear infinite;pointer-events:none}
+.lc.t0:after,.lc.t1:after{opacity:.65;animation-duration:3.2s}
+.lc .ph{--g:255,120,170;animation:phGlow 1.7s ease-in-out infinite}
+.lc.t1 .ph{--g:150,215,255}.lc.t2 .ph{--g:255,205,80}.lc.t3 .ph{--g:190,140,255}
+.lc .bd{animation:bdBounce 1.3s ease-in-out infinite}
+.lc.t2,.lc.t3{--h:0}
+.lc.t2{animation:lcIn .55s cubic-bezier(.2,.9,.3,1.3) both,goldPulse 1.8s ease-in-out .6s infinite}
+.lc .burst{position:absolute;font-size:14px;pointer-events:none;animation:lcBurst .9s ease-out forwards;z-index:2}
+@keyframes lcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes lcNudge{0%{transform:scale(1)}30%{transform:scale(1.07) rotate(-2deg)}55%{transform:scale(1.04) rotate(2deg)}100%{transform:scale(1)}}
+@keyframes phGlow{0%,100%{box-shadow:0 0 6px 1px rgba(var(--g),.55)}50%{box-shadow:0 0 18px 6px rgba(var(--g),.95)}}
+@keyframes bdBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.15)}}
+@keyframes goldPulse{0%,100%{box-shadow:0 0 14px rgba(255,201,60,.6)}50%{box-shadow:0 0 30px rgba(255,201,60,1)}}
+@keyframes lcBurst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
 </style>
 </head>
 <body>
-<div id="w"><div id="cards"></div><div id="bub"></div><div id="wall"></div></div>
+<div id="w"><div id="cards"></div><div id="bub"></div><div id="wall"></div><div id="last" hidden></div></div>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-var cfg={taps:true,gifts:true,join:false,wall:true,size:1};
-window.__floatCfg=function(o){if(o)for(var k in o)cfg[k]=o[k];$("wall").hidden=!cfg.wall;if(!cfg.gifts)$("cards").innerHTML=""};
+var cfg={taps:true,gifts:true,join:false,wall:true,size:1,mode:"all"};
+window.__floatCfg=function(o){if(o)for(var k in o)cfg[k]=o[k];var L=cfg.mode==="last";$("wall").hidden=!cfg.wall||L;$("cards").hidden=L;$("bub").hidden=L;$("last").hidden=!L;if(!cfg.gifts)$("cards").innerHTML=""};
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
 function hue(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%360}
 function initial(s){var c=String(s).replace(/[^A-Za-z0-9À-ÿ؀-ۿ]/g,"").charAt(0);return (c||String(s).charAt(0)||"?").toUpperCase()}
@@ -97,7 +146,36 @@ function bubble(e,join){var k=String(e.user||e.nick),t=now();if(t-(lastBub[k]||0
   box.appendChild(el);setTimeout(function(){el.remove()},4700);
   if(++bubN%200===0){var cut=t-60000;for(var kk in lastBub)if(lastBub[kk]<cut)delete lastBub[kk]}}
 
+
+/* ---- "last supporter" mode: the newest supporter's card stays until someone else supports.
+   The same person again: one card with the total (it can move up a level). A bigger card is not replaced by a
+   smaller one for its first 4 s, and no card for under 1.5 s, so everybody is seen. ---- */
+var LAST={cur:null,shownAt:0,pend:null,timer:0};
+function ltier(c){return c>=1000?3:c>=100?2:c>=10?1:0}
+function lastGift(e){var k=String(e.user||e.nick),coins=Math.max(1,e.coins|0)*Math.max(1,e.count|0),n=Math.max(1,e.count|0);
+  if(LAST.cur&&LAST.cur.k===k&&!LAST.pend){LAST.cur.coins+=coins;LAST.cur.count+=n;LAST.cur.e=e;paintLast(true);return}
+  if(LAST.pend&&LAST.pend.k===k){LAST.pend.coins+=coins;LAST.pend.count+=n;LAST.pend.e=e}else LAST.pend={k:k,e:e,coins:coins,count:n};
+  tryLast()}
+function tryLast(){clearTimeout(LAST.timer);if(!LAST.pend)return;var t=now(),age=t-LAST.shownAt,hold=0;
+  if(LAST.cur){hold=1500;if(ltier(LAST.cur.coins)>ltier(LAST.pend.coins))hold=4000}
+  if(age<hold){LAST.timer=setTimeout(tryLast,hold-age+20);return}
+  LAST.cur=LAST.pend;LAST.pend=null;LAST.shownAt=t;paintLast(false)}
+function paintLast(same){var c=LAST.cur,box=$("last");if(!c)return;var e=c.e,t=ltier(c.coins),old=box.firstChild;
+  var gift=e.img?'<img alt="" referrerpolicy="no-referrer" src="'+esc(e.img)+'">':'<span class="e">'+esc(e.emoji||"🎁")+'</span>';
+  var html='<div class="ph">'+face(e)+'</div><div class="tx"><div class="nm">'+esc(e.nick||e.user||"")+'</div><div class="gf">'+gift+(c.count>1?'<span>×'+c.count+'</span>':'')+'</div></div><span class="bd">'+["🌹","⭐","👑","💎"][t]+'</span>';
+  if(t===3)for(var i=0;i<6;i++)html+='<span class="sp" style="left:'+(10+i*15)+'%;top:'+(i%2?70:12)+'%;animation-delay:'+(i*0.25)+'s">✨</span>';
+  if(same&&old&&old.dataset.t===String(t)){old.innerHTML=html;old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");nudgeLast();return}
+  var el=document.createElement("div");el.className="lc t"+t;el.dataset.t=String(t);el.innerHTML=html;
+  if(old){old.classList.add("out");setTimeout(function(){old.remove()},300)}box.appendChild(el);setTimeout(nudgeLast,500)}
+
+/* every 7 s the card gives a little shake with a burst of sparkles (on a new card and a repeat too) */
+function nudgeLast(){var box=$("last"),el=box&&box.lastChild;if(!el||box.hidden)return;box.classList.remove("nudge");void box.offsetWidth;box.classList.add("nudge");
+  var t=+el.dataset.t||0,set=[["💖","✨"],["⭐","✨"],["✨","🌟","💛"],["💎","✨","🌟"]][t];
+  for(var i=0;i<6+t*3;i++){var sp=document.createElement("span");sp.className="burst";sp.textContent=set[i%set.length];sp.style.left="38px";sp.style.top="40px";
+    var a=Math.random()*6.28,d=40+Math.random()*70;sp.style.setProperty("--dx",Math.cos(a)*d+"px");sp.style.setProperty("--dy",Math.sin(a)*d*0.6+"px");el.appendChild(sp);setTimeout(function(x){return function(){x.remove()}}(sp),950)}}
+setInterval(nudgeLast,7000);
 window.__bus=function(e){try{if(!e||!e.type)return;
+  if(cfg.mode==="last"){if(e.type==="gift")lastGift(e);return}
   if(e.type==="gift"){if(cfg.gifts)addGift(e)}
   else if(e.type==="like"){if(cfg.taps)bubble(e,false)}
   else if(e.type==="join"){if(cfg.join)bubble(e,true)}

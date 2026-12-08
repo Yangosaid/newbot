@@ -58,9 +58,10 @@ final class FloatOverlay {
         if (shown) { push("window.__floatCfg&&window.__floatCfg(" + opts + ")"); return; }
         if (!allowed(ctx)) return;
         DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-        float scale = 1f;
-        try { scale = (float) new org.json.JSONObject(opts).optDouble("size", 1.0); } catch (Exception ignored) {}
-        int w = dp(210 * scale), h = Math.min(dm.heightPixels * 2 / 3, dp(430 * scale));
+        float scale = 1f; boolean last = false;
+        try { org.json.JSONObject o = new org.json.JSONObject(opts); scale = (float) o.optDouble("size", 1.0); last = "last".equals(o.optString("mode")); } catch (Exception ignored) {}
+        /* "last supporter" mode: one small card, so the window covers as little of the game as possible */
+        int w = last ? dp(250 * scale) : dp(210 * scale), h = last ? dp(118 * scale) : Math.min(dm.heightPixels * 2 / 3, dp(430 * scale));
 
         web = new WebView(ctx);
         web.setBackgroundColor(Color.TRANSPARENT);
