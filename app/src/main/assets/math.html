@@ -242,8 +242,8 @@ input[type=range]{flex:1}
     <div class="pane" id="pCtl">
       <div class="grp"><h3>🧮 Number duel</h3>
         <p class="note">A simple maths puzzle appears and viewers answer in the comments. The app reads the answers by itself (also Arabic digits ٠١٢٣ and numbers in words: «quince», «fifteen», «treinta y dos»). The screen is in English · Spanish. «Mix» also includes trick questions 😈 (they look easy, but most people fall for them); the screen shows live how many try and how many get it wrong, and at the end the wrong answer most people gave. After the first right answer it waits 2 seconds with no countdown (anyone else right in that time scores too), then announces the answer: the first ones who got it right float up in bubbles with their photo and name; 3 seconds later the next question starts. It announces the answer and the winners: 1st +10, 2nd +6, 3rd +4, the rest +2; winning twice in a row adds a +2 streak 🔥. A right answer always counts, wherever it is in the comment (15, it's 15, 5×3=15, ١٥); someone who first sent 3 wrong answers still scores, but only +1 and after the others, and a comment with more than 3 numbers is ignored (anti-guessing). Puzzles are generated on the spot and never repeat: enough for many hours of live.</p>
-        <div class="ln"><label for="oDiff">Difficulty</label><select id="oDiff"><option value="mix">🎯 Mix (easy and medium, some hard and tricks)</option><option value="easy">🙂 Easy</option><option value="mid">🤔 Medium</option><option value="hard">🧠 Hard (still simple)</option><option value="trick">😈 Lots of tricks</option><option value="logic">🧩 Logic (find the rule)</option></select></div>
-        <div class="ln"><label for="oTime">Time per question</label><select id="oTime"><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
+        <div class="ln"><label for="oDiff">Difficulty</label><select id="oDiff"><option value="mix">🎯 Mix: waves from easy to hard, always shuffled</option><option value="easy">🙂 Easy</option><option value="mid">🤔 Medium</option><option value="hard">🧠 Hard (still simple)</option><option value="trick">😈 Lots of tricks</option><option value="logic">🧩 Logic (find the rule)</option></select></div>
+        <div class="ln"><label for="oTime">Time per question</label><select id="oTime"><option value="0">⚡ Auto: easy 25 s, harder ones longer</option><option value="25">25 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
         <div class="ln"><label for="oWait">After the first right answer, the question stays open for the others</label><select id="oWait"><option value="10">10 s (recommended)</option><option value="15">15 s</option><option value="20">20 s</option><option value="-1">Until the time runs out</option><option value="6">6 s</option><option value="3">3 s</option></select></div>
         <div class="ln"><label for="oVol">🔊 Sound</label><input type="range" id="oVol" min="0" max="100" step="5"></div>
         <label class="ln"><input type="checkbox" id="oPause"><span>⏸ Pause by itself if you don't touch the screen for 15 minutes (TikTok wants a person on the live)</span></label>
@@ -296,8 +296,8 @@ var $=function(id){return document.getElementById(id)};
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{localStorage.setItem("game","math")}catch(e){}
-var DEF={diff:"mix",time:45,wait:10,vol:70,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
-var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}}catch(e){}
+var DEF={diff:"mix",time:0,wait:10,vol:70,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}}
 function now(){return performance.now()}
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
@@ -321,6 +321,11 @@ var FR=["🍎","🍌","🍇","🍓","🍊","🥥","🍉","🍒","⭐","🌙","�
 var Q=function(t,a,lv,k,h){return {t:t,a:a,lv:lv,k:k||t,h:h||""}};
 function grid(rows){return '<table class="gd">'+rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+(c==="?"?'<span class="q">?</span>':c)+"</td>"}).join("")+"</tr>"}).join("")+"</table>"}
 function sqSvg(n){var s=24,w=n*s,o='<svg viewBox="-1 -1 '+(w+2)+' '+(w+2)+'" style="height:'+(1.1+n*0.55)+'em"><rect x="0" y="0" width="'+w+'" height="'+w+'"/>';for(var i=1;i<n;i++)o+='<line x1="'+i*s+'" y1="0" x2="'+i*s+'" y2="'+w+'"/><line x1="0" y1="'+i*s+'" x2="'+w+'" y2="'+i*s+'"/>';return o+"</svg>"}
+/* "n = m" puzzles with a hidden rule: the three examples must not also fit a simpler straight rule (n + 9, 2n − 1, a constant…) */
+function mapQ(gen,rule){for(var t=0;t<80;t++){var ns=[];while(ns.length<4){var n=gen();if(n!==null&&ns.indexOf(n)<0)ns.push(n)}
+    var y=ns.map(rule),d1=(y[1]-y[0])*(ns[2]-ns[0]),d2=(y[2]-y[0])*(ns[1]-ns[0]);if(d1===d2)continue;
+    return Q(ns.map(function(n,i){return n+" = "+(i<3?y[i]:"?")}).join("\n"),y[3],5)}
+  return Q(ns.map(function(n,i){return n+" = "+(i<3?y[i]:"?")}).join("\n"),y[3],5)}
 var MAKERS={
   easy:[
     function(){var a=ri(3,29),b=ri(2,19);return Q(a+" + "+b+" = ?",a+b,1)},
@@ -332,7 +337,17 @@ var MAKERS={
     function(){var a=ri(2,9),b=ri(2,9),c=ri(2,9);return Q(a+" + "+b+" + "+c+" = ?",a+b+c,1)},
     function(){var f=pick(FR),v=ri(2,9);return Q(f+" + "+f+" = "+(2*v)+"\n"+f+" = ?",v,1)},
     function(){var a=ri(2,10);return Q(a+" + "+a+" + "+a+" = ?",3*a,1)},
-    function(){var a=ri(10,90);return Q(a+" + 10 = ?",a+10,1)}
+    function(){var a=ri(10,90);return Q(a+" + 10 = ?",a+10,1)},
+    function(){var a=ri(2,9);return Q(a+" × 10 = ?",a*10,1)},
+    function(){var a=ri(3,15);return Q("? × 2 = "+2*a,a,1)},
+    function(){var a=ri(10,30),x=ri(2,a-2);return Q(a+" − ? = "+(a-x),x,1)},
+    function(){var f=pick(FR),a=ri(2,6),b=ri(2,5);return Q(Array(a+1).join(f)+" + "+Array(b+1).join(f)+" = ?",a+b,1)},
+    function(){var a=ri(2,9),b=ri(2,9);return Q("10 − "+a+" + "+b+" = ?",10-a+b,1)},
+    function(){var s0=ri(20,40),d=ri(2,5);return Q([s0,s0-d,s0-2*d,s0-3*d].join(", ")+", ?",s0-4*d,1)},
+    function(){var a=ri(4,30);return Q(2*a+" ÷ 2 = ?",a,1)},
+    function(){var a=ri(11,49);return Q(a+" + "+a+" = ?",2*a,1)},
+    function(){var a=ri(5,9),b=ri(5,9);return Q(a+" + "+b+" = ?",a+b,1)},
+    function(){var a=ri(20,99);return Q(a+" − 10 = ?",a-10,1)}
   ],
   mid:[
     function(){var a=ri(2,12),b=ri(2,9),c=ri(2,9);return Q(a+" + "+b+" × "+c+" = ?",a+b*c,2)},
@@ -348,7 +363,17 @@ var MAKERS={
     function(){var a=ri(2,9),b=ri(2,9);return Q("? − "+a+" = "+b,a+b,2)},
     function(){var a=ri(2,6),b=ri(2,6),c=ri(2,5);return Q(a+" × "+b+" × "+c+" = ?",a*b*c,2)},
     function(){var n=ri(2,12);return Q(n+"² = ?",n*n,2)},
-    function(){var a=ri(10,40);return Q("½ × "+2*a+" = ?",a,2)}
+    function(){var a=ri(10,40);return Q("½ × "+2*a+" = ?",a,2)},
+    function(){var a=ri(3,9),b=ri(3,9),c=ri(1,a*b-1);return Q(a+" × "+b+" − "+c+" = ?",a*b-c,2)},
+    function(){var b=ri(2,9),a=b+ri(1,9),c=ri(2,6);return Q("("+a+" − "+b+") × "+c+" = ?",(a-b)*c,2)},
+    function(){var a=ri(3,10),b=ri(1,a*a-1);return Q(a+"² − "+b+" = ?",a*a-b,2)},
+    function(){var f=pick(FR),g=pick(FR.filter(function(x){return x!==f})),v=ri(2,9),w=ri(1,9);return Q(f+" × 3 = "+3*v+"\n"+g+" = "+f+" + "+w+"\n"+g+" = ?",v+w,2)},
+    function(){var a=ri(2,20)*2;return Q("50% × "+a+" = ?",a/2,2)},
+    function(){var a=ri(1,9)*4;return Q("25% × "+a+" = ?",a/4,2)},
+    function(){var x=ri(1,4),L=[x];for(var i=0;i<4;i++)L.push(L[i]*2+1);return Q(L.slice(0,4).join(", ")+", ?",L[4],2)},
+    function(){var b=ri(2,9),r=ri(2,9);return Q("? ÷ "+b+" = "+r,b*r,2)},
+    function(){var a=ri(10,30),b=ri(2,9),c=ri(2,9),d=ri(2,9);return Q(a+" + "+b+" − "+c+" + "+d+" = ?",a+b-c+d,2)},
+    function(){var a=ri(2,9);return Q(a+" × "+a+" + "+a+" = ?",a*a+a,2)}
   ],
   /* trick puzzles: they look easy, most people fall for the trap (order of operations, × 0, ÷ ½, hidden steps) */
   trick:[
@@ -368,7 +393,15 @@ var MAKERS={
     function(){var s=ri(1,5),x=[s];for(var i=1;i<6;i++)x.push(x[i-1]+i);return Q(x.slice(0,5).join(", ")+", ?",x[5],4)},
     function(){var a=ri(2,9),b=ri(2,9);return Q("("+a+" + "+b+") × 0 + "+a+" × "+b+" = ?",a*b,4)},
     function(){var a=ri(4,9);return Q("½ × "+2*a+" + "+2*a+" = ?",3*a,4)},
-    function(){var a=pick([2,4,5,10]),b=ri(2,9)*a;return Q(b+" ÷ "+a+" ÷ ½ = ?",b/a*2,4)}
+    function(){var a=pick([2,4,5,10]),b=ri(2,9)*a;return Q(b+" ÷ "+a+" ÷ ½ = ?",b/a*2,4)},
+    function(){var a=ri(2,9);return Q(a+" ÷ "+a+" + "+a+" × "+a+" − "+a+" = ?",1+a*a-a,4)},
+    function(){var a=ri(5,60);return Q("0 × "+a+" + "+a+" × 1 = ?",a,4)},
+    function(){var a=ri(2,9);return Q(a+" + "+a+" × "+a+" + "+a+" = ?",a*a+2*a,4)},
+    function(){var b=ri(3,30),c=ri(2,40);return Q("99 × ("+b+" − "+b+") + "+c+" = ?",c,4)},
+    function(){var x=ri(2,25)*4;return Q(x+" ÷ 4 × 2 = ?",x/2,4)},
+    function(){var a=ri(2,15);return Q("½ × ½ × "+4*a+" = ?",a,4)},
+    function(){var a=ri(2,9),b=ri(2,9);return Q(a+" + "+b+" × 0 + "+a+" = ?",2*a,4)},
+    function(){var a=ri(3,9);return Q("("+a+" + "+a+") ÷ "+a+" + "+a+" = ?",2+a,4)}
   ],
   /* logic puzzles: find the hidden rule (pairs, number-to-number, letters, shapes, tables, squares in a grid) */
   logic:[
@@ -385,7 +418,22 @@ var MAKERS={
       if(cols[0][3]===0)cols[0]=[2,4,6,8];var rows=[0,1,2].map(function(r){return cols.map(function(c){return c[r]})}),ans=+cols.map(function(c){return c[3]}).join("");rows.push(["?","?","?","?"]);
       return Q(rows.map(function(r){return r.join("")}).join("|"),ans,5,null,grid(rows))},
     function(){var n=pick([3,3,4]),cnt=function(m){var s=0;for(var i=1;i<=m;i++)s+=i*i;return s};return Q("squares "+n,cnt(n),5,"sq"+n+G.n%5,'<div class="sqrow">'+sqSvg(n-1)+'<span>= '+cnt(n-1)+'</span></div><div class="sqrow" style="margin-top:.3em">'+sqSvg(n)+'<span>= <span class="q">?</span></span></div>')},
-    function(){var s=ri(1,15),d=ri(3,9);return Q([s,s+d,s+2*d].join(", ")+", ?",s+3*d,5)}
+    function(){var s=ri(1,15),d=ri(3,9);return Q([s,s+d,s+2*d].join(", ")+", ?",s+3*d,5)},
+    /* digit sum: 123 = 6 */
+    function(){return mapQ(function(){return ri(102,987)},function(n){return String(n).split("").reduce(function(a,c){return a+ +c},0)})},
+    /* digits swapped: 12 = 21 */
+    function(){return mapQ(function(){var a=ri(1,9),b=ri(1,9);return a===b?null:10*a+b},function(n){return +String(n).split("").reverse().join("")})},
+    /* digits multiplied: 23 = 6 */
+    function(){return mapQ(function(){return 10*ri(2,9)+ri(2,9)},function(n){return Math.floor(n/10)*(n%10)})},
+    /* two sequences woven together: 1, 10, 2, 20, 3, 30, ? */
+    function(){var a=ri(1,9),d=ri(1,3),m=ri(10,40),e=pick([5,10]);return Q([a,m,a+d,m+e,a+2*d,m+2*e].join(", ")+", ?",a+3*d,5)},
+    /* three shapes: each pair adds up, find all three */
+    function(){var S=["🔺","🟦","⭐","🔴","🟩","🟣"],a=pick(S),b=pick(S.filter(function(x){return x!==a})),c=pick(S.filter(function(x){return x!==a&&x!==b})),x=ri(1,9),y=ri(1,9),z=ri(1,9);
+      return Q(a+" + "+b+" = "+(x+y)+"\n"+b+" + "+c+" = "+(y+z)+"\n"+a+" + "+c+" = "+(x+z)+"\n"+a+" + "+b+" + "+c+" = ?",x+y+z,5,"abc"+x+y+z)},
+    /* growing steps: +1, +2, +3 … */
+    function(){var s0=ri(1,9),st=ri(1,3),L=[s0];for(var i=0;i<5;i++)L.push(L[i]+st+i);return Q(L.slice(0,5).join(", ")+", ?",L[5],5)},
+    /* × then + : 2, 4, 6, 12, 14, ? */
+    function(){var s0=ri(1,5),k=ri(1,4),L=[s0];for(var i=0;i<5;i++)L.push(i%2?L[i]+k:L[i]*2);return Q(L.slice(0,5).join(", ")+", ?",L[5],5)}
   ],
   hard:[
     function(){var a=ri(2,9),b=ri(2,9),c=ri(2,9),d=ri(2,9);return Q(a+" × "+b+" + "+c+" × "+d+" = ?",a*b+c*d,3)},
@@ -397,14 +445,30 @@ var MAKERS={
     function(){var a=ri(3,9),b=ri(2,8),c=ri(2,5);return Q("("+a*c+" + "+b*c+") ÷ "+c+" = ?",a+b,3)},
     function(){var f=pick(FR),v=ri(2,9),g=pick(FR.filter(function(x){return x!==f})),w=ri(2,9);return Q(f+" + "+f+" + "+f+" = "+3*v+"\n"+g+" + "+g+" = "+2*w+"\n"+f+" × "+g+" = ?",v*w,3)},
     function(){var n=ri(11,20);return Q(n+"² = ?",n*n,3)},
-    function(){var a=ri(100,400),b=ri(100,400);return Q(a+" + "+b+" = ?",a+b,3)}
+    function(){var a=ri(100,400),b=ri(100,400);return Q(a+" + "+b+" = ?",a+b,3)},
+    function(){var a=ri(2,9),b=ri(2,9),c=ri(2,9);return Q(a+" × "+b+" × "+c+" = ?",a*b*c,3)},
+    function(){var a=ri(2,8),b=ri(2,7);return Q("("+a+" + "+b+")² = ?",(a+b)*(a+b),3)},
+    function(){var a=ri(2,12),b=ri(2,12);return Q(a+"² + "+b+"² = ?",a*a+b*b,3)},
+    function(){var a=ri(120,500),b=ri(21,99);return Q(a+" − "+b+" = ?",a-b,3)},
+    function(){var f=pick(FR),g=pick(FR.filter(function(x){return x!==f})),h=pick(FR.filter(function(x){return x!==f&&x!==g})),x=ri(2,9),y=ri(2,9),z=ri(2,9);
+      return Q(f+" + "+g+" = "+(x+y)+"\n"+g+" + "+h+" = "+(y+z)+"\n"+f+" + "+h+" = "+(x+z)+"\n"+f+" × "+h+" = ?",x*z,3,"fgh"+x+y+z)},
+    function(){var k=ri(1,4),L=[];for(var i=k;i<k+5;i++)L.push(i*(i+1)/2);return Q(L.slice(0,4).join(", ")+", ?",L[4],3)},
+    function(){var a=ri(2,12);return Q(a+" × 25 = ?",a*25,3)},
+    function(){var a=ri(2,9),b=ri(11,19);return Q(b+" × "+a+" − "+a+" = ?",b*a-a,3)},
+    function(){var a=ri(3,9),b=ri(3,9),c=ri(2,9);return Q(a*b*c+" ÷ "+a+" ÷ "+b+" = ?",c,3)}
   ]};
-var seen=new Set(),G={n:0};
+/* puzzles already shown are remembered between lives, so a new live does not repeat the last ones */
+var seen=new Set(),G={n:0};try{(JSON.parse(localStorage.getItem("math_seen")||"[]")).forEach(function(k){seen.add(k)})}catch(e){}
+function saveSeen(){try{var a=Array.from(seen);localStorage.setItem("math_seen",JSON.stringify(a.slice(-3000)))}catch(e){}}
 function plan(){var d=cfg.diff;if(d==="easy")return "easy";if(d==="mid")return "mid";if(d==="hard")return "hard";
-  if(d==="trick")return ["trick","mid","trick","logic","trick","hard"][G.n%6];
-  if(d==="logic")return ["logic","logic","mid","logic","trick"][G.n%5];
-  return ["easy","logic","mid","trick","easy","logic","hard","trick"][G.n%8]}
-function newQ(){var lvl=plan(),q;for(var i=0;i<60;i++){q=pick(MAKERS[lvl])();if(q.a>=0&&q.a<10000&&!seen.has(q.k))break}seen.add(q.k);if(seen.size>4000)seen.clear();return q}
+  if(d==="trick")return pick(["trick","trick","trick","mid","logic","hard"]);
+  if(d==="logic")return pick(["logic","logic","logic","mid","trick"]);
+  /* Mix: waves of 12 questions that start easy (quick, 25 s) and get harder; every wave is drawn at random */
+  var W=[["easy"],["easy"],["easy"],["mid","easy"],["mid"],["trick","logic"],["mid","logic"],["hard"],["trick"],["hard","logic"],["logic","hard"],["trick","hard","logic"]];
+  return pick(W[(G.n-1)%W.length])}
+/* time per question: by difficulty (Auto) or the fixed time chosen in the settings */
+function qTime(q){return +cfg.time>0?+cfg.time:({1:25,2:35,3:45,4:35,5:50})[q.lv]||35}
+function newQ(){var lvl=plan(),q;for(var i=0;i<60;i++){q=pick(MAKERS[lvl])();if(q.a>=0&&q.a<10000&&!seen.has(q.k))break}seen.add(q.k);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a)}saveSeen();return q}
 
 /* ---------- reading answers from comments ---------- */
 var DIG={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9,"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};
@@ -446,7 +510,7 @@ function person(e){var id=String(e.user||e.nick||"?"),p=P.get(id);if(!p){p={id:i
 
 /* ---------- a round ---------- */
 var R={st:"idle",q:null,t0:0,end:0,catchAt:0,hits:[],wrong:{},lastWinner:"",timer:0};
-function startRound(){if(R.q)R.prev={a:R.q.a,until:now()+8000,got:new Set(R.hits.map(function(h){return h.p.id}))};G.n++;R.q=newQ();R.st="ask";R.t0=now();R.end=R.t0+cfg.time*1000;R.hits=[];R.wrong={};
+function startRound(){if(R.q)R.prev={a:R.q.a,until:now()+8000,got:new Set(R.hits.map(function(h){return h.p.id}))};G.n++;R.q=newQ();R.dur=qTime(R.q);R.st="ask";R.t0=now();R.end=R.t0+R.dur*1000;R.hits=[];R.wrong={};
   $("round").textContent="Round "+G.n+" · Ronda "+G.n;$("lvl").textContent=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica"][R.q.lv];R.tries=0;R.bad=0;R.wc={};$("feed").innerHTML="";$("qcard").classList.remove("solved","unsolved");$("qStat").className="";R.hint=false;$("qHint").hidden=true;$("pBulb").classList.remove("lit");padClear();$("qStat").textContent="";$("qcard").classList.toggle("trick",R.q.lv===4);$("qLab").textContent=R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":"Solve it · Resuélvelo";
   paintQ();$("qAsk").innerHTML="✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b>";$("qAsk").classList.remove("open");$("catch").hidden=true;$("reveal").hidden=true;var c=$("qcard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");sfx("sparkle",.6)}
 function paintQ(){var el=$("qTxt"),t=R.q.t;
@@ -512,9 +576,9 @@ function reveal(){R.st="reveal";$("catch").hidden=true;var hits=R.hits.filter(fu
   paintRank();saveRank();R.next=now()+3000}
 function tick(){var t=now();
   if(PAUSED)return;
-  if(R.st==="ask"&&!R.hint&&t-R.t0>cfg.time*550)showHint("");
+  if(R.st==="ask"&&!R.hint&&t-R.t0>R.dur*550)showHint("");
   if(R.st==="ask"){var left=Math.max(0,R.end-t);$("timer").textContent=Math.ceil(left/1000);$("timer").classList.toggle("low",left<10000);
-    $("tfill").style.transform="scaleX("+(left/(cfg.time*1000))+")";$("tfill").style.backgroundPosition=(100-left/(cfg.time*10))+"% 0";if(left<=0)reveal()}
+    $("tfill").style.transform="scaleX("+(left/(R.dur*1000))+")";$("tfill").style.backgroundPosition=(100-left/(R.dur*10))+"% 0";if(left<=0)reveal()}
   else if(R.st==="catch"){var lf=Math.max(0,R.end-t);$("timer").textContent=Math.ceil(lf/1000);$("timer").classList.toggle("low",lf<5000);
     $("tfill").style.transform="scaleX("+(lf/R.span)+")";if(lf<=0)reveal()}
   else if(R.st==="reveal"){if(t>=R.next)startRound()}}
@@ -577,7 +641,7 @@ function onEvent(e){if(!e||!e.type)return;
 
 /* ---------- pause after 15 min without the host touching the screen ---------- */
 var PAUSED=false,lastHostTouch=now();
-document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED){PAUSED=false;$("pause").hidden=true;if(R.st==="ask")R.end=now()+cfg.time*1000}},true);
+document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED){PAUSED=false;$("pause").hidden=true;if(R.st==="ask")R.end=now()+R.dur*1000}},true);
 setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000){PAUSED=true;$("pause").hidden=false}},5000);
 
 /* ---------- settings ---------- */
