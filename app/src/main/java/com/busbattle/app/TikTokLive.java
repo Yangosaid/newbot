@@ -359,7 +359,7 @@ public final class TikTokLive implements LiveSource {
             } else r.skip();
         }
         if (name.isEmpty() && giftId == 0) return;
-        if (who == null) { who = new Who(); log("Comentario sin usuario: " + cut(text, 40)); }
+        if (who == null) who = new Who();
         if (name.isEmpty()) name = "gift " + giftId;
         int count = Math.max(1, repeat);
         boolean end = repeatEnd > 0;
