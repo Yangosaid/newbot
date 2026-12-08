@@ -58,7 +58,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #qHint{position:relative;font:800 clamp(13px,1.9vh,20px)/1.1 var(--display);color:#ffe27a;text-shadow:0 0 10px rgba(255,210,60,.7);margin:-.4vh 0 .6vh;animation:qin .5s ease}
 
 /* the keypad at the bottom: viewers' answers are typed in as if the host entered them */
-#pad{position:absolute;top:67.6%;left:4%;right:4%;height:19.5%;display:flex;flex-direction:column;gap:.8vh;padding:1vh;box-sizing:border-box;border-radius:14px;
+#pad{position:absolute;bottom:58px;left:4%;right:4%;height:16%;display:flex;flex-direction:column;gap:.8vh;padding:1vh;box-sizing:border-box;border-radius:14px;
   background:rgba(22,26,46,.92);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .prow{display:flex;gap:.8vh;flex:1.1;min-height:0}
 #pAns{flex:2.4;min-width:0;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:9px;background:#11152a;border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;transition:background .2s,border-color .2s}
@@ -113,7 +113,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 /* the card that shows supporters first, then the people tapping (float.html, embedded) */
 #mix{position:absolute;top:46.2%;left:3%;width:94%;height:7.6%;border:0;background:transparent;pointer-events:none;color-scheme:normal}
 
-#rank{position:absolute;top:54.2%;left:4%;right:4%;height:13.4%;display:flex;flex-direction:column;gap:.35vh}
+#rank{position:absolute;top:54.2%;left:4%;right:4%;bottom:calc(16% + 66px);overflow:hidden;display:flex;flex-direction:column;gap:.35vh}
 #rank h4{margin:0 0 .2vh;font:800 clamp(14px,2vh,21px)/1 var(--display);letter-spacing:.06em;display:flex;gap:8px;align-items:center}
 #rank h4 small{font:700 clamp(12px,1.7vh,18px) "Cairo",var(--body);color:var(--ink-dim)}
 .r{display:flex;align-items:center;gap:8px;height:2.05vh;min-height:19px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.06);font:800 clamp(13px,1.85vh,20px)/1 var(--display);transition:background .4s}
@@ -188,10 +188,10 @@ input[type=range]{flex:1}
     </div>
     <div class="pane" id="pCtl">
       <div class="grp"><h3>🧮 Number duel</h3>
-        <p class="note">A simple maths puzzle appears and viewers answer in the comments. The app reads the answers by itself (Arabic digits ٠١٢٣ too). «Mix» also includes trick questions 😈 (they look easy, but most people fall for them); the screen shows live how many try and how many get it wrong, and at the end the wrong answer most people gave. After the first right answer it waits 3 seconds (anyone else right in that time scores too), then announces the answer and the winners: 1st +10, 2nd +6, 3rd +4, the rest +2; winning twice in a row adds a +2 streak 🔥. Anyone who sends 3 wrong answers in a round no longer counts in that round (anti-spam). Puzzles are generated on the spot and never repeat: enough for many hours of live.</p>
+        <p class="note">A simple maths puzzle appears and viewers answer in the comments. The app reads the answers by itself (Arabic digits ٠١٢٣ too). «Mix» also includes trick questions 😈 (they look easy, but most people fall for them); the screen shows live how many try and how many get it wrong, and at the end the wrong answer most people gave. The first right answer is announced at once (if you choose a wait, everyone right in those seconds scores too, with no countdown on screen); it announces the answer and the winners: 1st +10, 2nd +6, 3rd +4, the rest +2; winning twice in a row adds a +2 streak 🔥. A right answer always counts, wherever it is in the comment (15, it's 15, 5×3=15, ١٥); someone who first sent 3 wrong answers still scores, but only +1 and after the others, and a comment with more than 3 numbers is ignored (anti-guessing). Puzzles are generated on the spot and never repeat: enough for many hours of live.</p>
         <div class="ln"><label for="oDiff">Difficulty</label><select id="oDiff"><option value="mix">🎯 Mix (easy and medium, some hard and tricks)</option><option value="easy">🙂 Easy</option><option value="mid">🤔 Medium</option><option value="hard">🧠 Hard (still simple)</option><option value="trick">😈 Lots of tricks</option><option value="logic">🧩 Logic (find the rule)</option></select></div>
         <div class="ln"><label for="oTime">Time per question</label><select id="oTime"><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
-        <div class="ln"><label for="oWait">Wait after the first right answer</label><select id="oWait"><option value="3">3 s</option><option value="5">5 s</option><option value="2">2 s</option></select></div>
+        <div class="ln"><label for="oWait">Wait after the first right answer</label><select id="oWait"><option value="0">At once</option><option value="2">2 s (no countdown)</option><option value="3">3 s (no countdown)</option></select></div>
         <div class="ln"><label for="oVol">🔊 Sound</label><input type="range" id="oVol" min="0" max="100" step="5"></div>
         <label class="ln"><input type="checkbox" id="oPause"><span>⏸ Pause by itself if you don't touch the screen for 15 minutes (TikTok wants a person on the live)</span></label>
         <div class="ln"><button class="btn" id="bNext">⏭ Next question</button><button class="btn" id="bReset">🗑 Clear leaderboard</button></div>
@@ -235,8 +235,8 @@ var $=function(id){return document.getElementById(id)};
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{localStorage.setItem("game","math")}catch(e){}
-var DEF={diff:"mix",time:45,wait:3,vol:70,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
-var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv)}catch(e){}
+var DEF={diff:"mix",time:45,wait:0,vol:70,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v2){cfg.wait=0;cfg.v2=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}}
 function now(){return performance.now()}
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
@@ -347,7 +347,15 @@ function newQ(){var lvl=plan(),q;for(var i=0;i<60;i++){q=pick(MAKERS[lvl])();if(
 
 /* ---------- reading answers from comments ---------- */
 var DIG={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9,"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};
-function firstNum(t){t=String(t||"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]});if(R.q&&R.q.a>=100)t=t.replace(/(\d)[\s.,-]+(?=\d)/g,"$1");var m=t.match(/-?\d+/);return m?parseInt(m[0],10):null}
+/* reads the number in a comment. A right answer counts wherever it is: "15", "it's 15", "5×3=15", "١٥", "1️⃣5️⃣",
+   "1 4 7 7" for 1477. Comments with more than 3 numbers are ignored (guessing many numbers at once). */
+function readAns(t,a){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]}).replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296});
+  var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});if(!nums.length)return null;
+  var digitsOnly=t.match(/\d/g).join("");
+  if(nums.every(function(x){return x<10})&&nums.length>=2&&nums.length<=4&&+digitsOnly===a)return a;
+  if(nums.length>3)return null;
+  if(nums.indexOf(a)>=0)return a;
+  return nums[nums.length-1]}
 
 /* ---------- people and points ---------- */
 var P=new Map();
@@ -372,24 +380,23 @@ function fitQ(){var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||
   var used=function(){var h=0;["qLab","qTxt","qStat","qHint","qAsk"].forEach(function(id){var e=$(id);if(e.hidden)return;var st=getComputedStyle(e);h+=e.offsetHeight+parseFloat(st.marginTop)+parseFloat(st.marginBottom)});return h};
   var tooWide=function(){return el.scrollWidth>c.clientWidth*0.96};
   while((used()>avail||tooWide())&&fs>12&&n++<40){fs*=0.94;el.style.fontSize=fs+"px"}}
-function answer(e){if(R.st!=="ask"&&R.st!=="catch")return;var n=firstNum(e.text);if(n===null)return;var p=person(e);padPush(p,n,n===R.q.a);
+function answer(e){if(R.st!=="ask"&&R.st!=="catch")return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e);padPush(p,n,n===R.q.a);
   if(R.hits.some(function(h){return h.p===p}))return;
   R.tries++;
   if(n!==R.q.a){R.wrong[p.id]=(R.wrong[p.id]||0)+1;R.bad++;R.wc[n]=(R.wc[n]||0)+1;paintStat();return}
   paintStat();
-  if((R.wrong[p.id]||0)>=3)return;
-  R.hits.push({p:p,at:now()});paintStat();
-  if(R.st==="ask"){R.st="catch";R.catchAt=now();$("catch").hidden=false;sfx("pop",.9)}}
+  R.hits.push({p:p,at:now(),late:(R.wrong[p.id]||0)>=3});paintStat();
+  if(R.st==="ask"){R.st="catch";R.catchAt=now();sfx("pop",.9)}}
 /* 💡 the hint: by itself after a bit more than half the time, or straight away when someone sends a gift */
 function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R.q.a),t;
   if(s.length>1)t="💡 "+s.length+" digits, starts with "+s[0]+" · "+s.length+" أرقام، يبدأ بـ "+s[0];
   else t="💡 "+(R.q.a%2?"Odd number · رقم فردي":"Even number · رقم زوجي");
   var parts=t.split(" · ");$("qHint").innerHTML=(who?"🎁 "+esc(who)+": ":"")+esc(parts[0])+" · <bdi>"+esc(parts.slice(1).join(" · "))+"</bdi>";fitQ();$("qHint").hidden=false;$("pBulb").classList.add("lit");sfx("sparkle",.7)}
 function paintStat(){var first=!$("qStat").textContent;$("qStat").innerHTML="💬 "+R.tries+" · <b>❌ "+R.bad+"</b> · <i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
-function reveal(){R.st="reveal";$("catch").hidden=true;var hits=R.hits,pts=[10,6,4],box=$("rWin");box.innerHTML="";
+function reveal(){R.st="reveal";$("catch").hidden=true;var hits=R.hits.filter(function(h){return !h.late}).concat(R.hits.filter(function(h){return h.late})),pts=[10,6,4],box=$("rWin");box.innerHTML="";
   $("rA").textContent=R.q.a;$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;
-  hits.forEach(function(h,i){var p=h.p,g=i<3?pts[i]:2,bonus=0;
-    if(i===0){if(R.lastWinner===p.id){p.streak++;bonus=2}else p.streak=1}
+  hits.forEach(function(h,i){var p=h.p,g=h.late?1:i<3?pts[i]:2,bonus=0;
+    if(i===0&&!h.late){if(R.lastWinner===p.id){p.streak++;bonus=2}else p.streak=1}
     p.pts+=g+bonus;p.ok++;p.up=now();
     if(i<3){var d=document.createElement("div");d.className="w"+(i===0?" first":"");d.style.animationDelay=(i*0.12)+"s";
       d.innerHTML='<div class="av">'+face(p)+'</div><div class="nm">'+(i===0?"🥇 ":i===1?"🥈 ":i===2?"🥉 ":"")+esc(p.nick||p.id)+'</div><div class="pt">+'+(g+bonus)+(bonus?" 🔥":"")+'</div>';box.appendChild(d)}});
@@ -405,7 +412,7 @@ function tick(){var t=now();
   if(R.st==="ask"&&!R.hint&&t-R.t0>cfg.time*550)showHint("");
   if(R.st==="ask"){var left=Math.max(0,R.end-t);$("timer").textContent=Math.ceil(left/1000);$("timer").classList.toggle("low",left<10000);
     $("tfill").style.transform="scaleX("+(left/(cfg.time*1000))+")";$("tfill").style.backgroundPosition=(100-left/(cfg.time*10))+"% 0";if(left<=0)reveal()}
-  else if(R.st==="catch"){var w=cfg.wait*1000,l2=Math.max(0,R.catchAt+w-t);$("cN").textContent=Math.ceil(l2/1000)||"✓";if(l2<=0)reveal()}
+  else if(R.st==="catch"){if(t>=R.catchAt+(+cfg.wait||0)*1000+250)reveal()}
   else if(R.st==="reveal"){if(t>=R.next)startRound()}}
 setInterval(tick,200);
 
@@ -424,9 +431,10 @@ function padNext(){if(R.st!=="ask"&&R.st!=="catch"){PAD.busy=false;return}var it
 setInterval(function(){if(!PAD.busy&&PQ.length)padNext()},500);
 
 /* ---------- the ranking: points first, then right answers ---------- */
-function paintRank(){var list=Array.from(P.values()).filter(function(p){return p.pts>0}).sort(function(a,b){return b.pts-a.pts||b.ok-a.ok}).slice(0,5),t=now();
+function rankN(){var h=$("rank").clientHeight,row=Math.max(19,innerHeight*0.0205)+innerHeight*0.0035;return Math.max(3,Math.min(10,Math.floor((h-innerHeight*0.024)/row)))}
+function paintRank(){var list=Array.from(P.values()).filter(function(p){return p.pts>0}).sort(function(a,b){return b.pts-a.pts||b.ok-a.ok}).slice(0,rankN()),t=now();
   $("rankEmpty").hidden=!!list.length;
-  $("rows").innerHTML=list.map(function(p,i){return '<div class="r r'+(i+1)+(p.up&&t-p.up<4000?" up":"")+'"><span class="md">'+["🥇","🥈","🥉","4","5"][i]+'</span><span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span><span class="ok">✔'+p.ok+'</span><span class="pts">'+p.pts+' pts</span></div>'}).join("");
+  $("rows").innerHTML=list.map(function(p,i){return '<div class="r r'+(i+1)+(p.up&&t-p.up<4000?" up":"")+'"><span class="md">'+(["🥇","🥈","🥉"][i]||String(i+1))+'</span><span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span><span class="ok">✔'+p.ok+'</span><span class="pts">'+p.pts+' pts</span></div>'}).join("");
   setTimeout(function(){Array.prototype.forEach.call(document.querySelectorAll(".r.up"),function(r){r.classList.remove("up")})},4000)}
 
 /* ---------- confetti ---------- */
