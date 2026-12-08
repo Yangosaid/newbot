@@ -424,9 +424,10 @@ function wordsNum(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u0
 function readAns(t,a){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]}).replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296});
   t=t.replace(/@[^\s@]+/g," ");   /* "@name_2024 15": the digits in a mention are not the answer */
   var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});
-  if(nums.length>3){var u=[];nums.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});if(u.length===1)nums=u}   /* "15 15 15 15" */if(!nums.length){var wn=wordsNum(t);return wn!==null?wn:arNum(t)}
+  if(!nums.length){var wn=wordsNum(t);return wn!==null?wn:arNum(t)}
   var digitsOnly=t.match(/\d/g).join("");
   if(nums.every(function(x){return x<10})&&nums.length>=2&&nums.length<=4&&+digitsOnly===a)return a;
+  if(nums.length>3){var u=[];nums.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});if(u.length===1)nums=u}   /* "15 15 15 15" */
   if(nums.length>3)return null;
   if(nums.indexOf(a)>=0)return a;
   return nums[nums.length-1]}
