@@ -77,7 +77,7 @@ public final class TikTokLive implements LiveSource {
     public TikTokLive(String user, String key, String sessionId, String targetIdc, Listener out) {
         this.sessionId = sessionId == null ? "" : sessionId.trim();
         this.targetIdc = targetIdc == null ? "" : targetIdc.trim();
-        this.useSession = !this.sessionId.isEmpty();
+        this.useSession = false;   // TikTok refuses a login on the signed guest socket ("illegal secret key"): WebTap reads with it instead
         this.user = normalize(user);
         this.key = key == null ? "" : key.trim();
         this.out = out;
@@ -333,9 +333,42 @@ public final class TikTokLive implements LiveSource {
         Fetch f = Fetch.parse(payload);
         if (f.needAck && logId != 0 && !f.internalExt.isEmpty())
             w.send(ByteString.of(frame(logId, "ack", f.internalExt.getBytes(StandardCharsets.UTF_8))));
+        dispatch(f, w, why);
+    }
+
+    /** A frame copied from TikTok's own web page (see WebTap): same format, read the same way, no reply sent. */
+    public void feedFrame(byte[] data) {
+        try {
+            String encoding = "";
+            byte[] payload = null;
+            Proto.Reader r = new Proto.Reader(data);
+            while (r.next()) {
+                if (r.field == 6 && r.wire == 2) encoding = r.string();
+                else if (r.field == 8 && r.wire == 2) payload = r.bytes();
+                else r.skip();
+            }
+            if (!"pb".equals(encoding) || payload == null || payload.length == 0) return;
+            if (payload.length > 2 && (payload[0] & 0xff) == 31 && (payload[1] & 0xff) == 139 && payload[2] == 8) payload = gunzip(payload);
+            dispatch(Fetch.parse(payload), null, null);
+        } catch (Exception e) { log("Lector web: mensaje no leído: " + e.getMessage()); }
+    }
+
+    /** A comment read from the chat list of TikTok's web page (only when its socket frames cannot be read). */
+    public void webChat(String nick, String text) {
+        try { out.onEvent(new JSONObject().put("type", "chat").put("user", nick).put("nick", nick).put("text", text).toString()); } catch (Exception ignored) {}
+    }
+
+    // the same message can arrive from the guest connection and from the web page: each id is handled once
+    private final Map<Long, Boolean> seenIds = new LinkedHashMap<Long, Boolean>(512, .75f, false) {
+        @Override protected boolean removeEldestEntry(Map.Entry<Long, Boolean> e) { return size() > 6000; }
+    };
+
+    private synchronized void dispatch(Fetch f, WebSocket w, String[] why) {
         for (Object[] m : f.messages) {
             String method = (String) m[0];
             byte[] body = (byte[]) m[1];
+            long id = (Long) m[2];
+            if (id != 0 && seenIds.put(id, Boolean.TRUE) != null) continue;
             try {
                 if ("WebcastGiftMessage".equals(method)) onGift(body);
                 else if ("WebcastChatMessage".equals(method)) onChat(body);
@@ -346,7 +379,7 @@ public final class TikTokLive implements LiveSource {
                     Proto.Reader c = new Proto.Reader(body);
                     long action = 0;
                     while (c.next()) { if (c.field == 2 && c.wire == 0) action = c.varint(); else c.skip(); }
-                    if (action == 3 || action == 4) { why[0] = "El directo ha terminado"; w.close(1000, null); }
+                    if ((action == 3 || action == 4) && w != null) { why[0] = "El directo ha terminado"; w.close(1000, null); }
                 }
                 else if (unknown.add(method)) log("Tipo de mensaje no usado: " + method + " (" + body.length + " B)");
             } catch (Exception e) { log(method + " no leído: " + e.getMessage()); }
@@ -473,7 +506,7 @@ public final class TikTokLive implements LiveSource {
         } catch (Exception e) { if (text.isEmpty()) throw e; }
         if (user != null) { try { who = Who.parse(user); } catch (Exception e) { log("Perfil no leído en un comentario: " + e.getMessage()); } }
         if (who == null) { who = new Who(); log("Comentario sin usuario: " + cut(text, 40)); }
-        if (chats++ == 0) log("Primer comentario recibido" + (useSession ? " (con sesión)" : " (como invitado)"));
+        if (chats++ == 0) log("Primer comentario recibido");
         try { out.onEvent(who.json().put("type", "chat").put("text", text).toString()); } catch (Exception ignored) {}
     }
 
@@ -526,12 +559,14 @@ public final class TikTokLive implements LiveSource {
                     Proto.Reader m = new Proto.Reader(r.bytes());
                     String method = "";
                     byte[] payload = new byte[0];
+                    long msgId = 0;
                     while (m.next()) {
                         if (m.field == 1 && m.wire == 2) method = m.string();
                         else if (m.field == 2 && m.wire == 2) payload = m.bytes();
+                        else if (m.field == 3 && m.wire == 0) msgId = m.varint();
                         else m.skip();
                     }
-                    f.messages.add(new Object[]{method, payload});
+                    f.messages.add(new Object[]{method, payload, msgId});
                 } else if (r.field == 2 && r.wire == 2) f.cursor = r.string();
                 else if (r.field == 5 && r.wire == 2) f.internalExt = r.string();
                 else if (r.field == 7 && r.wire == 2) {

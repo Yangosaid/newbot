@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private SharedPreferences prefs;
     private LiveSource live;
+    private WebTap tap;
     static final boolean YOUTUBE = "youtube".equals(BuildConfig.FLAVOR);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean pageReady;
@@ -172,10 +173,23 @@ public class MainActivity extends Activity {
             live = new YouTubeChat(user, key, l);
         } else {
             log("Usuario @" + TikTokLive.normalize(user) + (key.isEmpty() ? ", sin clave Euler" : ", con clave Euler"));
-            String sid = prefs.getString("tts", "");
-            if (!sid.isEmpty()) log("Sesión de TikTok guardada: se usará para leer los comentarios");
-            live = new TikTokLive(user, key, sid, prefs.getString("ttidc", ""), l);
+            final TikTokLive tt = new TikTokLive(user, key, l);
+            live = tt;
+            final String who = TikTokLive.normalize(user);
+            final boolean logged = !prefs.getString("tts", "").isEmpty();
+            if (logged) log("Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios");
+            ui.post(() -> {
+                if (tap != null) tap.stop();
+                if (!logged || live != tt) { tap = null; return; }
+                tap = new WebTap(MainActivity.this, new WebTap.Sink() {
+                    @Override public void frame(byte[] data) { tt.feedFrame(data); }
+                    @Override public void chat(String nick, String text) { tt.webChat(nick, text); }
+                    @Override public void log(String line) { MainActivity.this.log(line); }
+                });
+                tap.start(who);
+            });
         }
+        if (YOUTUBE) ui.post(() -> { if (tap != null) { tap.stop(); tap = null; } });
         live.start();
     }
 
@@ -560,6 +574,7 @@ public class MainActivity extends Activity {
         if (live != null) live.stop();
         live = null;
         pageReady = false;
+        if (tap != null) { tap.stop(); tap = null; }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

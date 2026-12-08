@@ -1,0 +1,133 @@
+package com.busbattle.app;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Base64;
+import android.view.ViewGroup;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+import java.io.ByteArrayInputStream;
+import java.util.Collections;
+
+/**
+ * Reads the live's comments through TikTok's own web page, opened hidden behind the game with the viewer's login.
+ * TikTok holds back most comments from a guest connection and refuses a login on the signed guest connection
+ * ("illegal secret key"), but its own page connects as the logged-in viewer. A small script in the page copies the
+ * frames of the page's live socket to the app, which reads them with the same decoder as the guest connection
+ * (messages seen twice are dropped by id). The video is blocked so the page costs almost no data.
+ */
+final class WebTap {
+    interface Sink {
+        void frame(byte[] data);
+        void chat(String nick, String text);
+        void log(String line);
+    }
+
+    /* Runs before the page's own scripts: wraps WebSocket so every frame of the live socket is copied to the app.
+       If no socket frames come (TikTok changed how the page connects), the chat list on the page is read instead. */
+    static final String HOOK = "(function(){if(window.__busTap)return;window.__busTap=1;var O=window.WebSocket,lastWs=0;"
+            + "function send(b){try{var u=new Uint8Array(b),s='',C=32768;for(var i=0;i<u.length;i+=C)s+=String.fromCharCode.apply(null,u.subarray(i,i+C));lastWs=Date.now();BusTap.frame(btoa(s))}catch(e){}}"
+            + "function W(url,p){var ws=p===undefined?new O(url):new O(url,p);try{if(/webcast|im\\/push/.test(String(url))){ws.binaryType='arraybuffer';"
+            + "ws.addEventListener('message',function(ev){var d=ev.data;if(d instanceof ArrayBuffer)send(d);else if(d&&d.arrayBuffer)d.arrayBuffer().then(send)});BusTap.opened(String(url).slice(0,60))}}catch(e){}return ws}"
+            + "W.prototype=O.prototype;W.CONNECTING=0;W.OPEN=1;W.CLOSING=2;W.CLOSED=3;window.WebSocket=W;"
+            + "function scan(n){if(!n||n.nodeType!==1||Date.now()-lastWs<20000)return;var L=n.matches&&n.matches('[data-e2e=\"chat-message\"]')?[n]:n.querySelectorAll?n.querySelectorAll('[data-e2e=\"chat-message\"]'):[];"
+            + "for(var i=0;i<L.length;i++){var el=L[i],o=el.querySelector('[data-e2e=\"message-owner-name\"]'),nick=o?o.textContent.trim():'',t=(el.innerText||el.textContent||'').trim();"
+            + "if(nick&&t.indexOf(nick)===0)t=t.slice(nick.length).replace(/^[\\s:：]+/,'');if(t)BusTap.chat(nick,t)}}"
+            + "function obs(){if(!document.body){setTimeout(obs,500);return}new MutationObserver(function(m){m.forEach(function(r){for(var i=0;i<r.addedNodes.length;i++)scan(r.addedNodes[i])})}).observe(document.body,{childList:true,subtree:true})}obs()})();";
+
+    private final Activity act;
+    private final Sink sink;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private WebView w;
+    private String user = "";
+    private volatile long lastFrame, startedAt;
+    private volatile int frames, chats;
+    private final Runnable watchdog = new Runnable() {
+        @Override public void run() {
+            if (w == null) return;
+            long quiet = System.currentTimeMillis() - Math.max(lastFrame, startedAt);
+            if (quiet > 90000) { sink.log("Lector web: sin datos de TikTok, recargando la página del directo"); load(); }
+            ui.postDelayed(this, 30000);
+        }
+    };
+
+    WebTap(Activity act, Sink sink) { this.act = act; this.sink = sink; }
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    void start(String user) {
+        stop();
+        this.user = user;
+        w = new WebView(act);
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setUserAgentString(TikTokLive.UA);
+        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setBlockNetworkImage(true);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
+        w.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void frame(String b64) {
+                try {
+                    byte[] b = Base64.decode(b64, Base64.DEFAULT);
+                    lastFrame = System.currentTimeMillis();
+                    if (frames++ == 0) sink.log("Lector web conectado: leyendo los comentarios con tu sesión de TikTok");
+                    sink.frame(b);
+                } catch (Exception ignored) {}
+            }
+            @JavascriptInterface public void opened(String url) { sink.log("Lector web: la página abrió el canal del directo"); }
+            @JavascriptInterface public void chat(String nick, String text) {
+                lastFrame = System.currentTimeMillis();
+                if (chats++ == 0) sink.log("Lector web: leyendo los comentarios de la lista de la página");
+                sink.chat(nick, text);
+            }
+        }, "BusTap");
+        final boolean early = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
+        if (early) WebViewCompat.addDocumentStartJavaScript(w, HOOK, Collections.singleton("*"));
+        w.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { if (!early) v.evaluateJavascript(HOOK, null); }
+            @Override public void onPageFinished(WebView v, String url) { v.evaluateJavascript(HOOK, null); }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                String u = r.getUrl().toString();
+                // the live video and its pieces: not needed to read the comments
+                if (u.matches("(?i).*\\.(flv|m3u8|ts|mp4|m4s)(\\?.*)?$") || u.contains("pull-flv") || u.contains("pull-hls") || u.contains("/stage/stream-"))
+                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                return null;
+            }
+        });
+        // behind the game page (index 0), at phone size, so it runs normally but is never seen
+        ViewGroup root = act.findViewById(android.R.id.content);
+        root.addView(w, 0, new FrameLayout.LayoutParams(720, 1280));
+        load();
+        ui.postDelayed(watchdog, 30000);
+    }
+
+    private void load() {
+        if (w == null) return;
+        startedAt = System.currentTimeMillis();
+        w.loadUrl("https://www.tiktok.com/@" + user + "/live");
+    }
+
+    boolean active() { return w != null && System.currentTimeMillis() - lastFrame < 60000; }
+
+    void stop() {
+        ui.removeCallbacks(watchdog);
+        if (w == null) return;
+        WebView v = w;
+        w = null;
+        ViewGroup p = (ViewGroup) v.getParent();
+        if (p != null) p.removeView(v);
+        v.stopLoading();
+        v.destroy();
+    }
+}
