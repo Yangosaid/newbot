@@ -33,16 +33,16 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #timer.low{color:#ff8a7a;border-color:#ff8a7a;animation:tick 1s ease-in-out infinite}
 @keyframes tick{50%{transform:scale(1.12)}}
 
-#qcard{position:absolute;top:16.6%;left:4%;right:4%;height:23.4%;border-radius:22px;padding:2.2% 4%;box-sizing:border-box;
+#qcard{position:absolute;top:16.4%;left:3%;right:3%;height:28.2%;border-radius:22px;padding:1.4% 3%;box-sizing:border-box;
   background:linear-gradient(160deg,rgba(40,54,120,.92),rgba(24,30,72,.92));border:1px solid rgba(160,180,255,.28);
   box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 #qcard:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,201,60,.12),transparent 30%);animation:spin 9s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-#qLab{position:relative;font:800 clamp(13px,1.9vh,20px)/1 var(--display);letter-spacing:.14em;color:var(--ink-dim);text-transform:uppercase}
-#qTxt{position:relative;font:800 48px/1.15 var(--display);margin:1.4vh 0;white-space:pre-line;text-shadow:0 3px 12px rgba(0,0,0,.5);direction:ltr}
+#qLab{position:relative;font:800 clamp(12px,1.6vh,18px)/1 var(--display);letter-spacing:.14em;color:var(--ink-dim);text-transform:uppercase}
+#qTxt{position:relative;font:800 48px/1.12 var(--display);margin:.8vh 0;white-space:pre-line;text-shadow:0 3px 12px rgba(0,0,0,.5);direction:ltr}
 #qTxt .q{color:var(--gold);text-shadow:0 0 18px rgba(255,201,60,.8);display:inline-block;animation:qm 1.4s ease-in-out infinite}
 @keyframes qm{50%{transform:scale(1.18) rotate(-6deg)}}
-#qAsk{position:relative;font:700 clamp(13px,2vh,21px)/1.2 var(--body);color:#ffd77a}
+#qAsk{position:relative;font:700 clamp(11px,1.6vh,17px)/1.15 var(--body);color:#ffd77a}
 #qAsk b{font-family:"Cairo",var(--body)}
 #qStat{position:relative;font:800 clamp(13px,1.9vh,20px)/1 var(--display);letter-spacing:.04em;color:#cfe0ff;margin:-.6vh 0 .8vh;min-height:1em}
 #qStat b{color:#ff8a7a}#qStat i{font-style:normal;color:#7dffb0}
@@ -82,7 +82,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #qcard.pop{animation:qin .6s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes qin{from{transform:scale(.85) translateY(10px);opacity:0}}
 
-#tbar{position:absolute;top:40.5%;left:6%;right:6%;height:.7%;min-height:4px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+#tbar{position:absolute;top:45%;left:6%;right:6%;height:.7%;min-height:4px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
 #tfill{height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,#4ade80,#ffc93c,#ff5e5e);background-size:300% 100%;transform-origin:left;transition:transform .25s linear}
 
 /* the 3-second wait after the first right answer */
@@ -111,12 +111,12 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #rNone small{display:block;font:700 clamp(14px,2.1vh,22px) "Cairo",var(--body);color:#ffd0c8}
 
 /* the card that shows supporters first, then the people tapping (float.html, embedded) */
-#mix{position:absolute;top:42%;left:3%;width:94%;height:9.6%;border:0;background:transparent;pointer-events:none;color-scheme:normal}
+#mix{position:absolute;top:46.2%;left:3%;width:94%;height:7.6%;border:0;background:transparent;pointer-events:none;color-scheme:normal}
 
-#rank{position:absolute;top:52.4%;left:4%;right:4%;height:14.4%;display:flex;flex-direction:column;gap:.35vh}
+#rank{position:absolute;top:54.2%;left:4%;right:4%;height:13.4%;display:flex;flex-direction:column;gap:.35vh}
 #rank h4{margin:0 0 .2vh;font:800 clamp(14px,2vh,21px)/1 var(--display);letter-spacing:.06em;display:flex;gap:8px;align-items:center}
 #rank h4 small{font:700 clamp(12px,1.7vh,18px) "Cairo",var(--body);color:var(--ink-dim)}
-.r{display:flex;align-items:center;gap:8px;height:2.25vh;min-height:20px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.06);font:800 clamp(13px,1.85vh,20px)/1 var(--display);transition:background .4s}
+.r{display:flex;align-items:center;gap:8px;height:2.05vh;min-height:19px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.06);font:800 clamp(13px,1.85vh,20px)/1 var(--display);transition:background .4s}
 .r .md{width:1.6em;text-align:center}
 .r .av{width:2vh;height:2vh;min-width:18px;min-height:18px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:.7em;flex:none}
 .r .av img{width:100%;height:100%;object-fit:cover}
@@ -312,7 +312,7 @@ var MAKERS={
   /* logic puzzles: find the hidden rule (pairs, number-to-number, letters, shapes, tables, squares in a grid) */
   logic:[
     function(){var R=pick([[function(a,b){return a+b},1,30],[function(a,b){return a*b},2,9],[function(a,b){return 2*a+b},1,15],[function(a,b){return (a+b)*2},1,15],[function(a,b){return a*b+a},2,8],[function(a,b){return a*a+b},2,8]]),L=[];
-      for(var i=0;i<4;i++){var a=ri(R[1],R[2]),b=ri(R[1],R[2]);L.push(a+", "+b+" = "+(i<3?R[0](a,b):"?"));if(i===3)var ans=R[0](a,b)}return Q(L.join("\n"),ans,5)},
+      var used={};for(var i=0;i<4;i++){var a=ri(R[1],R[2]),b=ri(R[1],R[2]),tries=0;while(used[a+","+b]&&tries++<20){a=ri(R[1],R[2]);b=ri(R[1],R[2])}used[a+","+b]=1;L.push(a+", "+b+" = "+(i<3?R[0](a,b):"?"));if(i===3)var ans=R[0](a,b)}return Q(L.join("\n"),ans,5)},
     function(){var k=ri(2,9),c=ri(1,9),R=pick([function(n){return n*k},function(n){return n*k+c},function(n){return n*n},function(n){return n*n+c},function(n){return n*(n+1)},function(n){return n*k-c}]),ns=[],L=[];
       while(ns.length<4){var n=ri(2,12);if(ns.indexOf(n)<0&&R(n)>0)ns.push(n)}ns.forEach(function(n,i){L.push(n+" = "+(i<3?R(n):"?"))});return Q(L.join("\n"),R(ns[3]),5)},
     function(){var B=ri(2,12),k=ri(2,6),A=k*B,w=pick([0,1]);return Q("A + B = "+(A+B)+"\nA − B = "+(A-B)+"\n"+(w?"A × B":"A ÷ B")+" = ?",w?A*B:k,5,"AB"+A+B+w)},
@@ -363,12 +363,15 @@ function startRound(){G.n++;R.q=newQ();R.st="ask";R.t0=now();R.end=R.t0+cfg.time
   paintQ();$("catch").hidden=true;$("reveal").hidden=true;var c=$("qcard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");sfx("sparkle",.6)}
 function paintQ(){var el=$("qTxt"),t=R.q.t;
   if(R.q.h){var W0=$("qcard").clientWidth,H0=$("qcard").clientHeight,rows=(R.q.h.match(/<tr>/g)||[]).length||4,cols=rows?((R.q.h.split("</tr>")[0].match(/<td>/g)||[]).length||4):4;
-    el.style.fontSize=Math.max(14,Math.min(H0*0.6/(rows*1.25),W0*0.8/(cols*1.6),60))+"px";if(/sqrow/.test(R.q.h))el.style.fontSize=Math.max(14,H0*0.11)+"px";el.innerHTML=R.q.h;fitQ();return}
+    el.style.fontSize=Math.max(14,Math.min(H0*0.7/(rows*1.25),W0*0.85/(cols*1.6),80))+"px";if(/sqrow/.test(R.q.h))el.style.fontSize=Math.max(14,H0*0.14)+"px";el.innerHTML=R.q.h;fitQ();return}
   var lines=t.split("\n"),len=Math.max.apply(null,lines.map(function(l){return Array.from(l).length})),W=$("qcard").clientWidth,H=$("qcard").clientHeight;
-  var fs=Math.min(W*0.9/(len*0.56),H*0.52/(lines.length*1.15),110);el.style.fontSize=Math.max(18,fs)+"px";
+  var fs=Math.min(W*0.95/(len*0.52),H*0.66/(lines.length*1.12),150);el.style.fontSize=Math.max(18,fs)+"px";
   el.innerHTML=esc(t).replace(/\?/g,'<span class="q">?</span>');fitQ()}
 /* shrink the puzzle until the whole card fits (label, puzzle, counters, hint and the "write your answer" line) */
-function fitQ(){var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||40,n=0;while(c.scrollHeight>c.clientHeight+1&&fs>12&&n++<30){fs*=0.92;el.style.fontSize=fs+"px"}}
+function fitQ(){var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||40,n=0,cs=getComputedStyle(c),avail=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  var used=function(){var h=0;["qLab","qTxt","qStat","qHint","qAsk"].forEach(function(id){var e=$(id);if(e.hidden)return;var st=getComputedStyle(e);h+=e.offsetHeight+parseFloat(st.marginTop)+parseFloat(st.marginBottom)});return h};
+  var tooWide=function(){return el.scrollWidth>c.clientWidth*0.96};
+  while((used()>avail||tooWide())&&fs>12&&n++<40){fs*=0.94;el.style.fontSize=fs+"px"}}
 function answer(e){if(R.st!=="ask"&&R.st!=="catch")return;var n=firstNum(e.text);if(n===null)return;var p=person(e);padPush(p,n,n===R.q.a);
   if(R.hits.some(function(h){return h.p===p}))return;
   R.tries++;
