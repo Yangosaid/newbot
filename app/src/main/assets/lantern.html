@@ -90,7 +90,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
         <p class="note">Frases para saludar con tu voz: يا هلا · حيّاك · الله يسعدك · ¡Bienvenido! · ¡Gracias por estar aquí!</p>
       </div>
       <div class="grp"><h3>🎮 Juegos</h3>
-        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bPrint">🖨️ Imprenta</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bNat">🌍 Naciones</button><button class="btn" id="bPaint">🎨 Pintor</button></div>
+        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bPrint">🖨️ Imprenta</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bNat">🌍 Naciones</button><button class="btn" id="bPaint">🎨 Pintor</button><button class="btn" id="bMath">🧮 Números</button></div>
       </div>
       <div class="grp"><h3>Probar</h3>
         <div class="ln"><button class="btn" data-sim="1">1 persona</button><button class="btn" data-sim="30">30</button><button class="btn" data-sim="300">300</button><button class="btn" data-sim="1500">1500</button><button class="btn" data-sim="0">Parar</button></div>
@@ -503,6 +503,7 @@ try{if(window.BusApp&&BusApp.getSource&&String(BusApp.getSource())==="youtube"){
   Array.prototype.forEach.call(document.querySelectorAll(".tap"),function(t){if(!t.querySelector("#hintIc"))t.textContent="💬"});
   Array.prototype.forEach.call(document.querySelectorAll("label span,.note,h3,option"),function(s){if(s.children.length||!/👆|tocan|toques|Toques/.test(s.textContent))return;
     s.textContent=s.textContent.replace(/👆❤️/g,"💬").replace(/👆/g,"💬").replace(/los que tocan/g,"los que comentan").replace(/Los que tocan/g,"Los que comentan").replace(/Toques en la pantalla/g,"Comentarios").replace(/toques/g,"comentarios").replace(/Toques/g,"Comentarios")})}}catch(e){}
+try{document.getElementById("bMath").onclick=function(){try{localStorage.setItem("game","math")}catch(e){}location.href="math.html"}}catch(e){}
 </script>
 </body>
 </html>

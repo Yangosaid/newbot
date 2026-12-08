@@ -160,7 +160,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
         <p class="note">«Solo la tarjeta del último que apoya»: una tarjeta pequeña que se queda fija hasta que apoya otra persona, con un diseño para cada valor (🌹 rosa · ⭐ plata · 👑 oro · 💎 diamante). No tapa los toques: el juego de debajo sigue funcionando; muévela con ✥ a una esquina libre. «Los que tocan»: la foto de quien toca (dos personas cuando tocan muchos, por turnos para que todos se vean) con una mano que toca; en YouTube, los que comentan. Con «Las dos tarjetas» cada una es una ventana aparte: muévela con ✥ y cambia su tamaño con ⤡; cada tarjeta se adapta sola a ese tamaño. «Una tarjeta para todos»: los que apoyan salen siempre primero, más tiempo cuanto mayor es el regalo, y luego los que tocan; quien esté en la tarjeta se queda hasta que llega otro.</p>
       </div>
       <div class="grp"><h3>🎮 Juegos</h3>
-        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bPrint">🖨️ Imprenta</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bPaint">🎨 Pintor</button><button class="btn" id="bLantern">🏮 Faroles</button></div>
+        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bPrint">🖨️ Imprenta</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bPaint">🎨 Pintor</button><button class="btn" id="bLantern">🏮 Faroles</button><button class="btn" id="bMath">🧮 Números</button></div>
       </div>
       <div class="grp"><h3>Probar</h3>
         <div class="ln"><button class="btn" id="tJoin">4 se unen</button><button class="btn" id="tAtk">Ataque</button><button class="btn" id="tGift">Regalo</button><button class="btn" id="tLikes">Toques</button></div>
@@ -583,6 +583,7 @@ try{if(window.BusApp&&BusApp.getSource&&String(BusApp.getSource())==="youtube"){
   Array.prototype.forEach.call(document.querySelectorAll(".tap"),function(t){if(!t.querySelector("#hintIc"))t.textContent="💬"});
   Array.prototype.forEach.call(document.querySelectorAll("label span,.note,h3,option"),function(s){if(s.children.length||!/👆|tocan|toques|Toques/.test(s.textContent))return;
     s.textContent=s.textContent.replace(/👆❤️/g,"💬").replace(/👆/g,"💬").replace(/los que tocan/g,"los que comentan").replace(/Los que tocan/g,"Los que comentan").replace(/Toques en la pantalla/g,"Comentarios").replace(/toques/g,"comentarios").replace(/Toques/g,"Comentarios")})}}catch(e){}
+try{document.getElementById("bMath").onclick=function(){try{localStorage.setItem("game","math")}catch(e){}location.href="math.html"}}catch(e){}
 </script>
 </body>
 </html>

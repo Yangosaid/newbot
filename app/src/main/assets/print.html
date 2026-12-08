@@ -154,7 +154,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
         <div class="ln" id="lookBtns"></div>
       </div>
       <div class="grp"><h3>🎮 Juegos</h3>
-        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bNat">🌍 Naciones</button><button class="btn" id="bPaint">🎨 Pintor</button><button class="btn" id="bLantern">🏮 Faroles</button><button class="btn" id="bBus">🚌 Buses</button></div>
+        <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bNat">🌍 Naciones</button><button class="btn" id="bPaint">🎨 Pintor</button><button class="btn" id="bLantern">🏮 Faroles</button><button class="btn" id="bMath">🧮 Números</button><button class="btn" id="bBus">🚌 Buses</button></div>
       </div>
       <div class="grp"><h3>Probar</h3>
         <div class="ln"><button class="btn" data-test="1">Toques</button><button class="btn" data-test="6">6 personas tocando</button><button class="btn" data-gift="1">🌹 Regalo</button><button class="btn" data-gift="30">⭐ 30</button><button class="btn" data-gift="300">👑 300</button><button class="btn" data-gift="1500">💎 1500</button></div>
@@ -857,6 +857,7 @@ try{if(window.BusApp&&BusApp.getSource&&String(BusApp.getSource())==="youtube"){
   Array.prototype.forEach.call(document.querySelectorAll(".tap"),function(t){if(!t.querySelector("#hintIc"))t.textContent="💬"});
   Array.prototype.forEach.call(document.querySelectorAll("label span,.note,h3,option"),function(s){if(s.children.length||!/👆|tocan|toques|Toques/.test(s.textContent))return;
     s.textContent=s.textContent.replace(/👆❤️/g,"💬").replace(/👆/g,"💬").replace(/los que tocan/g,"los que comentan").replace(/Los que tocan/g,"Los que comentan").replace(/Toques en la pantalla/g,"Comentarios").replace(/toques/g,"comentarios").replace(/Toques/g,"Comentarios")})}}catch(e){}
+try{document.getElementById("bMath").onclick=function(){try{localStorage.setItem("game","math")}catch(e){}location.href="math.html"}}catch(e){}
 </script>
 </body>
 </html>

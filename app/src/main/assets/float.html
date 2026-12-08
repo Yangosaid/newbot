@@ -169,6 +169,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
  .tc.n0 .ask{position:relative;right:auto;top:auto;width:min(90cqh,90cqw);height:min(90cqh,90cqw)}
  .tc.n0 .ask .fg{font-size:min(45cqh,45cqw)}.tc.n0 .ask .ht{font-size:min(16cqh,16cqw)}
 }
+body.inline #last{right:3px}
 </style>
 </head>
 <body>
@@ -311,6 +312,8 @@ window.__bus=function(e){try{if(!e||!e.type)return;
   else if(e.type==="like"){if(cfg.taps)bubble(e,false)}
   else if(e.type==="join"){if(cfg.join)bubble(e,true)}
   else if(e.type==="chat"&&e.yt){if(cfg.taps)bubble(e,false)}}catch(x){}};   /* YouTube: comments stand in for taps */
+/* embedded in a game page (an iframe): settings and live events arrive as messages */
+window.addEventListener("message",function(m){var d=m.data;if(!d)return;try{if(d.floatCfg){window.__floatCfg(d.floatCfg);document.body.classList.toggle("inline",!!d.floatCfg.inline)}if(d.bus)window.__bus(d.bus)}catch(x){}});
 window.__floatTest=function(){var n=["PRUEBA 1","PRUEBA 2","PRUEBA 3","PRUEBA 4","PRUEBA 5","PRUEBA 6"],i=0;
   var t=setInterval(function(){window.__bus({type:"like",user:"u"+(i%6),nick:n[i%6],count:1+(i*3)%14});if(i%4===0)window.__bus({type:"gift",user:"g"+(i%3),nick:n[(i+2)%6],coins:[1,30,500][i%3],count:1});if(++i>24)clearInterval(t)},350)};
 })();
