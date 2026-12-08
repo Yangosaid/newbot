@@ -172,15 +172,15 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 </style>
 </head>
 <body>
-<div id="w"><div id="cards"></div><div id="bub"></div><div id="wall"></div><div id="last" hidden><div id="lastIn"><div class="slot" id="slotG" hidden></div><div class="slot" id="slotT" hidden></div></div></div></div>
+<div id="w"><div id="cards"></div><div id="bub"></div><div id="wall"></div><div id="last" hidden><div id="lastIn"><div class="slot" id="slotG" hidden></div><div class="slot" id="slotT" hidden></div><div class="slot" id="slotM" hidden></div></div></div></div>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var cfg={taps:true,gifts:true,join:false,wall:true,size:1,mode:"all",yt:false};
-function isCard(){return cfg.mode==="last"||cfg.mode==="taps"||cfg.mode==="duo"}
+function isCard(){return cfg.mode==="last"||cfg.mode==="taps"||cfg.mode==="duo"||cfg.mode==="mix"}
 window.__floatCfg=function(o){if(o)for(var k in o)cfg[k]=o[k];var L=isCard();$("wall").hidden=!cfg.wall||L;$("cards").hidden=L;$("bub").hidden=L;$("last").hidden=!L;if(!cfg.gifts)$("cards").innerHTML="";if(L)slots()};
-function slots(){var g=cfg.mode==="last"||cfg.mode==="duo",t=cfg.mode==="taps"||cfg.mode==="duo";$("slotG").hidden=!g||!$("slotG").firstChild;$("slotT").hidden=!t;if(t&&!$("slotT").firstChild)paintTap()}
+function slots(){var g=cfg.mode==="last"||cfg.mode==="duo",t=cfg.mode==="taps"||cfg.mode==="duo";$("slotG").hidden=!g||!$("slotG").firstChild;$("slotT").hidden=!t;if(t&&!$("slotT").firstChild)showTaps(TV,false);var m=cfg.mode==="mix";$("slotM").hidden=!m;if(m&&!$("slotM").firstChild)showTaps(MV,false)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
 function hue(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%360}
 function initial(s){var c=String(s).replace(/[^A-Za-z0-9À-ÿ؀-ۿ]/g,"").charAt(0);return (c||String(s).charAt(0)||"?").toUpperCase()}
@@ -238,11 +238,12 @@ function tryLast(){clearTimeout(LAST.timer);if(!LAST.pend)return;var t=now(),age
   if(age<hold){LAST.timer=setTimeout(tryLast,hold-age+20);return}
   LAST.cur=LAST.pend;LAST.pend=null;LAST.shownAt=t;paintLast(false)}
 function gname(g){g=String(g||"");return /^(x|\d+)?$/.test(g)?"":g}
-function paintLast(same){var c=LAST.cur,box=$("slotG");if(!c)return;var e=c.e,t=ltier(c.coins),old=box.lastChild;
+function paintLast(same){if(LAST.cur)showGift($("slotG"),LAST.cur,same)}
+function showGift(box,c,same){var e=c.e,t=ltier(c.coins),old=box.lastChild;
   var gift=e.img?'<img alt="" referrerpolicy="no-referrer" src="'+esc(e.img)+'">':'<span class="e">'+esc(e.emoji||"🎁")+'</span>';
   var html='<div class="ph">'+face(e)+'</div><div class="tx"><div class="nm">'+esc(e.nick||e.user||"")+'</div><div class="gf">'+gift+'<span class="gn">'+esc(gname(e.gift))+'</span>'+(c.count>1?'<b>×'+c.count+'</b>':'')+'</div></div><span class="bd">'+["🌹","⭐","👑","💎"][t]+'</span>';
   if(t===3)for(var i=0;i<6;i++)html+='<span class="sp" style="left:'+(10+i*15)+'%;top:'+(i%2?70:12)+'%;animation-delay:'+(i*0.25)+'s">✨</span>';
-  if(same&&old&&old.dataset.t===String(t)){old.innerHTML=html;old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");nudgeLast(box);return}
+  if(same&&old&&old.dataset.t===String(t)&&!old.classList.contains("tc")){old.innerHTML=html;old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");nudgeLast(box);return}
   var el=document.createElement("div");el.className="lc t"+t;el.dataset.t=String(t);el.innerHTML=html;
   if(old){old.classList.add("out");setTimeout(function(){old.remove()},300)}box.appendChild(el);slots();setTimeout(function(){nudgeLast(box)},500)}
 
@@ -253,38 +254,59 @@ function nudgeLast(box){var el=box&&box.lastChild;if(!el||box.hidden||$("last").
   for(var i=0;i<6+t*3;i++){var sp=document.createElement("span");sp.className="burst";sp.textContent=set[i%set.length];sp.style.left=cx+"px";sp.style.top=cy+"px";
     var a=Math.random()*6.28,d=R*(.6+Math.random());sp.style.setProperty("--dx",Math.cos(a)*d+"px");sp.style.setProperty("--dy",Math.sin(a)*d*0.6+"px");el.appendChild(sp);setTimeout(function(x){return function(){x.remove()}}(sp),950)}}
 setInterval(function(){nudgeLast($("slotG"))},7000);
-setTimeout(function(){setInterval(function(){nudgeLast($("slotT"))},7000)},3500);
+setTimeout(function(){setInterval(function(){nudgeLast($("slotT"));nudgeLast($("slotM"))},7000)},3500);
 
 /* ---- the tappers' card (on YouTube: people who comment). One person tapping: their card; many: two at a time,
-   people not shown yet first, each pair stays at least 2.5 s so everyone sees themselves. Nobody tapping for a while:
-   just the animated tapping hand. ---- */
-var TP={u:{},cur:[],at:0,lastTap:0};
+   people not shown yet first, each pair stays at least 2.5 s so everyone sees themselves. When the tapping stops the
+   last tappers stay on the card until somebody new taps. Before anyone has tapped: the animated tapping hand. ---- */
+var TP={u:{}};
+var TV={cur:[],at:0,box:"slotT"};
 function onTap(e){var k=String(e.user||e.nick||"");if(!k)return;var t=now(),u=TP.u[k];
   if(!u)u=TP.u[k]={k:k,taps:0,pend:0,last:0,shown:0};
-  u.e=e;var n=e.type==="chat"?1:Math.max(1,e.count|0);u.taps+=n;u.pend+=n;u.last=t;TP.lastTap=t;
-  if(TP.cur.indexOf(k)>=0)paintTap(true);else if(TP.cur.length<2&&t-TP.at>600)tapTick()}
-function tapTick(){var t=now(),live=cfg.yt?20000:8000,act=[];
-  for(var k in TP.u){var u=TP.u[k];if(t-u.last<live)act.push(u);else if(t-u.last>600000)delete TP.u[k]}
-  var want=Math.min(2,act.length);
-  if(!want){if(TP.cur.length&&t-TP.lastTap>12000){TP.cur=[];paintTap()}return}
-  var waiting=act.filter(function(u){return TP.cur.indexOf(u.k)<0}).length;
-  if(TP.cur.length===want&&(!waiting||t-TP.at<2500))return;
+  u.e=e;var n=e.type==="chat"?1:Math.max(1,e.count|0);u.taps+=n;u.pend+=n;u.last=t;
+  if(cfg.mode==="mix"){if(MV.kind==="t"&&MV.cur.indexOf(k)>=0)showTaps(MV,true);return}
+  if(TV.cur.indexOf(k)>=0)showTaps(TV,true);else if(TV.cur.length<2&&t-TV.at>600)tapTick()}
+/* picks who V shows next; false = keep what is on the card (nobody new is tapping, or the pair is still fresh) */
+function pickTaps(V,t,since){var live=cfg.yt?20000:8000,act=[];
+  for(var k in TP.u){var u=TP.u[k];if(t-u.last<live&&u.last>since)act.push(u);else if(t-u.last>600000)delete TP.u[k]}
+  var want=Math.min(2,act.length);if(!want)return false;
+  var waiting=act.filter(function(u){return V.cur.indexOf(u.k)<0}).length;
+  if(!waiting||(V.cur.length&&t-V.at<2500))return false;
   act.sort(function(a,b){return (a.shown?1:0)-(b.shown?1:0)||a.shown-b.shown||b.pend-a.pend});
   var pick=act.slice(0,want);
-  if(want===2&&waiting<2){var keep=TP.cur.filter(function(k){return TP.u[k]&&t-TP.u[k].last<live});pick=keep.slice(0,1).map(function(k){return TP.u[k]});
-    for(var i=0;i<act.length&&pick.length<2;i++)if(pick.indexOf(act[i])<0&&TP.cur.indexOf(act[i].k)<0)pick.push(act[i]);
+  if(want===2&&waiting<2){pick=V.cur.filter(function(k){return TP.u[k]&&t-TP.u[k].last<live}).slice(0,1).map(function(k){return TP.u[k]});
+    for(var i=0;i<act.length&&pick.length<2;i++)if(pick.indexOf(act[i])<0&&V.cur.indexOf(act[i].k)<0)pick.push(act[i]);
     for(i=0;i<act.length&&pick.length<2;i++)if(pick.indexOf(act[i])<0)pick.push(act[i])}
-  pick.forEach(function(u){u.shown=t;u.pend=0});TP.cur=pick.map(function(u){return u.k});TP.at=t;paintTap()}
+  pick.forEach(function(u){u.shown=t;u.pend=0});V.cur=pick.map(function(u){return u.k});V.at=t;return true}
+function tapTick(){if(cfg.mode!=="taps"&&cfg.mode!=="duo")return;if(pickTaps(TV,now(),0))showTaps(TV,false)}
 setInterval(tapTick,700);
-function paintTap(same){var box=$("slotT"),old=box.lastChild,ppl=TP.cur.map(function(k){return TP.u[k]}).filter(Boolean),n=ppl.length;
+function paintTap(){showTaps(cfg.mode==="mix"?MV:TV,false)}
+function showTaps(V,same){var box=$(V.box),old=box.lastChild,ppl=V.cur.map(function(k){return TP.u[k]}).filter(Boolean),n=ppl.length;
   var sym=cfg.yt?"💬":"👆",hearts=cfg.yt?["💬","✍️","💬"]:["💗","💖","💗"];
   var html='<div class="ppl">'+ppl.map(function(u){return '<div class="pp"><div class="ph">'+face(u.e)+'</div><div class="pt"><div class="nm">'+esc(u.e.nick||u.e.user||"")+'</div><div class="cnt">'+sym+' '+u.taps+'</div></div></div>'}).join("")+'</div>'+
     '<div class="ask"><span class="rp"></span><span class="fg">'+sym+'</span><span class="ht">'+hearts[0]+'</span><span class="ht h2">'+hearts[1]+'</span><span class="ht h3">'+hearts[2]+'</span></div>';
-  if(same&&old){var cs=old.querySelectorAll(".cnt");ppl.forEach(function(u,i){if(cs[i])cs[i].textContent=sym+" "+u.taps});old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");return}
+  if(same&&old&&old.classList.contains("tc")){var cs=old.querySelectorAll(".cnt");ppl.forEach(function(u,i){if(cs[i])cs[i].textContent=sym+" "+u.taps});old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");return}
   var el=document.createElement("div");el.className="lc tc n"+n;el.innerHTML=html;
   if(old){old.classList.add("out");setTimeout(function(){old.remove()},300)}box.appendChild(el)}
+
+/* ---- one card for both: supporters always go first, each for a time that grows with the gift (3 s for a rose up to
+   15 s for the biggest; shorter when several supporters are waiting), then the tappers. Whoever is on the card,
+   supporter or tapper, stays there until somebody new arrives. ---- */
+var MV={kind:"",cur:[],at:0,box:"slotM",g:null,gAt:0,until:0,q:[]};
+function gdur(coins,waiting){var d=Math.min(15000,3000+2500*Math.log10(Math.max(1,coins)));if(waiting>=3)d*=.5;else if(waiting)d*=.75;return Math.max(2000,d)}
+function mixGift(e){var k=String(e.user||e.nick),n=Math.max(1,e.count|0),coins=Math.max(1,e.coins|0)*n,t=now();
+  if(MV.kind==="g"&&MV.g&&MV.g.k===k){MV.g.coins+=coins;MV.g.count+=n;MV.g.e=e;MV.until=Math.max(MV.until,MV.gAt+gdur(MV.g.coins,MV.q.length));showGift($(MV.box),MV.g,true);return}
+  for(var i=0;i<MV.q.length;i++)if(MV.q[i].k===k){MV.q[i].coins+=coins;MV.q[i].count+=n;MV.q[i].e=e;return}
+  MV.q.push({k:k,e:e,coins:coins,count:n});mixTick()}
+function mixTick(){if(cfg.mode!=="mix")return;var t=now();
+  if(MV.kind==="g"&&t<MV.until)return;
+  if(MV.q.length){if(MV.kind==="t"&&t-MV.at<800)return;
+    var c=MV.q.shift();MV.g=c;MV.kind="g";MV.gAt=MV.at=t;MV.until=t+gdur(c.coins,MV.q.length);showGift($(MV.box),c,false);return}
+  var since=0,saved=MV.cur;if(MV.kind==="g"){since=MV.gAt;MV.cur=[]}
+  if(pickTaps(MV,t,since)){MV.kind="t";showTaps(MV,false)}else MV.cur=saved}
+setInterval(mixTick,300);
 window.__bus=function(e){try{if(!e||!e.type)return;
-  if(isCard()){if(e.type==="gift"&&cfg.mode!=="taps")lastGift(e);else if((e.type==="like"||(e.type==="chat"&&e.yt))&&cfg.mode!=="last")onTap(e);return}
+  if(isCard()){if(cfg.mode==="mix"&&e.type==="gift")mixGift(e);else if(e.type==="gift"&&cfg.mode!=="taps")lastGift(e);else if((e.type==="like"||(e.type==="chat"&&e.yt))&&cfg.mode!=="last")onTap(e);return}
   if(e.type==="gift"){if(cfg.gifts)addGift(e)}
   else if(e.type==="like"){if(cfg.taps)bubble(e,false)}
   else if(e.type==="join"){if(cfg.join)bubble(e,true)}

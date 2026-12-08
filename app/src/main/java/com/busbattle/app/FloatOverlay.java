@@ -50,14 +50,14 @@ final class FloatOverlay {
     private int dp(float v) { return Math.round(v * ctx.getResources().getDisplayMetrics().density); }
     private int type() { return Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE; }
 
-    /** "all" = bubbles and cards in one tall window; "last" / "taps" = one card; "duo" = both cards, each its own window. */
+    /** "all" = bubbles and cards in one tall window; "last" / "taps" / "mix" = one card; "duo" = both cards, each its own window. */
     void show(String options) {
         if (options != null) opts = options;
         if (!allowed(ctx)) return;
         String mode = "all"; float scale = 1f;
         try { org.json.JSONObject o = new org.json.JSONObject(opts); scale = (float) o.optDouble("size", 1.0); mode = o.optString("mode", "all"); } catch (Exception ignored) {}
         String[] keys = "duo".equals(mode) ? new String[]{"last", "taps"}
-                : ("last".equals(mode) || "taps".equals(mode)) ? new String[]{mode} : new String[]{"all"};
+                : ("last".equals(mode) || "taps".equals(mode) || "mix".equals(mode)) ? new String[]{mode} : new String[]{"all"};
         String want = android.text.TextUtils.join(",", keys);
         if (shown && want.equals(layout)) { for (Pane p : panes) p.cfg(opts); return; }
         if (shown) removeAll();
