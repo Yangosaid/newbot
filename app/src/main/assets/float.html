@@ -81,8 +81,9 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 @keyframes lcTw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
 /* catching the eye: the card floats, its photo glows and breathes, a shine runs across it, the badge bounces,
    and every 7 s it gives a little shake with a burst of sparkles */
-#last{animation:lcBob 2.6s ease-in-out infinite}
-#last.nudge{animation:lcNudge .75s cubic-bezier(.3,1.6,.5,1)}
+.slot{animation:lcBob 2.6s ease-in-out infinite}
+.slot+.slot{animation-delay:-1.3s}
+.slot.nudge{animation:lcNudge .75s cubic-bezier(.3,1.6,.5,1)}
 .lc:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:lcShine 2.4s linear infinite;pointer-events:none}
 .lc.t0:after,.lc.t1:after{opacity:.65;animation-duration:3.2s}
 .lc .ph{--g:255,120,170;animation:phGlow 1.7s ease-in-out infinite}
@@ -122,16 +123,64 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
  .lc .gf b{font-size:clamp(11px,min(11cqh,12cqw),44px)}
  .lc .bd{font-size:clamp(12px,min(11cqh,12cqw),40px)}
 }
+/* two cards (supporter + tappers) share the window: side by side in a wide strip, one above the other otherwise */
+#lastIn{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px}
+@container (min-aspect-ratio:11/5){#lastIn{flex-direction:row}}
+.slot{position:relative;flex:1;min-width:0;min-height:0;container-type:size}
+.slot[hidden]{display:none}
+/* the tappers' card: one face when one person taps, two when many do, and a tapping hand asking for taps */
+.lc.tc{background:linear-gradient(120deg,#04313b,#0b7f8f 55%,#3fe0d0);border:2px solid #a8fff6;padding:5cqh 3cqw 5cqh 4cqh}
+.lc.tc .ph{--g:120,255,240;border-color:#d8fffa}
+.tc .ppl{flex:1;min-width:0;display:flex;gap:3cqw;align-items:center;position:relative;z-index:1}
+.tc .pp{flex:1;min-width:0;display:flex;align-items:center;gap:2.5cqw}
+.tc .pp .ph{width:min(80cqh,24cqw);height:min(80cqh,24cqw);font-size:min(38cqh,12cqw)}
+.tc.n2 .pp .ph{width:min(72cqh,13cqw);height:min(72cqh,13cqw);font-size:min(32cqh,6cqw)}
+.tc .pt{min-width:0;display:flex;flex-direction:column;gap:min(4cqh,5px)}
+.tc .nm{font-size:clamp(11px,min(28cqh,8cqw),46px)}
+.tc.n2 .nm{font-size:clamp(10px,min(22cqh,4.6cqw),40px)}
+.tc .cnt{font:900 clamp(10px,min(22cqh,6.5cqw),38px)/1 var(--display);color:#f2ffd6;text-shadow:0 0 6px rgba(160,255,200,.9);white-space:nowrap}
+.tc.n2 .cnt{font-size:clamp(9px,min(18cqh,4cqw),32px)}
+.tc .ask{position:relative;flex:none;width:min(84cqh,17cqw);height:min(84cqh,17cqw);display:grid;place-items:center;z-index:1}
+.tc .ask .fg{font-size:min(52cqh,10cqw);line-height:1;animation:tapFg .9s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.tc .ask .rp{position:absolute;left:50%;top:18%;width:34%;aspect-ratio:1;border:2px solid #fff;border-radius:50%;animation:tapRp .9s ease-out infinite}
+.tc .ask .ht{position:absolute;left:55%;top:20%;font-size:min(24cqh,5cqw);animation:tapHt 1.8s ease-out infinite;opacity:0}
+.tc .ask .ht.h2{left:25%;animation-delay:.6s;--hx:-60%}.tc .ask .ht.h3{left:70%;animation-delay:1.2s;--hx:50%}
+.tc.n0 .ppl{display:none}
+.tc.n0{justify-content:center}
+.tc.n0 .ask{width:min(90cqh,90cqw);height:min(90cqh,90cqw)}
+.tc.n0 .ask .fg{font-size:min(55cqh,40cqw)}.tc.n0 .ask .ht{font-size:min(24cqh,16cqw)}
+.tc.pulse .cnt{animation:lcPulse .45s ease}
+@keyframes tapFg{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-10%) scale(1.06)}58%{transform:translateY(6%) scale(.9)}}
+@keyframes tapRp{0%,50%{opacity:0;transform:translate(-50%,-50%) scale(.3)}58%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.3)}}
+@keyframes tapHt{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--hx,20%),-150%) scale(1.25)}}
+@container (max-aspect-ratio:3/2){
+ .lc.tc{flex-direction:column;justify-content:center;padding:5cqh 4cqw;gap:2cqh}
+ .tc .ppl{flex:none;width:100%;justify-content:center;gap:4cqw}
+ .tc .pp{flex:0 1 auto;flex-direction:column;text-align:center;gap:2cqh}
+ .tc .pt{align-items:center;max-width:100%}
+ .tc .pp .ph{width:min(50cqh,62cqw);height:min(50cqh,62cqw);font-size:min(24cqh,30cqw)}
+ .tc.n2 .pp .ph{width:min(40cqh,36cqw);height:min(40cqh,36cqw);font-size:min(18cqh,16cqw)}
+ .tc .nm{font-size:clamp(11px,min(11cqh,13cqw),46px);max-width:90cqw}
+ .tc.n2 .nm{font-size:clamp(10px,min(8cqh,9cqw),36px);max-width:44cqw}
+ .tc .cnt{font-size:clamp(10px,min(9cqh,11cqw),36px)}
+ .tc.n2 .cnt{font-size:clamp(9px,min(7cqh,8cqw),30px)}
+ .tc .ask{position:absolute;right:1cqw;top:1cqh;width:min(26cqh,26cqw);height:min(26cqh,26cqw)}
+ .tc .ask .fg{font-size:min(16cqh,16cqw)}.tc .ask .ht{font-size:min(8cqh,8cqw)}
+ .tc.n0 .ask{position:relative;right:auto;top:auto;width:min(90cqh,90cqw);height:min(90cqh,90cqw)}
+ .tc.n0 .ask .fg{font-size:min(45cqh,45cqw)}.tc.n0 .ask .ht{font-size:min(16cqh,16cqw)}
+}
 </style>
 </head>
 <body>
-<div id="w"><div id="cards"></div><div id="bub"></div><div id="wall"></div><div id="last" hidden></div></div>
+<div id="w"><div id="cards"></div><div id="bub"></div><div id="wall"></div><div id="last" hidden><div id="lastIn"><div class="slot" id="slotG" hidden></div><div class="slot" id="slotT" hidden></div></div></div></div>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-var cfg={taps:true,gifts:true,join:false,wall:true,size:1,mode:"all"};
-window.__floatCfg=function(o){if(o)for(var k in o)cfg[k]=o[k];var L=cfg.mode==="last";$("wall").hidden=!cfg.wall||L;$("cards").hidden=L;$("bub").hidden=L;$("last").hidden=!L;if(!cfg.gifts)$("cards").innerHTML=""};
+var cfg={taps:true,gifts:true,join:false,wall:true,size:1,mode:"all",yt:false};
+function isCard(){return cfg.mode==="last"||cfg.mode==="taps"||cfg.mode==="duo"}
+window.__floatCfg=function(o){if(o)for(var k in o)cfg[k]=o[k];var L=isCard();$("wall").hidden=!cfg.wall||L;$("cards").hidden=L;$("bub").hidden=L;$("last").hidden=!L;if(!cfg.gifts)$("cards").innerHTML="";if(L)slots()};
+function slots(){var g=cfg.mode==="last"||cfg.mode==="duo",t=cfg.mode==="taps"||cfg.mode==="duo";$("slotG").hidden=!g||!$("slotG").firstChild;$("slotT").hidden=!t;if(t&&!$("slotT").firstChild)paintTap()}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
 function hue(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%360}
 function initial(s){var c=String(s).replace(/[^A-Za-z0-9À-ÿ؀-ۿ]/g,"").charAt(0);return (c||String(s).charAt(0)||"?").toUpperCase()}
@@ -189,23 +238,53 @@ function tryLast(){clearTimeout(LAST.timer);if(!LAST.pend)return;var t=now(),age
   if(age<hold){LAST.timer=setTimeout(tryLast,hold-age+20);return}
   LAST.cur=LAST.pend;LAST.pend=null;LAST.shownAt=t;paintLast(false)}
 function gname(g){g=String(g||"");return /^(x|\d+)?$/.test(g)?"":g}
-function paintLast(same){var c=LAST.cur,box=$("last");if(!c)return;var e=c.e,t=ltier(c.coins),old=box.firstChild;
+function paintLast(same){var c=LAST.cur,box=$("slotG");if(!c)return;var e=c.e,t=ltier(c.coins),old=box.lastChild;
   var gift=e.img?'<img alt="" referrerpolicy="no-referrer" src="'+esc(e.img)+'">':'<span class="e">'+esc(e.emoji||"🎁")+'</span>';
   var html='<div class="ph">'+face(e)+'</div><div class="tx"><div class="nm">'+esc(e.nick||e.user||"")+'</div><div class="gf">'+gift+'<span class="gn">'+esc(gname(e.gift))+'</span>'+(c.count>1?'<b>×'+c.count+'</b>':'')+'</div></div><span class="bd">'+["🌹","⭐","👑","💎"][t]+'</span>';
   if(t===3)for(var i=0;i<6;i++)html+='<span class="sp" style="left:'+(10+i*15)+'%;top:'+(i%2?70:12)+'%;animation-delay:'+(i*0.25)+'s">✨</span>';
-  if(same&&old&&old.dataset.t===String(t)){old.innerHTML=html;old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");nudgeLast();return}
+  if(same&&old&&old.dataset.t===String(t)){old.innerHTML=html;old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");nudgeLast(box);return}
   var el=document.createElement("div");el.className="lc t"+t;el.dataset.t=String(t);el.innerHTML=html;
-  if(old){old.classList.add("out");setTimeout(function(){old.remove()},300)}box.appendChild(el);setTimeout(nudgeLast,500)}
+  if(old){old.classList.add("out");setTimeout(function(){old.remove()},300)}box.appendChild(el);slots();setTimeout(function(){nudgeLast(box)},500)}
 
 /* every 7 s the card gives a little shake with a burst of sparkles (on a new card and a repeat too) */
-function nudgeLast(){var box=$("last"),el=box&&box.lastChild;if(!el||box.hidden)return;box.classList.remove("nudge");void box.offsetWidth;box.classList.add("nudge");
+function nudgeLast(box){var el=box&&box.lastChild;if(!el||box.hidden||$("last").hidden)return;box.classList.remove("nudge");void box.offsetWidth;box.classList.add("nudge");
   var ph=el.querySelector(".ph"),r0=el.getBoundingClientRect(),r1=ph?ph.getBoundingClientRect():r0,cx=r1.left-r0.left+r1.width/2-7,cy=r1.top-r0.top+r1.height/2-8,R=Math.max(r0.width,r0.height)/3;
-  var t=+el.dataset.t||0,set=[["💖","✨"],["⭐","✨"],["✨","🌟","💛"],["💎","✨","🌟"]][t];
+  var t=+el.dataset.t||0,set=el.classList.contains("tc")?(cfg.yt?["💬","✨"]:["💗","👆","✨"]):[["💖","✨"],["⭐","✨"],["✨","🌟","💛"],["💎","✨","🌟"]][t];
   for(var i=0;i<6+t*3;i++){var sp=document.createElement("span");sp.className="burst";sp.textContent=set[i%set.length];sp.style.left=cx+"px";sp.style.top=cy+"px";
     var a=Math.random()*6.28,d=R*(.6+Math.random());sp.style.setProperty("--dx",Math.cos(a)*d+"px");sp.style.setProperty("--dy",Math.sin(a)*d*0.6+"px");el.appendChild(sp);setTimeout(function(x){return function(){x.remove()}}(sp),950)}}
-setInterval(nudgeLast,7000);
+setInterval(function(){nudgeLast($("slotG"))},7000);
+setTimeout(function(){setInterval(function(){nudgeLast($("slotT"))},7000)},3500);
+
+/* ---- the tappers' card (on YouTube: people who comment). One person tapping: their card; many: two at a time,
+   people not shown yet first, each pair stays at least 2.5 s so everyone sees themselves. Nobody tapping for a while:
+   just the animated tapping hand. ---- */
+var TP={u:{},cur:[],at:0,lastTap:0};
+function onTap(e){var k=String(e.user||e.nick||"");if(!k)return;var t=now(),u=TP.u[k];
+  if(!u)u=TP.u[k]={k:k,taps:0,pend:0,last:0,shown:0};
+  u.e=e;var n=e.type==="chat"?1:Math.max(1,e.count|0);u.taps+=n;u.pend+=n;u.last=t;TP.lastTap=t;
+  if(TP.cur.indexOf(k)>=0)paintTap(true);else if(TP.cur.length<2&&t-TP.at>600)tapTick()}
+function tapTick(){var t=now(),live=cfg.yt?20000:8000,act=[];
+  for(var k in TP.u){var u=TP.u[k];if(t-u.last<live)act.push(u);else if(t-u.last>600000)delete TP.u[k]}
+  var want=Math.min(2,act.length);
+  if(!want){if(TP.cur.length&&t-TP.lastTap>12000){TP.cur=[];paintTap()}return}
+  var waiting=act.filter(function(u){return TP.cur.indexOf(u.k)<0}).length;
+  if(TP.cur.length===want&&(!waiting||t-TP.at<2500))return;
+  act.sort(function(a,b){return (a.shown?1:0)-(b.shown?1:0)||a.shown-b.shown||b.pend-a.pend});
+  var pick=act.slice(0,want);
+  if(want===2&&waiting<2){var keep=TP.cur.filter(function(k){return TP.u[k]&&t-TP.u[k].last<live});pick=keep.slice(0,1).map(function(k){return TP.u[k]});
+    for(var i=0;i<act.length&&pick.length<2;i++)if(pick.indexOf(act[i])<0&&TP.cur.indexOf(act[i].k)<0)pick.push(act[i]);
+    for(i=0;i<act.length&&pick.length<2;i++)if(pick.indexOf(act[i])<0)pick.push(act[i])}
+  pick.forEach(function(u){u.shown=t;u.pend=0});TP.cur=pick.map(function(u){return u.k});TP.at=t;paintTap()}
+setInterval(tapTick,700);
+function paintTap(same){var box=$("slotT"),old=box.lastChild,ppl=TP.cur.map(function(k){return TP.u[k]}).filter(Boolean),n=ppl.length;
+  var sym=cfg.yt?"💬":"👆",hearts=cfg.yt?["💬","✍️","💬"]:["💗","💖","💗"];
+  var html='<div class="ppl">'+ppl.map(function(u){return '<div class="pp"><div class="ph">'+face(u.e)+'</div><div class="pt"><div class="nm">'+esc(u.e.nick||u.e.user||"")+'</div><div class="cnt">'+sym+' '+u.taps+'</div></div></div>'}).join("")+'</div>'+
+    '<div class="ask"><span class="rp"></span><span class="fg">'+sym+'</span><span class="ht">'+hearts[0]+'</span><span class="ht h2">'+hearts[1]+'</span><span class="ht h3">'+hearts[2]+'</span></div>';
+  if(same&&old){var cs=old.querySelectorAll(".cnt");ppl.forEach(function(u,i){if(cs[i])cs[i].textContent=sym+" "+u.taps});old.classList.remove("pulse");void old.offsetWidth;old.classList.add("pulse");return}
+  var el=document.createElement("div");el.className="lc tc n"+n;el.innerHTML=html;
+  if(old){old.classList.add("out");setTimeout(function(){old.remove()},300)}box.appendChild(el)}
 window.__bus=function(e){try{if(!e||!e.type)return;
-  if(cfg.mode==="last"){if(e.type==="gift")lastGift(e);return}
+  if(isCard()){if(e.type==="gift"&&cfg.mode!=="taps")lastGift(e);else if((e.type==="like"||(e.type==="chat"&&e.yt))&&cfg.mode!=="last")onTap(e);return}
   if(e.type==="gift"){if(cfg.gifts)addGift(e)}
   else if(e.type==="like"){if(cfg.taps)bubble(e,false)}
   else if(e.type==="join"){if(cfg.join)bubble(e,true)}
