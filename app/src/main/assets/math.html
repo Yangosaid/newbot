@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -97,6 +97,14 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #qcard.solved{border-color:#7dffb0;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(80,255,160,.5)}
 #qcard.unsolved{border-color:#ff9a8a}
 #qStat.res{font-size:clamp(14px,2.2vh,24px);color:#e9fff1}
+#feed{position:absolute;left:4%;right:4%;bottom:calc(16% + 62px);height:3.2vh;min-height:24px;display:flex;gap:6px;overflow:hidden;align-items:center;flex-direction:row}
+.fc{flex:none;display:flex;align-items:center;gap:5px;height:100%;padding:0 9px 0 3px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  font:800 clamp(12px,1.7vh,18px)/1 var(--display);white-space:nowrap;animation:fcIn .35s cubic-bezier(.2,.9,.3,1.3)}
+.fc .av{width:2.4vh;height:2.4vh;min-width:18px;min-height:18px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:.75em}
+.fc .av img{width:100%;height:100%;object-fit:cover}
+.fc .nm{max-width:22vw;overflow:hidden;text-overflow:ellipsis;color:var(--ink-dim);font-weight:700}
+.fc.ok{background:rgba(40,160,90,.35);border-color:#4ade80}.fc.bad b{color:#ff9a8a}.fc.late{opacity:.5}
+@keyframes fcIn{from{transform:translateX(-30px) scale(.6);opacity:0}}
 #qcard.pop{animation:qin .6s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes qin{from{transform:scale(.85) translateY(10px);opacity:0}}
 
@@ -131,7 +139,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 /* the card that shows supporters first, then the people tapping (float.html, embedded) */
 #mix{position:absolute;top:46.2%;left:3%;width:94%;height:7.6%;border:0;background:transparent;pointer-events:none;color-scheme:normal}
 
-#rank{position:absolute;top:54%;left:3%;right:3%;bottom:calc(16% + 64px);overflow:hidden;display:flex;flex-direction:column;gap:.5vh;padding:.8vh 2.5% 0;box-sizing:border-box;border-radius:18px;
+#rank{position:absolute;top:54%;left:3%;right:3%;bottom:calc(16% + 62px + 3.2vh + 6px);overflow:hidden;display:flex;flex-direction:column;gap:.5vh;padding:.8vh 2.5% 0;box-sizing:border-box;border-radius:18px;
   background:linear-gradient(180deg,rgba(40,48,110,.55),rgba(20,24,60,.35));border:1px solid rgba(160,180,255,.18)}
 #rank h4{margin:0;font:800 clamp(14px,2vh,21px)/1 var(--display);letter-spacing:.08em;display:flex;gap:8px;align-items:center;text-transform:uppercase}
 #rank h4 small{font:700 clamp(12px,1.7vh,18px) "Cairo",var(--body);color:var(--ink-dim);text-transform:none}
@@ -204,20 +212,21 @@ input[type=range]{flex:1}
   <div id="bgNums"></div>
   <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="timer">40</span></div>
   <div id="qcard">
-    <div id="qLab">Solve it · حلّ اللغز</div>
+    <div id="qLab">Solve it · Resuélvelo</div>
     <div id="qTxt"></div>
-    <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>اكتب الجواب في التعليقات</b></div>
-    <div id="catch" hidden><div><div class="big" id="cN">3</div><div class="lab">⚡ Someone got it right!<small>في جواب صحيح! أسرع</small></div></div></div>
-    <div id="reveal" hidden><div id="rAns"><span>✅ Answer · <bdi>الجواب</bdi></span><b id="rA"></b></div><div id="rWin"></div><div id="rTrap" hidden></div><div id="rNone" hidden>❌ Nobody got it this time<small>ما أحد عرفها هالمرة</small></div></div>
+    <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b></div>
+    <div id="catch" hidden><div><div class="big" id="cN">3</div><div class="lab">⚡ Someone got it right!<small>¡Alguien acertó!</small></div></div></div>
+    <div id="reveal" hidden><div id="rAns"><span>✅ Answer · Respuesta</span><b id="rA"></b></div><div id="rWin"></div><div id="rTrap" hidden></div><div id="rNone" hidden>❌ Nobody got it this time<small>Nadie acertó esta vez</small></div></div>
   </div>
   <div id="tbar"><div id="tfill"></div></div>
   <iframe id="mix" src="float.html" title="" tabindex="-1" aria-hidden="true"></iframe>
-  <div id="rank"><h4>🏆 Leaderboard <small>الترتيب</small><em id="rkN"></em></h4><div id="podium"></div><div id="rows"></div><div id="rankEmpty">First right answer shows up here · أول من يجاوب صح يطلع هنا</div></div>
+  <div id="rank"><h4>🏆 Leaderboard <small>Clasificación</small><em id="rkN"></em></h4><div id="podium"></div><div id="rows"></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
+  <div id="feed" aria-hidden="true"></div>
   <div id="pad" aria-hidden="true"><div class="prow"><div id="pAns"><span id="pWho"></span><span id="pVal" class="ph">Answer</span><span class="x" id="pX">✕</span></div><div class="pk" id="pBulb">💡</div><div class="pk" id="pEnt">ENTER</div></div>
     <div class="pgrid"><div class="pk" data-k="1">1</div><div class="pk" data-k="2">2</div><div class="pk" data-k="3">3</div><div class="pk" data-k="4">4</div><div class="pk" data-k="5">5</div><div class="pk" data-k="6">6</div><div class="pk" data-k="7">7</div><div class="pk" data-k="8">8</div><div class="pk" data-k="9">9</div><div class="pk" data-k="0">0</div></div></div>
   <div id="bubbles"></div>
   <canvas id="fx"></canvas>
-  <div id="pause" hidden><div>🧮 استراحة · Break<small>Touch the screen to come back</small></div></div>
+  <div id="pause" hidden><div>🧮 Break · Pausa<small>Touch the screen · Toca la pantalla</small></div></div>
   <button id="skip" aria-label="Next">⏭</button>
   <button id="gear" aria-label="Settings">⚙<i id="dot"></i></button>
   <div id="sheet" hidden>
@@ -229,7 +238,7 @@ input[type=range]{flex:1}
     </div>
     <div class="pane" id="pCtl">
       <div class="grp"><h3>🧮 Number duel</h3>
-        <p class="note">A simple maths puzzle appears and viewers answer in the comments. The app reads the answers by itself (Arabic digits ٠١٢٣ too). «Mix» also includes trick questions 😈 (they look easy, but most people fall for them); the screen shows live how many try and how many get it wrong, and at the end the wrong answer most people gave. After the first right answer it waits 2 seconds with no countdown (anyone else right in that time scores too), then announces the answer: the first ones who got it right float up in bubbles with their photo and name; 3 seconds later the next question starts. It announces the answer and the winners: 1st +10, 2nd +6, 3rd +4, the rest +2; winning twice in a row adds a +2 streak 🔥. A right answer always counts, wherever it is in the comment (15, it's 15, 5×3=15, ١٥); someone who first sent 3 wrong answers still scores, but only +1 and after the others, and a comment with more than 3 numbers is ignored (anti-guessing). Puzzles are generated on the spot and never repeat: enough for many hours of live.</p>
+        <p class="note">A simple maths puzzle appears and viewers answer in the comments. The app reads the answers by itself (also Arabic digits ٠١٢٣ and numbers in words: «quince», «fifteen», «treinta y dos»). The screen is in English · Spanish. «Mix» also includes trick questions 😈 (they look easy, but most people fall for them); the screen shows live how many try and how many get it wrong, and at the end the wrong answer most people gave. After the first right answer it waits 2 seconds with no countdown (anyone else right in that time scores too), then announces the answer: the first ones who got it right float up in bubbles with their photo and name; 3 seconds later the next question starts. It announces the answer and the winners: 1st +10, 2nd +6, 3rd +4, the rest +2; winning twice in a row adds a +2 streak 🔥. A right answer always counts, wherever it is in the comment (15, it's 15, 5×3=15, ١٥); someone who first sent 3 wrong answers still scores, but only +1 and after the others, and a comment with more than 3 numbers is ignored (anti-guessing). Puzzles are generated on the spot and never repeat: enough for many hours of live.</p>
         <div class="ln"><label for="oDiff">Difficulty</label><select id="oDiff"><option value="mix">🎯 Mix (easy and medium, some hard and tricks)</option><option value="easy">🙂 Easy</option><option value="mid">🤔 Medium</option><option value="hard">🧠 Hard (still simple)</option><option value="trick">😈 Lots of tricks</option><option value="logic">🧩 Logic (find the rule)</option></select></div>
         <div class="ln"><label for="oTime">Time per question</label><select id="oTime"><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
         <div class="ln"><label for="oWait">Time to catch more right answers (no countdown)</label><select id="oWait"><option value="2">2 s</option><option value="0">At once</option><option value="3">3 s</option></select></div>
@@ -390,8 +399,17 @@ function newQ(){var lvl=plan(),q;for(var i=0;i<60;i++){q=pick(MAKERS[lvl])();if(
 var DIG={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9,"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};
 /* reads the number in a comment. A right answer counts wherever it is: "15", "it's 15", "5×3=15", "١٥", "1️⃣5️⃣",
    "1 4 7 7" for 1477. Comments with more than 3 numbers are ignored (guessing many numbers at once). */
+var WORDS=(function(){var m={},es="cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte".split(" "),
+  en="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+  es.forEach(function(w,i){m[w]=i});en.forEach(function(w,i){m[w]=i});m.una=1;m.un=1;
+  ["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"].forEach(function(w,i){if(w)m[w]=i*10});
+  ["","","","thirty","forty","fifty","sixty","seventy","eighty","ninety"].forEach(function(w,i){if(w)m[w]=i*10});
+  "veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve".split(" ").forEach(function(w,i){m[w]=21+i});m.cien=100;m.hundred=100;return m})();
+function wordsNum(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z]+/).filter(Boolean),n=null;if(w.length>4)return null;
+  for(var i=0;i<w.length;i++){var v=WORDS[w[i]];if(v===undefined)continue;if(n!==null&&n%10===0&&n>=20&&n<100&&v<10)n+=v;else if(n===null)n=v;else break;
+    if(w[i+1]==="y"||w[i+1]==="and")i++}return n}
 function readAns(t,a){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]}).replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296});
-  var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});if(!nums.length)return null;
+  var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});if(!nums.length){var wn=wordsNum(t);return wn}
   var digitsOnly=t.match(/\d/g).join("");
   if(nums.every(function(x){return x<10})&&nums.length>=2&&nums.length<=4&&+digitsOnly===a)return a;
   if(nums.length>3)return null;
@@ -408,7 +426,7 @@ function person(e){var id=String(e.user||e.nick||"?"),p=P.get(id);if(!p){p={id:i
 /* ---------- a round ---------- */
 var R={st:"idle",q:null,t0:0,end:0,catchAt:0,hits:[],wrong:{},lastWinner:"",timer:0};
 function startRound(){G.n++;R.q=newQ();R.st="ask";R.t0=now();R.end=R.t0+cfg.time*1000;R.hits=[];R.wrong={};
-  $("round").textContent="Round "+G.n+" · جولة";$("lvl").textContent=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · فخ","🧩 Logic · لغز"][R.q.lv];R.tries=0;R.bad=0;R.wc={};$("qcard").classList.remove("solved","unsolved");$("qStat").className="";R.hint=false;$("qHint").hidden=true;$("pBulb").classList.remove("lit");padClear();$("qStat").textContent="";$("qcard").classList.toggle("trick",R.q.lv===4);$("qLab").textContent=R.q.lv===4?"😈 Sure? · متأكد؟ فكّر زين":R.q.lv===5?"🧩 Find the rule · اكتشف القاعدة":"Solve it · حلّ اللغز";
+  $("round").textContent="Round "+G.n+" · Ronda "+G.n;$("lvl").textContent=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica"][R.q.lv];R.tries=0;R.bad=0;R.wc={};$("feed").innerHTML="";$("qcard").classList.remove("solved","unsolved");$("qStat").className="";R.hint=false;$("qHint").hidden=true;$("pBulb").classList.remove("lit");padClear();$("qStat").textContent="";$("qcard").classList.toggle("trick",R.q.lv===4);$("qLab").textContent=R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":"Solve it · Resuélvelo";
   paintQ();$("catch").hidden=true;$("reveal").hidden=true;var c=$("qcard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");sfx("sparkle",.6)}
 function paintQ(){var el=$("qTxt"),t=R.q.t;
   if(R.q.h){var W0=$("qcard").clientWidth,H0=$("qcard").clientHeight,rows=(R.q.h.match(/<tr>/g)||[]).length||4,cols=rows?((R.q.h.split("</tr>")[0].match(/<td>/g)||[]).length||4):4;
@@ -421,7 +439,12 @@ function fitQ(){var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||
   var used=function(){var h=0;["qLab","qTxt","qStat","qHint","qAsk"].forEach(function(id){var e=$(id);if(e.hidden)return;var st=getComputedStyle(e);h+=e.offsetHeight+parseFloat(st.marginTop)+parseFloat(st.marginBottom)});return h};
   var tooWide=function(){return el.scrollWidth>c.clientWidth*0.96};
   while((used()>avail||tooWide())&&fs>12&&n++<40){fs*=0.94;el.style.fontSize=fs+"px"}}
-function answer(e){if(R.st!=="ask"&&R.st!=="catch")return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e);padPush(p,n,n===R.q.a);
+function feedChip(p,n,cls){var f=$("feed"),c=document.createElement("div");c.className="fc "+cls;
+  c.innerHTML='<span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span><b>'+n+'</b>'+(cls==="ok"?" ✅":cls==="late"?" ⏳":" ❌");
+  f.insertBefore(c,f.firstChild);while(f.children.length>8)f.removeChild(f.lastChild)}
+function answer(e){if(!R.q)return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e);
+  if(R.st!=="ask"&&R.st!=="catch"){feedChip(p,n,"late");return}
+  var dup=R.hits.some(function(h){return h.p===p});feedChip(p,n,n===R.q.a?"ok":"bad");if(!dup)padPush(p,n,n===R.q.a);
   if(R.hits.some(function(h){return h.p===p}))return;
   R.tries++;
   if(n!==R.q.a){R.wrong[p.id]=(R.wrong[p.id]||0)+1;R.bad++;R.wc[n]=(R.wc[n]||0)+1;paintStat();return}
@@ -434,9 +457,9 @@ function bubble(h,ord,list){var box=$("rWin");if(box.children.length>24)return;v
   box.appendChild(d);setTimeout(function(){d.remove()},2300+ord*160);sfx("pop",.6,1+Math.min(ord,6)*0.08)}
 /* 💡 the hint: by itself after a bit more than half the time, or straight away when someone sends a gift */
 function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R.q.a),t;
-  if(s.length>1)t="💡 "+s.length+" digits, starts with "+s[0]+" · "+s.length+" أرقام، يبدأ بـ "+s[0];
-  else t="💡 "+(R.q.a%2?"Odd number · رقم فردي":"Even number · رقم زوجي");
-  var parts=t.split(" · ");$("qHint").innerHTML=(who?"🎁 "+esc(who)+": ":"")+esc(parts[0])+" · <bdi>"+esc(parts.slice(1).join(" · "))+"</bdi>";fitQ();$("qHint").hidden=false;$("pBulb").classList.add("lit");sfx("sparkle",.7)}
+  if(s.length>1)t="💡 "+s.length+" digits, starts with "+s[0]+" · "+s.length+" cifras, empieza por "+s[0];
+  else t="💡 "+(R.q.a%2?"Odd number · Número impar":"Even number · Número par");
+  var parts=t.split(" · ");$("qHint").innerHTML=(who?"🎁 "+esc(who)+": ":"")+esc(parts[0])+" · "+esc(parts.slice(1).join(" · "));fitQ();$("qHint").hidden=false;$("pBulb").classList.add("lit");sfx("sparkle",.7)}
 function paintStat(){var first=!$("qStat").textContent;$("qStat").innerHTML="💬 "+R.tries+" · <b>❌ "+R.bad+"</b> · <i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
 function reveal(){R.st="reveal";$("catch").hidden=true;var hits=R.hits.filter(function(h){return !h.late}).concat(R.hits.filter(function(h){return h.late})),pts=[10,6,4],box=$("rWin");box.innerHTML="";
   $("rA").textContent=R.q.a;$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;
@@ -448,13 +471,13 @@ function reveal(){R.st="reveal";$("catch").hidden=true;var hits=R.hits.filter(fu
   if(hits.length>3){var m=document.createElement("div");m.className="w more";m.innerHTML='<div class="nm">+'+(hits.length-3)+' ✅</div><div class="pt">+2</div>';box.appendChild(m)}
   R.lastWinner=hits.length?hits[0].p.id:"";
   var top=null,tc=0;for(var k in R.wc)if(R.wc[k]>tc){tc=R.wc[k];top=k}
-  $("rTrap").hidden=!(tc>=2);if(tc>=2)$("rTrap").innerHTML="😈 "+tc+" said <b>"+esc(top)+"</b> ❌ · <bdi>"+tc+" قالوا "+esc(top)+"</bdi>";
+  $("rTrap").hidden=!(tc>=2);if(tc>=2)$("rTrap").innerHTML="😈 "+tc+" said <b>"+esc(top)+"</b> ❌ · "+tc+" dijeron "+esc(top);
   var qs=$("qTxt").querySelectorAll(".q"),ds=String(R.q.a);
   if(qs.length>1&&qs.length===ds.length)Array.prototype.forEach.call(qs,function(q,i){q.textContent=ds[i];q.classList.add("sol")});else if(qs.length){qs[0].textContent=ds;qs[0].classList.add("sol")}
   $("rWin").innerHTML="";$("rA").textContent=R.q.a;$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;$("reveal").hidden=false;
   $("qcard").classList.add(hits.length?"solved":"unsolved");$("qStat").className="res";
-  $("qStat").innerHTML=hits.length?"✅ "+hits.length+" · 🥇 "+esc(hits[0].p.nick||hits[0].p.id)+" +"+(10+(R.lastWinner===hits[0].p.id&&hits[0].p.streak>1?2:0)):"❌ Nobody got it · <bdi>ما أحد عرفها</bdi>";
-  if(tc>=2)$("qStat").innerHTML+='<br><span style="color:#ffd0c8">😈 '+tc+' said '+esc(top)+' ❌ · <bdi>'+tc+' قالوا '+esc(top)+'</bdi></span>';
+  $("qStat").innerHTML=hits.length?"✅ "+hits.length+" · 🥇 "+esc(hits[0].p.nick||hits[0].p.id)+" +"+(10+(R.lastWinner===hits[0].p.id&&hits[0].p.streak>1?2:0)):"❌ Nobody got it · Nadie acertó";
+  if(tc>=2)$("qStat").innerHTML+='<br><span style="color:#ffd0c8">😈 '+tc+' said '+esc(top)+' ❌ · '+tc+' dijeron '+esc(top)+'</span>';
   $("qHint").hidden=true;fitQ();
   if(hits.length){sfx("tada",.9);confetti()}else sfx("flip",.7);
   /* the announcement: everyone who got it right floats up in a bubble for 3 s, then the next question */
@@ -472,15 +495,15 @@ setInterval(tick,200);
 /* ---------- the keypad: answers from the comments are typed in one by one, then ENTER turns green or red.
    Only the newest few wait in line (right answers always get their turn), so it keeps up with a big crowd. ---------- */
 var PQ=[],PAD={busy:false};
-function padPush(p,n,ok){PQ.push({p:p,n:n,ok:ok});if(PQ.length>6){var i=PQ.findIndex(function(x){return !x.ok});if(i>=0)PQ.splice(i,1);else PQ.shift()}if(!PAD.busy)padNext()}
+function padPush(p,n,ok){PQ.push({p:p,n:n,ok:ok});if(PQ.length>10){var i=PQ.findIndex(function(x){return !x.ok});if(i>=0)PQ.splice(i,1);else PQ.shift()}if(!PAD.busy)padNext()}
 function key(el,ms){el.classList.add("on");setTimeout(function(){el.classList.remove("on")},ms||110)}
 function padClear(){PQ.length=0;$("pWho").innerHTML="";$("pVal").textContent="Answer";$("pVal").className="ph";$("pAns").className="";$("pEnt").className="pk"}
 function padNext(){if(R.st!=="ask"&&R.st!=="catch"){PAD.busy=false;return}var it=PQ.shift();if(!it){PAD.busy=false;return}PAD.busy=true;
-  var fast=PQ.length>2,dt=fast?55:110,digits=String(it.n),val=$("pVal"),i=0;
+  var fast=PQ.length>2,dt=PQ.length>5?30:fast?55:110,digits=String(it.n),val=$("pVal"),i=0;
   $("pAns").className="";$("pEnt").className="pk";$("pWho").innerHTML='<span class="av">'+face(it.p)+'</span><span>'+esc(it.p.nick||it.p.id)+'</span>';val.textContent="";val.className="typing";
   (function type(){if(i<digits.length){var d=digits[i++];val.textContent+=d;var k=document.querySelector('.pk[data-k="'+(d==="-"?"0":d)+'"]');if(k)key(k,dt);setTimeout(type,dt+20);return}
     val.className="";setTimeout(function(){key($("pEnt"),140);$("pEnt").classList.add(it.ok?"ok":"bad");$("pAns").className=it.ok?"ok":"bad";if(it.ok)sfx("pop",.5,1.4);
-      setTimeout(function(){key($("pX"),100);padNext()},fast?350:650)},dt)})()}
+      setTimeout(function(){key($("pX"),100);padNext()},PQ.length>5?180:fast?350:650)},dt)})()}
 setInterval(function(){if(!PAD.busy&&PQ.length)padNext()},500);
 
 /* ---------- the ranking: points first, then right answers ---------- */
@@ -543,7 +566,7 @@ $("bParty").onclick=function(){go("party","party.html")};$("bRace").onclick=func
 $("bWin").onclick=function(){go("win","win.html")};$("bNat").onclick=function(){go("nations","nations.html")};$("bPaint").onclick=function(){go("paint","paint.html")};$("bLan").onclick=function(){go("lantern","lantern.html")};
 
 /* tests: a crowd answering (about 1 in 3 right, a few seconds after the question) and tapping */
-var SIM=null,simN=0,NAMES=["Omar","Lucía","فهد","Sara","Carlos","نورة","Pablo","Aisha","Hamza","María","سلطان","Diego"];
+var SIM=null,simN=0,NAMES=["Omar","Lucía","Valentina","Sara","Carlos","Camila","Pablo","Aisha","Hamza","María","Mateo","Diego"];
 Array.prototype.forEach.call(document.querySelectorAll("[data-sim]"),function(b){b.onclick=function(){simN=+b.dataset.sim;clearInterval(SIM);if(!simN)return;
   SIM=setInterval(function(){var k=ri(0,simN-1),nm=NAMES[k%NAMES.length]+(k>=NAMES.length?" "+k:"");
     if(Math.random()<.5)onEvent({type:"like",user:"s"+k,nick:nm,count:ri(1,15)});
