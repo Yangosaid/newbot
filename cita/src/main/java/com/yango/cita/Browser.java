@@ -107,6 +107,7 @@ final class Browser {
     }
 
     boolean allowed(String url) {
+        if (url != null && url.startsWith("about:")) return true;   // about:blank: used to park the WebView between attempts
         String h = Uri.parse(url).getHost();
         if (h == null) return false;
         h = h.toLowerCase();

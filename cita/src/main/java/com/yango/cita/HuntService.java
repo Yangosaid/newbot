@@ -13,8 +13,8 @@ import android.os.IBinder;
 import android.os.PowerManager;
 
 /**
- * Foreground service while the hunter is on: keeps the process alive and the CPU awake (partial wake lock), so the
- * checks continue with the screen locked. Also posts the loud alerts (appointment booked, captcha, SMS code).
+ * Foreground service while the hunter is armed: keeps the process alive and the CPU awake (partial wake lock), so an
+ * alert-triggered attempt can run with the screen locked. Also posts the loud alerts (appointment booked, captcha, SMS code).
  */
 public class HuntService extends Service {
     static final String CH_WORK = "work", CH_ALERT = "alert2";
@@ -49,12 +49,18 @@ public class HuntService extends Service {
     }
 
     static void start(Context c, String text) {
-        lastText = text == null ? "" : text;
-        if (running != null) { update(c, lastText); return; }
+        if (text != null) lastText = text;          // null = keep the current text (just make sure the service runs)
+        if (running != null) { if (text != null) update(c, lastText); return; }
         Intent i = new Intent(c, HuntService.class);
         try { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i); } catch (Exception ignored) {}
     }
-    static void stop(Context c) { try { c.stopService(new Intent(c, HuntService.class)); } catch (Exception ignored) {} }
+    static void stop(Context c) {
+        lastText = "";
+        HuntService s = running;
+        if (s != null) { try { s.stopForeground(STOP_FOREGROUND_REMOVE); } catch (Exception ignored) {} }
+        try { c.stopService(new Intent(c, HuntService.class)); } catch (Exception ignored) {}
+        try { c.getSystemService(NotificationManager.class).cancel(ID_WORK); } catch (Exception ignored) {}
+    }
     static void update(Context c, String text) {
         lastText = text;
         if (running == null) return;
@@ -91,8 +97,12 @@ public class HuntService extends Service {
         else startForeground(ID_WORK, n);
         Hunter hu = Hunter.get(this);
         Diag.get(this).add("svc", "ev", "startCommand", "flags", flags, "intent", intent == null ? "null(restart)" : "ok", "on", hu.on());
-        if (!hu.on()) { stopSelf(); return START_NOT_STICKY; }
-        hu.resume();           // restarted by the system (it killed the app) or after a reboot: carry on
+        if (!hu.on()) {        // the user stopped it: never come back on our own
+            try { stopForeground(STOP_FOREGROUND_REMOVE); } catch (Exception ignored) {}
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        hu.resume();           // restarted by the system (it killed the app) or after a reboot: show the armed state, no attempt
         return START_STICKY;
     }
 

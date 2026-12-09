@@ -14,7 +14,10 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
+import android.app.AlertDialog;
 import android.webkit.JavascriptInterface;
+import android.webkit.JsResult;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
@@ -46,13 +49,25 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         web.setBackgroundColor(Color.parseColor("#0f1218"));
         web.addJavascriptInterface(new Bridge(), "Android");
+        // Without a WebChromeClient, window.confirm()/alert() in the UI page are silently answered "false": show real dialogs.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onJsConfirm(WebView v, String url, String msg, JsResult res) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(msg).setPositiveButton("نعم", (d, w) -> res.confirm())
+                        .setNegativeButton("إلغاء", (d, w) -> res.cancel()).setOnCancelListener(d -> res.cancel()).show();
+                return true;
+            }
+            @Override public boolean onJsAlert(WebView v, String url, String msg, JsResult res) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(msg).setPositiveButton("حسناً", (d, w) -> res.confirm()).setOnCancelListener(d -> res.confirm()).show();
+                return true;
+            }
+        });
         root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         Hunter.listener = () -> web.evaluateJavascript("window.__state&&__state()", null);
-        if (hunter.on()) HuntService.start(this, null);   // make sure the service runs (it resumes the hunt)
+        if (hunter.on()) HuntService.start(this, null);   // make sure the service runs (armed, waiting for alerts)
     }
 
     @Override protected void onResume() { super.onResume(); current = this; web.evaluateJavascript("window.__state&&__state()", null); }
@@ -95,8 +110,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void saveProfile(String json) { hunter.saveProfile(json); }
         @JavascriptInterface public String loadProfile() { return hunter.loadProfile(); }
         @JavascriptInterface public void start() { runOnUiThread(hunter::start); }
-        @JavascriptInterface public void stop() { runOnUiThread(() -> hunter.stop("■ أوقفته")); }
-        @JavascriptInterface public void checkNow() { runOnUiThread(hunter::checkNow); }
+        @JavascriptInterface public void stop() { runOnUiThread(hunter::stopPressed); }
         @JavascriptInterface public void captchaDone() { runOnUiThread(hunter::captchaDone); }
         @JavascriptInterface public void sendCode(String c) { runOnUiThread(() -> hunter.sendCode(c)); }
         @JavascriptInterface public void clearLog() { hunter.p.edit().remove("log").apply(); }

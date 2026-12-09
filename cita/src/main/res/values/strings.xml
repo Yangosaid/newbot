@@ -3,5 +3,5 @@
     <string name="app_name">موعد البصمات</string>
     <string name="ch_work">البحث في الخلفية</string>
     <string name="ch_alert">تنبيهات الموعد (بصوت)</string>
-    <string name="n_hunting">يبحث عن موعد بصمات…</string>
+    <string name="n_hunting">🟢 في الانتظار: سيعمل عند وصول إشعار</string>
 </resources>
