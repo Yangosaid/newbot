@@ -101,6 +101,8 @@ final class Hunter {
                 case "error": loadError = "WebView " + v; diag.add("load_error", "cycle", cycleId, "err", v); break;
                 case "http_error": loadError = "HTTP " + v; diag.add("load_http_error", "cycle", cycleId, "err", v); break;
                 case "ssl_error": loadError = "SSL " + v; diag.add("load_ssl_error", "cycle", cycleId, "err", v); break;
+                case "ssl_cert": diag.add("ssl_cert", "cycle", cycleId, "leaf", v); break;
+                case "ssl_fnmt_verified": diag.add("ssl_fnmt_verified", "cycle", cycleId, "v", v); log("🔐 الموقع الحكومي موثّق بشهادة FNMT المضمّنة", ""); break;
                 case "blocked": diag.add("nav_blocked", "cycle", cycleId, "url", v); break;
                 default: diag.add("bx_" + ev, "cycle", cycleId, "v", v);
             }

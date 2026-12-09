@@ -71,8 +71,17 @@ final class Browser {
                 if (r != null && r.isForMainFrame()) ev("http_error", (res == null ? "?" : res.getStatusCode() + " " + res.getReasonPhrase()) + " @ " + r.getUrl());
             }
             @Override public void onReceivedSslError(WebView v, android.webkit.SslErrorHandler h, android.net.http.SslError e) {
-                ev("ssl_error", e == null ? "?" : ("primary=" + e.getPrimaryError() + " @ " + e.getUrl()));
-                super.onReceivedSslError(v, h, e);   // default: cancel the load (never accept a bad certificate)
+                // Always record what the server actually presented (certificate metadata only), then decide.
+                java.security.cert.X509Certificate leaf = FnmtTrust.leaf(e);
+                ev("ssl_cert", FnmtTrust.describe(leaf));
+                FnmtTrust.Result r = FnmtTrust.verify(act.getApplicationContext(), e);
+                if (r.ok) {   // *.gob.es leaf cryptographically chained to a bundled official FNMT-RCM CA, valid dates, hostname ok
+                    ev("ssl_fnmt_verified", r.why + " @ " + (e == null ? "" : e.getUrl()));
+                    h.proceed();
+                    return;
+                }
+                ev("ssl_error", e == null ? "?" : ("primary=" + e.getPrimaryError() + " reject=" + r.why + " @ " + e.getUrl()));
+                h.cancel();   // never blanket-accept a bad certificate
             }
         });
         view.setWebChromeClient(new WebChromeClient() {
