@@ -147,6 +147,12 @@ public class MainActivity extends Activity {
                 catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
             });
         }
+        @JavascriptInterface public String triggerToken() { return TriggerReceiver.token(MainActivity.this); }
+        @JavascriptInterface public String resetTriggerToken() { return TriggerReceiver.reset(MainActivity.this); }
+        @JavascriptInterface public void copy(String text) {
+            runOnUiThread(() -> { try { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("cita", text)); } catch (Exception ignored) {} });
+        }
+        @JavascriptInterface public void simulateAlert() { hunter.onExternalAlert(Hunter.DEFAULT_ALERT_PACKAGE, "Extranjería Alerts (prueba)", "Cita disponible: POLICÍA-TOMA DE HUELLAS · Barcelona"); }
         @JavascriptInterface public void testAlert() { HuntService.alert(MainActivity.this, "🔔 تجربة التنبيه", "هكذا سيرنّ الهاتف عند وجود موعد."); }
     }
 }

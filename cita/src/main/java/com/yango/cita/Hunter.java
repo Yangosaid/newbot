@@ -144,7 +144,7 @@ final class Hunter {
         p.edit().putBoolean("on", false).apply();
         h.removeCallbacksAndMessages(null);
         loadWaiter = null; userWaiter = null; cycleId++;
-        status = "idle"; next = 0;
+        status = "idle"; next = 0; recheckAfterCycle = false;
         if (why != null) log(why, "");
         HuntService.stop(app);
         changed();
@@ -154,20 +154,61 @@ final class Hunter {
     void captchaDone() { if (userWaiter != null) { Runnable r = userWaiter; userWaiter = null; status = "checking"; changed(); h.post(r); } }
     void sendCode(String c) { code = c == null ? "" : c.trim(); captchaDone(); }
 
-    /** Called by AlertListener when a notification arrives. Accept/ignore is logged with the reason. */
+    /** Minimum gap between two alert-triggered checks (the alert app often posts several notifications in a burst). */
+    static final long ALERT_COOLDOWN_MS = 45_000L;
+    private long lastAlertAt;
+    private boolean recheckAfterCycle;
+
+    /**
+     * Called by AlertListener (notification-listener thread) when any notification arrives. Package and text are
+     * filtered here; anything that is not an appointment alert from an allowed app is ignored. Accept/ignore is logged.
+     */
     void onExternalAlert(String pkg, String title, String text) {
         String p = pkg == null ? "" : pkg.trim().toLowerCase();
         String body = (title == null ? "" : title) + " " + (text == null ? "" : text);
-        String sample = clip(body, 140).toLowerCase();
+        String sample = clip(body, 400).toLowerCase();
 
-        if (p.isEmpty()) { log("🔕 تم تجاهل إشعار: حزمة غير معروفة", "notif_ignored"); return; }
-        if (p.equals(app.getPackageName().toLowerCase())) { log("🔕 تم تجاهل إشعار: من نفس التطبيق", "notif_ignored"); return; }
-        if (!allowedAlertPackage(p)) { log("🔕 تم تجاهل إشعار: حزمة غير مسموحة " + clip(p, 40), "notif_ignored"); return; }
-        if (!looksLikeAppointment(sample)) { log("🔕 تم تجاهل إشعار: ليس تنبيه موعد", "notif_ignored"); return; }
+        if (p.isEmpty() || p.equals(app.getPackageName().toLowerCase())) return;           // our own notifications
+        if (!allowedAlertPackage(p)) return;                                                 // other apps: not even logged
+        if (!looksLikeAppointment(sample)) { log("🔕 تم تجاهل إشعار من تطبيق التنبيهات: ليس تنبيه موعد (" + clip(body, 60) + ")", "notif_ignored"); return; }
+        String filter = cfg().optString("alertFilter", "").trim().toLowerCase();
+        if (!filter.isEmpty() && !sample.contains(filter)) { log("🔕 تم تجاهل إشعار موعد: لا يحتوي «" + clip(filter, 30) + "»", "notif_ignored"); return; }
+        trigger("إشعار «" + clip(title == null || title.isEmpty() ? p : title, 40) + "»");
+    }
 
-        if (!on()) { log("🔔 وصل إشعار موعد لكن الصياد متوقف", "notif_accepted"); return; }
-        log("🔔 وصل إشعار موعد: بدأ الحجز فوراً", "notif_accepted");
-        checkNow();
+    /**
+     * Start a booking attempt right now because an external signal said slots are available (notification listener,
+     * or the broadcast trigger used from MacroDroid/Tasker). Safe to call from any thread.
+     */
+    void trigger(String source) { h.post(() -> triggerNow(source)); }
+
+    private void triggerNow(String source) {
+        long now = System.currentTimeMillis();
+        if (now - lastAlertAt < ALERT_COOLDOWN_MS) { log("🔔 " + source + ": تم تجاهله (وصل تنبيه آخر قبل ثوانٍ)", "notif_ignored"); return; }
+        lastAlertAt = now;
+        if (!on()) {
+            if (!p.getString("booked", "").isEmpty()) { log("🔔 " + source + ": يوجد حجز مؤكد بالفعل، لن يبدأ من جديد", "notif_ignored"); return; }
+            if (!cfg().optBoolean("alertStart", true)) { log("🔔 " + source + ": الصياد متوقف (التشغيل التلقائي عند الإشعار معطّل)", "notif_accepted"); return; }
+            log("🔔 " + source + ": الصياد كان متوقفاً، يبدأ الآن ويحجز فوراً", "notif_accepted");
+            start();
+            return;
+        }
+        switch (status) {
+            case "captcha": case "code": case "found":
+                log("🔔 " + source + ": ينتظر تدخلك الآن (" + label(status) + ")، لن يقاطع الجلسة", "notif_accepted");
+                HuntService.alert(app, "🔔 وصل تنبيه موعد وينتظرك", "افتح التطبيق وأكمل الخطوة المطلوبة بسرعة.");
+                return;
+            case "checking":
+                // A cycle is already running (it may have started before the slot appeared): run once more right after it.
+                recheckAfterCycle = true;
+                log("🔔 " + source + ": فحص جارٍ بالفعل، سيعيد الفحص فور انتهائه", "notif_accepted");
+                return;
+            default:
+                log("🔔 " + source + ": بدأ الحجز فوراً", "notif_accepted");
+                h.removeCallbacksAndMessages(null);
+                HuntService.touch();
+                h.post(this::cycle);
+        }
     }
 
     private boolean allowedAlertPackage(String pkgLower) {
@@ -185,7 +226,7 @@ final class Hunter {
 
     private boolean looksLikeAppointment(String sampleLower) {
         if (sampleLower.isEmpty()) return false;
-        String[] kws = {"cita", "disponible", "disponibles", "alerta", "appointment", "slot", "موعد", "مواعيد", "متاح", "متاحة", "بصمة", "huella"};
+        String[] kws = {"cita", "disponible", "disponibles", "hueco", "huecos", "plaza", "libre", "alerta", "appointment", "slot", "موعد", "مواعيد", "متاح", "متاحة", "بصمة", "huella", "tie"};
         for (String k : kws) if (sampleLower.contains(k)) return true;
         JSONObject c = cfg();
         String prov = c.optString("provRaw", c.optString("prov", "")).toLowerCase();
@@ -196,7 +237,7 @@ final class Hunter {
     private void cycle() {
         if (!on()) return;
         final int id = ++cycleId;
-        status = "checking"; steps = 0; same = 0; unknown = 0; last = ""; seenNow = false; code = "";
+        status = "checking"; steps = 0; same = 0; unknown = 0; last = ""; seenNow = false; code = ""; recheckAfterCycle = false;
         p.edit().putInt("checks", p.getInt("checks", 0) + 1).apply();
         HuntService.update(app, "🔎 يفحص الآن…");
         changed();
@@ -299,6 +340,11 @@ final class Hunter {
         if (id != cycleId) return;
         loadWaiter = null; userWaiter = null;
         browser.go("about:blank");
+        if (recheckAfterCycle) {   // an alert arrived while this cycle was running: look again right away
+            recheckAfterCycle = false;
+            log("🔔 يعيد الفحص الآن بسبب التنبيه الذي وصل أثناء الفحص السابق", "notif_accepted");
+            ms = 3000;
+        }
         schedule(ms);
     }
 

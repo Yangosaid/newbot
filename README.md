@@ -213,3 +213,9 @@ the checks in a hidden WebView (`assets/hunt.js` recognises each page by its tex
 stops until the booking is confirmed or the user stops it. Checks every 2 min on weekday mornings 7:54–10:15 and in
 hours where slots appeared before, 10–20 min the rest of the day, 45 min at night; backs off 40 min if the site blocks.
 Captchas and SMS codes are never bypassed: the phone rings and the user solves them (after 10 min it continues).
+
+**Instant start from "Extranjería Alerts":** with notification access granted, a "cita disponible" notification from
+`es.extranjeriaalerts.app` (filtered by package and text, 45 s cooldown, no interruption of captcha/SMS steps) starts a
+booking attempt immediately; it also auto-starts a stopped hunter unless a booking is already confirmed. A broadcast
+`com.yango.cita.TRIGGER` with a phone-local `token` extra does the same from MacroDroid/Tasker. Arabic setup guide:
+[`docs/notification-trigger-ar.md`](docs/notification-trigger-ar.md).

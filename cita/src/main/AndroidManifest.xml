@@ -50,6 +50,13 @@
             </intent-filter>
         </service>
 
+        <!-- Fallback trigger for MacroDroid/Tasker: broadcast com.yango.cita.TRIGGER with the phone-local token extra. -->
+        <receiver android:name=".TriggerReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.yango.cita.TRIGGER" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

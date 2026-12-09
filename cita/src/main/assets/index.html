@@ -141,7 +141,7 @@ const TRAMITES = [
 const FIELDS = [['idNumber', 'رقم الوثيقة', 'ltr'], ['fullName', 'الاسم الكامل كما في الوثيقة', 'auto'], ['nationality', 'الجنسية (مثل MARRUECOS)', 'ltr'],
   ['birthDate', 'تاريخ الميلاد (YYYY-MM-DD أو DD/MM/YYYY)', 'ltr'], ['phone', 'الهاتف (9 أرقام)', 'ltr'], ['email', 'البريد الإلكتروني', 'ltr']];
 let ST = {cfg:{}, profile:{}, log:[], seen:[], bookings:[]};
-const DEF = {prov:'Barcelona', tramite:'HUELLAS', offices:'', cert:true, autoBook:true, intense:false, maxDays:14, alertOnly:false, alertPkgs:'es.extranjeriaalerts.app'};
+const DEF = {prov:'Barcelona', tramite:'HUELLAS', offices:'', cert:true, autoBook:true, intense:false, maxDays:14, alertOnly:false, alertPkgs:'es.extranjeriaalerts.app', alertFilter:'', alertStart:true};
 function cfg() { return Object.assign({}, DEF, ST.cfg || {}); }
 function saveCfg(c) {
   ST.cfg = c;
@@ -199,8 +199,18 @@ function render() {
     <p class="small">حالة إذن الوصول لإشعارات النظام: <b>${notifOk ? '✅ ممنوح' : '❌ غير ممنوح'}</b></p>
     <div class="row"><button class="btn ${notifOk ? '' : 'pri'}" id="bNotif">فتح إعدادات إذن الإشعارات</button></div>
     <label class="tog"><span class="t">الاعتماد على الإشعارات فقط (alertOnly)<div class="muted small">يقلّل الفحص الدوري إلى كل 4 ساعات تقريباً، ويبدأ الحجز فوراً عند إشعار مطابق.</div></span><span class="sw"><input type="checkbox" data-k="alertOnly" ${c.alertOnly ? 'checked' : ''}><span></span></span></label>
+    <label class="tog"><span class="t">التشغيل التلقائي عند الإشعار<div class="muted small">إذا كان البحث متوقفاً ووصل إشعار موعد مطابق، يبدأ البحث والحجز وحده (إلا إذا كان لديك حجز مؤكد).</div></span><span class="sw"><input type="checkbox" data-k="alertStart" ${c.alertStart !== false ? 'checked' : ''}><span></span></span></label>
     <div class="field"><label>الحزم المسموح مراقبتها (مفصولة بفاصلة)</label><input data-k="alertPkgs" value="${esc(c.alertPkgs || 'es.extranjeriaalerts.app')}" dir="ltr" placeholder="es.extranjeriaalerts.app"></div>
-    <p class="muted small">الإذن يُمنح يدوياً من إعدادات أندرويد. التطبيق لا يقرأ إلا الإشعارات المطابقة للحزم المحددة.</p></div>`;
+    <div class="field"><label>كلمة يجب أن يحتويها الإشعار (اختياري)</label><input data-k="alertFilter" value="${esc(c.alertFilter || '')}" dir="ltr" placeholder="مثال: Barcelona"></div>
+    <div class="row"><button class="btn" id="bSim">🧪 محاكاة إشعار موعد</button></div>
+    <p class="muted small">الإذن يُمنح يدوياً من إعدادات أندرويد. التطبيق لا يقرأ إلا الإشعارات المطابقة للحزم المحددة، ويتجاهل التنبيهات المكررة خلال 45 ثانية.</p></div>`;
+  h += `<div class="card"><h3>🤖 تشغيل من MacroDroid / Tasker (بديل)</h3>
+    <p class="small">إذا كان هاتفك يوقف مستمع الإشعارات، يمكن لتطبيق أتمتة أن يرسل بثاً (Broadcast) يبدأ الحجز فوراً. الرمز التالي يبقى على هاتفك فقط:</p>
+    <div class="field"><label>Action</label><input value="com.yango.cita.TRIGGER" dir="ltr" readonly></div>
+    <div class="field"><label>Package</label><input value="com.yango.cita" dir="ltr" readonly></div>
+    <div class="field"><label>Extra: token</label><input id="tok" value="${esc(A ? A.triggerToken() : '')}" dir="ltr" readonly></div>
+    <div class="row"><button class="btn" id="bCopyTok">📋 نسخ الرمز</button><button class="btn" id="bNewTok">🔄 رمز جديد</button></div>
+    <p class="muted small">الشرح الكامل في ملف docs/notification-trigger-ar.md داخل المستودع.</p></div>`;
   h += `<div class="card"><h3>🔐 الشهادة الرقمية</h3>
     <label class="tog"><span class="t">الدخول بالشهادة (Cl@ve)<div class="muted small">${alias ? '✅ ' + esc(alias) : '❌ لم تُختر بعد'} — يجد كثيرون مواعيد أكثر بهذا المدخل</div></span><span class="sw"><input type="checkbox" data-k="cert" ${c.cert ? 'checked' : ''}><span></span></span></label>
     <div class="row"><button class="btn ${alias ? '' : 'pri'}" id="bPick">${alias ? 'تغيير الشهادة' : 'اختيار شهادتي'}</button><button class="btn" id="bInst">تثبيت شهادة (.p12)</button>${alias ? '<button class="btn" id="bForget">نسيان</button>' : ''}</div>
@@ -260,6 +270,9 @@ $('#v').addEventListener('click', e => {
     case 'bAuto': A.openAutostart(); break;
     case 'bNotif': A.openNotifSettings(); break;
     case 'bTest': A.testAlert(); break;
+    case 'bSim': A.simulateAlert(); toast('🧪 أُرسل إشعار تجريبي: راقب السجل', 3000); break;
+    case 'bCopyTok': A.copy($('#tok').value); toast('📋 تم نسخ الرمز'); break;
+    case 'bNewTok': if (confirm('إنشاء رمز جديد؟ يجب تحديثه في MacroDroid.')) { A.resetTriggerToken(); } break;
     case 'bClr': A.clearLog(); loadState(); render(); break;
     case 'bShare': { try { A.share(JSON.parse(ST.booked).text); } catch (x) {} break; }
   }
