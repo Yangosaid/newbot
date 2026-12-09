@@ -1,0 +1,1082 @@
+# form = Arabic gloss [= base form]
+'s = (اختصار لـ des) في الـ...
+aan = على / إلى / بـ
+aangenaam = تشرفت / لطيف
+aankomt = تصل = aankomen
+aankwam = وصلتُ = aankomen
+acht = ثمانية
+achttien = ثمانية عشر
+achttienhonderd = ألف وثمانمئة
+adem = نَفَس / تنفّسْ = ademen
+af = (جزء من فعل: رنّ / انطلق)
+afspraak = موعد
+afstanden = مسافات = afstand
+ah = آه
+ahmed = أحمد (اسم)
+al = بالفعل / من قبل / كل
+alle = كل
+alleen = فقط / وحده
+alles = كل شيء
+als = إذا / عندما / مثل
+alsjeblieft = من فضلك / تفضّل (غير رسمي)
+alsof = كأنّ
+alstublieft = من فضلك / تفضّل (رسمي)
+altijd = دائما
+alweer = مرة أخرى
+amrani = العمراني (اسم عائلة)
+andere = آخر / مختلف
+anderen = الآخرون
+anders = مختلف / بشكل آخر
+antwerpen = أنتويرب (مدينة)
+appel = تفاحة
+appels = تفاحات = appel
+april = أبريل
+arabisch = العربية / عربي
+auto = سيارة
+avond = مساء / سهرة
+avonds = في المساء ('s avonds)
+baan = وظيفة
+bakkerij = مخبز
+bakt = تخبز = bakken
+banaan = موزة
+bank = أريكة / بنك
+bankpas = بطاقة بنكية
+bed = سرير
+beetje = قليلا (een beetje)
+begin = بداية
+begint = تبدأ = beginnen
+begreep = فهمتُ = begrijpen
+begrijp = أفهم = begrijpen
+bel = جرس
+belgië = بلجيكا
+bellen = نتصل = bellen
+belt = يتصل / يقرع الجرس = bellen
+ben = أكون (أنا) = zijn
+bent = تكون (أنت) = zijn
+beschrijf = صِفْ = beschrijven
+besluit = قرار
+betekent = يعني = betekenen
+beter = أفضل
+bezoek = زيارة / أزور = bezoeken
+bezoeken = يزور
+bij = عند / لدى
+bijna = تقريبا
+bijvoorbeeld = مثلا
+binnen = داخل / إلى الداخل
+blauw = أزرق
+blij = سعيد
+blijven = يبقى
+blouse = بلوزة / قميص نسائي
+boek = كتاب
+bouwde = بنى = bouwen
+boven = في الأعلى
+braken = انكسرت = breken
+brief = رسالة
+broek = سروال / بنطال
+broer = أخ
+brood = خبز
+broodje = شطيرة / خبزة صغيرة
+buiten = في الخارج
+buitje = زخة مطر صغيرة
+bus = حافلة
+buurman = جار
+cappuccino = كابتشينو
+centraal = مركزي
+checkt = تسجّل (الدخول) = inchecken
+computer = حاسوب
+cv = سيرة ذاتية
+d'orange = (عصير) البرتقال
+daan = دان (اسم)
+daar = هناك
+daarna = بعد ذلك
+daarom = لذلك
+dacht = فكّرتُ = denken
+dag = يوم / مع السلامة
+dagen = أيام = dag
+dame = سيدة
+dan = ثم / إذن / من (في المقارنة)
+dank = شكر (dank je = شكرا)
+dat = ذلك / أنّ / الذي
+de = الـ (أداة تعريف)
+deel = جزء
+deltawerken = مشاريع الدلتا
+denk = أظن / أفكر = denken
+denken = يفكر / تفكير
+denkt = تفكر = denken
+dertig = ثلاثون
+deur = باب
+deze = هذا / هذه
+dichtbij = قريب
+die = ذلك / تلك / الذي
+diep = عميق / بعمق
+dijken = سدود = dijk
+dingen = أشياء = ding
+dinsdag = الثلاثاء
+direct = مباشرة
+dit = هذا / هذه
+docent = مدرّس
+doe = أفعل = doen
+doen = يفعل
+doet = يفعل / يعمل (الجهاز) = doen
+dokter = طبيب
+door = عبر / بواسطة
+dorst = عطش
+draagt = ترتدي / تحمل = dragen
+drie = ثلاثة
+driehonderd = ثلاثمئة
+drieëntwintig = ثلاثة وعشرون
+drink = أشرب = drinken
+drinken = يشرب / مشروبات
+drinkt = يشرب = drinken
+droge = جافة = droog
+dromen = يحلم
+druk = مزدحم / مشغول
+duinen = كثبان رملية = duin
+durfde = تجرّأتُ = durven
+dus = إذن
+duur = غالٍ
+echt = حقا / حقيقي
+echte = حقيقي = echt
+een = أداة نكرة / واحد
+eens = مرة / (للتلطيف: احكِ لي)
+eerst = أولا
+eerste = الأول
+eet = يأكل = eten
+eeuwenlang = لقرون طويلة
+egypte = مصر
+eigenlijk = في الحقيقة
+eindelijk = أخيرا
+el = الـ (في اسم عائلة)
+elektrische = كهربائية = elektrisch
+elf = أحد عشر
+elk = كل
+elke = كل
+emma = إيما (اسم)
+en = و
+engels = الإنجليزية
+er = هناك / يوجد
+erg = جدا
+ernstigs = (شيء) خطير
+erover = عن ذلك
+eten = يأكل / طعام
+euro = يورو
+even = قليلا / لحظة
+examen = امتحان
+examens = امتحانات = examen
+excuus = ذريعة / عذر
+eén = واحد = één
+één = واحد
+familie = عائلة
+fantastisch = رائع
+fatima = فاطمة (اسم)
+feest = حفلة / عيد
+fiets = دراجة هوائية
+fietsen = دراجات / ركوب الدراجة
+fietsenrek = موقف الدراجات
+fietsenwinkel = محل دراجات
+fietspaden = مسارات الدراجات = fietspad
+fietst = تقود الدراجة = fietsen
+fietsten = كنا نقود الدراجة = fietsen
+fijn = لطيف / رائع
+fijne = سعيد / لطيف = fijn
+file = زحمة سير
+flinke = قوي / كبير = flink
+foto = صورة
+frans = الفرنسية
+ga = أذهب = gaan
+gaan = يذهب
+gaat = يذهب / يسير = gaan
+gebouwd = مبني = bouwen
+gebouwen = مبانٍ = gebouw
+gebruikt = استعملتُ = gebruiken
+geef = أعطي / أدرّس (les geven) = geven
+geeft = يعطي / يدرّس = geven
+geel = أصفر
+geen = لا / ليس (لا أحد)
+gefeliciteerd = مبروك
+geheim = سري / سر
+gekocht = اشترت = kopen
+gekomen = جاء = komen
+gele = صفراء = geel
+geleden = مضى (منذ)
+gelezen = قرأت = lezen
+geluisterd = استمعت = luisteren
+gemalen = محطات ضخ = gemaal
+genoeg = يكفي / كافٍ
+geschiedenis = تاريخ
+geslaagd = نجحت = slagen
+gestolen = مسروقة = stelen
+gestreden = كافحوا = strijden
+gevoel = شعور
+gevormd = شكّل = vormen
+geweest = كنتُ / زرتُ = zijn
+geweldig = رائع جدا
+gewerkt = عملتُ = werken
+gewone = عادي = gewoon
+gewoon = ببساطة / عادي
+geworden = أصبحنا = worden
+gezellig = لطيف ودافئ (اجتماعيا)
+gezelligheid = الأجواء اللطيفة الدافئة
+gezet = ضبطت = zetten
+ging = ذهب / سار = gaan
+gisteren = البارحة
+goed = جيد / بخير
+goede = جيد = goed
+goedemiddag = مساء الخير (بعد الظهر)
+goedemorgen = صباح الخير
+goesting = رغبة (فلامانية)
+graag = بكل سرور / من فضلك
+gras = عشب
+groen = أخضر
+groene = خضراء = groen
+groenten = خضار = groente
+groot = كبير
+grootste = الأكبر = groot
+grote = كبيرة = groot
+haal = أستقبل / ألحق = halen
+haalt = تأخذ (نفسا) / تلحق = halen
+haar = ها (ملكية) / شعر
+haha = هاها
+half = نصف
+hallo = مرحبا
+heb = عندي = hebben
+hebben = يملك / عندهم
+hebt = عندك = hebben
+heeft = عنده / عندها = hebben
+heel = جدا / كامل
+heerlijk = لذيذ جدا / رائع
+heet = اسمه / حار = heten
+heg = سياج نباتي
+hele = كامل = heel
+helemaal = تماما
+helpen = يساعد
+helpt = تساعد = helpen
+hem = هو (مفعول به)
+het = الـ (للمحايد) / هو
+hier = هنا
+hij = هو
+hoe = كيف
+hoeft = مضطر = hoeven
+hoest = يسعل = hoesten
+hoeveel = كم
+hoge = عالية = hoog
+hoi = أهلا
+hond = كلب
+honger = جوع
+hoofd = رأس
+hoofdpijn = صداع
+hooguit = على أبعد تقدير
+hoor = (للتأكيد) / أسمع = horen
+hopelijk = آمل أن
+houden = يحافظ / يحتفظ
+huis = بيت
+huisarts = طبيب العائلة
+huizen = بيوت = huis
+hun = هم (ملكية)
+hè = أليس كذلك / (تعجب)
+iedereen = الجميع
+iemand = شخص ما
+iets = شيء ما
+ik = أنا
+in = في
+inburgeren = الاندماج المدني
+inmiddels = الآن / في الأثناء
+intercity = قطار بين المدن
+internet = إنترنت
+inwoners = سكان = inwoner
+is = يكون / هو
+ja = نعم
+jaar = سنة
+jaren = سنوات = jaar
+jas = معطف
+je = أنت / ك
+jij = أنت
+joke = يوكه (اسم)
+jong = صغير السن / شاب
+jou = أنت (مفعول به)
+jullie = أنتم
+jus = عصير (jus d'orange)
+kaas = جبن
+kamer = غرفة
+kan = يستطيع / ممكن = kunnen
+kapot = معطّل / مكسور
+kapotgegaan = تدمّر = kapotgaan
+kat = قطة
+katten = قطط = kat
+keer = مرة
+kent = تعرف = kennen
+ketting = سلسلة
+keuken = مطبخ
+keuze = اختيار
+kijk = انظر = kijken
+kijkt = ينظر = kijken
+kilo = كيلو
+kinderen = أطفال = kind
+klaar = منتهٍ / جاهز
+kleedt = تلبس (zich aankleden)
+klein = صغير
+kleine = صغيرة = klein
+klinkt = يبدو (صوتا) = klinken
+klopt = يطرق / صحيح = kloppen
+koeien = أبقار = koe
+koekje = بسكويتة
+koekjes = بسكويت / حلويات = koekje
+koffie = قهوة
+kom = تعال / آتي = komen
+komen = يأتي
+komkommer = خيارة
+komt = يأتي = komen
+koning = ملك
+koningsdag = يوم الملك
+kook = أطبخ = koken
+kookt = يطبخ = koken
+koopt = تشتري = kopen
+koorts = حمى / حرارة
+kop = فنجان / كوب
+koptelefoon = سماعات رأس
+kort = قصير
+kost = يكلّف = kosten
+kostte = كلّف = kosten
+koud = بارد
+krijg = تحصل = krijgen
+krijgt = تحصل = krijgen
+kubuswoningen = البيوت المكعبة
+kunt = تستطيع = kunnen
+kwam = جاءت = komen
+kwamen = جاؤوا (om het leven = ماتوا) = komen
+kwart = ربع
+kwestie = مسألة
+laat = يُري / يترك / متأخر = laten
+laatste = الأخير
+lamp = مصباح
+land = بلد
+lastig = صعب / مزعج
+later = لاحقا / بعد
+leeg = فارغ
+leer = أتعلم = leren
+leerlingen = تلاميذ = leerling
+leert = يتعلم = leren
+lees = أقرأ = lezen
+leest = تقرأ = lezen
+lekker = لذيذ
+lerares = معلمة
+leren = يتعلم / يعلّم
+les = درس
+lesgeven = التدريس
+leuk = ممتع / لطيف
+leven = حياة
+lezen = يقرأ / القراءة
+liefde = حب
+ligt = يقع = liggen
+lijkt = يبدو = lijken
+longen = رئتان = long
+lopen = يمشون = lopen
+lotte = لوته (اسم)
+lucht = سماء / هواء
+luister = أستمع = luisteren
+luisteren = يستمع / الاستماع
+maakt = تصنع / تأخذ (موعدا) = maken
+maand = شهر
+maandag = الاثنين
+maanden = أشهر = maand
+maar = لكن / فقط
+maart = مارس
+maatschappij = مجتمع
+mag = يُسمح / هل يمكنني = mogen
+maken = يصنع / يقوم بـ
+man = رجل
+markt = سوق
+markthal = سوق مغطى (ماركتهال)
+marokkaanse = مغربية = Marokkaans
+marokko = المغرب
+marrakesh = مراكش
+me = لي / ني
+mee = مع (معه)
+meegenomen = أحضرت معها = meenemen
+meen = أعني (dat meen je niet = غير معقول) = menen
+meer = أكثر
+meestal = غالبا / عادة
+melk = حليب
+mensen = ناس = mens
+merk = ألاحظ = merken
+merkt = تلاحظ = merken
+met = مع / بـ
+meubels = أثاث
+mevrouw = سيدة / سيدتي
+middelbare = ثانوية (school) = middelbaar
+mij = لي / أنا (مفعول به)
+mijn = ـي (ملكية)
+miljoen = مليون
+ministers = وزراء = minister
+minuten = دقائق = minuut
+mis = أشتاق إلى = missen
+mist = تشتاق إلى = missen
+mo = مو (اسم)
+moderner = أكثر حداثة = modern
+moe = متعب
+moeder = أم
+moedertaal = اللغة الأم
+moeilijk = صعب
+moeilijker = أصعب = moeilijk
+moest = كان يجب = moeten
+moet = يجب = moeten
+moeten = يجب
+mogen = يُسمح لها
+mooi = جميل
+mooie = جميلة = mooi
+mooiste = الأجمل = mooi
+morgen = غدا / صباح
+munt = نعناع / عملة معدنية
+muziek = موسيقى
+na = بعد
+naar = إلى
+naast = بجانب
+nadia = نادية (اسم)
+natuurlijk = طبعا
+nederland = هولندا
+nederlander = هولندي (شخص)
+nederlanders = هولنديون = Nederlander
+nederlands = الهولندية / هولندي
+nederlandse = الهولندي = Nederlands
+nee = لا
+neem = آخذ / خذ = nemen
+neemt = تأخذ = nemen
+negen = تسعة
+negentienhonderddrieënvijftig = ألف وتسعمئة وثلاثة وخمسون
+net = للتوّ / تماما
+nette = أنيق = net
+niemand = لا أحد
+niet = لا / ليس
+niets = لا شيء
+nieuw = جديد
+nieuwe = جديدة = nieuw
+nieuws = خبر / أخبار
+nodig = ضروري (nodig hebben = يحتاج)
+noemen = نسمّي = noemen
+nog = بعدُ / ما زال / أيضا
+nooit = أبدا / قط
+normaal = عادي
+nu = الآن
+oefen = أتدرب = oefenen
+of = أو / هل
+om = في (الساعة) / لكي / حول
+oma = جدة
+omdat = لأنّ
+onder = تحت
+onderdelen = أجزاء = onderdeel
+ongeveer = تقريبا
+ons = نا / لنا
+ook = أيضا
+oorlog = حرب
+op = على / في
+opeens = فجأة
+opgelucht = مرتاحة (بعد قلق)
+opnieuw = من جديد
+oranje = برتقالي (لون)
+oranjes = (شيء) برتقالي
+oud = قديم / كبير السن
+oude = القديمة = oud
+oudere = مسنّة / أكبر = oud
+ouders = والدان
+over = عن / بعد (مدة) / فوق
+overal = في كل مكان
+overleg = تشاور
+overstappen = تبديل القطار
+paar = بضعة / زوج
+pakt = تأخذ = pakken
+paracetamol = باراسيتامول
+pardon = عفوا
+park = حديقة عامة
+parkeerplek = مكان ركن السيارة
+pas = فقط (متأخرا) / بطاقة
+pasta = معكرونة
+per = في (كل) / لكل
+perfect = مثالي
+perron = رصيف المحطة
+peter = بيتر (اسم)
+pinnen = الدفع بالبطاقة
+plaats = مكان (in plaats van = بدلا من)
+plat = مسطّح
+plekje = مكان صغير
+poldermodel = نموذج البولدر (التوافق)
+pompten = كانت تضخ = pompen
+prachtig = رائع جدا
+prachtige = رائعة = prachtig
+praktisch = عملي
+praten = يتحدثون = praten
+precies = بالضبط
+prettig = لطيف / مريح
+proberen = يجرّب
+probleem = مشكلة
+proefrit = جولة تجريبية
+proost = في صحتك!
+raam = نافذة
+rare = غريبة = raar
+recept = وصفة
+regelmatig = بانتظام
+regen = مطر
+regenbroek = سروال مطر
+regenjas = معطف مطر
+regent = تمطر = regenen
+reisden = كنا نسافر = reizen
+reizen = السفر / رحلات
+rent = تركض = rennen
+rijdt = يسير / يقود = rijden
+rode = حمراء = rood
+rondje = دورة صغيرة
+rood = أحمر
+rotterdam = روتردام
+rust = استرح / راحة = rusten
+samen = معا
+sara = سارة (اسم)
+schaal = صحن / وعاء
+schenkt = تصبّ = schenken
+scherm = شاشة
+schijnt = تشرق = schijnen
+school = مدرسة
+schrijft = تكتب = schrijven
+schrijven = الكتابة / يكتب
+sfeer = أجواء
+sinds = منذ
+sjaal = وشاح
+slaapkamer = غرفة النوم
+slaapt = ينام = slapen
+slot = قفل
+snap = أفهم = snappen
+snel = بسرعة / سريع
+sollicitatiegesprek = مقابلة عمل
+sommige = بعض
+soms = أحيانا
+speelgoed = ألعاب أطفال
+spelen = يلعبون / يعزفون
+spoor = رصيف (سكة) القطار
+sport = رياضة
+spreek = أتكلم = spreken
+spreekexamen = امتحان التحدث
+spreekt = تتكلم = spreken
+spreken = التحدث / يتكلم
+springt = تقفز = springen
+spullen = أغراض
+sta = تقف = staan
+staan = يقف
+staat = يقف / يوجد = staan
+stad = مدينة
+stapt = تصعد / تخطو = stappen
+station = محطة
+steeds = باستمرار
+storm = عاصفة
+straat = شارع
+student = طالب
+stuurt = ترسل = sturen
+suiker = سكر
+taal = لغة
+taalschool = مدرسة لغات
+taart = كعكة
+tafel = طاولة
+tas = حقيبة
+te = جدا / لـ (قبل الفعل)
+tegen = ضد / لـ (قال لـ)
+tegenhouden = يوقف / يمنع
+tegenwind = ريح معاكسة
+tegenwoordig = في الوقت الحاضر
+telefoon = هاتف
+ter = في الـ (ter wereld = في العالم)
+terug = عائدا / إلى الوراء
+thee = شاي
+thuis = في البيت
+tien = عشرة
+tijdens = أثناء
+toen = عندما (في الماضي) / آنذاك
+toetje = تحلية
+toevallig = بالصدفة
+tomaten = طماطم = tomaat
+tot = حتى / إلى
+traditie = تقليد
+trein = قطار
+trekken = يرتدي (aantrekken)
+trots = فخر / فخور
+trouwens = بالمناسبة
+trucjes = حيل صغيرة = trucje
+tuin = حديقة (البيت)
+twaalf = اثنا عشر
+twee = اثنان
+u = حضرتك (رسمي)
+uit = من / خارج
+uitbundig = بحماس وصخب
+uitdrukkingen = تعابير = uitdrukking
+uiteindelijk = في النهاية
+uitnodigen = يدعو
+uitspraak = نطق
+utrecht = أوتريخت (مدينة)
+uur = ساعة
+uurtje = ساعة صغيرة
+uw = ـكَ (رسمي)
+uzelf = نفسك (رسمي)
+vaak = كثيرا / غالبا
+vacature = وظيفة شاغرة
+vacatures = وظائف شاغرة = vacature
+vader = أب
+van = من / لـ
+vanaf = ابتداء من
+vanavond = الليلة / هذا المساء
+vandaag = اليوم
+vandaan = من (waar ... vandaan = من أين)
+vanzelf = من تلقاء نفسه
+vast = بالتأكيد / لا بد
+veel = كثير
+veertig = أربعون
+veranderd = تغيّر = veranderen
+verandering = تغيير
+verder = أيضا / إضافة / أبعد
+vergaderen = الاجتماع
+vergeet = تنسى = vergeten
+verhalen = قصص = verhaal
+verjaardag = عيد ميلاد
+verkopen = يبيع
+verkoudheid = زكام
+verschijnt = يظهر = verschijnen
+verse = طازج = vers
+versta = أفهم (سماعا) = verstaan
+verstond = كنت أفهم = verstaan
+vertalen = يترجم
+vertel = احكِ = vertellen
+vertelt = يحكي = vertellen
+vertrekt = ينطلق = vertrekken
+vier = أربعة
+vieren = يحتفل
+vijand = عدو
+vijf = خمسة
+vind = أجد / أرى (رأيي) = vinden
+vindt = تجد = vinden
+vis = سمك
+vlaams = الفلامانية
+voelt = تشعر = voelen
+voeten = أقدام = voet
+vol = ممتلئ
+volgende = التالي / القادم
+volgens = حسب
+vond = رأيتَ / وجدتَ = vinden
+voor = أمام / لـ / قبل
+vooral = خصوصا / في الغالب
+voorbereiding = تحضير
+voordeel = ميزة
+vooruitkom = أتقدم = vooruitkomen
+vorig = الماضي (vorig jaar)
+vraag = سؤال
+vragen = يسأل
+vries = فريس (في اسم دي فريس)
+vrijdag = الجمعة
+vrijmarkt = السوق الحرة
+vroeg = مبكرا (vroeg of laat = عاجلا أم آجلا)
+vroeger = في الماضي
+vrouw = امرأة
+waait = تهب الرياح = waaien
+waar = أين / صحيح
+waarom = لماذا
+wakker = مستيقظ
+wanneer = متى
+want = لأنّ
+warm = حار / دافئ
+was = كان / كانت = zijn
+wat = ماذا / ما / بعض
+water = ماء
+waterbouwprojecten = مشاريع الهندسة المائية
+we = نحن
+week = أسبوع
+weekend = عطلة نهاية الأسبوع
+weer = مرة أخرى / طقس
+weet = أعرف = weten
+weg = طريق / بعيدا
+wegrijden = ينطلق مبتعدا
+weilanden = مراعٍ = weiland
+wekker = منبّه
+wekkers = منبّهات = wekker
+wel = (للتأكيد) / نعم
+welk = أي
+welkom = أهلا وسهلا
+wereld = عالم
+werk = عمل
+werken = يعمل
+werkt = يعمل = werken
+wie = من
+wil = أريد = willen
+willen = نريد
+wilt = تريد = willen
+wind = ريح
+windmolens = طواحين الهواء = windmolen
+wist = كنت أعرف = weten
+wit = أبيض
+witte = بيضاء = wit
+woensdag = الأربعاء
+wonen = يسكن
+woon = أسكن = wonen
+woonkamer = غرفة الجلوس
+woont = يسكن = wonen
+woord = كلمة
+woorden = كلمات = woord
+word = أصبح = worden
+worden = يصبح / (للمبني للمجهول)
+wordt = تصبح = worden
+zaterdag = السبت
+ze = هي / هم
+zee = بحر
+zeeland = زيلاند (مقاطعة)
+zeespiegel = مستوى سطح البحر
+zeg = أقول / قُل = zeggen
+zeggen = نقول
+zei = قالت = zeggen
+zelfs = حتى / بل
+zenuwachtig = متوتر
+zes = ستة
+zet = أضبط / أضع = zetten
+zeven = سبعة
+zevenentachtig = سبعة وثمانون
+zevenentwintig = سبعة وعشرون
+zich = نفسه / نفسها
+zie = أرى = zien
+zien = يرى
+ziet = ترى = zien
+zij = هي / هم
+zijn = يكون / ـه (ملكية)
+zin = جملة / رغبة
+zinnen = جمل = zin
+zit = يجلس = zitten
+zitten = يجلس
+zo = هكذا / جدا
+zoek = أبحث = zoeken
+zoeken = يبحث
+zoekt = تبحث = zoeken
+zon = شمس
+zondag = الأحد
+zonder = بدون
+zonnig = مشمس
+zou = سيكون / لكان = zullen
+zover = حان الوقت (het is zover)
+zullen = هل نـ... / سوف
+zus = أخت
+zware = شديدة = zwaar
+zwart = أسود
+zwarte = سوداء = zwart
+aardig = لطيف
+aardige = لطيف = aardig
+allebei = كلاكما / كلاهما
+allemaal = جميعا
+appartement = شقة
+baard = لحية
+baas = مدير / رئيس العمل
+bedankt = شكرا
+betaalt = تدفع = betalen
+blijf = ابقَ = blijven
+blijft = تبقى = blijven
+boot = قارب
+bord = سبورة / لوحة / صحن
+bouwt = تبني = bouwen
+brievenbus = صندوق البريد
+bruin = أسمر / بني
+bushalte = موقف الحافلة
+busje = شاحنة صغيرة / حافلة صغيرة
+cadeau = هدية
+cadeautjes = هدايا صغيرة = cadeau
+centrum = مركز المدينة
+checken = تسجيل (uitchecken = تسجيل الخروج)
+cursus = دورة دراسية
+daarvoor = لذلك / من أجل ذلك
+december = ديسمبر
+dief = لص
+donderdag = الخميس
+dozen = صناديق = doos
+dragen = يرتديان = dragen
+duitsland = ألمانيا
+eh = إه
+eieren = بيض = ei
+einde = نهاية
+feestje = حفلة صغيرة
+feliciteert = تهنّئ = feliciteren
+gedicht = قصيدة
+gelijk = محق (gelijk hebben) / متساوٍ
+geslapen = نمتُ = slapen
+gesneden = مقطّع = snijden
+gezien = رأيتَ = zien
+glimlacht = تبتسم = glimlachen
+goedkoop = رخيص
+grappig = مضحك
+haak = خطاف
+had = كان عندك / (dat had je verwacht = كما توقعت) = hebben
+haken = خطافات = haak
+hand = يد (een hand geven = يصافح)
+handdoeken = مناشف = handdoek
+handen = يدان = hand
+hard = بشدة / قوي
+hardst = الأشد / أكثرهم = hard
+hmm = همم
+hoorde = سمعتُ = horen
+hoort = تسمع = horen
+huren = يستأجرون = huren
+jarig = عيد ميلاده اليوم
+jongen = ولد / شاب
+jordanië = الأردن
+kaart = بطاقة / خريطة
+kast = خزانة
+keel = حلق
+klas = صف / فصل
+knieën = ركبتان = knie
+kopen = يشتري
+korte = قصير = kort
+krentenbollen = خبز بالزبيب = krentenbol
+krijgen = يحصلون / يتلقون
+kring = دائرة
+kun = تستطيع = kunnen
+laarzen = أحذية طويلة (جزمة) = laars
+lacht = يضحك = lachen
+lang = طويل / طويلا
+lange = طويلة = lang
+langzaam = ببطء
+leraar = معلم
+lied = أغنية
+lief = لطيف / حنون
+liefs = محبة (veel liefs = مع الحب)
+lieve = العزيزة = lief
+lift = مصعد
+links = يسار
+loop = أمشي = lopen
+loopt = تمشي = lopen
+lootje = ورقة قرعة
+lootjes = أوراق القرعة (lootjes trekken = سحب القرعة) = lootje
+mama = ماما
+mantel = معطف / عباءة
+marhaban = مرحبا (بالعربية)
+mayonaise = مايونيز
+meneer = سيد / سيدي
+miauw = مياو
+middags = بعد الظهر ('s middags)
+mok = كوب كبير
+mond = فم
+muts = قبعة صوفية
+nacht = ليل
+noordzee = بحر الشمال
+o = أوه
+ogen = عيون = oog
+oh = أوه
+oké = حسنا
+omhoog = إلى الأعلى
+oor = أذن
+oren = آذان = oor
+papa = بابا
+paraplu = مظلة
+past = يمر / يناسب = passen
+patat = بطاطس مقلية
+persoon = شخص
+pijn = ألم (pijn doen = يؤلم)
+pim = بيم (اسم القطة)
+pizza = بيتزا
+plek = مكان
+postzegel = طابع بريدي
+proef = ذُق = proeven
+rechts = يمين
+rijbewijs = رخصة قيادة
+rijst = أرز
+sara's = (ل) سارة
+shirt = قميص (T-shirt)
+sinterklaas = سينتركلاس (شخصية تقليدية)
+slapen = ينام
+slim = ذكي
+slimme = ذكي = slim
+smal = ضيق
+soep = حساء
+sorry = آسف
+spanje = إسبانيا
+speelt = يلعب = spelen
+stap = اصعد / خطوة = stappen
+steil = شديد الانحدار
+strand = شاطئ
+supermarkt = سوبرماركت
+t = تي (T-shirt)
+tassen = حقائب = tas
+tijdschrift = مجلة
+touw = حبل
+trakteer = أدعو (على حسابي) = trakteren
+trap = درج
+trekt = تسحب = trekken
+vanmorgen = هذا الصباح
+verbaasd = مندهش
+verdieping = طابق
+verhaal = قصة
+verhuizen = ينتقل (من سكن)
+vertellen = يحكي / يقول
+vervelend = مزعج
+verwacht = توقّعتَ = verwachten
+vierde = الرابع
+vierendertig = أربعة وثلاثون
+vijftig = خمسون
+voetbal = كرة القدم
+volgend = القادم
+volwassenen = بالغون / كبار = volwassene
+voorbereiden = يحضّر
+vriend = صديق
+wacht = تنتظر = wachten
+wauw = واو
+went = تتعود (wennen aan) = wennen
+wij = نحن
+zandkasteel = قلعة رملية
+zandvoort = زاندفورت (مدينة شاطئية)
+ziek = مريض
+ziens = (tot ziens = إلى اللقاء)
+zingen = يغنّون = zingen
+zoals = مثل
+zoveel = بهذا القدر
+zuid = جنوب
+zwemt = تسبح = zwemmen
+aanrennen = تأتي راكضة (komt aanrennen)
+aap = قرد
+achter = خلف
+achterom = إلى الخلف
+allerbeste = الأفضل على الإطلاق
+arme = مسكين = arm
+bang = خائف
+been = رِجل / ساق
+beloof = أعد (وعدا) = beloven
+beloofd = وعدتُ = beloven
+beneden = إلى الأسفل / تحت
+beste = أفضل / عزيزي
+bijt = يعض / يقضم = bijten
+blaast = تنفخ / تدفع (الريح) = blazen
+blauwe = زرقاء = blauw
+bloem = زهرة
+bloemen = زهور = bloem
+boerderij = مزرعة
+bomen = أشجار = boom
+bonk = بوم! (صوت سقوط)
+boom = شجرة
+boos = غاضب
+bos = غابة
+breekt = ينكسر = breken
+brult = يزأر = brullen
+buik = بطن
+dicht = مغلق (ogen dicht = يغمض العينين)
+dieren = حيوانات = dier
+droog = جاف
+drup = قطرة (صوت)
+eend = بطة
+eenden = بط = eend
+eraan = (ik kom eraan = أنا قادم)
+finish = خط النهاية
+flamingo = فلامنغو
+gat = ثقب
+geleerd = تعلّمت = leren
+geloof = صدّق = geloven
+gered = أنقذتِ = redden
+geven = تعطي
+gezellige = لطيف ودافئ = gezellig
+graankorrel = حبة قمح
+grijs = رمادي
+grond = أرض
+haas = أرنب بري
+hart = قلب
+help = النجدة / أساعد = helpen
+hoger = أعلى = hoog
+hoog = عاليا
+huil = تبكي = huilen
+huilt = تبكي = huilen
+jungle = غابة استوائية
+kijken = ينظر / يتفرج
+kip = دجاجة
+kleins = (شيء) صغير
+kleintje = صغيري
+klimt = يتسلق = klimmen
+koraal = مرجان
+kraa = قاق (صوت الغراب)
+kraai = غراب
+krak = طق! (صوت انكسار)
+krekel = جندب / صرصور الليل
+kruipt = يزحف / يلتصق = kruipen
+kuikens = كتاكيت = kuiken
+kuikentje = كتكوت صغير
+kunnen = يستطيع
+kwijt = ضائع (kwijt zijn = أضاع)
+langs = بجانب / مرورا بـ
+leeuw = أسد
+liedje = أغنية صغيرة
+liggen = يستلقي
+lina = لينا (اسم)
+maan = قمر
+mier = نملة
+minuut = دقيقة
+misschien = ربما
+muis = فأر
+nadenkt = يفكر (nadenken)
+nat = مبلل
+neus = أنف
+nieuwsgierig = فضولي
+olifant = فيل
+olifantje = فيل صغير
+onderin = في الأسفل (من الداخل)
+ondersteboven = مقلوبا
+onthoud = تذكّر = onthouden
+ooit = يوما ما
+opent = تفتح = openen
+oplossing = حل
+piepen = يزقزق
+pikken = ينقر
+plof = بوف! (صوت سقوط)
+plons = بلوف! (صوت الماء)
+plop = بلوب!
+probeer = جرّب = proberen
+recht = مستقيم
+rennen = يركض
+rond = مستدير
+rotsen = صخور = rots
+rug = ظهر
+ruikt = يشم = ruiken
+rusten = يرتاح
+rustige = هادئ = rustig
+schildpad = سلحفاة
+schip = سفينة
+slaap = أنام / نم = slapen
+slapende = النائم = slapen
+snavel = منقار
+sneeuw = ثلج
+speel = أعزف / ألعب = spelen
+steekt = يُدخل = steken
+steentje = حصاة
+steentjes = حصى = steentje
+stuk = قطعة
+tak = غصن
+tijd = وقت
+tijdje = فترة قصيرة
+tilt = ترفع = tillen
+tito = تيتو (اسم الكتكوت)
+toch = (للحث) هيا / مع ذلك
+vallen = يسقط
+valt = يسقط = vallen
+ver = بعيد
+verdrietig = حزين
+veren = ريش = veer
+verschil = فرق
+verstopt = يختبئ (zich verstoppen)
+verzamel = أجمع = verzamelen
+vijver = بركة
+vinden = يجد
+viool = كمان
+visje = سمكة صغيرة
+vissen = أسماك = vis
+vleermuis = خفاش
+vleugel = جناح
+vliegt = يطير = vliegen
+voorbij = مارا / بجانب
+vos = ثعلب
+vrij = حر
+walvis = حوت
+warme = دافئ = warm
+wedstrijd = سباق / مباراة
+wiebelt = يتمايل = wiebelen
+winter = شتاء
+wolken = غيوم = wolk
+wolkje = غيمة صغيرة
+zand = رمل
+zegt = يقول = zeggen
+zeker = بالتأكيد / بثبات
+zing = غنِّ = zingen
+zo'n = مثل هذا / جدا
+zomer = صيف
+zwem = أسبح = zwemmen
+zwemmen = يسبح

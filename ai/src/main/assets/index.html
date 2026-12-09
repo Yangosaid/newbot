@@ -1,0 +1,2031 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>مختبر الذكاء</title>
+<style>
+:root{--bg:#0f1115;--bg2:#161922;--bg3:#1e2230;--line:#2a2f40;--tx:#e8eaf0;--tx2:#9aa3b8;--ac:#7c5cff;--ac2:#5eead4;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:none}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:6px;padding:10px 10px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bg2);border-bottom:1px solid var(--line);flex:none}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.ib:active{background:var(--bg3)}
+#mchip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:var(--bg3);text-align:start}
+#mchip .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:15px}
+#mchip .sub{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.busy{background:var(--warn);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.view{display:none;padding:14px 14px 30px}.view.on{display:block}
+#chat{padding:12px 12px 20px}
+.msg{margin:10px 0;display:flex;flex-direction:column}
+.msg.user{align-items:flex-start}
+.bub{max-width:88%;padding:10px 14px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--line);overflow-wrap:anywhere}
+.user .bub{background:#2b2350;border-color:#3d3270;border-top-right-radius:4px;white-space:pre-wrap}
+.assistant .bub{max-width:100%;width:100%;background:transparent;border:0;padding:4px 2px}
+.bub p{margin:.35em 0}.bub h1,.bub h2,.bub h3{font-size:1.08em;margin:.7em 0 .3em}
+.bub ul,.bub ol{margin:.3em 0;padding-inline-start:1.4em}
+.bub code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;direction:ltr;unicode-bidi:embed}
+.bub pre{background:#0a0c10;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;direction:ltr;text-align:left;position:relative;margin:.5em 0}
+.bub pre code{background:none;padding:0;font-size:13px;white-space:pre}
+.bub pre .cp{position:absolute;top:6px;right:6px;font-size:12px;background:var(--bg3);padding:2px 8px;border-radius:6px;color:var(--tx2)}
+.bub table{border-collapse:collapse;margin:.5em 0;font-size:.92em;display:block;overflow-x:auto}
+.bub td,.bub th{border:1px solid var(--line);padding:4px 8px}
+.bub blockquote{border-inline-start:3px solid var(--ac);margin:.4em 0;padding:2px 10px;color:var(--tx2)}
+.think{margin:2px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-size:14px;color:var(--tx2)}
+.think summary{padding:8px 12px;cursor:pointer;list-style:none;user-select:none}
+.think summary::-webkit-details-marker{display:none}
+.think .tb{padding:0 12px 10px;white-space:pre-wrap;max-height:320px;overflow-y:auto;direction:auto}
+.meta{font-size:12px;color:var(--tx2);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.acts{display:flex;gap:2px;margin-top:2px}
+.acts button{font-size:13px;color:var(--tx2);padding:4px 8px;border-radius:8px}
+.acts button:active{background:var(--bg3)}
+.prog{height:6px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .2s}
+#bMic.rec{background:var(--bad);border-radius:50%;animation:pulse 1s infinite}
+.acts button.on{color:var(--ac2)}
+.aglog{font-size:13.5px;max-height:none}
+.al{padding:5px 8px;border-radius:8px;margin:3px 0;background:var(--bg2);border:1px solid var(--line)}
+.al.act{border-color:#3d3270}.al.ask,.al.confirm{border-color:var(--warn)}.al.user{background:#2b2350}.al.done{border-color:var(--ok);color:var(--ok)}
+.al.sys{color:var(--tx2);background:transparent;border-style:dashed}
+.cursor::after{content:"▍";animation:pulse .8s infinite;color:var(--ac2)}
+.err{color:var(--bad)}
+footer{flex:none;background:var(--bg2);border-top:1px solid var(--line);padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#comp{display:flex;align-items:flex-end;gap:6px}
+#inp{max-height:160px;min-height:44px;border-radius:22px;padding:10px 16px;line-height:1.45}
+#send{width:46px;height:46px;border-radius:50%;background:var(--ac);font-size:20px;flex:none;display:grid;place-items:center}
+#send.stop{background:var(--bad)}
+#send:disabled{opacity:.4}
+.chips{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;padding:4px 12px;border-radius:999px;background:var(--bg3);border:1px solid var(--line);font-size:13px;color:var(--tx2)}
+.chip.on{background:#2b2350;border-color:var(--ac);color:var(--tx)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 6px;font-size:16px}
+.muted{color:var(--tx2);font-size:14px}
+.small{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:11px;background:var(--bg3);border:1px solid var(--line);font-size:14.5px;font-weight:600}
+.btn.pri{background:var(--ac);border-color:var(--ac)}
+.btn.ok{background:#14532d;border-color:#166534}
+.btn.dng{color:var(--bad)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#2b2350;color:#cbbfff;margin-inline-start:6px;vertical-align:2px}
+.tag.g{background:#0f3d33;color:var(--ac2)}.tag.w{background:#3d300f;color:var(--warn)}
+.bars{display:flex;gap:3px;align-items:center}.bars i{width:14px;height:6px;border-radius:3px;background:var(--bg3)}.bars i.f{background:var(--ac2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--tx2);font-weight:500}
+.field{margin:12px 0}.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--tx2);margin-bottom:4px}
+input[type=range]{padding:0;background:none;border:0;accent-color:var(--ac)}
+.sw{position:relative;width:46px;height:26px;flex:none}.sw input{display:none}
+.sw span{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--line);border-radius:999px;transition:.2s}
+.sw span::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#888;transition:.2s}
+.sw input:checked+span{background:var(--ac)}.sw input:checked+span::after{right:23px;background:#fff}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}
+.tog .t{flex:1}
+h2{font-size:19px;margin:4px 0 12px}
+#drawer{position:fixed;inset:0;display:none;z-index:20}
+#drawer.on{display:block}
+#drawer .sh{position:absolute;inset:0;background:#0009}
+#drawer .pn{position:absolute;top:0;bottom:0;right:0;width:min(84%,340px);background:var(--bg2);border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#clist{flex:1;overflow-y:auto;padding:6px}
+.ci{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:10px;margin:2px 0}
+.ci.on{background:var(--bg3)}.ci .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .d{color:var(--tx2);font-size:12px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;display:none;z-index:30;max-width:90%;text-align:center}
+.welcome{text-align:center;padding:24px 8px}
+.welcome .big{font-size:46px}
+.ex{display:grid;gap:8px;margin-top:14px}
+.ex button{text-align:start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.ref{font-size:13px;color:var(--tx2);margin:4px 0}
+a{color:#a78bfa}
+.steps{margin:2px 0 6px;display:flex;flex-direction:column;gap:4px}
+.step{background:var(--bg2,#151a22);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+.step summary{cursor:pointer;list-style:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .tb{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin-top:6px;word-break:break-word}
+.spin{display:inline-block;animation:sp 1.2s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" id="bMenu" aria-label="المحادثات">☰</button>
+    <button id="mchip"><span class="dot" id="dot"></span><span style="min-width:0"><div class="nm" id="mName">لا يوجد نموذج</div><div class="sub" id="mSub">اضغط لاختيار نموذج</div></span></button>
+    <button class="ib" id="bDl" aria-label="التنزيلات">📥</button>
+    <button class="ib" id="bAg" aria-label="الإجراءات">🏛️</button>
+    <button class="ib" id="bNew" aria-label="محادثة جديدة">✚</button>
+    <button class="ib" id="bSet" aria-label="الإعدادات">⚙️</button>
+  </header>
+  <main id="main">
+    <section class="view on" id="vChat"><div id="chat"></div></section>
+    <section class="view" id="vModels"></section>
+    <section class="view" id="vSet"></section>
+    <section class="view" id="vWhy"></section>
+    <section class="view" id="vAgent"></section>
+    <section class="view" id="vFiles"></section>
+    <section class="view" id="vDev"></section>
+    <section class="view" id="vHunt"></section>
+  </main>
+  <footer id="foot">
+    <div class="chips" id="chips"></div>
+    <div id="comp">
+      <button class="ib" id="bAtt" aria-label="إرفاق ملف" style="flex:none">📎</button>
+      <textarea id="inp" rows="1" placeholder="اكتب رسالتك…" dir="auto"></textarea>
+      <button class="ib" id="bMic" aria-label="تحدث" style="flex:none">🎤</button>
+      <input type="file" id="fAtt" hidden accept=".txt,.md,.csv,.json,.js,.py,.java,.kt,.c,.cpp,.h,.html,.css,.xml,.yml,.yaml,.log,.sh,.sql,.srt,text/*">
+      <button id="send" aria-label="إرسال">➤</button>
+    </div>
+  </footer>
+</div>
+<div id="drawer"><div class="sh"></div><div class="pn">
+  <div class="row" style="padding:12px"><b style="font-size:17px">المحادثات</b><span class="sp"></span><button class="btn pri" id="dNew">✚ جديدة</button></div>
+  <div id="clist"></div>
+  <div style="padding:10px;border-top:1px solid var(--line)" class="row">
+    <button class="btn" id="dModels">🧠 النماذج</button><button class="btn" id="dFiles">📥 التنزيلات</button><button class="btn" id="dWeb">🌐 المتصفح</button><button class="btn" id="dHunt">🎯 موعد البصمات</button><button class="btn" id="dAg">🏛️ الإجراءات</button><button class="btn" id="dDev">🧩 تطوير التطبيق</button><button class="btn" id="dWhy">🔬 لماذا هذا النموذج؟</button>
+  </div>
+</div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const A = window.Android || null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const GB = b => (b / 1073741824).toFixed(b >= 1e10 ? 0 : 1) + ' GB';
+function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', ms); }
+
+// ------------------------------------------------------------------ models catalog (sizes are the exact Hugging Face files)
+const HF = (repo, file) => `https://huggingface.co/${repo}/resolve/main/${file}?download=true`;
+const CAT = [
+  {file:'Qwen3.5-4B-Q4_0.gguf', repo:'unsloth/Qwen3.5-4B-GGUF', size:2583221408, name:'Qwen3.5 4B', tag:'⭐ الأقوى لهاتفك', cls:'',
+   q:5, sp:2, est:'≈ 6–9 رمز/ث', minRam:7,
+   d:'أعلى نموذج مفتوح في الاختبارات بين ما يتسع لذاكرة هاتفك: MMLU‑Pro ‏79.1 و IFEval ‏89.8 و LiveCodeBench ‏55.8 (حسب بطاقة Qwen). يدعم العربية و201 لغة، ووضع التفكير.'},
+  {file:'Huihui-Qwen3.5-4B-abliterated.Q4_K_S.gguf', repo:'mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF', size:2557007168, name:'Qwen3.5 4B Abliterated', tag:'🔓 بدون رفض', cls:'',
+   q:5, sp:2, est:'≈ 5–8 رمز/ث', minRam:7,
+   d:'نسخة من Qwen3.5 4B أُزيلت منها آلية الرفض (abliterated، من huihui-ai). نفس الذكاء والعربية والتفكير والأدوات تقريبا، لكنه لا يرفض الطلبات. تكميم Q4_K_S (لا توجد نسخة Q4_0 لهذا النموذج، وQ4_K_S هو الأسرع المتاح على معالجك). أنت مسؤول عن استخدامه.'},
+  {file:'Qwen3.5-2B-Q4_0.gguf', repo:'unsloth/Qwen3.5-2B-GGUF', size:1214873856, name:'Qwen3.5 2B', tag:'⚡ أسرع بمرتين', cls:'g',
+   q:3, sp:4, est:'≈ 14–20 رمز/ث', minRam:4, d:'نصف الحجم وضعف السرعة تقريبا. جيد للمحادثة اليومية والترجمة والأسئلة السريعة.'},
+  {file:'Qwen3.5-0.8B-Q4_0.gguf', repo:'unsloth/Qwen3.5-0.8B-GGUF', size:507154688, name:'Qwen3.5 0.8B', tag:'🪶 للتجربة', cls:'g',
+   q:1, sp:5, est:'≈ 30+ رمز/ث', minRam:2, d:'صغير جدا وسريع جدا، لكنه يخطئ كثيرا في المعلومات. مفيد لتجربة التطبيق بسرعة.'},
+  {file:'gemma-4-E2B-it-Q4_0.gguf', repo:'unsloth/gemma-4-E2B-it-GGUF', size:3041378400, name:'Gemma 4 E2B', tag:'بديل من Google', cls:'',
+   q:3, sp:3, est:'≈ 10–15 رمز/ث', minRam:6, d:'نموذج Google المفتوح (Apache 2.0). أداؤه أقل من Qwen3.5 4B في الاختبارات، لكنه أسلوب مختلف ومفيد للمقارنة.'},
+  {file:'Qwen3.5-9B-Q4_0.gguf', repo:'unsloth/Qwen3.5-9B-GGUF', size:5379417312, name:'Qwen3.5 9B', tag:'🧪 تجريبي – 12GB فقط', cls:'w',
+   q:5, sp:1, est:'≈ 2–4 رمز/ث', minRam:11, d:'أذكى، لكنه بطيء على Snapdragon 7 Gen 3 ويحتاج نسخة 12GB من الهاتف. للتجربة فقط.'},
+];
+const catOf = f => CAT.find(c => c.file === f);
+const DEFAULT_MODEL = CAT[0].file;
+
+// ------------------------------------------------------------------ state
+const PRESETS = [
+  ['مساعد', 'أنت مساعد ذكي ودقيق. أجب بالعربية الفصحى المبسطة ما لم يُطلب غير ذلك. كن مختصرا وواضحا، وإذا لم تكن متأكدا فقل ذلك.'],
+  ['مترجم', 'أنت مترجم محترف. ترجم النص الذي يرسله المستخدم: من العربية إلى الإنجليزية، ومن أي لغة أخرى إلى العربية. أعطِ الترجمة فقط دون شرح.'],
+  ['مبرمج', 'You are an expert software engineer. Write correct, minimal, well-structured code with brief explanations. Explain in Arabic when the user writes in Arabic.'],
+  ['معلم', 'أنت معلم صبور. اشرح خطوة بخطوة بأمثلة بسيطة، ثم اسأل سؤالا قصيرا للتأكد من الفهم.'],
+  ['كاتب', 'أنت كاتب مبدع باللغة العربية. اكتب بأسلوب جميل وواضح ومتنوع.'],
+  ['بدون', ''],
+];
+const DEF = {model:'', ctx:8192, threads:4, thinking:false, auto:true, temp:0.7, top_p:0.8, top_k:20, min_p:0, presence:1.5, repeat:1.0, maxTok:2048, sys:PRESETS[0][1], preset:'مساعد', agent:true};
+let S = load();
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('ai1')); } catch (e) {}
+  if (!s) s = {chats:[], cur:null};
+  s.set = Object.assign({}, DEF, s.set || {});
+  s.mem = s.mem || [];
+  return s;
+}
+function save() { try { localStorage.setItem('ai1', JSON.stringify(S)); } catch (e) {} }
+function chat() { return S.chats.find(c => c.id === S.cur) || null; }
+function newChat() { const c = {id:uid(), title:'محادثة جديدة', t:Date.now(), msgs:[]}; S.chats.unshift(c); S.cur = c.id; save(); return c; }
+let ST = {loaded:null, loading:null, info:{}};   // native state
+let DEV = {};
+let running = null;                              // msg id being generated
+
+// ------------------------------------------------------------------ sampling: recommended values from the model cards
+function params() {
+  const s = S.set, th = s.thinking;
+  if (!s.auto) return {temp:s.temp, top_p:s.top_p, top_k:s.top_k, min_p:s.min_p, presence:s.presence, repeat:s.repeat};
+  const m = (s.model || '').toLowerCase();
+  if (m.startsWith('gemma')) return {temp:1.0, top_p:0.95, top_k:64, min_p:0, presence:0, repeat:1.0};
+  // Qwen3.5: thinking 1.0/0.95/20, non-thinking 0.7/0.8/20, presence 1.5 (model card, general tasks)
+  return th ? {temp:1.0, top_p:0.95, top_k:20, min_p:0, presence:1.5, repeat:1.0} : {temp:0.7, top_p:0.8, top_k:20, min_p:0, presence:1.5, repeat:1.0};
+}
+
+// ------------------------------------------------------------------ markdown (small, safe: everything is escaped first)
+function inline(t) {
+  return t.replace(/`([^`\n]+)`/g, (m, c) => '<code>' + c + '</code>')
+    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:؛،]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+}
+function md(src) {
+  const out = [], lines = esc(src).split('\n');
+  let i = 0, list = null;
+  const closeList = () => { if (list) { out.push('</' + list + '>'); list = null; } };
+  while (i < lines.length) {
+    let l = lines[i];
+    const fence = l.match(/^\s*```(\w*)/);
+    if (fence) {
+      closeList();
+      const buf = []; i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      out.push('<pre><button class="cp">نسخ</button><code>' + buf.join('\n') + '</code></pre>');
+      continue;
+    }
+    if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      closeList();
+      const row = (r, tag) => '<tr>' + r.trim().replace(/^\||\|$/g, '').split('|').map(c => `<${tag} dir="auto">${inline(c.trim())}</${tag}>`).join('') + '</tr>';
+      let h = '<table>' + row(l, 'th'); i += 2;
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) h += row(lines[i++], 'td');
+      out.push(h + '</table>');
+      continue;
+    }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { closeList(); out.push(`<h3 dir="auto">${inline(m[2])}</h3>`); i++; continue; }
+    if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { closeList(); out.push('<ul dir="auto">'); list = 'ul'; } out.push('<li>' + inline(m[1]) + '</li>'); i++; continue; }
+    if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { closeList(); out.push('<ol dir="auto">'); list = 'ol'; } out.push('<li>' + inline(m[1]) + '</li>'); i++; continue; }
+    if ((m = l.match(/^&gt;\s?(.*)/))) { closeList(); out.push('<blockquote dir="auto">' + inline(m[1]) + '</blockquote>'); i++; continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { closeList(); out.push('<hr style="border:0;border-top:1px solid var(--line)">'); i++; continue; }
+    if (!l.trim()) { closeList(); i++; continue; }
+    closeList();
+    const para = [l]; i++;
+    while (i < lines.length && lines[i].trim() && !/^\s*(```|#{1,4}\s|[-*•]\s|\d+[.)]\s|&gt;|\|)/.test(lines[i])) para.push(lines[i++]);
+    out.push('<p dir="auto">' + inline(para.join('<br>')) + '</p>');
+  }
+  closeList();
+  return out.join('');
+}
+
+// ------------------------------------------------------------------ think / answer split
+function split(text, open) {
+  let t = text, think = '', thinking = false;
+  if (!open) { const m = t.match(/^\s*<think>/); if (m) { t = t.slice(m[0].length); open = true; } }
+  if (open) {
+    const k = t.indexOf('</think>');
+    if (k < 0) { think = t; t = ''; thinking = true; } else { think = t.slice(0, k); t = t.slice(k + 8); }
+  }
+  return {think:think.trim(), answer:t.replace(/^\s+/, ''), thinking};
+}
+
+// ------------------------------------------------------------------ chat rendering
+const chatEl = $('#chat'), mainEl = $('#main');
+function nearBottom() { return mainEl.scrollHeight - mainEl.scrollTop - mainEl.clientHeight < 140; }
+function toBottom() { mainEl.scrollTop = mainEl.scrollHeight; }
+const ERR = {too_long:'الرسالة أطول من ذاكرة السياق. زد «طول السياق» من الإعدادات أو اختصرها.', no_model:'لا يوجد نموذج محمّل.',
+  'load:missing':'ملف النموذج غير موجود. نزّله من صفحة النماذج.', 'load:load_failed':'تعذّر تحميل النموذج: الملف ناقص أو الذاكرة غير كافية. أغلق التطبيقات الأخرى أو اختر نموذجا أصغر.',
+  'load:context_failed':'الذاكرة غير كافية لهذا الطول من السياق. قلّل «طول السياق».', crash:'حدث خطأ غير متوقع.', killed:'انقطع التوليد (أغلق النظام التطبيق). فعّل خيارات العمل في الخلفية من الإعدادات.'};
+const errText = e => ERR[e] || (String(e).startsWith('load:') ? ERR['load:load_failed'] : 'خطأ: ' + e);
+
+function msgHTML(m, i, c) {
+  if (m.role === 'user') return `<div class="msg user" data-id="${m.id}"><div class="bub" dir="auto">${esc(m.content)}</div>
+    <div class="acts"><button data-a="copy">⧉ نسخ</button><button data-a="edit">✎ تعديل</button></div></div>`;
+  const last = i === c.msgs.length - 1;
+  let h = `<div class="msg assistant" data-id="${m.id}">`;
+  if (m.pending && m.phase !== 'gen' && m.phase !== 'tool' && !m.think && !m.content && !(m.steps && m.steps.length && m.phase === 'queued')) {
+    const pct = m.total ? Math.round(m.done * 100 / m.total) : 0;
+    h += `<div class="bub"><div class="muted">${m.phase === 'prompt' ? '📖 يقرأ المحادثة… ' + pct + '٪' : (WARM ? '⚙️ يكمل تجهيز النموذج…' : ST.loading ? '🧠 يحمّل النموذج في الذاكرة…' : '⏳ يبدأ…')}</div><div class="prog"><i style="width:${pct}%"></i></div></div>`;
+  } else {
+    h += stepsHTML(m);
+    if (m.phase === 'tool') h += `<div class="bub"><div class="muted">🛠️ ينفّذ الأدوات…</div></div>`;
+    if (m.think) h += `<details class="think" ${m.thinking ? 'open' : ''}><summary>💭 ${m.thinking ? 'يفكّر…' : 'التفكير (' + m.think.length + ' حرف)'}</summary><div class="tb">${esc(m.think)}</div></details>`;
+    let shown = m.content || '';
+    const tc = m.pending ? shown.indexOf('<tool_call>') : -1;
+    if (tc >= 0) shown = shown.slice(0, tc);
+    if (m.phase !== 'tool' && (shown || !m.steps || m.pending)) h += `<div class="bub${m.pending && !m.thinking ? ' cursor' : ''}">${md(shown)}${tc >= 0 ? '<div class="muted">🛠️ يجهّز أداة…</div>' : ''}</div>`;
+  }
+  if (m.err) h += `<div class="meta err">⚠️ ${esc(errText(m.err))}</div>`;
+  if (m.stats) h += `<div class="meta">${m.stats}</div>`;
+  if (!m.pending) h += `<div class="acts"><button data-a="speak">🔊</button><button data-a="copy">⧉ نسخ</button><button data-a="share">↗ مشاركة</button>${last ? '<button data-a="regen">↻ إعادة</button>' : ''}<button data-a="del">🗑</button>${PLUG.actions.map((x, k) => `<button data-a="plug" data-k="${k}">${esc(x.l)}</button>`).join('')}</div>`;
+  return h + '</div>';
+}
+
+function renderChat() {
+  const c = chat();
+  if (!c || !c.msgs.length) { chatEl.innerHTML = welcomeHTML(); return; }
+  chatEl.innerHTML = c.msgs.map((m, i) => msgHTML(m, i, c)).join('');
+}
+function renderMsg(id) {
+  const c = chat(); if (!c) return;
+  const i = c.msgs.findIndex(m => m.id === id); if (i < 0) return;
+  const el = chatEl.querySelector(`[data-id="${id}"]`);
+  const stick = nearBottom();
+  // keep the thinking box open/closed as the user left it
+  const det = el && el.querySelector('details'); const wasOpen = det ? det.open : null;
+  const html = msgHTML(c.msgs[i], i, c);
+  if (el) el.outerHTML = html; else renderChat();
+  const nd = chatEl.querySelector(`[data-id="${id}"] details`);
+  if (nd && wasOpen !== null && c.msgs[i].thinking) nd.open = wasOpen;
+  if (stick) toBottom();
+}
+function welcomeHTML() {
+  const have = haveModels();
+  if (!have.length) return `<div class="welcome"><div class="big">🧠</div><h2>مختبر ذكاء يعمل على هاتفك</h2>
+    <p class="muted">كل شيء يعمل محليا بدون إنترنت بعد تنزيل النموذج. لا تُرسل محادثاتك إلى أي خادم.</p>
+    <div class="card" style="text-align:start"><h3>${CAT[0].name}<span class="tag">${CAT[0].tag}</span></h3><div class="muted small">${CAT[0].d}</div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" data-go="dl0">⬇️ تنزيل (${GB(CAT[0].size)})</button><button class="btn" data-go="models">كل النماذج</button></div></div>
+    <p class="muted small">التنزيل يكمل في الخلفية حتى لو أغلقت التطبيق. يفضّل استخدام Wi‑Fi.</p></div>`;
+  return `<div class="welcome"><div class="big">✨</div><h2>كيف أساعدك؟</h2><p class="muted small">يعمل على هاتفك بالكامل، ويكمل الكتابة حتى لو أقفلت الشاشة.</p>
+    <div class="ex">${(S.set.agent ? ['ما آخر الأخبار عن الذكاء الاصطناعي اليوم؟ مع المصادر', 'كم يوما بقي حتى 1 مارس؟ وما يوم الأسبوع؟', 'ابحث عن أحدث إصدار من llama.cpp على GitHub', 'ضع منبّها الساعة 7:30 باسم «العمل»', 'اكتب خطة أسبوعية لتعلم الهولندية واحفظها في ملف']
+  : ['اشرح لي الثقب الأسود بأسلوب بسيط', 'اكتب دالة بايثون تعكس نصا', 'ترجم: The future belongs to those who learn', 'أعطني خطة لتعلم الهولندية في 3 أشهر']).map(t => `<button data-ex="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+}
+
+chatEl.addEventListener('click', e => {
+  const cp = e.target.closest('.cp');
+  if (cp) { A && A.copy(cp.nextElementSibling.textContent); toast('تم النسخ'); return; }
+  const ex = e.target.closest('[data-ex]'); if (ex) { $('#inp').value = ex.dataset.ex; grow(); $('#inp').focus(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (go.dataset.go === 'dl0') { startDownload(CAT[0]); show('models'); } else show('models'); return; }
+  const of = e.target.closest('[data-of]'); if (of) { A && A.openFile('file', of.dataset.of); return; }
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = b.closest('.msg').dataset.id, c = chat(), i = c.msgs.findIndex(m => m.id === id), m = c.msgs[i];
+  const a = b.dataset.a;
+  if (a === 'copy') { A && A.copy(m.content); toast('تم النسخ'); }
+  else if (a === 'plug') { const x = PLUG.actions[+b.dataset.k]; if (x) x.fn(m.content); }
+  else if (a === 'speak') { if (A) { if (b.classList.toggle('on')) A.speak(plain(m.content), langOf(m.content)); else A.stopSpeak(); } }
+  else if (a === 'share') A && A.share(m.content);
+  else if (a === 'del') { if (running) return; c.msgs.splice(i, 1); save(); renderChat(); }
+  else if (a === 'regen') { if (running) return; c.msgs.splice(i, 1); save(); ask(); }
+  else if (a === 'edit') { if (running) return; $('#inp').value = m.content; c.msgs.splice(i); save(); renderChat(); grow(); $('#inp').focus(); }
+});
+
+// ------------------------------------------------------------------ sending
+function haveModels() { try { return JSON.parse(A ? A.models() : '[]').filter(f => !dlActive(f.file)); } catch (e) { return []; } }
+let DL = [];
+const DL_ON = st => st === 'queued' || st === 'running' || st === 'retry' || st === 'paused';
+function dlActive(file) { return DL.some(d => d.file === file && DL_ON(d.status)); }
+const MB = b => b >= 1073741824 ? GB(b) : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB';
+function dlLine(d) {
+  const pct = d.total > 0 ? d.done * 100 / d.total : 0;
+  const eta = d.speed > 0 && d.total > 0 ? Math.round((d.total - d.done) / d.speed) : 0;
+  const etaT = eta ? (eta > 3600 ? Math.floor(eta / 3600) + ' س ' + Math.round(eta % 3600 / 60) + ' د' : eta > 60 ? Math.round(eta / 60) + ' د' : eta + ' ث') : '';
+  const st = {queued:'⏳ في الانتظار', running:'⬇️ ' + (d.total > 0 ? pct.toFixed(1) + '٪' : ''), retry:'🔁 انقطع الاتصال، يعيد المحاولة…', paused:'⏸ متوقف', failed:'❌ فشل: ' + esc(d.err || ''), ok:'✅ اكتمل'}[d.status] || d.status;
+  return `<div class="prog"><i style="width:${(d.status === 'ok' ? 100 : pct).toFixed(1)}%"></i></div>
+    <div class="row small"><span>${st} · ${MB(d.done)}${d.total > 0 ? ' / ' + MB(d.total) : ''}${d.speed > 0 ? ' · ' + (d.speed / 1048576).toFixed(1) + ' MB/ث' : ''}${etaT ? ' · باقي ' + etaT : ''}</span><span class="sp"></span>
+    ${d.status === 'running' || d.status === 'retry' || d.status === 'queued' ? `<button class="btn" data-dl="pause" data-id="${d.id}">⏸</button>` : ''}
+    ${d.status === 'paused' || d.status === 'failed' ? `<button class="btn pri" data-dl="resume" data-id="${d.id}">▶ متابعة</button>` : ''}
+    ${d.status !== 'ok' ? `<button class="btn dng" data-dl="cancel" data-id="${d.id}">إلغاء</button>` : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dl]'); if (!b || !A) return;
+  A.dlAction(b.dataset.id, b.dataset.dl); setTimeout(pollDl, 250);
+});
+function pickModel() {
+  const have = haveModels().map(f => f.file);
+  if (S.set.model && have.includes(S.set.model)) return S.set.model;
+  const best = CAT.map(c => c.file).find(f => have.includes(f)) || have[0];
+  if (best) { S.set.model = best; save(); }
+  return best || null;
+}
+function send() {
+  if (running) { if (!stopAgentTools()) A && A.stop(); return; }
+  const t = $('#inp').value.trim(); if (!t) return;
+  if (!pickModel()) { toast('نزّل نموذجا أولا'); show('models'); return; }
+  let c = chat() || newChat();
+  c.msgs.push({id:uid(), role:'user', content:t});
+  if (c.title === 'محادثة جديدة') c.title = t.slice(0, 40);
+  c.t = Date.now();
+  $('#inp').value = ''; grow();
+  save();
+  ask();
+}
+function ask() {
+  const c = chat(); const model = pickModel();
+  if (!c || !model) return;
+  const msgs = buildMsgs(c);
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return;
+  const am = {id:uid(), role:'assistant', content:'', pending:true, phase:'queued', model, agent:!!S.set.agent};
+  am.job = am.id;
+  c.msgs.push(am); save();
+  running = am.id;
+  renderChat(); toBottom(); setSend();
+  const req = Object.assign({chat:c.id, msg:am.id, model, ctx:CTX(), threads:S.set.threads, messages:msgs, thinking:S.set.thinking, max_tokens:S.set.maxTok}, agentParams());
+  if (A) A.generate(JSON.stringify(req)); else toast('يعمل فقط داخل التطبيق');
+}
+function setSend() {
+  const b = $('#send');
+  b.classList.toggle('stop', !!running); b.textContent = running ? '■' : '➤';
+}
+
+// ------------------------------------------------------------------ events from Java
+function findMsg(chatId, msgId) {
+  const c = S.chats.find(x => x.id === chatId); if (!c) return {};
+  return {c, m:c.msgs.find(x => x.id === msgId)};
+}
+function onJob(j) {
+  if (!j || !j.msg) return;
+  if (j.chat === 'warm') { if (j.result) { A && A.ack(j.msg); WARM = false; header(); } return; }
+  if (j.chat === 'agent') { agentJob(j); return; }
+  if (j.chat === 'dev') { devJob(j); return; }
+  const {c, m} = findMsg(j.chat, j.msg.split('~')[0]);
+  if (!m) { if (j.result) A && A.ack(j.msg); return; }
+  if ((!m.pending || (m.job && m.job !== j.msg)) && !j.running) { A && A.ack(j.msg); return; }   // already stored / an older step
+  const sp = split(j.text || '', j.think);
+  m.think = sp.think; m.content = sp.answer; m.thinking = sp.thinking && j.running;
+  m.phase = j.phase; m.done = j.done; m.total = j.total;
+  if (j.running) running = m.id;
+  if (j.result && m.agent && !j.result.status && j.result.stop !== 'abort' && (m.steps || []).length < 12) {
+    const calls = parseCalls(m.content);
+    if (calls.length) {
+      A && A.ack(j.msg);
+      const k = m.content.lastIndexOf('</tool_call>');
+      const raw = (k >= 0 ? m.content.slice(0, k + 12) : m.content).trim();
+      agentStepDone(c, m, raw, calls);
+      return;
+    }
+  }
+  if (j.result) {
+    const r = j.result;
+    m.pending = false; m.thinking = false; delete m.phase; delete m.done; delete m.total; delete m.job;
+    if (m.content.includes('<tool_call>')) m.content = m.content.replace(/<tool_call>[\s\S]*$/, '').trim() || '⚠️ توقف الوكيل: بلغ الحد الأقصى للخطوات.';
+    if (r.status) m.err = r.error || 'error';
+    const parts = [];
+    if (r.n_gen) parts.push(`⚡ ${(r.n_gen * 1000 / Math.max(1, r.t_gen)).toFixed(1)} رمز/ث`, `${r.n_gen} رمز`);
+    if (r.n_prompt) parts.push(`📖 ${r.n_eval} جديد${r.n_prompt > r.n_eval ? ' + ' + (r.n_prompt - r.n_eval) + ' من الذاكرة' : ''} في ${(r.t_prompt / 1000).toFixed(1)}ث`);
+    if (r.trimmed) parts.push(`✂️ حُذفت ${r.trimmed} رسائل قديمة لتتسع الذاكرة`);
+    if (r.stop === 'max') parts.push('⚠️ بلغ الحد الأقصى للطول');
+    if (r.stop === 'abort') parts.push('⏹ أوقفته');
+    if (r.stop === 'ctx') parts.push('⚠️ امتلأت ذاكرة السياق');
+    m.stats = parts.map(esc).join(' · ');
+    if (m.steps && m.steps.length) parts.unshift(`🛠️ ${m.steps.reduce((n, x) => n + x.calls.length, 0)} أدوات`);
+    m.stats = parts.map(esc).join(' · ');
+    if (!m.content && !m.think && !m.err && r.stop === 'abort' && !(m.steps && m.steps.length)) { c.msgs.splice(c.msgs.indexOf(m), 1); }
+    running = null; setSend();
+    save(); A && A.ack(j.msg);
+    if (!m.err && m.content) for (const h of PLUG.answer) h.fn(m.content);
+    if (chat() === c) renderChat();
+    return;
+  }
+  setSend();
+  if (chat() === c) renderMsg(m.id);
+  saveSoon();
+}
+let svT; function saveSoon() { clearTimeout(svT); svT = setTimeout(save, 1500); }
+function onState(s) {
+  ST = s;
+  if (s.job) onJob(s.job);
+  // a pending message without a job anywhere: the process died mid-answer
+  if (s.job && (s.job.chat === 'agent' || s.job.chat === 'dev')) return;
+  if (!s.job || !s.job.running) for (const c of S.chats) for (const m of c.msgs) if (m.pending && m.id !== toolBusy && (!s.job || s.job.msg.split('~')[0] !== m.id)) {
+    m.pending = false; m.err = 'killed'; if (running === m.id) running = null;
+  }
+  header();
+}
+window.__ev = str => {
+  let e; try { e = JSON.parse(str); } catch (x) { return; }
+  if (e.t === 'job') onJob(e);
+  else if (e.t === 'state') { ST = e; header(); if (cur === 'chat') { const c = chat(); if (c && running) renderMsg(running); } if (cur === 'models') renderModels(); }
+  else if (e.t === 'load') { if (!e.ok) toast(errText('load:' + e.err), 5000); else toast('✅ النموذج جاهز'); if (cur === 'models') renderModels(); }
+  else if (e.t === 'bench') benchDone(e.r);
+  else if (e.t === 'models') { if (cur === 'models') renderModels(); pollDl(); }
+  else if (e.t === 'bx') { agentBx(e); if (e.url && e.url !== 'null') { browserUrl = e.url; const a = $('#addr'); if (a && document.activeElement !== a) a.value = e.url; } }
+  else if (e.t === 'dl') { pollDl(); }
+  else if (e.t === 'tick') huntTick(e.id);
+  else if (e.t === 'http') { const f = httpWait[e.id]; if (f) { delete httpWait[e.id]; f(e); } }
+  else if (e.t === 'toast') toast(e.text, 4000);
+  else if (e.t === 'speech') onSpeech(e);
+};
+window.__resume = () => { if (!A) return; try { onState(JSON.parse(A.state())); DEV = JSON.parse(A.device()); } catch (e) {} if (cur === 'chat') renderChat(); else if (cur === 'models') renderModels(); else if (cur === 'settings') renderSet(); };
+
+// ------------------------------------------------------------------ header
+function header() {
+  const f = ST.loaded || S.set.model, c = catOf(f);
+  $('#mName').textContent = f ? (c ? c.name : f.replace(/\.gguf$/, '')) : 'لا يوجد نموذج';
+  const dot = $('#dot');
+  dot.className = 'dot' + (ST.loading || running ? ' busy' : ST.loaded ? ' on' : '');
+  $('#mSub').textContent = WARM && !running ? '⚙️ يجهّز في الخلفية…' : ST.loading ? 'يحمّل في الذاكرة…' : running ? 'يعمل… (يستمر في الخلفية)' : ST.loaded ? `جاهز · سياق ${ST.ctx} · ${S.set.thinking ? 'تفكير' : 'سريع'}` : f ? 'يُحمّل عند أول رسالة' : 'اضغط لاختيار نموذج';
+}
+
+// ------------------------------------------------------------------ chips under the composer
+function renderChips() {
+  $('#chips').innerHTML = `<button class="chip ${S.set.agent ? 'on' : ''}" data-c="agent">🤖 وكيل ${S.set.agent ? 'مفعّل' : ''}</button><button class="chip ${S.set.thinking ? 'on' : ''}" data-c="think">💭 تفكير ${S.set.thinking ? 'مفعّل' : ''}</button>` +
+    PLUG.chips.map((c, i) => `<button class="chip" data-c="plug" data-i="${i}">${esc(c.l)}</button>`).join('') +
+    PRESETS.map(p => `<button class="chip ${S.set.preset === p[0] ? 'on' : ''}" data-c="p" data-p="${p[0]}">${p[0]}</button>`).join('');
+}
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.c === 'plug') { const c = PLUG.chips[+b.dataset.i]; if (c) c.fn(); return; }
+  if (b.dataset.c === 'agent') { S.set.agent = !S.set.agent; toast(S.set.agent ? '🤖 الوكيل: يبحث في الإنترنت ويقرأ الصفحات ويحسب ويستعمل الأدوات والهاتف' : '💬 محادثة عادية بدون أدوات'); }
+  else if (b.dataset.c === 'think') { S.set.thinking = !S.set.thinking; toast(S.set.thinking ? '💭 وضع التفكير: أدق في المسائل الصعبة لكنه أبطأ' : '⚡ الوضع السريع'); }
+  else { const p = PRESETS.find(x => x[0] === b.dataset.p); S.set.preset = p[0]; S.set.sys = p[1]; toast('الدور: ' + p[0]); }
+  save(); renderChips(); header(); warmSoon();
+});
+
+// ------------------------------------------------------------------ views
+let cur = 'chat';
+const VIEWS = {chat:'#vChat', models:'#vModels', settings:'#vSet', why:'#vWhy', agent:'#vAgent', files:'#vFiles', dev:'#vDev', hunt:'#vHunt'};
+function show(v) {
+  cur = v;
+  for (const k in VIEWS) $(VIEWS[k]).classList.toggle('on', k === v);
+  $('#foot').style.display = v === 'chat' ? '' : 'none';
+  $('#bNew').style.display = v === 'chat' ? '' : 'none';
+  $('#bAg').style.display = v === 'chat' ? '' : 'none';
+  $('#bDl').style.display = v === 'chat' ? '' : 'none';
+  if (v !== 'agent' && A && A.browserMode) A.browserMode(HUNT.busy || HUNT.wait ? (v === 'hunt' && S.hunt.show ? 45 : 1) : 0);
+  if (v === 'hunt') renderHunt();
+  if (v === 'agent') renderAgent();
+  if (v === 'files') { renderFiles(); pollDl(); }
+  if (v === 'dev') { renderDev(); if (!UPD) checkUpdate(false); }
+  $('#bSet').textContent = v === 'chat' ? '⚙️' : '✕';
+  if (v === 'chat') { renderChat(); toBottom(); }
+  if (v === 'models') { renderModels(); pollDl(); }
+  if (v === 'settings') renderSet();
+  if (v === 'why') renderWhy();
+  if (v !== 'chat') mainEl.scrollTop = 0;
+}
+window.__back = () => {
+  if ($('#drawer').classList.contains('on')) { $('#drawer').classList.remove('on'); return true; }
+  if (cur === 'agent' && AG.on) { if (confirm('إيقاف الوكيل والخروج؟')) { agentStop('أوقفته'); show('chat'); } return true; }
+  if (cur === 'agent' && AG.open) { AG.open = false; renderAgent(); return true; }
+  if (cur !== 'chat') { show('chat'); return true; }
+  return false;
+};
+$('#bSet').onclick = () => show(cur === 'chat' ? 'settings' : 'chat');
+$('#mchip').onclick = () => show('models');
+$('#bNew').onclick = () => { if (running) { toast('انتظر حتى ينتهي الرد أو أوقفه'); return; } const c = chat(); if (c && !c.msgs.length) return; newChat(); renderChat(); renderDrawer(); };
+
+// ------------------------------------------------------------------ drawer
+function renderDrawer() {
+  $('#clist').innerHTML = S.chats.length ? S.chats.map(c => `<div class="ci ${c.id === S.cur ? 'on' : ''}" data-id="${c.id}"><span class="t" dir="auto">${esc(c.title)}</span><span class="d">${new Date(c.t).toLocaleDateString('ar')}</span><button class="ib" data-del="1" style="width:32px;height:32px;font-size:15px">🗑</button></div>`).join('') : '<p class="muted" style="padding:12px">لا توجد محادثات بعد</p>';
+}
+$('#bMenu').onclick = () => { renderDrawer(); $('#drawer').classList.add('on'); };
+$('#drawer .sh').onclick = () => $('#drawer').classList.remove('on');
+$('#dNew').onclick = () => { $('#drawer').classList.remove('on'); $('#bNew').onclick(); show('chat'); };
+$('#dModels').onclick = () => { $('#drawer').classList.remove('on'); show('models'); };
+$('#dWhy').onclick = () => { $('#drawer').classList.remove('on'); show('why'); };
+$('#dDev').onclick = () => { $('#drawer').classList.remove('on'); show('dev'); };
+$('#dHunt').onclick = () => { $('#drawer').classList.remove('on'); show('hunt'); };
+$('#dFiles').onclick = () => { $('#drawer').classList.remove('on'); show('files'); };
+$('#dWeb').onclick = () => { $('#drawer').classList.remove('on'); openBrowser(browserUrl || 'https://duckduckgo.com/'); };
+$('#dAg').onclick = () => { $('#drawer').classList.remove('on'); AG.open = AG.on; show('agent'); };
+$('#clist').addEventListener('click', e => {
+  const it = e.target.closest('.ci'); if (!it) return;
+  const id = it.dataset.id;
+  if (e.target.closest('[data-del]')) {
+    const c = S.chats.find(x => x.id === id);
+    if (c && c.msgs.some(m => m.pending)) { toast('هذه المحادثة تعمل الآن'); return; }
+    if (!confirm('حذف المحادثة؟')) return;
+    S.chats = S.chats.filter(x => x.id !== id); if (S.cur === id) S.cur = S.chats[0] ? S.chats[0].id : null; save(); renderDrawer(); renderChat(); return;
+  }
+  S.cur = id; save(); $('#drawer').classList.remove('on'); show('chat');
+});
+
+// ------------------------------------------------------------------ models view
+function startDownload(c) {
+  if (!A) return;
+  if (DEV.free && DEV.free < c.size + 200e6) { toast('المساحة غير كافية: تحتاج ' + GB(c.size)); return; }
+  A.download(HF(c.repo, c.file), c.file, 'model');
+  toast('⬇️ بدأ التنزيل – تابع التقدم هنا');
+  setTimeout(pollDl, 500);
+}
+let dlTimer = null;
+function pollDl() {
+  clearTimeout(dlTimer);
+  if (!A) return;
+  try { DL = JSON.parse(A.downloads()); } catch (e) { DL = []; }
+  const imp = JSON.parse(A.importState() || '{}');
+  if (cur === 'models') renderModels();
+  if (cur === 'files') renderFiles();
+  dlBadge(); updWatch();
+  if (DL.some(d => DL_ON(d.status)) || (imp.file && !imp.ok && !imp.error) || cur === 'models' || cur === 'files') dlTimer = setTimeout(pollDl, 1000);
+}
+function bars(n) { return '<span class="bars">' + [1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('') + '</span>'; }
+function renderModels() {
+  if (!A) { $('#vModels').innerHTML = '<p class="muted">افتح هذه الصفحة داخل التطبيق.</p>'; return; }
+  try { DEV = JSON.parse(A.device()); } catch (e) {}
+  let files = []; try { files = JSON.parse(A.models()); } catch (e) {}
+  const ram = DEV.ram ? DEV.ram / 1073741824 : 0;
+  const isHonor = /honor|huawei/i.test(DEV.maker || '');
+  let h = `<h2>🧠 النماذج</h2>
+  <div class="card"><h3>📱 هاتفك</h3><div class="kv">
+    <b>الجهاز</b><span>${esc((DEV.maker || '') + ' ' + (DEV.model || ''))}</span>
+    <b>المعالج</b><span dir="ltr" style="text-align:right">${esc(DEV.soc || '?')} · ${DEV.cores || '?'} أنوية</span>
+    <b>الذاكرة</b><span>${ram ? ram.toFixed(1) + ' GB' : '?'} (المتاح الآن ${DEV.avail ? GB(DEV.avail) : '?'})</span>
+    <b>المساحة الحرة</b><span>${DEV.free ? GB(DEV.free) : '?'}</span></div>
+    <p class="muted small" style="margin:8px 0 0">${isHonor ? 'Honor 400: معالج Snapdragon 7 Gen 3 (نواة A715 كبيرة + 3 متوسطة + 4 A510 صغيرة). التطبيق مبني بتعليمات dotprod و i8mm ومكتبة KleidiAI من Arm لهذه المعالجات تحديدا.' : 'التطبيق مبني بتعليمات Arm الحديثة (dotprod, i8mm) ومكتبة KleidiAI.'}</p></div>`;
+  for (const c of CAT) {
+    const f = files.find(x => x.file === c.file), d = DL.find(x => x.file === c.file);
+    const active = d && DL_ON(d.status);
+    const done = f && !active && f.size >= c.size * 0.999;
+    const loaded = ST.loaded === c.file, loading = ST.loading === c.file, sel = S.set.model === c.file;
+    const low = ram && ram < c.minRam;
+    h += `<div class="card"><h3>${c.name}<span class="tag ${c.cls}">${c.tag}</span></h3>
+      <div class="muted small">${c.d}</div>
+      <div class="row small" style="margin:8px 0;gap:14px"><span>الجودة ${bars(c.q)}</span><span>السرعة ${bars(c.sp)}</span><span class="muted">${GB(c.size)} · ${c.est} (تقدير)</span></div>
+      ${low ? `<div class="small" style="color:var(--warn)">⚠️ يحتاج نحو ${c.minRam} GB ذاكرة أو أكثر.</div>` : ''}`;
+    if (active) {
+      h += dlLine(d);
+    } else if (done) {
+      h += `<div class="row">${loaded ? '<span class="btn ok">✓ محمّل وجاهز</span>' : loading ? '<span class="btn">⏳ يحمّل…</span>' : `<button class="btn pri" data-m="use" data-f="${c.file}">${sel ? '▶ تحميل في الذاكرة' : 'استخدام هذا النموذج'}</button>`}<span class="sp"></span><button class="btn dng" data-m="del" data-f="${c.file}">حذف</button></div>`;
+    } else {
+      h += `${d && d.status === 'failed' ? '<div class="small err">فشل التنزيل، أعد المحاولة.</div>' : ''}${f ? '<div class="small muted">ملف ناقص.</div>' : ''}<button class="btn ${c === CAT[0] ? 'pri' : ''}" data-m="dl" data-f="${c.file}">⬇️ تنزيل ${GB(c.size)}</button>`;
+    }
+    h += '</div>';
+  }
+  const others = files.filter(f => !catOf(f.file) && !dlActive(f.file));
+  const otherDl = DL.filter(d => d.kind === 'model' && !catOf(d.file) && d.status !== 'ok');
+  h += `<div class="card"><h3>➕ نموذج آخر (GGUF)</h3><p class="muted small">أي نموذج بصيغة GGUF يدعمه llama.cpp. للأداء الأفضل على هاتفك اختر تكميم Q4_0.</p>
+    ${otherDl.map(d => `<div style="margin:8px 0"><div class="small" dir="ltr" style="text-align:left;overflow:hidden;text-overflow:ellipsis">${esc(d.file)}</div>${dlLine(d)}${d.status === 'failed' && /40[34]/.test(d.err || '') && hfRepoOf(d.url) ? `<p class="small err">هذا الملف غير موجود بهذا الاسم في المستودع. <button class="btn" data-m="hfrepo" data-r="${esc(hfRepoOf(d.url))}" data-dl-id="${d.id}">📂 اعرض الملفات الموجودة</button></p>` : ''}</div>`).join('')}
+    ${others.map(f => `<div class="row" style="margin:6px 0"><span dir="ltr" class="small" style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(f.file)} · ${GB(f.size)}</span>${ST.loaded === f.file ? '<span class="tag g">محمّل</span>' : `<button class="btn" data-m="use" data-f="${esc(f.file)}">استخدام</button>`}<button class="btn dng" data-m="del" data-f="${esc(f.file)}">🗑</button></div>`).join('')}
+    <div class="field"><label>🤗 ابحث في Hugging Face: اسم نموذج، أو مستودع، أو أي رابط</label><input id="curl" dir="ltr" placeholder="qwen3.5 4b abliterated · owner/repo · https://…"></div>
+    <div class="row"><button class="btn pri" data-m="hf">🔎 بحث / عرض الملفات</button><button class="btn" data-m="import">📁 استيراد من الهاتف</button></div>
+    ${hfHTML()}
+    ${(() => { const s = JSON.parse(A.importState() || '{}'); return s.file ? `<p class="small muted">${s.ok ? '✅ تم استيراد ' : s.error ? '❌ فشل استيراد ' : '⏳ يستورد… ' + (s.total > 0 ? Math.round(s.done * 100 / s.total) + '٪ ' : '')}${esc(s.file)}</p>` : ''; })()}
+  </div>`;
+  const ae = document.activeElement && document.activeElement.id === 'curl' ? $('#curl').value : null;
+  $('#vModels').innerHTML = h;
+  if (ae !== null) { const i = $('#curl'); i.value = ae; i.focus(); }
+}
+$('#vModels').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  const f = b.dataset.f, c = catOf(f), m = b.dataset.m;
+  if (m === 'dl') startDownload(c);
+  else if (m === 'del') { if (confirm('حذف ملف النموذج من الهاتف؟')) { A.deleteModel(f); if (S.set.model === f) { S.set.model = ''; save(); } } }
+  else if (m === 'use') { S.set.model = f; save(); warmKey = ''; warmSoon(300); ST.loading = f; renderModels(); header(); }
+  else if (m === 'import') A.importModel();
+  else if (m === 'hf') hfGo($('#curl').value.trim());
+  else if (m === 'hfrepo') { if (b.dataset.dlId) A.dlAction(b.dataset.dlId, 'cancel'); hfRepo(b.dataset.r); }
+  else if (m === 'hfget') {
+    const f = b.dataset.f, repo = HFB.repo;
+    A.download(`https://huggingface.co/${repo}/resolve/main/${f.split('/').map(encodeURIComponent).join('/')}?download=true`, f.split('/').pop(), 'model');
+    toast('⬇️ بدأ التنزيل – التقدم يظهر هنا وفي 📥'); setTimeout(pollDl, 300);
+  }
+});
+
+// ------------------------------------------------------------------ Hugging Face browser: only real files, never a guessed name
+const HFB = {loading:false, err:'', note:'', results:null, repo:null, files:null};
+const hfRepoOf = u => { const m = String(u || '').match(/huggingface\.co\/(?!api\/|datasets\/|spaces\/)([\w.-]+\/[\w.-]+)/); return m ? m[1] : null; };
+const QRANK = ['Q4_0', 'IQ4_NL', 'Q4_K_S', 'Q4_K_M', 'IQ4_XS', 'Q4_1', 'Q5_K_S', 'Q5_K_M', 'Q5_0', 'Q3_K_L', 'Q3_K_M', 'IQ3_M', 'Q6_K', 'Q3_K_S', 'Q8_0', 'Q2_K', 'BF16', 'F16'];
+const quantOf = f => { const m = f.toUpperCase().match(/(IQ\d_[A-Z]+|Q\d_K_[SML]|Q\d_K|Q\d_\d|BF16|F16|F32)/); return m ? m[1] : ''; };
+const qr = f => { const i = QRANK.indexOf(quantOf(f)); return i < 0 ? 99 : i; };
+async function hfJson(u) { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+function hfGo(q) {
+  if (!q) { toast('اكتب اسم نموذج أو رابطا'); return; }
+  const repo = hfRepoOf(q) || (/^[\w.-]+\/[\w.-]+$/.test(q) ? q : null);
+  if (repo) { const f = q.match(/\/(?:resolve|blob)\/[^/]+\/(.+?\.gguf)/i); hfRepo(repo, f ? decodeURIComponent(f[1]) : null); return; }
+  if (/^https?:\/\/.+\.gguf(\?.*)?$/i.test(q)) {   // a direct link elsewhere
+    const file = decodeURIComponent(q.split('?')[0].split('/').pop()).replace(/[^A-Za-z0-9._-]/g, '_');
+    A.download(q, file, 'model'); toast('⬇️ بدأ التنزيل'); setTimeout(pollDl, 300); return;
+  }
+  Object.assign(HFB, {loading:true, err:'', note:'', results:null, repo:null, files:null}); renderModels();
+  hfJson('https://huggingface.co/api/models?search=' + encodeURIComponent(q.replace(/\s+/g, ' ')) + '&filter=gguf&sort=downloads&direction=-1&limit=15')
+    .then(r => { HFB.results = r; if (!r.length) HFB.err = 'لا نتائج. جرّب كلمات أقل (مثلا: qwen3.5 4b).'; })
+    .catch(e => HFB.err = 'تعذّر البحث: ' + e.message).finally(() => { HFB.loading = false; renderModels(); });
+}
+function hfRepo(repo, wanted) {
+  Object.assign(HFB, {loading:true, err:'', note:'', repo, files:null}); renderModels();
+  hfJson(`https://huggingface.co/api/models/${repo}/tree/main?recursive=true`).then(t => {
+    const all = t.filter(x => x.type === 'file' && /\.gguf$/i.test(x.path));
+    HFB.files = all.filter(x => !/mmproj/i.test(x.path)).sort((a, b) => qr(a.path) - qr(b.path) || a.size - b.size);
+    if (wanted && !all.some(x => x.path === wanted)) HFB.note = `❗ الملف «${wanted}» غير موجود في هذا المستودع، لذلك فشل التنزيل (HTTP 404). اختر من الملفات الموجودة:`;
+    if (!HFB.files.length) HFB.err = all.length ? 'المستودع فيه ملفات رؤية فقط (mmproj).' : 'لا توجد ملفات GGUF في هذا المستودع. ابحث عن نسخة اسمها ينتهي بـ GGUF (مثل mradermacher أو unsloth أو bartowski).';
+  }).catch(e => HFB.err = /404/.test(e.message) ? 'المستودع غير موجود أو خاص.' : 'تعذّر الاتصال: ' + e.message)
+    .finally(() => { HFB.loading = false; renderModels(); });
+}
+function hfHTML() {
+  if (HFB.loading) return '<p class="muted small">⏳ يبحث…</p>';
+  let h = HFB.err ? `<p class="small err">${esc(HFB.err)}</p>` : '';
+  if (HFB.repo && HFB.files) {
+    const ram = (DEV.ram || 8 * 1073741824) / 1073741824, best = HFB.files.find(f => f.size / 1073741824 < ram * 0.62);
+    h += `<div style="margin-top:10px"><b dir="ltr" class="small">🤗 ${esc(HFB.repo)}</b>${HFB.note ? `<p class="small err">${esc(HFB.note)}</p>` : ''}
+      <p class="muted small">Q4_0 هو الأسرع على هاتفك (معالج Snapdragon يسرّعه بمرتين). Q4_K_M أدق قليلا وأبطأ في قراءة الرسائل.</p>`;
+    for (const f of HFB.files) {
+      const gb = f.size / 1073741824, fit = gb < ram * 0.62;
+      h += `<div class="row small" style="margin:5px 0"><span dir="ltr" style="flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(f.path)}</span>
+        ${f === best ? '<span class="tag g">⭐ الأنسب</span>' : ''}${fit ? '' : '<span class="tag w">كبير</span>'}<span class="muted">${GB(f.size)}</span>
+        ${haveModels().some(x => x.file === f.path.split('/').pop()) ? '<span class="tag g">✓</span>' : `<button class="btn" data-m="hfget" data-f="${esc(f.path)}">⬇️</button>`}</div>`;
+    }
+    h += '</div>';
+  } else if (HFB.results && HFB.results.length) {
+    h += '<div style="margin-top:10px">' + HFB.results.map(r => `<div class="row small" style="margin:5px 0"><span dir="ltr" style="flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(r.id)}</span><span class="muted">⬇${r.downloads > 999 ? Math.round(r.downloads / 1000) + 'k' : r.downloads || 0}</span><button class="btn" data-m="hfrepo" data-r="${esc(r.id)}">📂 الملفات</button></div>`).join('') + '</div>';
+  }
+  return h;
+}
+
+// ------------------------------------------------------------------ settings view
+function rng(k, label, min, max, step, fmt) {
+  const v = S.set[k];
+  return `<div class="field"><label><span>${label}</span><b id="v_${k}">${fmt ? fmt(v) : v}</b></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`;
+}
+function tog(k, label, sub) {
+  return `<label class="tog"><span class="t">${label}${sub ? `<div class="muted small">${sub}</div>` : ''}</span><span class="sw"><input type="checkbox" data-k="${k}" ${S.set[k] ? 'checked' : ''}><span></span></span></label>`;
+}
+let benchRes = '';
+function renderSet() {
+  try { if (A) DEV = JSON.parse(A.device()); } catch (e) {}
+  const s = S.set, p = params(), ram = DEV.ram ? DEV.ram / 1073741824 : 8;
+  $('#vSet').innerHTML = `<h2>⚙️ الإعدادات</h2>
+  <div class="card"><h3>🌙 العمل في الخلفية وعند قفل الشاشة</h3>
+    <p class="muted small">أثناء الكتابة يشغّل التطبيق خدمة أمامية بإشعار ثابت ويمنع المعالج من النوم، فيكمل الرد مع إطفاء الشاشة، وتصلك رسالة عند انتهائه. هواتف Honor تغلق التطبيقات بقوة لتوفير البطارية، لذلك نفّذ الخطوتين:</p>
+    <div class="tog"><span class="t">1. استثناء من تحسين البطارية<div class="muted small">${DEV.battery ? '✅ مفعّل' : '❌ غير مفعّل بعد'}</div></span><button class="btn ${DEV.battery ? '' : 'pri'}" id="sBat">${DEV.battery ? 'تم' : 'تفعيل'}</button></div>
+    <div class="tog"><span class="t">2. تشغيل التطبيقات (Honor)<div class="muted small">ابحث عن «مختبر الذكاء» ← أوقف «إدارة تلقائية» ← فعّل: التشغيل التلقائي، والتشغيل الثانوي، والتشغيل في الخلفية.</div></span><button class="btn" id="sAuto">فتح</button></div>
+    <p class="muted small" style="margin:6px 0 0">نصيحة: لا تمسح التطبيق من قائمة التطبيقات الأخيرة أثناء الكتابة.</p></div>
+  <div class="card"><h3>🎭 تعليمات النظام (الدور)</h3>
+    <div class="chips" id="sPre">${PRESETS.map(x => `<button class="chip ${s.preset === x[0] ? 'on' : ''}" data-p="${x[0]}">${x[0]}</button>`).join('')}</div>
+    <textarea id="sSys" rows="4" dir="auto" placeholder="مثال: أنت خبير طبخ مغربي…">${esc(s.sys)}</textarea></div>
+  <div class="card"><h3>🤖 الوكيل</h3>
+    ${tog('agent', 'وضع الوكيل في المحادثة', 'يبحث في الإنترنت ويقرأ الصفحات، يحسب بدقة، يحفظ ويقرأ الملفات، ينزّل، يضبط المنبّه والمؤقت والتقويم، يفتح التطبيقات والروابط، ويشغّل المتصفح لمهام المواقع.')}
+    <p class="muted small">🧠 ذاكرة الوكيل (يتذكرها في كل المحادثات):</p>
+    ${(S.mem || []).length ? S.mem.map((x, i) => `<div class="row small" style="margin:3px 0"><span dir="auto" style="flex:1">• ${esc(x)}</span><button class="btn" data-mem="${i}">✕</button></div>`).join('') : '<p class="muted small">فارغة. قل له مثلا: «تذكّر أن اسمي سعيد وأنني أعيش في مدريد».</p>'}
+    <div class="row" style="margin-top:6px"><input id="memIn" dir="auto" placeholder="أضف معلومة…" style="flex:1"><button class="btn" id="memAdd">＋</button></div></div>
+  <div class="card"><h3>🎛️ التوليد</h3>
+    ${tog('thinking', '💭 وضع التفكير', 'يفكر قبل الإجابة: أدق في الرياضيات والبرمجة والمنطق، لكنه يكتب مئات الرموز الإضافية.')}
+    ${tog('auto', 'إعدادات العيّنة الموصى بها', 'القيم الرسمية من بطاقة النموذج وتتغير تلقائيا مع وضع التفكير')}
+    ${s.auto ? `<p class="muted small" dir="ltr" style="text-align:right">temperature ${p.temp} · top_p ${p.top_p} · top_k ${p.top_k} · presence ${p.presence}</p>` :
+      rng('temp', 'الحرارة (الإبداع)', 0, 2, 0.05) + rng('top_p', 'top_p', 0.05, 1, 0.05) + rng('top_k', 'top_k', 0, 100, 1) + rng('min_p', 'min_p', 0, 0.5, 0.01) + rng('presence', 'عقوبة التكرار (presence)', 0, 2, 0.1) + rng('repeat', 'repeat penalty', 1, 1.5, 0.01)}
+    ${rng('maxTok', 'أقصى طول للرد (رموز)', 256, 8192, 256)}
+    <div class="field"><label>لغة الإملاء الصوتي 🎤</label><select id="sVoice">${[['ar-SA', 'العربية'], ['ar-MA', 'الدارجة المغربية'], ['es-ES', 'Español'], ['en-US', 'English'], ['fr-FR', 'Français'], ['nl-NL', 'Nederlands']].map(([k, l]) => `<option value="${k}" ${voiceLang() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  </div>
+  <div class="card"><h3>🧮 الأداء والذاكرة</h3>
+    ${rng('ctx', 'طول السياق (ذاكرة المحادثة)', 2048, ram >= 11 ? 32768 : 16384, 2048, v => v + ' رمز')}
+    <p class="muted small" style="margin-top:-6px">4096 مناسب لهاتف 8GB. Qwen3.5 يستخدم انتباها هجينا فذاكرته صغيرة، لكن السياق الأطول يبطئ قراءة المحادثات الطويلة.</p>
+    ${rng('threads', 'عدد الأنوية', 1, 8, 1)}
+    <p class="muted small" style="margin-top:-6px">الأفضل 4 على Snapdragon 7 Gen 3: الأنوية الأربع القوية. الزيادة تضيف أنوية A510 البطيئة فتبطئ غالبا.</p>
+    <div class="row"><button class="btn" id="sBench">⏱️ اختبار السرعة</button>${ST.loaded ? '<button class="btn" id="sUnload">إفراغ الذاكرة</button>' : ''}</div>
+    <div id="benchOut" class="small" style="margin-top:8px">${benchRes}</div>
+    ${ST.info && ST.info.system ? `<details style="margin-top:8px"><summary class="muted small">معلومات تقنية</summary><div class="small muted" dir="ltr" style="text-align:left;word-break:break-all">${esc(ST.info.desc || '')}<br>${esc(ST.info.system)}</div></details>` : ''}
+  </div>
+  <div class="card"><h3>🗂️ البيانات</h3><p class="muted small">المحادثات محفوظة على هاتفك فقط.</p>
+    <div class="row"><button class="btn" id="sExport">↗ تصدير المحادثات</button><button class="btn dng" id="sWipe">حذف كل المحادثات</button></div></div>
+  <div class="card"><button class="btn" id="sWhy">🔬 لماذا هذا النموذج؟ (الدراسات)</button></div>`;
+}
+$('#vSet').addEventListener('input', e => {
+  const k = e.target.dataset.k;
+  if (k && e.target.type === 'range') { S.set[k] = +e.target.value; $('#v_' + k).textContent = k === 'ctx' ? S.set[k] + ' رمز' : S.set[k]; save(); }
+  if (e.target.id === 'sSys') { S.set.sys = e.target.value; S.set.preset = ''; save(); }
+});
+$('#vSet').addEventListener('change', e => {
+  const k = e.target.dataset.k;
+  if (k && e.target.type === 'checkbox') { S.set[k] = e.target.checked; save(); renderSet(); renderChips(); header(); }
+  if (e.target.id === 'sVoice') { S.set.voice = e.target.value; save(); }
+  if (k === 'ctx' || k === 'threads') toast('يُطبّق عند الرسالة القادمة (إعادة تحميل النموذج)');
+});
+$('#vSet').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.p !== undefined) { const p = PRESETS.find(x => x[0] === t.dataset.p); S.set.preset = p[0]; S.set.sys = p[1]; save(); renderSet(); renderChips(); return; }
+  switch (t.id) {
+    case 'sBat': A && A.requestBattery(); break;
+    case 'sAuto': A && A.openAutostart(); break;
+    case 'sBench':
+      if (!ST.loaded) { const m = pickModel(); if (!m) { toast('نزّل نموذجا أولا'); return; } A.load(m, CTX(), S.set.threads); }
+      benchRes = '⏳ يقيس… (نحو 20–60 ثانية)'; $('#benchOut').textContent = benchRes; A && A.bench(); break;
+    case 'sUnload': A && A.unload(); toast('تم إفراغ الذاكرة'); break;
+    case 'sExport': A && A.share(JSON.stringify(S.chats.map(c => ({title:c.title, msgs:c.msgs.map(m => ({role:m.role, content:m.content}))})), null, 1)); break;
+    case 'sWipe': if (!running && confirm('حذف كل المحادثات نهائيا؟')) { S.chats = []; S.cur = null; save(); toast('تم الحذف'); } break;
+    case 'sWhy': show('why'); break;
+  }
+});
+$('#vSet').addEventListener('click', e => {
+  const d = e.target.closest('[data-mem]');
+  if (d) { S.mem.splice(+d.dataset.mem, 1); save(); renderSet(); warmSoon(); return; }
+  if (e.target.id === 'memAdd') { const v = $('#memIn').value.trim(); if (v) { S.mem.push(v); save(); renderSet(); } }
+});
+function benchDone(r) {
+  benchRes = r.error ? '❌ ' + esc(r.error) : `⚡ الكتابة: <b>${r.tg.toFixed(1)}</b> رمز/ث · 📖 القراءة: <b>${r.pp.toFixed(0)}</b> رمز/ث <span class="muted">(${esc((catOf(ST.loaded) || {}).name || ST.loaded || '')}، ${ST.threads} أنوية)</span>`;
+  const o = $('#benchOut'); if (o) o.innerHTML = benchRes;
+}
+
+// ------------------------------------------------------------------ research page
+function renderWhy() {
+  $('#vWhy').innerHTML = `<h2>🔬 لماذا Qwen3.5 4B؟</h2>
+  <div class="card"><h3>1. أقوى نموذج يتسع لهاتفك</h3>
+    <p class="muted">هاتف Honor 400 فيه 8 أو 12 GB ذاكرة، ونظام Android يستهلك جزءا كبيرا منها. عمليا يتسع نموذج بحجم 2.5–3 GB براحة. قارنا أقوى النماذج المفتوحة الصغيرة (ديسمبر 2026):</p>
+    <table style="width:100%;font-size:13.5px;border-collapse:collapse;margin:6px 0">
+      <tr><th style="text-align:start">النموذج</th><th>MMLU‑Pro</th><th>LiveCodeBench</th><th>الحجم Q4</th></tr>
+      <tr><td><b>Qwen3.5 4B</b></td><td><b>79.1</b></td><td><b>55.8</b></td><td>2.6 GB</td></tr>
+      <tr><td>Gemma 4 E4B</td><td>69.4</td><td>52.0</td><td>4.8 GB ✗</td></tr>
+      <tr><td>Gemma 4 E2B</td><td>أقل</td><td>أقل</td><td>3.0 GB</td></tr>
+    </table>
+    <p class="ref">الأرقام من بطاقات النماذج الرسمية كما تنقلها مقارنات مستقلة. Gemma 4 E4B أضعف وأكبر من أن يناسب هاتف 8GB.</p></div>
+  <div class="card"><h3>2. لماذا تكميم Q4_0 بالذات؟</h3>
+    <p class="muted">التكميم 4‑بت يحافظ على معظم جودة النموذج ويقلل حجمه للربع تقريبا. اخترنا Q4_0 بدل Q4_K_M الشائع لأن llama.cpp يعيد ترتيب أوزان Q4_0 لتعليمات i8mm في معالجات Arm، ولأن نوى KleidiAI من Arm مصممة له. وثّق أحدهم على هاتف Snapdragon 7 Gen 3 أن قراءة الأوامر بـ Q4_0 كانت ضعف سرعتها بـ Q4_K_M (20 مقابل 10 رمز/ث) بنفس سرعة الكتابة.</p></div>
+  <div class="card"><h3>3. لماذا Qwen3.5 سريع على الهاتف؟</h3>
+    <p class="muted">بنية هجينة: ثلاثة أرباع الطبقات «انتباه خطي» (Gated DeltaNet) ذاكرته ثابتة الحجم، والربع فقط انتباه كامل. فذاكرة المحادثة الطويلة أصغر بكثير من النماذج التقليدية.</p></div>
+  <div class="card"><h3>4. إعدادات مدروسة</h3>
+    <p class="muted">• العيّنة: القيم الرسمية لـ Qwen3.5. الوضع السريع: حرارة 0.7، top_p ‏0.8، top_k ‏20، presence ‏1.5. وضع التفكير: 1.0 / 0.95 / 20. وفريق Qwen لا ينصح بالتوليد الجشع (حرارة 0) لأنه يسبب التكرار.<br>
+    • 4 أنوية: الكتابة محدودة بسرعة الذاكرة، وإضافة الأنوية الصغيرة تبطئ التزامن.<br>
+    • ذاكرة المحادثة: يعيد استخدام ما قرأه سابقا، فلا يعيد قراءة المحادثة كلها مع كل رسالة. وزر «إعادة» فوري تقريبا بفضل لقطة من الذاكرة.</p></div>
+  <div class="card"><h3>المصادر</h3>
+    <p class="ref">• <a href="https://huggingface.co/Qwen/Qwen3.5-4B">بطاقة Qwen3.5‑4B</a> · <a href="https://unsloth.ai/docs/models/qwen3.5">Unsloth: Qwen3.5</a></p>
+    <p class="ref">• <a href="https://ai.rs/ai-developer/gemma-4-vs-qwen-3-5-vs-llama-4-compared">Gemma 4 vs Qwen 3.5</a> · <a href="https://datalearner.com/en/ai-models/pretrained-models/google-gemma-4-e4b">Gemma 4 E4B</a></p>
+    <p class="ref">• <a href="https://huggingface.co/divakar7c5/wealthwand-qwen3-4b-instruct-2507-gguf">قياس Q4_0 مقابل Q4_K_M على Snapdragon 7 Gen 3</a></p>
+    <p class="ref">• <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> (المحرك، الإصدار v1.1.1) · <a href="https://github.com/ARM-software/kleidiai">KleidiAI</a></p>
+    <p class="ref">• <a href="https://www.gsmarena.com/honor_400_5g-13799.php">مواصفات Honor 400</a></p></div>`;
+}
+
+// ------------------------------------------------------------------ procedures agent (browser + digital certificate)
+const DOMAINS = ['gob.es', 'seg-social.es', 'agenciatributaria.es', 'redsara.es', 'fnmt.es', 'sepe.es', 'policia.es', 'dgt.es', 'mjusticia.es', '060.es',
+  'gencat.cat', 'bcn.cat', 'madrid.es', 'comunidad.madrid', 'juntadeandalucia.es', 'gva.es', 'valencia.es', 'euskadi.eus', 'xunta.gal', 'aragon.es',
+  'carm.es', 'jcyl.es', 'castillalamancha.es', 'gobiernodecanarias.org', 'caib.es', 'navarra.es', 'larioja.org', 'asturias.es', 'cantabria.es', 'juntaex.es',
+  'sevilla.org', 'zaragoza.es', 'malaga.eu'];
+const PROF = [['nombre', 'الاسم (Nombre)'], ['apellidos', 'اللقب (Apellidos)'], ['nie', 'NIE / DNI / Pasaporte'], ['nacimiento', 'تاريخ الميلاد (dd/mm/aaaa)'],
+  ['nacionalidad', 'الجنسية (Nacionalidad)'], ['telefono', 'الهاتف'], ['email', 'البريد الإلكتروني'], ['direccion', 'العنوان (Calle, número, piso)'],
+  ['cp', 'الرمز البريدي'], ['municipio', 'البلدية (Municipio)'], ['provincia', 'المقاطعة (Provincia)'], ['notas', 'ملاحظات إضافية للوكيل (اختياري)']];
+const TASKS = [
+  {i:'🗓️', t:'موعد مسبق – الأجانب (Extranjería)', url:'https://icp.administracionelectronica.gob.es/icpplus/index.html',
+   g:'Pedir cita previa de extranjería en la provincia de {provincia} para el trámite: TOMA DE HUELLAS (expedición de tarjeta). Elige la primera cita disponible y confírmala.'},
+  {i:'📄', t:'تقرير الحياة المهنية (Vida laboral)', url:'https://portal.seg-social.gob.es/',
+   g:'Obtener mi Informe de Vida Laboral identificándome con certificado electrónico y descargar el PDF.'},
+  {i:'💶', t:'مسودة الضرائب (Renta)', url:'https://sede.agenciatributaria.gob.es/',
+   g:'Entrar en Renta (borrador / Renta WEB) con certificado electrónico y decirme el resultado del borrador. No presentar la declaración.'},
+  {i:'🧾', t:'شهادة عدم وجود ديون ضريبية', url:'https://sede.agenciatributaria.gob.es/',
+   g:'Solicitar con certificado electrónico el certificado de estar al corriente de obligaciones tributarias y descargarlo.'},
+  {i:'📬', t:'الإشعارات الرسمية (DEHú)', url:'https://dehu.redsara.es/',
+   g:'Entrar con certificado electrónico y decirme qué notificaciones o comunicaciones tengo pendientes.'},
+  {i:'🗂️', t:'ملف المواطن (Carpeta Ciudadana)', url:'https://carpetaciudadana.gob.es/',
+   g:'Entrar con certificado electrónico y resumirme mis datos y los trámites o expedientes abiertos.'},
+  {i:'✍️', t:'إجراء آخر (اكتبه بنفسك)', url:'', g:''},
+];
+const AG = {on:false, open:false, paused:false, goal:'', url:'', steps:[], n:0, wait:null, job:null, seq:0, log:[], sig:''};
+S.prof = S.prof || {};
+S.set.agentAuto = !!S.set.agentAuto;
+S.set.domains = S.set.domains || DOMAINS.join('\n');
+S.set.agentMax = S.set.agentMax || 40;
+S.set.split = S.set.split || 60;
+
+// --- page observation: numbered visible interactive elements (runs inside the website)
+const OBS_JS = `(function(){try{
+var vis=function(e){var r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;var s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&s.opacity!=='0'};
+var lab=function(e){var t=(e.getAttribute('aria-label')||'');if(e.id){var l=document.querySelector('label[for="'+e.id+'"]');if(l)t=t||l.innerText}
+ if(!t&&e.closest('label'))t=e.closest('label').innerText;return (t||e.innerText||e.value||e.placeholder||e.title||e.name||'').replace(/\\s+/g,' ').trim().slice(0,70)};
+document.querySelectorAll('[data-ag]').forEach(function(e){e.removeAttribute('data-ag')});
+var q=document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[onclick]');
+var els=[],n=0;
+for(var i=0;i<q.length&&n<60;i++){var e=q[i];if(!vis(e)||e.disabled)continue;var tg=e.tagName.toLowerCase(),ty=(e.type||'').toLowerCase();
+ var o={id:n,tag:tg==='a'?'link':tg,type:ty,label:lab(e)};
+ if(tg==='input'&&ty!=='submit'&&ty!=='button'){o.label=lab(e);o.value=ty==='password'?(e.value?'***':''):(ty==='checkbox'||ty==='radio'?(e.checked?'checked':'unchecked'):e.value.slice(0,40))}
+ if(tg==='select'){o.value=(e.options[e.selectedIndex]||{}).text;o.options=[].slice.call(e.options,0,25).map(function(x){return x.text.trim().slice(0,90)})}
+ if(!o.label&&!o.options&&tg!=='input'&&tg!=='textarea')continue;
+ e.setAttribute('data-ag',n);els.push(o);n++}
+var txt=(document.body?document.body.innerText:'').replace(/\\n\\s*\\n+/g,'\\n').trim().slice(0,900);
+var cap=!!document.querySelector('iframe[src*="recaptcha"],.g-recaptcha,iframe[src*="hcaptcha"],img[src*="captcha" i],input[name*="captcha" i]');
+return JSON.stringify({url:location.href,title:document.title,text:txt,els:els,captcha:cap});
+}catch(x){return JSON.stringify({error:String(x)})}})()`;
+
+function execJs(a) {
+  const id = JSON.stringify(String(a.id)), tx = JSON.stringify(a.text || '');
+  const pre = `var e=document.querySelector('[data-ag='+JSON.stringify(${id})+']');if(!e)return 'missing';e.scrollIntoView({block:'center'});`;
+  const body = {
+    click: pre + `e.focus();e.click();return 'ok'`,
+    check: pre + `if(!e.checked)e.click();return 'ok'`,
+    type: pre + `e.focus();var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value');if(d&&d.set)d.set.call(e,${tx});else e.value=${tx};
+      e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();return 'ok'`,
+    select: pre + `var w=${tx}.toLowerCase().trim(),best=-1;for(var i=0;i<e.options.length;i++){var t=e.options[i].text.toLowerCase().trim();if(t===w){best=i;break}if(best<0&&(t.indexOf(w)>=0||w.indexOf(t)>=0)&&t.length>1)best=i}
+      if(best<0)return 'no_option';e.selectedIndex=best;e.dispatchEvent(new Event('change',{bubbles:true}));return 'ok'`,
+    scroll: `window.scrollBy(0,innerHeight*0.8);return 'ok'`,
+  }[a.do];
+  return body ? `(function(){try{${body}}catch(x){return 'error'}})()` : null;
+}
+
+// --- talking to the browser (results come back as 'bx' events)
+const bxWait = {};
+let loadWaiter = null;
+function bx(js, ms = 8000) {
+  return new Promise(res => {
+    const id = 'e' + (++AG.seq);
+    bxWait[id] = res;
+    A.browserEval(id, js);
+    setTimeout(() => { if (bxWait[id]) { delete bxWait[id]; res(null); } }, ms);
+  });
+}
+function waitLoad(ms) { return new Promise(res => { loadWaiter = res; setTimeout(() => { if (loadWaiter === res) { loadWaiter = null; res(false); } }, ms); }); }
+function agentBx(e) {
+  if (e.ev === 'eval') { const f = bxWait[e.id]; if (f) { delete bxWait[e.id]; let v = null; try { v = JSON.parse(e.r); } catch (x) {} f(v); } return; }
+  if (e.ev === 'loaded') { if (loadWaiter) { const f = loadWaiter; loadWaiter = null; setTimeout(() => f(true), 600); } }
+  const msg = {blocked:'⛔ منع الانتقال إلى موقع غير موثوق: ', cert_ok:'🔐 استُخدمت الشهادة: ', cert_none:'⚠️ لم تُختر شهادة', cert_fail:'❌ تعذّر استخدام الشهادة، اخترها من جديد',
+    download:'📥 حُفظ في التنزيلات: ', external:'↗ فُتح في تطبيق آخر (مثل Cliente @firma): أكمل التوقيع هناك ثم ارجع واضغط متابعة', no_app:'⚠️ يحتاج تطبيقا غير مثبت (مثل Cliente @firma móvil): ', file:'📎 الموقع يطلب ملفا: اختره أنت'}[e.ev];
+  if (msg) {
+    let v = e.v || '';
+    if (e.ev === 'cert_ok') { const m = v.match(/CN=([^,]+)/); v = m ? m[1] : ''; }
+    agentLog('sys', msg + (e.ev === 'external' || e.ev === 'file' ? '' : v));
+    if (AG.on && (e.ev === 'external' || e.ev === 'file')) agentPause();
+  }
+}
+
+// --- the loop
+function agentLog(k, t) { AG.log.push({k, t, at:Date.now()}); if (AG.log.length > 200) AG.log.shift(); if (cur === 'agent') renderAgentLog(); }
+function profText() {
+  const p = S.prof, out = [];
+  for (const [k, l] of PROF) if (p[k] && k !== 'notas') out.push(l.replace(/^[^(]*\(|\)$/g, '').split('(').pop().replace(')', '') + ': ' + p[k]);
+  if (p.notas) out.push('Notas: ' + p.notas);
+  return out.join('; ') || '(none)';
+}
+const SYS_AGENT = `You control a web browser on websites (often Spanish government sites) to complete a task for the user. Each turn you see the GOAL, the USER DATA, your last steps (HISTORY) and the current PAGE: url, visible text and numbered elements like [12] button "Aceptar".
+Answer with ONE JSON action:
+click(id) · type(id,text) fill a field · select(id,text) choose an option · check(id) tick a box · scroll · back · wait · goto(url) · ask(text) ask the user · done(text) finished.
+Rules:
+- Use only USER DATA. Never invent personal data; if something is missing use ask.
+- Captcha, SMS code, PIN or a choice only the user can make: use ask.
+- To identify, prefer "Certificado electrónico" / "DNIe / Certificado" / "Cl@ve" with certificate.
+- Fill all needed fields of a form before pressing its button.
+- Do not repeat an action that did not change the page; try another way.
+- "why" and the text of ask/done are short and in Arabic.`;
+const GBNF = `root ::= "{\\"why\\":" str ",\\"do\\":" act "}"
+act ::= "\\"click\\",\\"id\\":" num | "\\"type\\",\\"id\\":" num ",\\"text\\":" str | "\\"select\\",\\"id\\":" num ",\\"text\\":" str | "\\"check\\",\\"id\\":" num | "\\"scroll\\"" | "\\"back\\"" | "\\"wait\\"" | "\\"goto\\",\\"url\\":" str | "\\"ask\\",\\"text\\":" str | "\\"done\\",\\"text\\":" str
+str ::= "\\"" chr{0,140} "\\""
+chr ::= [^"\\\\\\x00-\\x1f] | "\\\\" ["\\\\/nt]
+num ::= [0-9] | [1-9] [0-9] | [1-9] [0-9] [0-9]`;
+function pageText(pg) {
+  const els = pg.els.map(e => `[${e.id}] ${e.tag}${e.type && e.tag === 'input' ? ':' + e.type : ''} "${e.label}"` + (e.value ? ` value="${e.value}"` : '') + (e.options ? ' options: ' + e.options.map(o => `"${o}"`).join(' | ') : '')).join('\n');
+  return `PAGE: ${pg.url}\nTITLE: ${pg.title}\nTEXT: ${pg.text.replace(/\n/g, ' · ')}\nELEMENTS:\n${els || '(none)'}`;
+}
+function agentPrompt(pg) {
+  const hist = AG.steps.slice(-10).map((s, i) => `${AG.steps.length - Math.min(10, AG.steps.length) + i + 1}. ${s}`).join('\n') || '(start)';
+  return `GOAL: ${AG.goal}\nUSER DATA: ${profText()}\nHISTORY:\n${hist}\n${pageText(pg)}`;
+}
+const SIGN_RE = /firm|enviar|presentar|confirm|registr|tramitar|solicitar|reservar|finaliz|aceptar y|submit|sign/i;
+const PAY_RE = /pag(ar|o)|abonar|tarjeta|importe|tpv|cobro|pay/i;
+function agentGenerate(pg) {
+  return new Promise(res => {
+    const model = pickModel();
+    const msg = 'ag' + (++AG.seq);
+    AG.job = {msg, res};
+    A.generate(JSON.stringify({chat:'agent', msg, model, ctx:CTX(), threads:S.set.threads, thinking:false, max_tokens:220,
+      temp:0.2, top_p:0.9, top_k:20, min_p:0, presence:0, repeat:1.0, grammar:GBNF,
+      messages:[{role:'system', content:SYS_AGENT}, {role:'user', content:agentPrompt(pg)}]}));
+  });
+}
+function agentJob(j) {
+  const J = AG.job;
+  if (!J || J.msg !== j.msg) { if (j.result) A.ack(j.msg); return; }
+  AG.phase = j.phase === 'prompt' ? `📖 يقرأ الصفحة ${j.total ? Math.round(j.done * 100 / j.total) : 0}٪` : j.phase === 'gen' ? '✍️ يقرّر…' : '⏳';
+  if (cur === 'agent') { const st = $('#agSt'); if (st) st.textContent = AG.phase; }
+  if (j.result) { AG.job = null; A.ack(j.msg); J.res({text:j.text || '', r:j.result}); }
+}
+function agentAsk(text, kind, el) {
+  return new Promise(res => { AG.wait = {text, kind, res, el}; agentLog(kind === 'confirm' ? 'confirm' : 'ask', text); if (cur !== 'agent') { show('agent'); toast('🤖 الوكيل يحتاج ردك', 4000); } renderAgent(); });
+}
+async function agentStep() {
+  if (!AG.on || AG.paused) return;
+  if (AG.n >= S.set.agentMax) { agentStop('بلغ الحد الأقصى للخطوات (' + S.set.agentMax + ')'); return; }
+  let pg = await bx(OBS_JS);
+  try { pg = typeof pg === 'string' ? JSON.parse(pg) : pg; } catch (e) { pg = null; }
+  if (!AG.on || AG.paused) return;
+  if (!pg || pg.error) { await waitLoad(2500); if (AG.on) setTimeout(agentStep, 200); return; }
+  const sig = pg.url + '|' + pg.els.length + '|' + pg.text.slice(0, 200) + pg.els.map(e => e.value || '').join(',');
+  if (AG.lastAct) { AG.steps.push(AG.lastAct + (sig === AG.sig ? ' -> no change' : ' -> page changed')); AG.lastAct = null; }
+  AG.sig = sig;
+  if (pg.captcha && AG.capUrl !== pg.url) {
+    AG.capUrl = pg.url;
+    const a = await agentAsk('🧩 في الصفحة اختبار «لست روبوتا». حلّه بنفسك في الأعلى ثم اضغط «تم».', 'captcha');
+    if (!AG.on) return;
+    AG.steps.push('user solved the captcha' + (a ? ': ' + a : ''));
+    setTimeout(agentStep, 300); return;
+  }
+  const out = await agentGenerate(pg);
+  if (!AG.on) return;
+  if (out.r.status) { agentStop('خطأ في النموذج: ' + errText(out.r.error)); return; }
+  let a;
+  try { a = JSON.parse(out.text); } catch (e) { AG.steps.push('invalid answer'); AG.n++; setTimeout(agentStep, 200); return; }
+  AG.n++;
+  const el = a.id !== undefined ? pg.els.find(e => e.id === a.id) : null;
+  const label = el ? `${el.tag} "${el.label}"` : '';
+  const desc = {click:'ضغط', type:'كتب', select:'اختار', check:'أشّر', scroll:'نزل في الصفحة', back:'رجع', wait:'انتظر', goto:'فتح', ask:'سأل', done:'انتهى'}[a.do] || a.do;
+  agentLog('act', `${a.why ? a.why + ' — ' : ''}${desc}${label ? ' ' + label : ''}${a.text && a.do !== 'ask' && a.do !== 'done' ? ' «' + a.text + '»' : ''}${a.url ? ' ' + a.url : ''}`);
+  if (a.do === 'done') { agentStop('✅ ' + (a.text || 'انتهى'), true); return; }
+  if (a.do === 'ask') {
+    const ans = await agentAsk(a.text || 'أحتاج معلومة منك', 'ask');
+    if (!AG.on) return;
+    AG.steps.push(`asked "${(a.text || '').slice(0, 80)}" -> USER ANSWER: ${ans}`);
+    setTimeout(agentStep, 200); return;
+  }
+  if ((a.do === 'click' || a.do === 'check') && !el) { AG.steps.push(`${a.do} [${a.id}] -> no such element`); setTimeout(agentStep, 200); return; }
+  // safety gates: payments always, signing/sending unless the user enabled full auto
+  if (a.do === 'click' && el) {
+    const pay = PAY_RE.test(el.label + ' ' + pg.title), sign = SIGN_RE.test(el.label);
+    if (pay || (sign && !S.set.agentAuto)) {
+      const ok = await agentAsk(`${pay ? '💳 دفع' : '✍️ خطوة نهائية'}: الوكيل يريد الضغط على «${el.label}». هل تسمح؟`, 'confirm', el);
+      if (!AG.on) return;
+      if (!ok) { AG.steps.push(`click [${el.id}] "${el.label}" -> USER REFUSED, do not do it`); setTimeout(agentStep, 200); return; }
+    }
+  }
+  AG.lastAct = `${a.do}${a.id !== undefined ? ' [' + a.id + ']' : ''}${el ? ' "' + el.label + '"' : ''}${a.text && a.do !== 'ask' ? ' = "' + a.text + '"' : ''}${a.url ? ' ' + a.url : ''}`;
+  if (a.do === 'goto') { A.browserGo(a.url); await waitLoad(15000); }
+  else if (a.do === 'back') { A.browserBack(); await waitLoad(8000); }
+  else if (a.do === 'wait') { await waitLoad(4000); }
+  else {
+    const r = await bx(execJs(a));
+    if (r && r !== 'ok') AG.lastAct += ' (' + r + ')';
+    if (a.do === 'click') await waitLoad(6000); else await new Promise(r => setTimeout(r, 400));
+  }
+  if (AG.on) setTimeout(agentStep, 250);
+}
+function agentStart(goal, url, opt = {}) {
+  if (!A || !A.browserGo) return;
+  if (!pickModel()) { toast('نزّل نموذجا أولا'); show('models'); return; }
+  if (running && !opt.fromChat) { toast('انتظر انتهاء رد المحادثة'); return; }
+  AG.any = !!opt.any; AG.fromChat = !!opt.fromChat;
+  Object.assign(AG, {on:true, open:true, paused:false, goal, url, steps:[], n:0, wait:null, log:[], sig:'', lastAct:null, capUrl:null});
+  if (opt.fromChat) AG.open = false;   // the browser closes again when the chat's task ends
+  const dom = S.set.domains.split(/[\s,]+/).filter(Boolean);
+  if (!url && browserUrl) { try { dom.push(new URL(browserUrl).hostname); } catch (e) {} }
+  A.browserAllow(JSON.stringify(dom), !AG.any);   // any site: navigation is free, the certificate still goes only to the allowed sites
+  A.browserMode(S.set.split);
+  agentLog('sys', '🎯 ' + goal);
+  if (url) { A.browserGo(url); waitLoad(15000).then(() => agentStep()); } else agentStep();
+  renderAgent();
+}
+function agentStop(why, ok) {
+  if (AG.wait) { const w = AG.wait; AG.wait = null; w.res(w.kind === 'confirm' ? false : ''); }
+  if (AG.job) { A.stop(); }
+  AG.on = false; AG.paused = false;
+  A && A.browserAllow && A.browserAllow(JSON.stringify(S.set.domains.split(/[\s,]+/).filter(Boolean)), false);
+  agentLog(ok ? 'done' : 'sys', why);
+  if (webTaskWait) {
+    const w = webTaskWait; webTaskWait = null;
+    browserPage().then(pg => w(`${ok ? 'FINISHED' : 'STOPPED'}: ${why}\nSteps: ${AG.steps.slice(-8).join(' | ')}\n\nCurrent page:\n${pg}`));
+  }
+  if (!AG.open) A.browserMode(0);
+  if (!AG.on && !document.hidden) toast(why.slice(0, 80));
+  renderAgent();
+}
+function agentPause() { AG.paused = true; if (AG.job) A.stop(); renderAgent(); }
+function agentResume() { if (!AG.on) return; AG.paused = false; AG.lastAct = AG.lastAct || 'user acted manually'; renderAgent(); agentStep(); }
+
+// --- agent screens
+function renderAgentLog() {
+  const el = $('#agLog'); if (!el) return;
+  el.innerHTML = AG.log.map(l => `<div class="al ${l.k}">${esc(l.t)}</div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function renderAgent() {
+  if (cur !== 'agent') return;
+  const v = $('#vAgent');
+  if (AG.open) {
+    const w = AG.wait;
+    v.innerHTML = `<div class="row" style="margin-bottom:8px;flex-wrap:nowrap;gap:4px"><button class="btn" id="bwBack">◀</button><button class="btn" id="bwRel">⟳</button>
+        <input id="addr" dir="ltr" value="${esc(browserUrl)}" placeholder="رابط أو بحث" style="flex:1;min-width:0;padding:8px 10px"><button class="btn" id="bwGo">➜</button></div>
+      <div class="row" style="margin-bottom:8px;gap:6px"><button class="btn" id="bwAsk">🧠 لخّص الصفحة</button><button class="btn" id="bwDl">📥</button>${AG.on ? '' : '<button class="btn" id="bwAgent">🤖 مهمة للوكيل هنا</button>'}</div>
+      <div class="row" style="margin-bottom:6px"><b>${AG.on ? '🏛️ ' + (AG.paused ? '⏸ متوقف مؤقتا' : 'الوكيل يعمل') : AG.log.some(l => l.k === 'act') ? '🏛️ انتهى' : '🌐 المتصفح'}</b><span class="muted small">خطوة ${AG.n}/${S.set.agentMax}</span><span class="sp"></span>
+      <button class="btn" id="agSz">↕</button>${AG.on ? (AG.paused ? '<button class="btn pri" id="agGo">▶ متابعة</button>' : '<button class="btn" id="agPa">⏸ يدوي</button>') + '<button class="btn dng" id="agX">■</button>' : '<button class="btn" id="agClose">✕ إغلاق</button>'}</div>
+      ${AG.on && !AG.paused && !w ? `<div class="muted small" id="agSt">${AG.phase || '⏳'}</div>` : ''}
+      ${w ? `<div class="card" style="border-color:var(--ac);margin:6px 0"><div dir="auto">${esc(w.text)}</div>
+        ${w.kind === 'confirm' ? '<div class="row" style="margin-top:8px"><button class="btn ok" id="agYes">✓ اسمح</button><button class="btn dng" id="agNo">✕ لا</button></div>'
+        : w.kind === 'captcha' ? '<div class="row" style="margin-top:8px"><button class="btn pri" id="agAns">تم</button></div>'
+        : '<div class="row" style="margin-top:8px"><input id="agIn" dir="auto" placeholder="جوابك…" style="flex:1"><button class="btn pri" id="agAns">إرسال</button></div>'}</div>` : ''}
+      ${AG.paused ? '<p class="muted small">تحكّم بالموقع بنفسك في الأعلى، ثم اضغط «متابعة» ليكمل الوكيل من حيث وصلت.</p>' : ''}
+      <div id="agLog" class="aglog"></div>`;
+    renderAgentLog();
+    const i = $('#agIn'); if (i) i.focus();
+    return;
+  }
+  const alias = A && A.certAlias ? A.certAlias() : '';
+  const p = S.prof;
+  v.innerHTML = `<h2>🏛️ الإجراءات الإدارية</h2>
+  <p class="muted small">وكيل يتصفح مواقع الإدارة الإسبانية بشهادتك الرقمية، يملأ الاستمارات وينفّذ الخطوات، وأنت ترى كل شيء مباشرة. كل شيء يعمل على هاتفك، ولا تخرج بياناتك إلى أي خادم.</p>
+  <div class="card"><h3>🔐 الشهادة الرقمية</h3>
+    <p class="small">${alias ? '✅ الشهادة المختارة: <b dir="ltr">' + esc(alias) + '</b>' : 'لم تُختر شهادة بعد. ستظهر نافذة أندرويد لاختيارها عند أول موقع يطلبها.'}</p>
+    <details><summary class="muted small">كيف أضع شهادة FNMT في الهاتف؟</summary><ol class="small muted" style="padding-inline-start:1.2em">
+      <li>صدّر الشهادة من الحاسوب كملف <b dir="ltr">.p12</b> أو <b dir="ltr">.pfx</b> مع كلمة سر (أو نزّلها مباشرة من موقع FNMT على الهاتف).</li>
+      <li>انقل الملف إلى الهاتف، ثم اضغط «تثبيت شهادة» واختر الملف وأدخل كلمة السر، واختر «VPN والتطبيقات».</li>
+      <li>عند أول دخول يطلب الموقع شهادة، اخترها مرة واحدة فيتذكرها التطبيق.</li></ol></details>
+    <div class="row" style="margin-top:8px"><button class="btn" id="agCert">➕ تثبيت شهادة</button>${alias ? '<button class="btn dng" id="agForget">نسيان الشهادة</button>' : ''}</div>
+    <p class="muted small">للتوقيع على وثائق (وليس الدخول فقط) تطلب بعض المواقع تطبيق <b>Cliente @firma móvil</b> من Google Play؛ يفتح تلقائيا وتؤكد فيه بنفسك.</p></div>
+  <div class="card"><h3>👤 بياناتك</h3><p class="muted small">يستخدمها الوكيل لملء الاستمارات فقط، ولا يخترع أي معلومة غير موجودة هنا.</p>
+    ${PROF.map(([k, l]) => `<div class="field"><label>${l}</label>${k === 'notas' ? `<textarea data-pf="${k}" rows="2" dir="auto">${esc(p[k] || '')}</textarea>` : `<input data-pf="${k}" dir="auto" value="${esc(p[k] || '')}">`}</div>`).join('')}</div>
+  <div class="card"><h3>🎯 موعد بصمات لا تجده؟</h3><p class="muted small">صيّاد المواعيد يفحص موقع الشرطة تلقائيا في أوقات إطلاق المواعيد ويحجز أول موعد.</p><button class="btn pri" id="agHunt">فتح صيّاد المواعيد</button></div>
+  <div class="card"><h3>📋 اختر إجراءً</h3><div class="ex">${TASKS.map((t, i) => `<button data-t="${i}">${t.i} ${esc(t.t)}</button>`).join('')}</div>
+    <div id="agForm"></div></div>
+  <div class="card"><h3>⚙️ إعدادات الوكيل</h3>
+    ${tog('agentAuto', '⚡ تنفيذ التوقيع والإرسال دون سؤالي', 'عند التفعيل يضغط الوكيل «Firmar / Enviar / Presentar / Confirmar» وحده. الدفع يُسأل عنه دائما.')}
+    ${rng('agentMax', 'أقصى عدد للخطوات', 10, 100, 5)}
+    ${rng('split', 'مساحة الموقع على الشاشة ٪', 35, 85, 5)}
+    <div class="field"><label>المواقع المسموح للوكيل بدخولها (حماية من الصفحات الخبيثة)</label><textarea id="agDom" rows="4" dir="ltr">${esc(S.set.domains)}</textarea></div>
+    <p class="muted small">⏱️ كل خطوة تأخذ نحو 20–60 ثانية على هاتفك مع Qwen3.5 4B (قراءة الصفحة ثم القرار). يكمل في الخلفية، لكن اترك التطبيق مفتوحا لأفضل نتيجة.</p>
+    <button class="btn" id="agManual">🌐 فتح المتصفح يدويا</button></div>`;
+}
+function agentForm(i) {
+  const t = TASKS[i];
+  const g = t.g.replace(/\{(\w+)\}/g, (m, k) => S.prof[k] || '…');
+  $('#agForm').innerHTML = `<div class="field"><label>الهدف (يمكنك تعديله؛ الإسبانية أدق مع مواقع الإدارة)</label><textarea id="agGoal" rows="4" dir="auto">${esc(g)}</textarea></div>
+    <div class="field"><label>رابط البداية</label><input id="agUrl" dir="ltr" value="${esc(t.url)}" placeholder="https://sede…gob.es"></div>
+    <button class="btn pri" id="agStart">▶ ابدأ</button>`;
+  $('#agGoal').focus();
+}
+$('#vAgent').addEventListener('input', e => {
+  const k = e.target.dataset.pf; if (k) { S.prof[k] = e.target.value; save(); return; }
+  if (e.target.id === 'agDom') { S.set.domains = e.target.value; save(); return; }
+  const r = e.target.dataset.k; if (r && e.target.type === 'range') { S.set[r] = +e.target.value; $('#v_' + r).textContent = S.set[r]; save(); }
+});
+$('#vAgent').addEventListener('change', e => {
+  const k = e.target.dataset.k;
+  if (k === 'agentAuto') {
+    if (e.target.checked && !confirm('سيضغط الوكيل أزرار التوقيع والإرسال وحده باسمك. النموذج قد يخطئ، وأنت تتحمل النتيجة. تفعيل؟')) { e.target.checked = false; return; }
+    S.set.agentAuto = e.target.checked; save();
+  }
+});
+$('#vAgent').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t !== undefined) { agentForm(+b.dataset.t); return; }
+  const w = AG.wait;
+  switch (b.id) {
+    case 'bwBack': A.browserBack(); break;
+    case 'bwRel': A.browserReload(); break;
+    case 'bwGo': goAddr($('#addr').value); break;
+    case 'bwAsk': askAboutPage(); break;
+    case 'bwDl': show('files'); break;
+    case 'bwAgent': { const g = prompt('ماذا تريد أن يفعل الوكيل في هذا الموقع؟'); if (g) agentStart(g, ''); break; }
+    case 'agHunt': show('hunt'); break;
+    case 'agStart': {
+      const g = $('#agGoal').value.trim(), u = $('#agUrl').value.trim();
+      if (!g) { toast('اكتب الهدف'); return; }
+      if (u && !/^https:\/\//.test(u)) { toast('الرابط يجب أن يبدأ بـ https://'); return; }
+      agentStart(g, u); break;
+    }
+    case 'agCert': A.installCert(); break;
+    case 'agForget': if (confirm('نسيان الشهادة المختارة وتسجيل الخروج من المواقع؟')) { A.forgetCert(); setTimeout(renderAgent, 300); } break;
+    case 'agManual': openBrowser('https://administracion.gob.es/'); break;
+    case 'agSz': { const sz = [40, 60, 85]; const k = (sz.indexOf(S.set.split) + 1) % sz.length; S.set.split = sz[k < 0 ? 1 : k]; save(); A.browserMode(S.set.split); break; }
+    case 'agPa': agentPause(); break;
+    case 'agGo': agentResume(); break;
+    case 'agX': agentStop('⏹ أوقفته'); break;
+    case 'agClose': AG.open = false; A.browserMode(0); renderAgent(); break;
+    case 'agYes': if (w) { AG.wait = null; agentLog('user', '✓ سمحت'); w.res(true); renderAgent(); } break;
+    case 'agNo': if (w) { AG.wait = null; agentLog('user', '✕ رفضت'); w.res(false); renderAgent(); } break;
+    case 'agAns': if (w) { const v = $('#agIn') ? $('#agIn').value.trim() : ''; if (w.kind === 'ask' && !v) return; AG.wait = null; agentLog('user', v || '✓ تم'); w.res(v); renderAgent(); } break;
+  }
+});
+$('#vAgent').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'agIn') $('#agAns').click(); if (e.key === 'Enter' && e.target.id === 'addr') goAddr(e.target.value); });
+$('#bAg').onclick = () => show('agent');
+$('#bDl').onclick = () => show('files');
+
+// ------------------------------------------------------------------ downloads center: any link, GitHub releases, files on the phone
+function dlBadge() { const n = DL.filter(d => DL_ON(d.status)).length; const b = $('#bDl'); if (b) b.textContent = n ? '⬇️' + n : '📥'; }
+function nameFromUrl(u) {
+  try { const p = new URL(u); return decodeURIComponent(p.pathname.split('/').filter(Boolean).pop() || p.hostname); } catch (e) { return 'file'; }
+}
+let GH = null;   // {repo, releases:[...]} or {error}
+async function ghLookup(repo) {
+  GH = {repo, loading:true}; renderFiles();
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=6`, {headers:{Accept:'application/vnd.github+json'}});
+    if (r.status === 404) throw new Error('المستودع غير موجود أو خاص');
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    const rel = await r.json();
+    let def = 'main';
+    try { const ri = await fetch(`https://api.github.com/repos/${repo}`); if (ri.ok) def = (await ri.json()).default_branch || def; } catch (e) {}
+    GH = {repo, releases:rel, branch:def};
+  } catch (e) { GH = {repo, error:String(e.message || e)}; }
+  renderFiles();
+}
+function startAnyDownload(raw) {
+  let u = raw.trim();
+  if (!u) return;
+  let m = u.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/) || u.match(/^([\w.-]+)\/([\w.-]+)$/);
+  if (m && !/^https?:\/\/(?!(www\.)?github\.com)/.test(u)) { ghLookup(m[1] + '/' + m[2]); return; }
+  m = u.match(/^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/blob\/(.+)$/);
+  if (m) u = `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+  if (!/^https?:\/\//.test(u)) { toast('اكتب رابطا يبدأ بـ https:// أو owner/repo من GitHub'); return; }
+  const f = nameFromUrl(u);
+  A.download(u, f, f.endsWith('.gguf') ? 'model' : 'file');
+  toast('⬇️ بدأ تنزيل ' + f);
+  setTimeout(pollDl, 300);
+}
+function fileActs(kind, name) {
+  return `<button class="btn" data-fo="open" data-k="${kind}" data-n="${esc(name)}">${/\.apk$/i.test(name) ? '📲 تثبيت' : '📂 فتح'}</button><button class="btn" data-fo="share" data-k="${kind}" data-n="${esc(name)}">↗</button>`;
+}
+function renderFiles() {
+  if (!A) return;
+  let files = []; try { files = JSON.parse(A.files()); } catch (e) {}
+  const act = DL.filter(d => d.status !== 'ok');
+  let h = `<h2>📥 التنزيلات والأدوات</h2>
+  <div class="card"><h3>تنزيل من أي رابط</h3>
+    <p class="muted small">ضع رابط ملف مباشر (APK، ZIP، PDF، نموذج .gguf…) أو مستودع GitHub مثل <b dir="ltr">owner/repo</b> لترى إصداراته وتنزّل منها. يكمل في الخلفية ويستأنف إذا انقطع الإنترنت.</p>
+    <div class="row"><input id="anyUrl" dir="ltr" placeholder="https://… أو github.com/owner/repo" style="flex:1"><button class="btn pri" id="anyGo">⬇️</button></div></div>`;
+  if (GH) {
+    h += `<div class="card"><h3 dir="ltr" style="text-align:right">🐙 ${esc(GH.repo)}</h3>`;
+    if (GH.loading) h += '<p class="muted">⏳ يبحث…</p>';
+    else if (GH.error) h += `<p class="err small">${esc(GH.error)}</p>`;
+    else {
+      if (!GH.releases.length) h += '<p class="muted small">لا توجد إصدارات منشورة.</p>';
+      for (const r of GH.releases.slice(0, 4)) {
+        h += `<div style="margin:8px 0"><b dir="auto">${esc(r.name || r.tag_name)}</b> <span class="muted small">${esc(r.tag_name)} · ${new Date(r.published_at).toLocaleDateString('ar')}${r.prerelease ? ' · تجريبي' : ''}</span>`;
+        for (const a of r.assets) h += `<div class="row small" style="margin:4px 0"><span dir="ltr" style="flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(a.name)}</span><span class="muted">${MB(a.size)}</span><button class="btn" data-gh="${esc(a.browser_download_url)}" data-n="${esc(a.name)}">⬇️</button></div>`;
+        h += `<div class="row small"><span class="muted" style="flex:1">الكود المصدري</span><button class="btn" data-gh="https://github.com/${esc(GH.repo)}/archive/refs/tags/${esc(r.tag_name)}.zip" data-n="${esc(GH.repo.split('/')[1] + '-' + r.tag_name)}.zip">⬇️ ZIP</button></div></div>`;
+      }
+      h += `<div class="row small"><span class="muted" style="flex:1">آخر نسخة من الفرع ${esc(GH.branch)}</span><button class="btn" data-gh="https://github.com/${esc(GH.repo)}/archive/refs/heads/${esc(GH.branch)}.zip" data-n="${esc(GH.repo.split('/')[1])}-${esc(GH.branch)}.zip">⬇️ ZIP</button></div>`;
+    }
+    h += '</div>';
+  }
+  if (act.length) h += `<div class="card"><h3>⏳ جارٍ التنزيل</h3>${act.map(d => `<div style="margin:8px 0"><div class="small" dir="ltr" style="text-align:left;overflow:hidden;text-overflow:ellipsis">${esc(d.file)}</div>${dlLine(d)}</div>`).join('')}</div>`;
+  h += `<div class="card"><h3>📁 ملفاتي</h3>${files.length ? files.map(f => `<div class="row" style="margin:6px 0;flex-wrap:nowrap"><span dir="ltr" class="small" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(f.file)}<br><span class="muted">${MB(f.size)}</span></span>${fileActs('file', f.file)}<button class="btn dng" data-fo="del" data-n="${esc(f.file)}">🗑</button></div>`).join('') : '<p class="muted small">لا توجد ملفات بعد. النماذج تظهر في صفحة النماذج.</p>'}
+    <p class="muted small">ملفات APK: عند أول تثبيت يطلب أندرويد السماح للتطبيق بتثبيت التطبيقات. ثبّت فقط ما تثق بمصدره.</p></div>`;
+  const ae = document.activeElement && document.activeElement.id === 'anyUrl' ? $('#anyUrl').value : null;
+  $('#vFiles').innerHTML = h;
+  if (ae !== null) { const i = $('#anyUrl'); i.value = ae; i.focus(); }
+}
+$('#vFiles').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'anyGo') { startAnyDownload($('#anyUrl').value); $('#anyUrl').value = ''; return; }
+  if (b.dataset.gh) { A.download(b.dataset.gh, b.dataset.n, b.dataset.n.endsWith('.gguf') ? 'model' : 'file'); toast('⬇️ ' + b.dataset.n); setTimeout(pollDl, 300); return; }
+  const fo = b.dataset.fo;
+  if (fo === 'open') A.openFile(b.dataset.k, b.dataset.n);
+  else if (fo === 'share') A.shareFile(b.dataset.k, b.dataset.n);
+  else if (fo === 'del' && confirm('حذف ' + b.dataset.n + '؟')) { A.deleteFile(b.dataset.n); renderFiles(); }
+});
+$('#vFiles').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'anyUrl') $('#anyGo').click(); });
+
+// ------------------------------------------------------------------ browser helpers (manual browsing + "ask the AI about this page")
+let browserUrl = '';
+function openBrowser(url) {
+  show('agent');
+  AG.open = true;
+  if (!AG.on) A.browserAllow('[]', false);
+  A.browserMode(S.set.split);
+  if (url) A.browserGo(url);
+  renderAgent();
+}
+function goAddr(v) {
+  v = v.trim(); if (!v) return;
+  if (!/^https?:\/\//.test(v)) v = /^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(v) ? 'https://' + v : 'https://duckduckgo.com/?q=' + encodeURIComponent(v);
+  A.browserGo(v);
+}
+async function askAboutPage() {
+  const t = await bx(`(function(){return JSON.stringify({u:location.href,t:document.title,x:(document.body?document.body.innerText:'').replace(/\\n\\s*\\n+/g,'\\n').slice(0,7000)})})()`);
+  let pg; try { pg = JSON.parse(t); } catch (e) { toast('تعذّرت قراءة الصفحة'); return; }
+  if (running) { toast('انتظر انتهاء الرد الحالي'); return; }
+  const c = newChat();
+  c.title = '🌐 ' + (pg.t || pg.u).slice(0, 36);
+  c.msgs.push({id:uid(), role:'user', content:`لخّص لي هذه الصفحة بالعربية في نقاط، واذكر أهم ما يجب أن أعرفه أو أفعله:\n\n[${pg.t}](${pg.u})\n\n${pg.x}`});
+  save(); show('chat'); ask();
+}
+
+// ------------------------------------------------------------------ voice input and read aloud
+let listening = false;
+function voiceLang() { return S.set.voice || 'ar-SA'; }
+function langOf(t) { return /[؀-ۿ]/.test(t) ? 'ar' : /[ñáéíóú¿¡]/i.test(t) ? 'es-ES' : 'en-US'; }
+function plain(md) { return md.replace(/```[\s\S]*?```/g, ' ').replace(/[#*`>|_~-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+// ------------------------------------------------------------------ self-development: updates, AI-written plugins, error log, safe mode
+S.plugins = S.plugins || [];
+S.pstore = S.pstore || {};
+const ERRLOG = [];
+function logErr(src, msg) { ERRLOG.push({src, msg:String(msg).slice(0, 400), t:Date.now()}); if (ERRLOG.length > 50) ERRLOG.shift(); if (cur === 'dev') renderDev(); }
+window.addEventListener('error', e => logErr('app', (e.message || '') + (e.lineno ? ' @' + e.lineno : '')));
+window.addEventListener('unhandledrejection', e => logErr('app', e.reason && e.reason.message || e.reason));
+
+const PLUG = {chips:[], actions:[], answer:[]};
+function plugErr(p, e) {
+  p.errors = (p.errors || []).concat({msg:String(e && e.message || e).slice(0, 300), stack:String(e && e.stack || '').split('\n').slice(0, 3).join(' | '), t:Date.now()}).slice(-5);
+  save(); logErr('🧩 ' + p.name, e && e.message || e);
+}
+function mkApi(p) {
+  const wrap = fn => (...a) => { try { return fn(...a); } catch (e) { plugErr(p, e); } };
+  return {
+    addChip: (l, fn) => PLUG.chips.push({p:p.id, l:String(l), fn:wrap(fn)}),
+    addMsgAction: (l, fn) => PLUG.actions.push({p:p.id, l:String(l), fn:wrap(fn)}),
+    onAnswer: fn => PLUG.answer.push({p:p.id, fn:wrap(fn)}),
+    input: () => inp.value, setInput: t => { inp.value = String(t); grow(); },
+    send: t => { inp.value = String(t); grow(); send(); },
+    toast: t => toast(String(t)),
+    css: t => { const st = document.createElement('style'); st.dataset.p = p.id; st.textContent = t; document.head.appendChild(st); },
+    store: {get: k => (S.pstore[p.id] || {})[k], set: (k, v) => { (S.pstore[p.id] = S.pstore[p.id] || {})[k] = v; save(); }},
+    copy: t => A && A.copy(String(t)), speak: t => A && A.speak(plain(String(t)), langOf(String(t))),
+    lastAnswer: () => { const c = chat(); const m = c && [...c.msgs].reverse().find(x => x.role === 'assistant' && !x.pending); return m ? m.content : ''; },
+  };
+}
+function loadPlugins() {
+  PLUG.chips = []; PLUG.actions = []; PLUG.answer = [];
+  document.querySelectorAll('style[data-p]').forEach(e => e.remove());
+  for (const p of S.plugins) {
+    if (!p.on) continue;
+    try { new Function('app', '"use strict";\n' + p.code)(mkApi(p)); } catch (e) { plugErr(p, e); }
+  }
+  renderChips();
+}
+// safe mode: if the last start never finished (a plugin froze or broke the app), start with plugins off
+(function () {
+  let crashed = false;
+  try { crashed = localStorage.getItem('boot') === 'pending'; localStorage.setItem('boot', 'pending'); } catch (e) {}
+  if (crashed && S.plugins.some(p => p.on)) { S.plugins.forEach(p => p.on = false); save(); setTimeout(() => toast('🛟 الوضع الآمن: أُوقفت الإضافات لأن التطبيق لم يكتمل تشغيله في المرة السابقة', 6000), 800); }
+  setTimeout(() => { try { localStorage.setItem('boot', 'ok'); } catch (e) {} }, 4000);
+})();
+
+const SYS_DEV = `You write small JavaScript plugins for an Arabic chat app that runs on Android (WebView, modern JS, no imports, no external libraries).
+Your code is the BODY of a function that receives \`app\`. Available API (nothing else):
+app.addChip(label, fn) — a button under the message box
+app.addMsgAction(label, fn(text)) — a button under every AI answer; fn gets that answer's text
+app.onAnswer(fn(text)) — called when an AI answer is complete
+app.input() / app.setInput(text) — read / replace the message box
+app.send(text) — send a message to the AI as the user
+app.lastAnswer() — text of the last AI answer
+app.toast(text) — short notice · app.copy(text) · app.speak(text) — read aloud
+app.css(cssText) — add styles · app.store.get(key) / app.store.set(key, value) — saved data
+Rules:
+- Register buttons ONCE at the top level (never inside onAnswer or another callback).
+- When the AI should produce something (summary, translation, explanation, ideas), call app.send with a clear instruction; never fake or hardcode results.
+- Short labels with an emoji; Arabic texts; handle empty text; never use eval, fetch or Android. Under 60 lines.
+Example (request: "a button that translates the last answer to English, and a word counter under answers"):
+\`\`\`js
+app.addChip('🌐 ترجم', () => {
+  const t = app.lastAnswer();
+  if (!t) { app.toast('لا يوجد رد بعد'); return; }
+  app.send('ترجم هذا النص إلى الإنجليزية:\\n\\n' + t);
+});
+app.addMsgAction('🔢 كلمات', text => {
+  const n = text.trim() ? text.trim().split(/\\s+/).length : 0;
+  app.toast(n + ' كلمة');
+});
+\`\`\`
+Answer: one short Arabic sentence explaining the plugin, then the code in ONE \`\`\`js block.`;
+const DV = {busy:false, out:'', draft:null, mode:null, target:null, status:''};
+function devGenerate(userText) {
+  const model = pickModel();
+  if (!model) { toast('نزّل نموذجا أولا'); show('models'); return; }
+  if (running || DV.busy) { toast('انتظر انتهاء العمل الحالي'); return; }
+  DV.busy = true; DV.out = ''; DV.draft = null; DV.status = '⏳ يبدأ…';
+  const msg = 'dev' + uid();
+  DV.msg = msg;
+  A.generate(JSON.stringify({chat:'dev', msg, model, ctx:CTX(), threads:S.set.threads, thinking:false, max_tokens:1500,
+    temp:0.6, top_p:0.9, top_k:20, min_p:0, presence:0, repeat:1.0, messages:[{role:'system', content:SYS_DEV}, {role:'user', content:userText}]}));
+  renderDev();
+}
+function devJob(j) {
+  if (j.msg !== DV.msg) { if (j.result) A.ack(j.msg); return; }
+  DV.out = j.text || '';
+  DV.status = j.phase === 'prompt' ? `📖 يقرأ ${j.total ? Math.round(j.done * 100 / j.total) : 0}٪` : `✍️ يكتب الكود… ${j.n || 0} رمز`;
+  if (j.result) {
+    A.ack(j.msg); DV.busy = false;
+    const m = DV.out.match(/```(?:js|javascript)?\s*\n([\s\S]*?)(```|$)/);
+    if (j.result.status) DV.status = '❌ ' + errText(j.result.error);
+    else if (!m || !m[1].trim()) DV.status = '❌ لم يكتب النموذج كودا. أعد صياغة الطلب.';
+    else {
+      const code = m[1].trim(), expl = DV.out.slice(0, DV.out.indexOf('```')).trim();
+      let err = '';
+      try { new Function('app', code); } catch (e) { err = e.message; }
+      DV.draft = {code, expl, err};
+      DV.status = err ? '⚠️ في الكود خطأ صياغة: ' + err : '✅ جاهز للتجربة';
+    }
+  }
+  if (cur === 'dev') renderDev();
+}
+function devApply() {
+  const d = DV.draft; if (!d) return;
+  if (DV.mode === 'fix' || DV.mode === 'edit') {
+    const p = S.plugins.find(x => x.id === DV.target);
+    if (p) { p.versions = (p.versions || []).concat({code:p.code, t:Date.now()}).slice(-10); p.code = d.code; p.errors = []; p.on = true; if (d.expl) p.desc = d.expl; }
+  } else {
+    S.plugins.push({id:uid(), name:(DV.req || 'إضافة').slice(0, 40), desc:d.expl, code:d.code, on:true, versions:[], errors:[], t:Date.now()});
+  }
+  DV.draft = null; DV.mode = null; save(); loadPlugins(); renderDev();
+  toast('🧩 فُعّلت الإضافة. جرّبها في المحادثة');
+}
+
+// --- updates from the GitHub release of this app
+const UPD_API = 'https://api.github.com/repos/Yangosaid/newbot/releases/tags/ai';
+let UPD = null;
+async function checkUpdate(manual) {
+  if (!A || !A.appVersion) return;
+  try {
+    const r = await fetch(UPD_API, {headers:{Accept:'application/vnd.github+json'}});
+    const j = await r.json();
+    const m = (j.name || '').match(/build (\d+)/);
+    const asset = (j.assets || []).find(a => a.name === 'ai-sandbox.apk');
+    UPD = {n:m ? +m[1] : 0, cur:+A.appVersion(), url:asset && asset.browser_download_url, size:asset && asset.size, date:j.published_at};
+    S.updChecked = Date.now(); save();
+    if (UPD.n > UPD.cur) { if (!manual) toast('🔄 يوجد تحديث جديد للتطبيق (نسخة ' + UPD.n + '). من 🧩 التطوير', 5000); }
+    else if (manual) toast('✅ عندك آخر نسخة (' + UPD.cur + ')');
+  } catch (e) { UPD = {error:String(e.message || e)}; if (manual) toast('تعذّر التحقق من التحديث'); }
+  if (cur === 'dev') renderDev();
+}
+function doUpdate() {
+  if (!UPD || !UPD.url) return;
+  S.updFile = `ai-sandbox-${UPD.n}.apk`; save();
+  A.download(UPD.url, S.updFile, 'file');
+  toast('⬇️ يُنزّل التحديث… سيفتح التثبيت تلقائيا');
+  setTimeout(pollDl, 300);
+}
+function updWatch() {   // open the installer once the update APK is downloaded
+  if (!S.updFile) return;
+  const d = DL.find(x => x.file === S.updFile);
+  if (d && d.status === 'ok') { const f = S.updFile; S.updFile = null; save(); A.openFile('file', f); }
+}
+
+function renderDev() {
+  if (cur !== 'dev') return;
+  const curV = A && A.appVersion ? A.appVersion() : '?';
+  let h = `<h2>🧩 تطوير التطبيق</h2>
+  <div class="card"><h3>🔄 التحديثات</h3>
+    <p class="small">النسخة الحالية: <b>${curV}</b>${UPD && UPD.n ? ` · آخر نسخة منشورة: <b>${UPD.n}</b>` : ''}</p>
+    ${UPD && UPD.n > UPD.cur ? `<button class="btn pri" id="dvUpd">⬇️ تحديث إلى ${UPD.n} (${MB(UPD.size || 0)})</button>` : `<button class="btn" id="dvChk">التحقق من التحديث</button>`}
+    <p class="muted small">التحديث يُثبَّت فوق النسخة الحالية، ومحادثاتك ونماذجك وإضافاتك تبقى كما هي.</p></div>
+  <div class="card"><h3>✨ أضف ميزة بطلب منك</h3>
+    <p class="muted small">صف ما تريد، فيكتب الذكاء إضافة صغيرة (كود) تعمل داخل التطبيق: أزرار جديدة، أدوات للردود، اختصارات، ألوان… أمثلة: «زر يترجم آخر رد إلى الإسبانية»، «زر يحوّل الرد إلى نقاط مختصرة»، «عدّاد كلمات تحت كل رد»، «ثيم بألوان خضراء».</p>
+    <textarea id="dvReq" rows="3" dir="auto" placeholder="ماذا تريد أن أضيف؟">${esc(DV.reqDraft || '')}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="dvGo" ${DV.busy ? 'disabled' : ''}>🤖 اكتب الإضافة</button>${DV.busy ? '<button class="btn dng" id="dvStop">■</button>' : ''}<span class="muted small">${esc(DV.status)}</span></div>
+    ${DV.busy && DV.out ? `<pre class="small" style="max-height:200px;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap">${esc(DV.out.slice(-1500))}</pre>` : ''}
+    ${DV.draft ? `<div class="card" style="margin-top:10px;border-color:var(--ac)"><div dir="auto" class="small">${esc(DV.draft.expl)}</div>
+      <pre style="max-height:260px;overflow:auto;direction:ltr;text-align:left;font-size:12px;background:#0a0c10;padding:8px;border-radius:8px">${esc(DV.draft.code)}</pre>
+      <div class="row">${DV.draft.err ? '<button class="btn" id="dvRefix">🔧 أصلح خطأ الصياغة</button>' : '<button class="btn pri" id="dvApply">✓ تفعيل</button>'}<button class="btn" id="dvDrop">تجاهل</button></div></div>` : ''}
+  </div>`;
+  h += `<div class="card"><h3>📦 الإضافات (${S.plugins.length})</h3>${S.plugins.length ? S.plugins.map(p => `<div style="border-top:1px solid var(--line);padding:8px 0">
+      <label class="tog" style="padding:0"><span class="t"><b dir="auto">${esc(p.name)}</b><div class="muted small" dir="auto">${esc((p.desc || '').slice(0, 140))}</div></span><span class="sw"><input type="checkbox" data-pon="${p.id}" ${p.on ? 'checked' : ''}><span></span></span></label>
+      ${(p.errors || []).length ? `<div class="small err">🐞 ${p.errors.length} خطأ: ${esc(p.errors[p.errors.length - 1].msg)}</div>` : ''}
+      <div class="row" style="margin-top:6px;gap:4px">${(p.errors || []).length ? `<button class="btn pri" data-pfix="${p.id}">🔧 أصلح أخطاءه</button>` : ''}<button class="btn" data-pedit="${p.id}">✎ طوّره</button>${(p.versions || []).length ? `<button class="btn" data-pback="${p.id}">↩ النسخة السابقة</button>` : ''}<button class="btn dng" data-pdel="${p.id}">🗑</button></div>
+      <details><summary class="muted small">الكود</summary><pre style="max-height:220px;overflow:auto;direction:ltr;text-align:left;font-size:12px">${esc(p.code)}</pre></details></div>`).join('') : '<p class="muted small">لا توجد إضافات بعد.</p>'}</div>
+  <div class="card"><h3>🐞 سجل الأخطاء</h3>${ERRLOG.length ? ERRLOG.slice(-12).reverse().map(e => `<div class="small" style="margin:4px 0"><span class="muted">${new Date(e.t).toLocaleTimeString('ar')} · ${esc(e.src)}</span><br><span dir="ltr">${esc(e.msg)}</span></div>`).join('') + '<button class="btn" id="dvClr">مسح</button>' : '<p class="muted small">لا أخطاء في هذه الجلسة 👍</p>'}</div>
+  <div class="card"><h3>ℹ️ حدود التطوير الذاتي</h3><p class="muted small">النموذج على الهاتف يكتب ويصلح إضافات صغيرة ويحدّث التطبيق من GitHub. أما إعادة بناء التطبيق كله (المحرك وكود أندرويد) فتحتاج حاسوبا وأدوات بناء، وتتم بطلب تطوير يُبنى على GitHub ثم يصلك هنا كتحديث. إذا علِق التطبيق بسبب إضافة، يعود تلقائيا في «الوضع الآمن» بإضافات متوقفة.</p></div>`;
+  const ae = document.activeElement && document.activeElement.id === 'dvReq';
+  $('#vDev').innerHTML = h;
+  if (ae) { const t = $('#dvReq'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+}
+$('#vDev').addEventListener('input', e => { if (e.target.id === 'dvReq') DV.reqDraft = e.target.value; });
+$('#vDev').addEventListener('change', e => {
+  const id = e.target.dataset.pon; if (!id) return;
+  const p = S.plugins.find(x => x.id === id); if (p) { p.on = e.target.checked; save(); loadPlugins(); }
+});
+$('#vDev').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const P = id => S.plugins.find(x => x.id === id);
+  if (b.id === 'dvChk') checkUpdate(true);
+  else if (b.id === 'dvUpd') doUpdate();
+  else if (b.id === 'dvGo') { const r = ($('#dvReq').value || '').trim(); if (!r) { toast('اكتب ما تريد'); return; } DV.req = r; DV.mode = 'new'; devGenerate('Write a plugin that does this: ' + r); }
+  else if (b.id === 'dvStop') { A.stop(); }
+  else if (b.id === 'dvApply') devApply();
+  else if (b.id === 'dvDrop') { DV.draft = null; renderDev(); }
+  else if (b.id === 'dvRefix') devGenerate(`This plugin code has a syntax error: ${DV.draft.err}\nFix it and return the complete corrected code.\n\`\`\`js\n${DV.draft.code}\n\`\`\``);
+  else if (b.id === 'dvClr') { ERRLOG.length = 0; renderDev(); }
+  else if (b.dataset.pfix) { const p = P(b.dataset.pfix); DV.mode = 'fix'; DV.target = p.id; devGenerate(`This plugin ("${p.name}") fails with these errors:\n${p.errors.map(x => '- ' + x.msg + (x.stack ? ' (' + x.stack + ')' : '')).join('\n')}\nFind the cause, fix it and return the complete corrected code.\n\`\`\`js\n${p.code}\n\`\`\``); }
+  else if (b.dataset.pedit) { const p = P(b.dataset.pedit); const r = prompt('كيف تريد تطوير «' + p.name + '»؟'); if (!r) return; DV.mode = 'edit'; DV.target = p.id; devGenerate(`Improve this plugin: ${r}\nReturn the complete new code.\n\`\`\`js\n${p.code}\n\`\`\``); }
+  else if (b.dataset.pback) { const p = P(b.dataset.pback); const v = p.versions.pop(); p.code = v.code; p.errors = []; save(); loadPlugins(); renderDev(); toast('↩ رجعت للنسخة السابقة'); }
+  else if (b.dataset.pdel) { const p = P(b.dataset.pdel); if (confirm('حذف «' + p.name + '»؟')) { S.plugins = S.plugins.filter(x => x !== p); delete S.pstore[p.id]; save(); loadPlugins(); renderDev(); } }
+});
+
+// ------------------------------------------------------------------ composer
+// ------------------------------------------------------------------ the chat agent: tools in the native Qwen3.5 format
+const httpWait = {};
+function http(url, o = {}) {
+  return new Promise(res => {
+    if (!A || !A.http) { res({err:'no bridge'}); return; }
+    const id = 'h' + uid(); httpWait[id] = res;
+    setTimeout(() => { if (httpWait[id]) { delete httpWait[id]; res({err:'timeout'}); } }, 45000);
+    A.http(id, url, o.method || 'GET', o.headers || '', o.body || '');
+  });
+}
+const clip = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + `\n…[cut, ${s.length - n} more chars]` : s; };
+function absUrl(h, base) { try { return new URL(h, base).href; } catch (e) { return ''; } }
+function htmlToText(html, base) {
+  html = html.replace(/<(br|hr)[^>]*>/gi, '\n').replace(/<\/(p|div|li|h[1-6]|tr|section|article|blockquote|pre|table|ul|ol|dd|dt)>/gi, '$&\n')
+    .replace(/<(h[1-6])[^>]*>/gi, '$&## ').replace(/<li[^>]*>/gi, '$&• ').replace(/<\/t[dh]>/gi, ' | ');
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('script,style,noscript,svg,iframe,template,nav,footer,form,aside,[aria-hidden="true"],[hidden]').forEach(e => e.remove());
+  const root = d.querySelector('article') || d.querySelector('main,[role="main"]') || d.body || d.documentElement;
+  const links = [], seen = new Set();
+  root.querySelectorAll('a[href]').forEach(a => {
+    const t = a.textContent.replace(/\s+/g, ' ').trim(), u = absUrl(a.getAttribute('href'), base);
+    if (t.length > 2 && /^https?:/.test(u) && !seen.has(u) && links.length < 25) { seen.add(u); links.push(`[${t.slice(0, 70)}](${u})`); }
+  });
+  const text = (root.textContent || '').split('\n').map(l => l.replace(/[ \t ]+/g, ' ').trim()).filter(Boolean).join('\n').replace(/\n{3,}/g, '\n\n');
+  return {title:(d.title || '').trim(), text, links};
+}
+async function webSearch(q) {
+  const parse = (body, sel) => {
+    const d = new DOMParser().parseFromString(body, 'text/html'), out = [];
+    for (const r of d.querySelectorAll(sel.item)) {
+      const a = r.querySelector(sel.a); if (!a) continue;
+      let u = a.getAttribute('href') || '';
+      const m = u.match(/[?&]uddg=([^&]+)/); if (m) u = decodeURIComponent(m[1]);
+      if (u.startsWith('//')) u = 'https:' + u;
+      if (!/^https?:/.test(u) || /duckduckgo\.com\/y\.js|bing\.com\/aclick/.test(u)) continue;
+      const sn = r.querySelector(sel.sn);
+      out.push({t:a.textContent.trim(), u, s:sn ? sn.textContent.replace(/\s+/g, ' ').trim() : ''});
+      if (out.length >= 7) break;
+    }
+    return out;
+  };
+  const engines = [
+    ['https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q), {item:'.result', a:'.result__a', sn:'.result__snippet'}],
+    ['https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(q), {item:'tr', a:'a.result-link', sn:'.result-snippet'}],
+    ['https://www.bing.com/search?q=' + encodeURIComponent(q), {item:'li.b_algo', a:'h2 a', sn:'p'}],
+  ];
+  let res = [];
+  for (const [u, sel] of engines) {
+    const r = await http(u);
+    if (r.body) res = parse(r.body, sel);
+    if (sel.item === 'tr' && res.length) {   // lite: snippets live in the next rows
+      const d = new DOMParser().parseFromString(r.body, 'text/html'), sn = [...d.querySelectorAll('.result-snippet')].map(e => e.textContent.trim());
+      res.forEach((x, i) => x.s = sn[i] || '');
+    }
+    if (res.length) break;
+  }
+  if (!res.length) return 'No results (the search engines did not answer). Try other words, or open a known site with open_url.';
+  return res.map((x, i) => `${i + 1}. ${x.t}\n${x.u}\n${x.s}`).join('\n\n');
+}
+async function openUrl(url) {
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  url = url.replace(/^(https:\/\/github\.com\/[^/]+\/[^/]+)\/blob\//, '$1/raw/');
+  const r = await http(url);
+  if (r.err) return 'Error: ' + r.err;
+  let out = `URL: ${r.url || url}\nHTTP ${r.status}\n`;
+  if (r.bin) return out + `Binary file (${r.type}, ${MB(r.size || 0)}). Use download to save it.`;
+  const b = r.body || '';
+  if (/json/.test(r.type) || /^\s*[\[{]/.test(b)) { try { return out + clip(JSON.stringify(JSON.parse(b), null, 1), 3500); } catch (e) {} }
+  if (/html|xml/.test(r.type) || /^\s*</.test(b)) {
+    const p = htmlToText(b, r.url || url);
+    return out + `TITLE: ${p.title}\n\n${clip(p.text, 3200)}\n\nLINKS:\n${p.links.slice(0, 15).join('\n')}`;
+  }
+  return out + clip(b, 3500);
+}
+function runJs(code) {
+  return new Promise(res => {
+    const src = `const out=[];const f=x=>typeof x==='object'?JSON.stringify(x):String(x);console.log=console.info=console.warn=console.error=(...a)=>out.push(a.map(f).join(' '));
+onmessage=async e=>{try{let fn;try{fn=new Function('"use strict";return (async()=>('+e.data+'\\n))()')}catch(x){fn=new Function('"use strict";return (async()=>{'+e.data+'\\n})()')}const r=await fn();postMessage({out,r:r===undefined?undefined:f(r)})}catch(x){postMessage({out,err:String(x)})}};`;
+    let w;
+    try { w = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'}))); }
+    catch (e) { try { const out = []; const r = new Function('console', code)({log:(...a) => out.push(a.join(' '))}); res(out.join('\n') + (r !== undefined ? '\n=> ' + r : '')); } catch (x) { res('Error: ' + x); } return; }
+    const t = setTimeout(() => { w.terminate(); res('Error: timeout (5 s)'); }, 5000);
+    w.onmessage = e => { clearTimeout(t); w.terminate(); const d = e.data; res(clip(((d.out || []).join('\n') + (d.err ? '\nError: ' + d.err : d.r !== undefined ? '\n=> ' + d.r : '')).trim() || '(no output: use console.log or return)', 2500)); };
+    w.onerror = e => { clearTimeout(t); w.terminate(); res('Error: ' + e.message); };
+    w.postMessage(code);
+  });
+}
+function parseWhen(s) {   // "YYYY-MM-DD HH:MM" in local time
+  const m = String(s || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 9), +(m[5] || 0)).getTime() : NaN;
+}
+// a website task with the browser agent, from the chat: resolves with the outcome when the agent stops
+let webTaskWait = null;
+function browserTask(goal, url) {
+  return new Promise(res => {
+    if (!A || !A.browserGo) { res('Error: browser not available'); return; }
+    webTaskWait = res;
+    agentStart(goal, url, {any:true, fromChat:true});
+  });
+}
+async function browserPage() {
+  if (!A || !A.browserEval) return 'Error: browser not available';
+  const pg = await bx(OBS_JS, 6000);
+  let p = pg; try { p = typeof pg === 'string' ? JSON.parse(pg) : pg; } catch (e) {}
+  if (!p || p.error) return 'The browser has no page open.';
+  return `URL: ${p.url}\nTITLE: ${p.title}\n\n${clip(p.text, 3000)}`;
+}
+
+const TOOLS = [
+  ['web_search', 'Search the internet; returns titles, links, snippets.', {query:'search words'}, ['query']],
+  ['open_url', 'Read a web page, file or JSON API; returns text and links.', {url:'URL'}, ['url']],
+  ['run_js', 'Run JavaScript (no internet) for math, dates, data. Use console.log or return.', {code:'code'}, ['code']],
+  ['browser_task', 'Operate a real browser on a website step by step (forms, clicks, certificate login on Spanish government sites). Slow; only when open_url is not enough.', {goal:'task with all details', url:'start URL'}, ['goal', 'url']],
+  ['open_link', 'Open a link/app for the user: https:, tel:, sms:N?body=, mailto:, geo:0,0?q=place, https://wa.me/N?text=', {url:'link'}, ['url']],
+  ['set_alarm', 'Set an alarm.', {hour:'0-23', minute:'0-59', label:'text'}, ['hour', 'minute']],
+  ['set_timer', 'Start a timer.', {seconds:'seconds', label:'text'}, ['seconds']],
+  ['add_event', 'Add a calendar event.', {title:'title', start:'YYYY-MM-DD HH:MM', end:'YYYY-MM-DD HH:MM', location:'place'}, ['title', 'start']],
+  ['write_file', 'Save a text file the user can open or share.', {name:'name.ext', content:'text'}, ['name', 'content']],
+  ['read_file', 'Read a saved file.', {name:'file name'}, ['name']],
+  ['list_files', 'List saved files.', {}, []],
+  ['download', 'Download a file from a URL (.gguf go to models).', {url:'URL', name:'file name'}, ['url']],
+  ['remember', 'Remember a lasting fact about the user.', {fact:'fact'}, ['fact']],
+];
+const TOOL_ICON = {web_search:'🔎', open_url:'🌐', run_js:'🧮', browser_task:'🤖', browser_page:'📄', open_link:'🔗', set_alarm:'⏰', set_timer:'⏱️', add_event:'📅',
+  write_file:'💾', read_file:'📖', list_files:'📁', download:'⬇️', remember:'🧠'};
+const TOOL_AR = {web_search:'بحث', open_url:'قراءة', run_js:'حساب', browser_task:'مهمة في المتصفح', browser_page:'قراءة صفحة المتصفح', open_link:'فتح', set_alarm:'منبّه', set_timer:'مؤقت',
+  add_event:'موعد في التقويم', write_file:'حفظ ملف', read_file:'قراءة ملف', list_files:'الملفات', download:'تنزيل', remember:'تذكّر'};
+function toolsBlock() {   // exactly the text the Qwen3.5 chat template writes for tools
+  const defs = TOOLS.map(([name, description, props, required]) => JSON.stringify({type:'function', function:{name, description,
+    parameters:{type:'object', properties:Object.fromEntries(Object.entries(props).map(([k, d]) => [k, {type:/^(hour|minute|seconds)$/.test(k) ? 'integer' : 'string', description:d}])), required}}}));
+  return '# Tools\n\nYou have access to the following functions:\n\n<tools>\n' + defs.join('\n') + '\n</tools>' +
+    '\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT>';
+}
+function agentSys() {
+  const d = new Date(), days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  // date only: the instructions must stay identical all day so the engine reuses them (for the time the model uses run_js)
+  const now = `${days[d.getDay()]} ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const mem = (S.mem || []).length ? '\nWhat you know about the user (from earlier conversations):\n' + S.mem.map(x => '- ' + x).join('\n') + '\n' : '';
+  const role = S.set.sys.trim() ? '\nRole and style requested by the user: ' + S.set.sys.trim() + '\n' : '';
+  return `You are a smart, capable AI agent running on the user's Android phone. Today: ${now} (${Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid'}; exact time: run_js with new Date().toLocaleString('ar', {timeZone:'Europe/Madrid'})). The user lives in Spain and usually writes in Arabic.
+You can act with tools: search the internet and read pages, compute, save and read files, download, set alarms, timers and calendar events, open apps and links, and operate a browser for tasks on websites.
+How you work:
+- Understand what the user really wants. Use web_search ONLY for information that changes over time (news, prices, weather, schedules, versions, laws) or that you really do not know. Writing, translation, explanations, plans, lists, recipes, code and general knowledge: answer from yourself without searching.
+- Current or changing facts (news, prices, weather, schedules, laws, versions) or anything you are not sure of: web_search, then open_url on the best results, then answer. Never invent facts, numbers, links or tool results.
+- Exact math, dates and data: run_js.
+- When the user wants to keep a result (list, plan, code, notes), write it in your answer and also save it with write_file.
+- Chain tools step by step; after each result decide the next step; stop when you have enough. If a tool fails, try another way.
+- Missing personal information or an unclear request: ask the user briefly.
+- Final answer in the user's language, well organized, with the source links you used.${mem}${role}
+${toolsBlock()}`;
+}
+function parseCalls(text) {
+  const calls = [];
+  const re = /<tool_call>\s*([\s\S]*?)(?:<\/tool_call>|$)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const body = m[1];
+    const f = body.match(/<function=([\w.-]+)>([\s\S]*?)(?:<\/function>|$)/);
+    if (f) {
+      const args = {}, pr = /<parameter=([\w.-]+)>\n?([\s\S]*?)\n?<\/parameter>/g; let p;
+      while ((p = pr.exec(f[2]))) args[p[1]] = p[2];
+      calls.push({name:f[1], args});
+    } else {
+      try { const j = JSON.parse(body.trim()); calls.push({name:j.name, args:j.arguments || j.parameters || {}}); } catch (e) {}
+    }
+  }
+  return calls;
+}
+async function runTool(name, a, ctx) {
+  const s = k => String(a[k] == null ? '' : a[k]).trim();
+  try {
+    switch (name) {
+      case 'web_search': return await webSearch(s('query'));
+      case 'open_url': return await openUrl(s('url'));
+      case 'run_js': return await runJs(s('code'));
+      case 'browser_task': return await browserTask(s('goal'), s('url'));
+      case 'browser_page': return await browserPage();
+      case 'open_link': { const e = A.openExternal(s('url')); return e ? 'Error: ' + e : 'Opened for the user.'; }
+      case 'set_alarm': { const e = A.alarm(parseInt(s('hour')) || 0, parseInt(s('minute')) || 0, s('label')); return e ? 'Error: ' + e : 'Alarm set.'; }
+      case 'set_timer': { const e = A.timer(parseInt(s('seconds')) || 60, s('label')); return e ? 'Error: ' + e : 'Timer started.'; }
+      case 'add_event': {
+        const st = parseWhen(s('start')); if (isNaN(st)) return 'Error: start must be YYYY-MM-DD HH:MM';
+        const en = parseWhen(s('end'));
+        const e = A.calendar(s('title'), st, isNaN(en) || en <= st ? st + 3600000 : en, s('location'), s('notes'));
+        return e ? 'Error: ' + e : 'The calendar opened with the event filled in; the user saves it.';
+      }
+      case 'write_file': { const n = A.writeFile(s('name') || 'note.txt', String(a.content || '')); if (!n) return 'Error: could not save'; ctx.files.push(n); return 'Saved as ' + n; }
+      case 'read_file': { const t = A.readFile(s('name'), 60000); return t == null ? 'Error: no such file. Use list_files.' : clip(t, 3500); }
+      case 'list_files': { const f = JSON.parse(A.files()); return f.length ? f.map(x => `${x.file} (${MB(x.size)})`).join('\n') : 'No files.'; }
+      case 'download': {
+        const u = s('url'); if (!/^https?:\/\//.test(u)) return 'Error: needs a full http(s) URL';
+        let n = s('name') || decodeURIComponent(u.split('?')[0].split('/').pop() || 'file');
+        const id = A.download(u, n, /\.gguf$/i.test(n) ? 'model' : 'file'); setTimeout(pollDl, 500);
+        return `Download started (${n}); it continues in the background and appears in 📥.` + (id ? '' : '');
+      }
+      case 'remember': { const f = s('fact'); if (f) { S.mem = (S.mem || []).filter(x => x !== f).concat(f).slice(-40); save(); } return 'Saved to memory.'; }
+      default: return `Error: unknown tool "${name}". Available: ${TOOLS.map(t => t[0]).join(', ')}`;
+    }
+  } catch (e) { return 'Error: ' + (e.message || e); }
+}
+// history for the engine: each step = assistant text with its tool calls + one user turn with the results (the template's own shape)
+function buildMsgs(c) {
+  const msgs = [{role:'system', content:S.set.agent ? agentSys() : S.set.sys.trim()}];
+  if (!msgs[0].content) msgs.shift();
+  for (const m of c.msgs) {
+    if (m.role === 'user') { msgs.push({role:'user', content:m.content}); continue; }
+    for (const st of m.steps || []) {
+      msgs.push({role:'assistant', content:st.raw});
+      msgs.push({role:'user', content:st.calls.map(x => '<tool_response>\n' + x.result + '\n</tool_response>').join('\n')});
+    }
+    if (!m.pending && (m.content || m.think)) msgs.push({role:'assistant', content:m.content || m.think});
+  }
+  return msgs;
+}
+let toolBusy = null;   // message id while its tools run
+async function agentStepDone(c, m, raw, calls) {
+  const st = {raw, think:m.think || '', calls:calls.map(x => ({name:x.name, args:x.args, result:''}))};
+  m.steps = (m.steps || []).concat(st);
+  m.think = ''; m.content = ''; m.phase = 'tool';
+  toolBusy = m.id; renderMsg(m.id); save();
+  const ctx = {files:[]};
+  for (const x of st.calls) {
+    x.running = true; renderMsg(m.id);
+    x.result = clip(await runTool(x.name, x.args, ctx), 4000);
+    x.running = false;
+    if (ctx.files.length) x.file = ctx.files[ctx.files.length - 1];
+    if (toolBusy !== m.id) return;   // stopped by the user
+    renderMsg(m.id);
+  }
+  toolBusy = null; save();
+  continueAgent(c, m);
+}
+function continueAgent(c, m) {
+  const model = pickModel(); if (!model) return;
+  m.phase = 'queued'; m.job = m.id + '~' + (m.steps || []).length;
+  const req = Object.assign({chat:c.id, msg:m.job, model, ctx:CTX(), threads:S.set.threads, messages:buildMsgs(c), thinking:S.set.thinking, max_tokens:S.set.maxTok}, agentParams());
+  renderMsg(m.id);
+  A.generate(JSON.stringify(req));
+}
+// ONE context size for every job (chat, agent, browser agent, plugins): a different size would reload the whole model
+const CTX = () => Math.max(8192, S.set.ctx);
+// warm-up: load the model and read the instructions in the background while the user types; the engine keeps
+// (and saves to disk) a snapshot after them, so the first message only reads its own words
+let WARM = false, warmKey = '', warmT = null;
+function warmSoon(ms = 2500) { clearTimeout(warmT); warmT = setTimeout(warmUp, ms); }
+function warmUp() {
+  if (!A || running || WARM || AG.on || DV.busy) return;
+  const model = pickModel(); if (!model) return;
+  const sys = S.set.agent ? agentSys() : S.set.sys.trim();
+  const key = model + '|' + S.set.thinking + '|' + sys;
+  if (key === warmKey && ST.loaded === model) return;
+  warmKey = key; WARM = true; header();
+  const msgs = sys ? [{role:'system', content:sys}, {role:'user', content:'.'}] : [{role:'user', content:'.'}];
+  A.generate(JSON.stringify(Object.assign({chat:'warm', msg:'warm' + uid(), model, ctx:CTX(), threads:S.set.threads, messages:msgs, thinking:S.set.thinking, max_tokens:0}, params())));
+}
+function agentParams() {   // tool calls need precise syntax: no presence penalty on repeated tags
+  const p = params();
+  return S.set.agent && S.set.auto ? Object.assign({}, p, {presence:0, temp:S.set.thinking ? 0.8 : 0.6, top_p:0.95}) : p;
+}
+function stopAgentTools() {
+  if (!toolBusy) return false;
+  const c = chat(), m = c && c.msgs.find(x => x.id === toolBusy);
+  toolBusy = null;
+  if (AG.on && webTaskWait) agentStop('أوقفه المستخدم');
+  if (m) { m.pending = false; m.phase = null; m.stats = '⏹ أوقفته'; running = null; setSend(); save(); renderChat(); }
+  return true;
+}
+function stepsHTML(m) {
+  if (!m.steps || !m.steps.length) return '';
+  return '<div class="steps">' + m.steps.map(st => st.calls.map(x => {
+    const arg = x.args.query || x.args.url || x.args.goal || x.args.name || x.args.title || x.args.fact || x.args.label || (x.args.code ? x.args.code.split('\n')[0] : '') || '';
+    const err = /^Error/.test(x.result);
+    return `<details class="step"><summary>${x.running ? '<span class="spin">⏳</span>' : (TOOL_ICON[x.name] || '🔧')} ${esc(TOOL_AR[x.name] || x.name)}${arg ? ': <span dir="auto">' + esc(String(arg).slice(0, 70)) + '</span>' : ''} ${x.running ? '' : err ? '⚠️' : '✓'}</summary>
+      ${st.think ? `<div class="tb muted">💭 ${esc(st.think.slice(0, 1500))}</div>` : ''}
+      ${x.args.code ? `<pre class="tb" dir="ltr">${esc(x.args.code)}</pre>` : ''}
+      <div class="tb" dir="auto">${esc(x.result ? x.result.slice(0, 2500) : '…')}</div>
+      ${x.file ? `<button class="btn" data-of="${esc(x.file)}">📄 فتح ${esc(x.file)}</button>` : ''}</details>`;
+  }).join('')).join('') + '</div>';
+}
+
+// ------------------------------------------------------------------ appointment hunter (ICP: fingerprints / TIE)
+// Rule-based and fast (no AI): every check walks the ICP pages, recognised by their text, at the times appointments
+// are usually released. It books the first slot automatically, and wakes the user for captchas and SMS codes.
+const HUNT_START = 'https://icp.administracionelectronica.gob.es/icpplus/index.html';
+const HUNT_TRAMITES = [
+  ['huellas', 'POLICÍA – بصمات (Toma de huellas / TIE)', 'HUELLAS'],
+  ['certificados', 'POLICÍA – شهادات وتسجيل الأجانب (Certificados UE / NIE)', 'CERTIFICADOS'],
+  ['asilo', 'POLICÍA – لجوء (Asilo)', 'ASILO'],
+  ['otro', 'آخر (اكتب جزءا من اسمه)', ''],
+];
+S.hunt = Object.assign({on:false, prov:'Barcelona', tramite:'huellas', tramiteText:'', offices:'', cert:true, auto:true, intense:false, show:true,
+  start:HUNT_START, log:[], checks:0, seen:[], booked:null, country:''}, S.hunt || {});
+const HUNT = {busy:false, tickId:'', next:0, wait:null, unknown:0, lastAct:''};
+function huntLog(t, k = '') {
+  S.hunt.log.push({t:Date.now(), m:t, k}); S.hunt.log = S.hunt.log.slice(-80); save();
+  if (cur === 'hunt') renderHuntLog();
+}
+const HUNT_JS = cfg => `(function(cfg){try{
+  var T=(document.body&&document.body.innerText)||'';
+  var vis=function(e){var s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&(e.offsetParent!==null||s.position==='fixed')&&!e.disabled;};
+  var lab=function(e){return ((e.value&&e.tagName==='INPUT')?e.value:(e.innerText||e.textContent||e.title||'')).replace(/\\s+/g,' ').trim();};
+  var btns=function(){return [].slice.call(document.querySelectorAll('input[type=button],input[type=submit],button,a')).filter(vis);};
+  var click=function(re,not){var b=btns().find(function(e){var l=lab(e);return re.test(l)&&!(not&&not.test(l));});if(b){b.click();return lab(b)||'ok';}return null;};
+  var opt=function(re,selFilter){var ss=[].slice.call(document.querySelectorAll('select')).filter(function(s){return !selFilter||selFilter(s);});
+    for(var i=0;i<ss.length;i++){var o=[].slice.call(ss[i].options).find(function(o){return o.value&&re.test(o.text);});
+      if(o){ss[i].value=o.value;ss[i].dispatchEvent(new Event('change',{bubbles:true}));return o.text.trim();}}return null;};
+  var q=function(sel){var e=document.querySelector(sel);return e&&vis(e)?e:null;};
+  var set=function(e,v){if(!e)return false;e.focus();e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();return true;};
+  var R=function(act,msg){return {act:act,msg:msg||'',url:location.href,title:document.title,text:T.slice(0,700)};};
+  window.confirm=function(){return true;};window.alert=function(){};
+  if(/requested url was rejected|too many requests|demasiadas (peticiones|solicitudes)|access denied|acceso denegado/i.test(T))return R('blocked');
+  var cap=[].slice.call(document.querySelectorAll('iframe')).find(function(f){var s=f.src||'';return vis(f)&&(/recaptcha\\/api2\\/bframe|hcaptcha/.test(s)||(/recaptcha\\/api2\\/anchor/.test(s)&&!/size=invisible/.test(s)&&f.offsetHeight>40));})
+    ||q('img[src*="captcha" i]')||q('input[name*="captcha" i]');
+  if(cap)return R('captcha');
+  if(/no hay citas disponibles|en este momento no hay citas/i.test(T))return R('none');
+  if(/cita (ha sido )?confirmada|justificante de (la )?cita|n[uú]mero de justificante|su cita ha sido/i.test(T)&&!q('#btnConfirmar'))return R('success',T.slice(0,1500));
+  if(/sesi[oó]n (ha )?caducad|tiempo m[aá]ximo de|su sesi[oó]n ha expirado/i.test(T))return R('expired');
+  var code=q('input[id*="odigo" i]')||q('input[name*="odigo" i]')||q('input[id*="verifica" i]')||q('input[name*="sms" i]');
+  if(code&&/c[oó]digo|sms|verificaci/i.test(T)){if(cfg.code){set(code,cfg.code);return R('code_sent',click(/confirmar|aceptar|enviar|siguiente/i));}return R('code');}
+  if(/clave\\.gob\\.es/.test(location.hostname)){var c1=click(/dnie|certificado electr/i);if(c1)return R('clave',c1);var c2=click(/^acceder$|continuar/i);if(c2)return R('clave',c2);return R('unknown','clave');}
+  var radios=[].slice.call(document.querySelectorAll('input[type=radio]')).filter(function(r){return vis(r)&&(/cita/i.test(r.name+r.id));});
+  if(radios.length){if(!cfg.auto)return R('found',radios.map(function(r){return (r.closest('tr,div,label')||r).innerText.replace(/\\s+/g,' ').trim();}).slice(0,6).join(' | '));
+    radios[0].click();radios[0].checked=true;var lbl=(radios[0].closest('tr,div,label')||radios[0]).innerText.replace(/\\s+/g,' ').trim();
+    return R('slot',lbl+' → '+(click(/siguiente|aceptar|confirmar/i)||'?'));}
+  var conf=q('#btnConfirmar')||btns().find(function(e){return /^confirmar$/i.test(lab(e));});
+  if(conf){[].slice.call(document.querySelectorAll('input[type=checkbox]')).filter(vis).forEach(function(c){if(!c.checked)c.click();});conf.click();return R('confirm');}
+  var tel=q('#txtTelefonoCitado')||q('input[name*="telefono" i]')||q('input[type=tel]');
+  if(tel){set(tel,cfg.phone);var ems=[q('#emailUNO'),q('#emailDOS')].filter(Boolean);
+    if(!ems.length)ems=[].slice.call(document.querySelectorAll('input[type=email],input[name*="mail" i]')).filter(vis);
+    ems.forEach(function(e){set(e,cfg.email);});return R('contact',click(/siguiente|aceptar|enviar/i));}
+  var sede=q('#idSede')||[].slice.call(document.querySelectorAll('select')).filter(vis).find(function(s){return /oficina|sede/i.test(s.id+s.name+((s.labels&&s.labels[0]&&s.labels[0].innerText)||''));});
+  if(sede){var os=[].slice.call(sede.options).filter(function(o){return o.value&&o.value!=='0'&&!/seleccion/i.test(o.text);});
+    var pref=(cfg.offices||'').split(',').map(function(x){return x.trim().toLowerCase();}).filter(Boolean);
+    var pick=pref.length?os.find(function(o){return pref.some(function(p){return o.text.toLowerCase().indexOf(p)>=0;});}):os[0];
+    if(!pick)return R('office_none',os.map(function(o){return o.text.trim();}).join(' | '));
+    sede.value=pick.value;sede.dispatchEvent(new Event('change',{bubbles:true}));return R('office',pick.text.trim()+' → '+(click(/siguiente|aceptar/i)||'?'));}
+  var sol=click(/solicitar cita/i);if(sol)return R('request',sol);
+  var nie=q('#txtIdCitado')||q('input[name="txtIdCitado"]');
+  if(nie){var rn=q('#rdbTipoDocNie');if(rn&&!rn.checked)rn.click();set(nie,cfg.nie);set(q('#txtDesCitado'),cfg.name);
+    var y=q('#txtAnnoCitado');if(y)set(y,cfg.year);
+    var pais=q('#txtPaisNac');if(pais&&cfg.country){var o=[].slice.call(pais.options).find(function(o){return o.text.trim().toUpperCase()===cfg.country.toUpperCase();})||[].slice.call(pais.options).find(function(o){return o.text.toUpperCase().indexOf(cfg.country.toUpperCase())>=0;});
+      if(o){pais.value=o.value;pais.dispatchEvent(new Event('change',{bubbles:true}));}}
+    return R('form',click(/aceptar|enviar|siguiente/i));}
+  var tr=opt(new RegExp(cfg.tramite,'i'));if(tr)return R('tramite',tr+' → '+(click(/aceptar/i)||'?'));
+  var pv=opt(new RegExp('^\\\\s*'+cfg.prov+'\\\\s*$','i'));if(pv)return R('province',pv+' → '+(click(/aceptar/i)||'?'));
+  if(cfg.cert){var cc=click(/cl@ve|clave|certificado/i,/sin cl@ve|sin clave/i);if(cc)return R('enter',cc);}
+  var en=click(/^entrar$|acceder al procedimiento|presentaci[oó]n sin cl@ve|sin cl@ve/i);if(en)return R('enter',en);
+  return R('unknown');
+}catch(e){return {act:'error',msg:String(e),url:location.href,text:''};}})(${JSON.stringify(cfg)})`;
+function huntCfg() {
+  const p = S.prof, h = S.hunt;
+  const tr = HUNT_TRAMITES.find(t => t[0] === h.tramite) || HUNT_TRAMITES[0];
+  const y = (p.nacimiento || '').match(/(\d{4})/);
+  return {prov:h.prov.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), tramite:(h.tramite === 'otro' ? h.tramiteText : tr[2]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') || 'HUELLAS',
+    nie:(p.nie || '').toUpperCase().replace(/\s/g, ''), name:((p.nombre || '') + ' ' + (p.apellidos || '')).trim().toUpperCase(), year:y ? y[1] : '',
+    country:(h.country || p.nacionalidad || '').toUpperCase(), phone:(p.telefono || '').replace(/[^\d]/g, '').replace(/^34(?=\d{9}$)/, ''), email:p.email || '',
+    offices:h.offices, cert:h.cert, auto:h.auto, code:HUNT.code || ''};
+}
+function huntMissing() {
+  const c = huntCfg(), m = [];
+  if (!c.cert && !c.nie) m.push('NIE');
+  if (!c.cert && !c.name) m.push('الاسم واللقب');
+  if (!c.phone) m.push('الهاتف');
+  if (!c.email) m.push('البريد الإلكتروني');
+  if (!c.country) m.push('الجنسية (كما في الموقع، مثل MARRUECOS)');
+  return m;
+}
+// how long until the next check: often in the morning release window, and in hours where slots were seen before
+function huntDelay() {
+  const d = new Date(), h = d.getHours() + d.getMinutes() / 60, wd = d.getDay() >= 1 && d.getDay() <= 5, H = S.hunt;
+  const hotHour = H.seen.filter(t => new Date(t).getHours() === d.getHours()).length > 0;
+  let min;
+  if (H.intense && h >= 7.5 && h < 22) min = 2;
+  else if (wd && h >= 7.9 && h < 10.25) min = 2;            // the usual morning release
+  else if (hotHour) min = 3;                                 // slots appeared at this hour before
+  else if (wd && ((h >= 10.25 && h < 15) || (h >= 16 && h < 21))) min = 10;
+  else if (h >= 7.5 && h < 23) min = 20;
+  else min = 45;                                             // night: still look, rarely (cancellations)
+  return Math.round(min * 60000 * (0.8 + Math.random() * 0.4));
+}
+function huntSchedule(ms) {
+  if (!S.hunt.on) return;
+  HUNT.next = Date.now() + ms; HUNT.tickId = 'hunt' + uid();
+  A.tick(HUNT.tickId, ms);
+  A.hold(true, `🎯 صيّاد المواعيد: الفحص التالي ${new Date(HUNT.next).toLocaleTimeString('ar', {hour:'2-digit', minute:'2-digit'})}`);
+  if (cur === 'hunt') renderHunt();
+}
+function huntTick(id) { if (id === HUNT.tickId && S.hunt.on) huntCycle(); }
+function huntStart() {
+  const miss = huntMissing();
+  if (miss.length) { toast('أكمل بياناتك: ' + miss.join('، '), 5000); return; }
+  if (S.hunt.cert && !A.certAlias()) { toast('اختر شهادتك أولا من 🏛️ الإجراءات (الشهادة الرقمية)، أو أوقف خيار الشهادة', 5000); return; }
+  S.hunt.on = true; S.hunt.booked = null; save();
+  huntLog('▶ بدأ الصيد: ' + S.hunt.prov + ' · ' + huntCfg().tramite + (S.hunt.cert ? ' · بالشهادة' : ''));
+  huntCycle();
+}
+function huntStop(why) {
+  S.hunt.on = false; save(); HUNT.tickId = ''; HUNT.next = 0;
+  if (HUNT.wait) { const w = HUNT.wait; HUNT.wait = null; w(''); }
+  A.hold(false, null);
+  if (!AG.open) A.browserMode(0);
+  if (why) huntLog(why);
+  if (cur === 'hunt') renderHunt();
+}
+function huntAsk(kind, text) {   // captcha / sms code: loud alert, then wait for the user (up to 15 min)
+  A.alertUser(kind === 'code' ? '🔢 أدخل رمز التحقق' : '🧩 حلّ الاختبار بسرعة', text);
+  A.browserMode(60); if (cur !== 'hunt') show('hunt');
+  return new Promise(res => { HUNT.wait = res; HUNT.waitKind = kind; renderHunt(); setTimeout(() => { if (HUNT.wait === res) { HUNT.wait = null; res(''); renderHunt(); } }, 15 * 60000); });
+}
+async function huntCycle() {
+  if (!S.hunt.on) return;
+  if (HUNT.busy) return;
+  if (AG.on) { huntSchedule(60000); return; }   // the browser agent is using the browser: try in a minute
+  HUNT.busy = true; HUNT.unknown = 0; HUNT.code = '';
+  S.hunt.checks++; save();
+  const dom = S.set.domains.split(/[\s,]+/).filter(Boolean).concat(['clave.gob.es', 'administracionelectronica.gob.es']);
+  A.browserAllow(JSON.stringify(dom), true);
+  A.browserMode(cur === 'hunt' && S.hunt.show ? 45 : 1);
+  if (cur === 'hunt') renderHunt();
+  let next = huntDelay(), steps = 0, last = '', same = 0, seenNow = false;
+  const markSeen = () => { if (!seenNow) { seenNow = true; S.hunt.seen.push(Date.now()); S.hunt.seen = S.hunt.seen.slice(-50); save(); } };
+  A.browserGo(S.hunt.start || HUNT_START);
+  await waitLoad(25000);
+  try {
+    while (S.hunt.on && steps++ < 30) {
+      const r = await bx(HUNT_JS(huntCfg()), 10000);
+      if (!r) { await waitLoad(8000); continue; }
+      const sig = r.act + '|' + r.url + '|' + (r.text || '').slice(0, 120);
+      same = sig === last ? same + 1 : 0; last = sig;
+      if (r.act !== 'none') huntLog(`${HUNT_AR[r.act] || r.act}${r.msg && r.act !== 'success' ? ': ' + r.msg.slice(0, 120) : ''}`, r.act);
+      if (r.act === 'none') { huntLog('— لا توجد مواعيد الآن', 'none'); break; }
+      if (r.act === 'success') {
+        const name = 'cita-huellas-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+        A.writeFile(name, r.url + '\n\n' + r.msg);
+        markSeen(); S.hunt.booked = {t:Date.now(), text:r.msg.slice(0, 1200), file:name}; save();
+        A.alertUser('✅ تم حجز موعد البصمات!', r.msg.slice(0, 200));
+        A.browserMode(60); show('hunt');
+        huntStop('✅ تم الحجز! حُفظ الإثبات في الملفات: ' + name + ' — ستصلك أيضا رسالة بريد من الشرطة.');
+        return;
+      }
+      if (r.act === 'found') {   // automatic booking off: let the user choose now
+        markSeen();
+        A.alertUser('📅 توجد مواعيد الآن!', 'افتح التطبيق واختر الموعد بسرعة: ' + r.msg.slice(0, 150));
+        A.browserMode(70); show('hunt');
+        huntStop('📅 ظهرت مواعيد: اختر وأكّد بنفسك في المتصفح بالأعلى.');
+        return;
+      }
+      if (r.act === 'slot' || r.act === 'office') { markSeen(); if (r.act === 'office') A.alertUser('🎯 توجد مواعيد! يحجز الآن…', r.msg.slice(0, 120)); }
+      if (r.act === 'captcha') { const ok = await huntAsk('captcha', 'الموقع يطلب «لست روبوتا». افتح التطبيق وحلّه، ثم يكمل وحده.'); if (!S.hunt.on) return; if (!ok && !HUNT.wait) { await sleep(2000); } continue; }
+      if (r.act === 'code') { const c = await huntAsk('code', 'وصلك رمز تحقق (SMS أو بريد). افتح التطبيق واكتبه.'); if (!S.hunt.on) return; HUNT.code = c; continue; }
+      if (r.act === 'blocked') { next = Math.max(next, 40 * 60000); huntLog('⛔ الموقع يحدّ الطلبات المتكررة: ننتظر 40 دقيقة', 'blocked'); break; }
+      if (r.act === 'expired') { if (same) break; A.browserGo(S.hunt.start || HUNT_START); await waitLoad(20000); continue; }
+      if (r.act === 'office_none') { huntLog('⚠️ لا يوجد مكتب من مكاتبك المفضلة في القائمة. اترك الحقل فارغا لقبول أي مكتب.'); break; }
+      if (r.act === 'unknown' || r.act === 'error' || same >= 2) {
+        if (++HUNT.unknown >= 3 || same >= 2) { huntLog('❓ صفحة غير متوقعة: ' + (r.title || '') + ' — ' + (r.text || '').slice(0, 160), 'unknown'); break; }
+        await sleep(1500); continue;
+      }
+      await waitLoad(20000);
+      await sleep(400);
+    }
+  } finally {
+    HUNT.busy = false;
+    if (S.hunt.on) { if (cur !== 'hunt' && !AG.open) A.browserMode(0); huntSchedule(next); }
+  }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const HUNT_AR = {success:'🎉 تم الحجز', province:'🗺️ اختار المقاطعة', tramite:'📋 اختار الإجراء', enter:'🚪 دخل', clave:'🔐 Cl@ve بالشهادة', form:'🪪 ملأ البيانات', request:'🗓️ طلب موعدا',
+  office:'🏢 اختار المكتب', contact:'📞 أدخل الهاتف والبريد', slot:'✅ اختار الموعد', confirm:'✍️ أكّد الحجز', captcha:'🧩 اختبار «لست روبوتا»', code:'🔢 رمز تحقق',
+  code_sent:'🔢 أُدخل الرمز', expired:'⌛ انتهت الجلسة، يعيد', blocked:'⛔ حظر مؤقت', unknown:'❓ صفحة غير معروفة', error:'⚠️ خطأ', found:'📅 مواعيد متاحة', office_none:'🏢 لا مكتب مفضل'};
+function renderHuntLog() {
+  const el = $('#huLog'); if (!el) return;
+  el.innerHTML = S.hunt.log.slice(-40).reverse().map(l => `<div class="al ${l.k === 'none' ? '' : l.k === 'success' ? 'done' : ''}"><span class="muted">${new Date(l.t).toLocaleString('ar', {weekday:'short', hour:'2-digit', minute:'2-digit'})}</span> ${esc(l.m)}</div>`).join('');
+}
+function renderHunt() {
+  if (cur !== 'hunt') return;
+  const H = S.hunt, p = S.prof, miss = huntMissing(), alias = A && A.certAlias ? A.certAlias() : '';
+  const seenH = {}; H.seen.forEach(t => { const h = new Date(t).getHours(); seenH[h] = (seenH[h] || 0) + 1; });
+  let h = `<h2>🎯 صيّاد مواعيد البصمات</h2>`;
+  if (H.booked) h += `<div class="card" style="border-color:var(--ok,#3c9)"><h3>✅ تم الحجز</h3><div class="small" dir="auto" style="white-space:pre-wrap">${esc(H.booked.text)}</div><button class="btn" data-of="${esc(H.booked.file)}">📄 فتح الإثبات</button></div>`;
+  if (HUNT.wait) h += `<div class="card" style="border-color:var(--ac)"><h3>${HUNT.waitKind === 'code' ? '🔢 اكتب رمز التحقق الذي وصلك' : '🧩 حلّ الاختبار في المتصفح بالأعلى'}</h3>
+    ${HUNT.waitKind === 'code' ? '<div class="row"><input id="huCode" dir="ltr" inputmode="numeric" style="flex:1"><button class="btn pri" id="huCodeGo">إرسال</button></div>' : '<button class="btn pri" id="huDone">✓ حللته، تابع</button>'}</div>`;
+  h += `<div class="card"><h3>${H.on ? (HUNT.busy ? '🔎 يفحص الآن…' : '🟢 يعمل') : '⚪ متوقف'}</h3>
+    <p class="small">${H.on && HUNT.next && !HUNT.busy ? 'الفحص التالي: <b>' + new Date(HUNT.next).toLocaleTimeString('ar', {hour:'2-digit', minute:'2-digit'}) + '</b> · ' : ''}عدد الفحوص: ${H.checks}${H.seen.length ? ' · ظهرت مواعيد ' + H.seen.length + (H.seen.length > 2 && H.seen.length < 11 ? ' مرات' : ' مرة') : ''}</p>
+    <div class="row">${H.on ? '<button class="btn dng" id="huStop">■ إيقاف</button><button class="btn" id="huNow">🔎 افحص الآن</button>' : '<button class="btn pri" id="huStart">▶ ابدأ الصيد</button>'}<button class="btn" id="huShow">👁️ ${H.show ? 'إخفاء' : 'إظهار'} المتصفح</button></div>
+    ${miss.length ? `<p class="small err">ينقصك: ${esc(miss.join('، '))}</p>` : ''}
+    <p class="muted small">يفحص كل دقيقتين صباح أيام العمل (8:00–10:15)، وفي الساعات التي ظهرت فيها مواعيد سابقا، وكل 10–20 دقيقة باقي اليوم، ونادرا في الليل (للمواعيد الملغاة). عند وجود موعد يحجز أول موعد ${H.auto ? 'تلقائيا' : 'وينبّهك لتختار'} ويرنّ الهاتف. اترك الهاتف على الشاحن.</p></div>
+  <div class="card"><h3>⚙️ الإعدادات</h3>
+    <div class="field"><label>المقاطعة (كما في الموقع)</label><input data-hu="prov" value="${esc(H.prov)}" dir="ltr"></div>
+    <div class="field"><label>الإجراء</label><select data-hu="tramite">${HUNT_TRAMITES.map(t => `<option value="${t[0]}" ${H.tramite === t[0] ? 'selected' : ''}>${esc(t[1])}</option>`).join('')}</select></div>
+    ${H.tramite === 'otro' ? `<div class="field"><label>جزء من اسم الإجراء كما في الموقع</label><input data-hu="tramiteText" value="${esc(H.tramiteText)}" dir="ltr"></div>` : ''}
+    <div class="field"><label>المكاتب المفضلة (اختياري، مفصولة بفاصلة؛ فارغ = أي مكتب)</label><input data-hu="offices" value="${esc(H.offices)}" dir="ltr" placeholder="Rambla Guipúscoa, Sabadell, …"></div>
+    <div class="field"><label>الجنسية كما في قائمة الموقع</label><input data-hu="country" value="${esc(H.country || p.nacionalidad || '')}" dir="ltr" placeholder="MARRUECOS"></div>
+    <label class="tog"><span class="t">🔐 الدخول بالشهادة الرقمية (Cl@ve)<div class="muted small">${alias ? '✅ ' + esc(alias) : '❌ لم تُختر شهادة بعد: اخترها من 🏛️ الإجراءات'} — كثيرون يجدون مواعيد أكثر عبر هذا المدخل</div></span><span class="sw"><input type="checkbox" data-hu="cert" ${H.cert ? 'checked' : ''}><span></span></span></label>
+    <label class="tog"><span class="t">⚡ حجز تلقائي لأول موعد<div class="muted small">بدونه: ينبّهك فقط لتختار بنفسك (قد تضيع المواعيد خلال ثوان)</div></span><span class="sw"><input type="checkbox" data-hu="auto" ${H.auto ? 'checked' : ''}><span></span></span></label>
+    <label class="tog"><span class="t">🔥 فحص مكثّف طوال النهار<div class="muted small">كل دقيقتين من 7:30 حتى 22:00 (بطارية أكثر، وخطر حظر مؤقت أكبر)</div></span><span class="sw"><input type="checkbox" data-hu="intense" ${H.intense ? 'checked' : ''}><span></span></span></label>
+    <p class="muted small">بياناتك (NIE، الاسم، الهاتف، البريد) من ملفك في 🏛️ الإجراءات: ${esc([p.nie, (p.nombre || '') + ' ' + (p.apellidos || ''), p.telefono, p.email].filter(x => x && x.trim()).join(' · ') || 'فارغ')}</p>
+    <button class="btn" id="huProf">✎ تعديل بياناتي</button></div>`;
+  if (H.seen.length) h += `<div class="card"><h3>📊 متى ظهرت المواعيد</h3><p class="small">${Object.keys(seenH).sort((a, b) => a - b).map(k => `${k}:00 ← ${seenH[k]} مرة`).join(' · ')}</p><p class="muted small">يفحص أكثر في هذه الساعات تلقائيا.</p></div>`;
+  h += `<div class="card"><h3>📜 السجل</h3><div id="huLog" class="small"></div></div>`;
+  const ae = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.hu;
+  $('#vHunt').innerHTML = h;
+  renderHuntLog();
+  if (ae) { const e = $(`[data-hu="${ae}"]`); if (e && e.tagName === 'INPUT' && e.type !== 'checkbox') { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }
+}
+$('#vHunt').addEventListener('input', e => { const k = e.target.dataset.hu; if (k && e.target.type !== 'checkbox' && e.target.tagName === 'INPUT') { S.hunt[k] = e.target.value.trim(); save(); } });
+$('#vHunt').addEventListener('change', e => {
+  const k = e.target.dataset.hu; if (!k) return;
+  S.hunt[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; save();
+  if (k === 'tramite') renderHunt();
+});
+$('#vHunt').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.of) { A.openFile('file', b.dataset.of); return; }
+  switch (b.id) {
+    case 'huStart': huntStart(); renderHunt(); break;
+    case 'huStop': huntStop('■ أوقفته'); break;
+    case 'huNow': if (!HUNT.busy) huntCycle(); break;
+    case 'huShow': S.hunt.show = !S.hunt.show; save(); if (HUNT.busy) A.browserMode(S.hunt.show ? 45 : 1); renderHunt(); break;
+    case 'huProf': show('agent'); break;
+    case 'huDone': if (HUNT.wait) { const w = HUNT.wait; HUNT.wait = null; w('ok'); renderHunt(); } break;
+    case 'huCodeGo': { const v = $('#huCode').value.trim(); if (v && HUNT.wait) { const w = HUNT.wait; HUNT.wait = null; w(v); renderHunt(); } break; }
+  }
+});
+
+const inp = $('#inp');
+function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; }
+inp.addEventListener('input', grow);
+$('#send').onclick = send;
+$('#bMic').onclick = () => {
+  if (!A) return;
+  if (listening) { A.stopListen(); return; }
+  listening = true; $('#bMic').classList.add('rec'); micBase = inp.value ? inp.value + ' ' : '';
+  A.listen(voiceLang());
+};
+let micBase = '';
+function onSpeech(e) {
+  if (e.ready) return;
+  if (e.err) {
+    listening = false; $('#bMic').classList.remove('rec');
+    const m = {perm:'اسمح بالميكروفون ثم أعد المحاولة', none:'لا توجد خدمة تعرّف على الصوت (ثبّت تطبيق Google)', '7':'لم أسمع شيئا', empty:'لم أسمع شيئا', '6':'لم أسمع شيئا'}[e.err];
+    toast(m || 'خطأ في الميكروفون (' + e.err + ')'); return;
+  }
+  inp.value = micBase + e.text; grow();
+  if (e.final) { listening = false; $('#bMic').classList.remove('rec'); inp.focus(); }
+}
+$('#bAtt').onclick = () => $('#fAtt').click();
+$('#fAtt').onchange = () => {
+  const f = $('#fAtt').files[0]; $('#fAtt').value = '';
+  if (!f) return;
+  if (f.size > 400000) { toast('الملف كبير جدا (الحد 400KB نص)'); return; }
+  const r = new FileReader();
+  r.onload = () => {
+    const txt = String(r.result);
+    if (/\u0000/.test(txt.slice(0, 2000))) { toast('هذا ليس ملفا نصيا'); return; }
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    inp.value = (inp.value ? inp.value + '\n\n' : '') + `📎 ${f.name}:\n\`\`\`${ext}\n${txt}\n\`\`\`\n`;
+    grow(); inp.focus();
+    toast('أُرفق الملف (~' + Math.round(txt.length / 3.5) + ' رمز). تأكد أن طول السياق يكفي');
+  };
+  r.readAsText(f);
+};
+
+// ------------------------------------------------------------------ start
+if (!S.cur || !chat()) { if (S.chats[0]) S.cur = S.chats[0].id; }
+loadPlugins();
+window.__resume();
+warmSoon(1500);
+if (A && S.hunt.on) setTimeout(() => huntSchedule(8000), 0);   // the app restarted while hunting: carry on
+if (A && A.appVersion && Date.now() - (S.updChecked || 0) > 86400000) setTimeout(() => checkUpdate(false), 5000);
+if (!A) { renderChat(); header(); }
+pollDl();
+</script>
+</body>
+</html>

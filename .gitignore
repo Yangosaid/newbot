@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.signing/
+__pycache__/
+ai/third_party/
+.cxx/
