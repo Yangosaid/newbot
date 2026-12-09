@@ -32,6 +32,7 @@ final class Hunter {
     static synchronized Hunter get(Context c) { if (inst == null) inst = new Hunter(c.getApplicationContext()); return inst; }
 
     static final String START = "https://icp.administracionelectronica.gob.es/icpplus/index.html";
+    static final String DEFAULT_ALERT_PACKAGE = "es.extranjeriaalerts.app";
     private static final String[] DOMAINS = {"gob.es", "administracionelectronica.gob.es", "clave.gob.es", "redsara.es", "fnmt.es", "fnmt.gob.es"};
 
     final Context app;
@@ -152,6 +153,45 @@ final class Hunter {
     void checkNow() { if (on() && !"checking".equals(status)) { h.removeCallbacksAndMessages(null); h.post(this::cycle); } }
     void captchaDone() { if (userWaiter != null) { Runnable r = userWaiter; userWaiter = null; status = "checking"; changed(); h.post(r); } }
     void sendCode(String c) { code = c == null ? "" : c.trim(); captchaDone(); }
+
+    /** Called by AlertListener when a notification arrives. Accept/ignore is logged with the reason. */
+    void onExternalAlert(String pkg, String title, String text) {
+        String p = pkg == null ? "" : pkg.trim().toLowerCase();
+        String body = (title == null ? "" : title) + " " + (text == null ? "" : text);
+        String sample = clip(body, 140).toLowerCase();
+
+        if (p.isEmpty()) { log("🔕 تم تجاهل إشعار: حزمة غير معروفة", "notif_ignored"); return; }
+        if (p.equals(app.getPackageName().toLowerCase())) { log("🔕 تم تجاهل إشعار: من نفس التطبيق", "notif_ignored"); return; }
+        if (!allowedAlertPackage(p)) { log("🔕 تم تجاهل إشعار: حزمة غير مسموحة " + clip(p, 40), "notif_ignored"); return; }
+        if (!looksLikeAppointment(sample)) { log("🔕 تم تجاهل إشعار: ليس تنبيه موعد", "notif_ignored"); return; }
+
+        if (!on()) { log("🔔 وصل إشعار موعد لكن الصياد متوقف", "notif_accepted"); return; }
+        log("🔔 وصل إشعار موعد: بدأ الحجز فوراً", "notif_accepted");
+        checkNow();
+    }
+
+    private boolean allowedAlertPackage(String pkgLower) {
+        if (DEFAULT_ALERT_PACKAGE.equals(pkgLower)) return true;
+        JSONObject c = cfg();
+        String extra = c.optString("alertPkgs", "");
+        if (extra.trim().isEmpty()) return false;
+        String[] parts = extra.split(",");
+        for (String x : parts) {
+            String y = x == null ? "" : x.trim().toLowerCase();
+            if (!y.isEmpty() && y.equals(pkgLower)) return true;
+        }
+        return false;
+    }
+
+    private boolean looksLikeAppointment(String sampleLower) {
+        if (sampleLower.isEmpty()) return false;
+        String[] kws = {"cita", "disponible", "disponibles", "alerta", "appointment", "slot", "موعد", "مواعيد", "متاح", "متاحة", "بصمة", "huella"};
+        for (String k : kws) if (sampleLower.contains(k)) return true;
+        JSONObject c = cfg();
+        String prov = c.optString("provRaw", c.optString("prov", "")).toLowerCase();
+        prov = prov.replace("\\", "").trim();
+        return !prov.isEmpty() && sampleLower.contains(prov);
+    }
 
     private void cycle() {
         if (!on()) return;
@@ -285,7 +325,9 @@ final class Hunter {
             for (int i = 0; i < s.length(); i++) { Calendar x = Calendar.getInstance(); x.setTimeInMillis(s.getLong(i)); if (x.get(Calendar.HOUR_OF_DAY) == c.get(Calendar.HOUR_OF_DAY)) hot = true; }
         } catch (Exception ignored) {}
         double min;
-        if (cfg().optBoolean("intense") && hr >= 7.5 && hr < 22) min = 2;
+        JSONObject c0 = cfg();
+        if (c0.optBoolean("alertOnly", false)) min = 240; // 4 hours: wakes mainly by accepted external alerts
+        else if (c0.optBoolean("intense") && hr >= 7.5 && hr < 22) min = 2;
         else if (wd && hr >= 7.9 && hr < 10.25) min = 2;
         else if (hot) min = 3;
         else if (wd && ((hr >= 10.25 && hr < 15) || (hr >= 16 && hr < 21))) min = 10;

@@ -133,6 +133,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void share(String text) {
             runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
         }
+        @JavascriptInterface public boolean notifAccess() {
+            try {
+                String enabled = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+                if (enabled == null || enabled.isEmpty()) return false;
+                String me = getPackageName() + "/" + AlertListener.class.getName();
+                return enabled.contains(me);
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public void openNotifSettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
+                catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+            });
+        }
         @JavascriptInterface public void testAlert() { HuntService.alert(MainActivity.this, "🔔 تجربة التنبيه", "هكذا سيرنّ الهاتف عند وجود موعد."); }
     }
 }

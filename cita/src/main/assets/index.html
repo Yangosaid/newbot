@@ -141,7 +141,7 @@ const TRAMITES = [
 const FIELDS = [['idNumber', 'رقم الوثيقة', 'ltr'], ['fullName', 'الاسم الكامل كما في الوثيقة', 'auto'], ['nationality', 'الجنسية (مثل MARRUECOS)', 'ltr'],
   ['birthDate', 'تاريخ الميلاد (YYYY-MM-DD أو DD/MM/YYYY)', 'ltr'], ['phone', 'الهاتف (9 أرقام)', 'ltr'], ['email', 'البريد الإلكتروني', 'ltr']];
 let ST = {cfg:{}, profile:{}, log:[], seen:[], bookings:[]};
-const DEF = {prov:'Barcelona', tramite:'HUELLAS', offices:'', cert:true, autoBook:true, intense:false, maxDays:14};
+const DEF = {prov:'Barcelona', tramite:'HUELLAS', offices:'', cert:true, autoBook:true, intense:false, maxDays:14, alertOnly:false, alertPkgs:'es.extranjeriaalerts.app'};
 function cfg() { return Object.assign({}, DEF, ST.cfg || {}); }
 function saveCfg(c) {
   ST.cfg = c;
@@ -177,6 +177,7 @@ const STATUS = {idle:'⚪ متوقف', checking:'🔎 يفحص الآن…', wai
 function render() {
   const c = cfg(), on = ST.on, m = missing(), alias = A ? A.certAlias() : '';
   const bat = A ? A.batteryOk() : true;
+  const notifOk = A ? !!A.notifAccess() : false;
   $('#sub').textContent = on ? (ST.status === 'waiting' && ST.next ? 'الفحص التالي ' + hm(ST.next) : STATUS[ST.status] || '') : ST.booked ? '✅ تم الحجز' : 'متوقف';
   $('#dot').className = 'dot' + (on ? (ST.status === 'checking' ? ' busy' : ' on') : '');
   let h = '';
@@ -190,10 +191,16 @@ function render() {
     <p class="small">${on && ST.status === 'waiting' && ST.next ? 'الفحص التالي: <b>' + hm(ST.next) + '</b> · ' : ''}عدد الفحوص: ${ST.checks || 0}${(ST.seen || []).length ? ' · ظهرت مواعيد ' + ST.seen.length + ' مرة' : ''}</p>
     <div class="row">${on ? '<button class="btn dng" id="bStop">■ إيقاف</button><button class="btn" id="bNow">🔎 افحص الآن</button>' : `<button class="btn pri" id="bStart" ${m.length ? 'disabled' : ''}>▶ ابدأ البحث</button>`}<button class="btn" id="bSite">🌐 الموقع</button></div>
     ${m.length ? `<p class="small err">أكمل أولا: ${esc(m.join('، '))}</p>` : ''}
-    <p class="muted small">يعمل وحده في الخلفية حتى مع إغلاق التطبيق وإطفاء الشاشة، ويعود بعد إعادة تشغيل الهاتف، ولا يتوقف حتى يحجز. يفحص كل دقيقتين صباح أيام العمل (8:00–10:15) وفي الساعات التي ظهرت فيها مواعيد سابقا، وكل 10–20 دقيقة باقي اليوم، وكل 45 دقيقة ليلا.</p></div>`;
+    <p class="muted small">يعمل وحده في الخلفية حتى مع إغلاق التطبيق وإطفاء الشاشة، ويعود بعد إعادة تشغيل الهاتف. ${c.alertOnly ? 'وضع الاعتماد على الإشعارات فقط مفعّل: الفحص الدوري خفيف جداً (~4 ساعات) ويستيقظ فوراً عند إشعار مطابق.' : 'الفحص الدوري النشط: كل دقيقتين صباح أيام العمل (8:00–10:15) وفي الساعات الساخنة، وكل 10–20 دقيقة نهاراً، وكل 45 دقيقة ليلاً.'}</p></div>`;
   if (!bat) h += `<div class="card" style="border-color:var(--warn)"><h3>🔋 مهم للعمل في الخلفية</h3><p class="small">هواتف Honor توقف التطبيقات لتوفير البطارية. اسمح للتطبيق بالعمل دائما:</p>
     <div class="row"><button class="btn pri" id="bBat">1. السماح بالبطارية</button><button class="btn" id="bAuto">2. التشغيل التلقائي</button></div>
     <p class="muted small">في «تشغيل التطبيقات»: أوقف «إدارة تلقائية» لـ «موعد البصمات» وفعّل الخيارات الثلاثة.</p></div>`;
+  h += `<div class="card"><h3>🔔 الاستيقاظ عند وصول إشعار</h3>
+    <p class="small">حالة إذن الوصول لإشعارات النظام: <b>${notifOk ? '✅ ممنوح' : '❌ غير ممنوح'}</b></p>
+    <div class="row"><button class="btn ${notifOk ? '' : 'pri'}" id="bNotif">فتح إعدادات إذن الإشعارات</button></div>
+    <label class="tog"><span class="t">الاعتماد على الإشعارات فقط (alertOnly)<div class="muted small">يقلّل الفحص الدوري إلى كل 4 ساعات تقريباً، ويبدأ الحجز فوراً عند إشعار مطابق.</div></span><span class="sw"><input type="checkbox" data-k="alertOnly" ${c.alertOnly ? 'checked' : ''}><span></span></span></label>
+    <div class="field"><label>الحزم المسموح مراقبتها (مفصولة بفاصلة)</label><input data-k="alertPkgs" value="${esc(c.alertPkgs || 'es.extranjeriaalerts.app')}" dir="ltr" placeholder="es.extranjeriaalerts.app"></div>
+    <p class="muted small">الإذن يُمنح يدوياً من إعدادات أندرويد. التطبيق لا يقرأ إلا الإشعارات المطابقة للحزم المحددة.</p></div>`;
   h += `<div class="card"><h3>🔐 الشهادة الرقمية</h3>
     <label class="tog"><span class="t">الدخول بالشهادة (Cl@ve)<div class="muted small">${alias ? '✅ ' + esc(alias) : '❌ لم تُختر بعد'} — يجد كثيرون مواعيد أكثر بهذا المدخل</div></span><span class="sw"><input type="checkbox" data-k="cert" ${c.cert ? 'checked' : ''}><span></span></span></label>
     <div class="row"><button class="btn ${alias ? '' : 'pri'}" id="bPick">${alias ? 'تغيير الشهادة' : 'اختيار شهادتي'}</button><button class="btn" id="bInst">تثبيت شهادة (.p12)</button>${alias ? '<button class="btn" id="bForget">نسيان</button>' : ''}</div>
@@ -251,6 +258,7 @@ $('#v').addEventListener('click', e => {
     case 'bForget': if (confirm('نسيان الشهادة؟')) { A.forgetCert(); setTimeout(render, 300); } break;
     case 'bBat': A.requestBattery(); break;
     case 'bAuto': A.openAutostart(); break;
+    case 'bNotif': A.openNotifSettings(); break;
     case 'bTest': A.testAlert(); break;
     case 'bClr': A.clearLog(); loadState(); render(); break;
     case 'bShare': { try { A.share(JSON.parse(ST.booked).text); } catch (x) {} break; }
