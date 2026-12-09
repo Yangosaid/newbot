@@ -231,7 +231,8 @@ function render() {
   if ((ST.seen || []).length) h += `<div class="card"><h3>📊 متى ظهرت المواعيد</h3><p class="small">${Object.keys(seenH).sort((a, b) => a - b).map(k => `${k}:00 ← ${seenH[k]}`).join(' · ')}</p><p class="muted small">يفحص أكثر في هذه الساعات تلقائيا.</p></div>`;
   h += `<div class="card"><h3>📅 مواعيدي</h3><div class="small">${(ST.bookings||[]).slice(-20).reverse().map(b=>`<div class="al ok"><span class="muted">${new Date(b.t).toLocaleString('ar',{weekday:'short', hour:'2-digit', minute:'2-digit'})}</span> ${esc(b.summary||'موعد محجوز')}</div>`).join('')||'<p class="muted">لا يوجد مواعيد محفوظة بعد</p>'}</div></div>`;
   h += `<div class="card"><h3>📜 السجل</h3><div class="small">${(ST.log || []).slice(-50).reverse().map(l => `<div class="al ${l.k === 'success' ? 'ok' : l.k === 'blocked' || l.k === 'unknown' ? 'err' : ''}"><span class="muted">${new Date(l.t).toLocaleString('ar', {weekday:'short', hour:'2-digit', minute:'2-digit'})}</span> ${esc(l.m)}</div>`).join('') || '<p class="muted">لا شيء بعد</p>'}</div>
-    ${(ST.log || []).length ? '<button class="btn" id="bClr">مسح السجل</button>' : ''}</div>`;
+    <div class="row"><button class="btn pri" id="bExport">📤 تصدير السجل</button>${(ST.log || []).length ? '<button class="btn" id="bClr">مسح السجل</button>' : ''}</div>
+    <p class="muted small">يصدّر ملفاً نصياً مفصّلاً (آخر 400 حدث: الصفحات، أخطاء التحميل، الإشعارات، الخدمة) مع إخفاء البيانات الشخصية، ويفتح نافذة المشاركة. تُحفظ نسخة في «التنزيلات».</p></div>`;
   const ae = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
   $('#v').innerHTML = h;
   if (ae) { const e = $(`[data-k="${ae}"]`); if (e && e.tagName === 'INPUT' && e.type !== 'checkbox') { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }
@@ -274,6 +275,7 @@ $('#v').addEventListener('click', e => {
     case 'bCopyTok': A.copy($('#tok').value); toast('📋 تم نسخ الرمز'); break;
     case 'bNewTok': if (confirm('إنشاء رمز جديد؟ يجب تحديثه في MacroDroid.')) { A.resetTriggerToken(); } break;
     case 'bClr': A.clearLog(); loadState(); render(); break;
+    case 'bExport': { const f = A.exportLog(); toast(f ? '📤 ' + f + ' — اختر التطبيق للإرسال' : '❌ فشل التصدير', 4000); break; }
     case 'bShare': { try { A.share(JSON.parse(ST.booked).text); } catch (x) {} break; }
   }
   setTimeout(() => { loadState(); render(); }, 300);

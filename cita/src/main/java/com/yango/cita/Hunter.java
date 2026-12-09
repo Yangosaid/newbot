@@ -37,6 +37,7 @@ final class Hunter {
 
     final Context app;
     final SharedPreferences p;
+    final Diag diag;
     final MutableContextWrapper ctx;
     private final SensitiveStore sensitive;
     Browser browser;
@@ -58,6 +59,7 @@ final class Hunter {
         app = c;
         p = c.getSharedPreferences("cita", Context.MODE_PRIVATE);
         sensitive = new SensitiveStore(c);
+        diag = Diag.get(c);
         ctx = new MutableContextWrapper(c);
         String s = "";
         try (InputStream in = c.getAssets().open("hunt.js")) { s = new String(in.readAllBytes(), StandardCharsets.UTF_8); } catch (Exception ignored) {}
@@ -86,10 +88,22 @@ final class Hunter {
         v.layout(0, 0, w, hh);
     }
 
+    /** Last main-frame load failure (WebView error / HTTP error / SSL / timeout) of the current cycle; cleared on a successful load. */
+    private String loadError = "";
+
     private void onBrowserEvent(String json) {
         try {
             JSONObject e = new JSONObject(json);
-            String ev = e.optString("ev");
+            String ev = e.optString("ev"), v = e.optString("v");
+            switch (ev) {
+                case "started": loadError = ""; diag.add("load_start", "cycle", cycleId, "url", v); break;
+                case "loaded": diag.add("load_done", "cycle", cycleId, "url", v); break;
+                case "error": loadError = "WebView " + v; diag.add("load_error", "cycle", cycleId, "err", v); break;
+                case "http_error": loadError = "HTTP " + v; diag.add("load_http_error", "cycle", cycleId, "err", v); break;
+                case "ssl_error": loadError = "SSL " + v; diag.add("load_ssl_error", "cycle", cycleId, "err", v); break;
+                case "blocked": diag.add("nav_blocked", "cycle", cycleId, "url", v); break;
+                default: diag.add("bx_" + ev, "cycle", cycleId, "v", v);
+            }
             if ("loaded".equals(ev) && loadWaiter != null) { Runnable r = loadWaiter; loadWaiter = null; h.postDelayed(r, 700); }
             else if ("cert_ok".equals(ev)) log("🔐 استُخدمت الشهادة الرقمية", "");
             else if ("cert_fail".equals(ev)) log("❌ تعذّر استخدام الشهادة: اخترها من جديد", "err");
@@ -128,6 +142,7 @@ final class Hunter {
 
     void start() {
         p.edit().putBoolean("on", true).remove("booked").apply();
+        diag.add("hunter_start");
         log("▶ بدأ الصيد: يراقب البوابة ويحجز تلقائيا إذا كان الحجز التلقائي مفعلا", "");
         HuntService.start(app, "🎯 يبدأ الفحص…");
         h.removeCallbacksAndMessages(null);
@@ -145,6 +160,7 @@ final class Hunter {
         h.removeCallbacksAndMessages(null);
         loadWaiter = null; userWaiter = null; cycleId++;
         status = "idle"; next = 0; recheckAfterCycle = false;
+        diag.add("hunter_stop", "why", why);
         if (why != null) log(why, "");
         HuntService.stop(app);
         changed();
@@ -170,6 +186,7 @@ final class Hunter {
 
         if (p.isEmpty() || p.equals(app.getPackageName().toLowerCase())) return;           // our own notifications
         if (!allowedAlertPackage(p)) return;                                                 // other apps: not even logged
+        diag.add("notif", "pkg", p, "title", title, "text", clip(text, 200));
         if (!looksLikeAppointment(sample)) { log("🔕 تم تجاهل إشعار من تطبيق التنبيهات: ليس تنبيه موعد (" + clip(body, 60) + ")", "notif_ignored"); return; }
         String filter = cfg().optString("alertFilter", "").trim().toLowerCase();
         if (!filter.isEmpty() && !sample.contains(filter)) { log("🔕 تم تجاهل إشعار موعد: لا يحتوي «" + clip(filter, 30) + "»", "notif_ignored"); return; }
@@ -237,8 +254,9 @@ final class Hunter {
     private void cycle() {
         if (!on()) return;
         final int id = ++cycleId;
-        status = "checking"; steps = 0; same = 0; unknown = 0; last = ""; seenNow = false; code = ""; recheckAfterCycle = false;
+        status = "checking"; steps = 0; same = 0; unknown = 0; last = ""; seenNow = false; code = ""; recheckAfterCycle = false; loadError = "";
         p.edit().putInt("checks", p.getInt("checks", 0) + 1).apply();
+        diag.add("cycle_start", "cycle", id, "checks", p.getInt("checks", 0), "net", diag.network());
         HuntService.update(app, "🔎 يفحص الآن…");
         changed();
         String start = cfg().optString("start", START);
@@ -250,7 +268,16 @@ final class Hunter {
     private void waitLoad(int id, long ms, Runnable next) {
         Runnable r = () -> { if (id == cycleId) next.run(); };
         loadWaiter = r;
-        h.postDelayed(() -> { if (loadWaiter == r) { loadWaiter = null; r.run(); } }, ms);
+        h.postDelayed(() -> {
+            if (loadWaiter == r) {
+                loadWaiter = null;
+                if (id == cycleId) {   // the page did not finish loading in time
+                    diag.add("load_timeout", "cycle", id, "ms", ms, "url", String.valueOf(browser.view.getUrl()), "progress", browser.view.getProgress());
+                    if (loadError.isEmpty()) loadError = "timeout " + (ms / 1000) + "s (progress " + browser.view.getProgress() + "%)";
+                }
+                r.run();
+            }
+        }, ms);
     }
 
     private void step(int id) {
@@ -262,7 +289,7 @@ final class Hunter {
             if (id != cycleId) return;
             JSONObject r = null;
             try { if (raw != null && !"null".equals(raw)) r = new JSONObject(raw); } catch (Exception ignored) {}
-            if (r == null) { waitLoad(id, 8000, () -> step(id)); return; }
+            if (r == null) { diag.add("js_null", "cycle", id, "step", steps, "raw", raw == null ? "null" : clip(raw, 80), "url", String.valueOf(browser.view.getUrl())); waitLoad(id, 8000, () -> step(id)); return; }
             handle(id, r);
         });
     }
@@ -271,7 +298,12 @@ final class Hunter {
         String act = r.optString("act"), msg = r.optString("msg");
         String sig = act + "|" + r.optString("url") + "|" + clip(r.optString("text"), 120);
         same = sig.equals(last) ? same + 1 : 0; last = sig;
-        if (!"none".equals(act)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + safeText(msg)), act);
+        diag.add("step", "cycle", id, "step", steps, "act", act, "msg", msg, "url", r.optString("url"), "title", r.optString("title"),
+                "text", r.optString("text"), "same", same, "loadErr", loadError);
+        boolean pageFailed = ("unknown".equals(act) || "error".equals(act)) && (!loadError.isEmpty() || r.optString("text").trim().isEmpty());
+        if ("unknown".equals(act) || "error".equals(act)) {
+            // Only log once the retries are exhausted (below), with a useful description instead of a bare "unknown".
+        } else if (!"none".equals(act)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + safeText(msg)), act);
         switch (act) {
             case "none": blockedStreak = 0; log("— لا توجد مواعيد الآن", "none"); end(id, delay()); return;
             case "success": {
@@ -319,7 +351,12 @@ final class Hunter {
                 browser.go(cfg().optString("start", START)); waitLoad(id, 20000, () -> step(id)); return;
             case "office_none": log("⚠️ المواعيد في مكاتب غير مكاتبك المفضلة", ""); end(id, delay()); return;
             case "unknown": case "error":
-                if (++unknown >= 3 || same >= 2) { log("❓ صفحة غير متوقعة: " + clip(r.optString("title"), 70), "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
+                if (++unknown >= 3 || same >= 2) {
+                    if (pageFailed) log("🌐 تعذّر تحميل الصفحة: " + (loadError.isEmpty() ? "الصفحة فارغة" : safeText(loadError)) + " · " + pageRef(r), "unknown");
+                    else if ("error".equals(act)) log("⚠️ خطأ في السكربت داخل الصفحة: " + safeText(msg) + " · " + pageRef(r), "unknown");
+                    else log("❓ صفحة غير معروفة: " + pageRef(r) + (msg.isEmpty() ? "" : " (" + safeText(msg) + ")"), "unknown");
+                    end(id, Math.min(delay(), 5 * 60000)); return;
+                }
                 h.postDelayed(() -> step(id), 1500); return;
         }
         if (same >= 2) { log("❓ الصفحة لا تتغير: يعيد لاحقا", "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
@@ -352,6 +389,8 @@ final class Hunter {
         if (!on()) return;
         status = "waiting"; next = System.currentTimeMillis() + ms;
         p.edit().putLong("next", next).apply();
+        diag.add("schedule", "cycle", cycleId, "inMs", ms);
+        diag.flush();
         Calendar c = Calendar.getInstance(); c.setTimeInMillis(next);
         HuntService.start(app, String.format(java.util.Locale.US, "🎯 يبحث عن موعد · الفحص التالي %02d:%02d · %d فحص",
                 c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), p.getInt("checks", 0)));
@@ -421,6 +460,7 @@ final class Hunter {
     }
 
     synchronized void log(String m, String k) {
+        diag.add("log", "kind", k, "m", m);
         try {
             JSONArray a = new JSONArray(p.getString("log", "[]"));
             a.put(new JSONObject().put("t", System.currentTimeMillis()).put("m", safeText(m)).put("k", k));
@@ -449,6 +489,15 @@ final class Hunter {
         return s.length() > 240 ? s.substring(0, 240) + "…" : s;
     }
 
+    /** "title · host/path" for log lines: the title when there is one, otherwise the URL host (and path), never empty. */
+    private static String pageRef(JSONObject r) {
+        String title = r.optString("title").trim(), url = r.optString("url").trim(), host = "";
+        try { android.net.Uri u = android.net.Uri.parse(url); host = (u.getHost() == null ? "" : u.getHost()) + (u.getPath() == null ? "" : u.getPath()); } catch (Exception ignored) {}
+        if (host.isEmpty()) host = url;
+        if (title.isEmpty()) return host.isEmpty() ? "بدون عنوان" : clip(host, 80);
+        return clip(title, 60) + (host.isEmpty() ? "" : " · " + clip(host, 60));
+    }
+
     private static String clip(String s, int n) { s = s == null ? "" : s.replaceAll("\\s+", " ").trim(); return s.length() > n ? s.substring(0, n) + "…" : s; }
 
     private static String label(String a) {
@@ -471,6 +520,10 @@ final class Hunter {
             case "expired": return "⌛ انتهت الجلسة";
             case "blocked": return "⛔ حظر مؤقت";
             case "office_none": return "🏢 لا يوجد مكتب مفضل";
+            case "unknown": return "❓ صفحة غير معروفة";
+            case "error": return "⚠️ خطأ في السكربت";
+            case "none": return "— لا توجد مواعيد";
+            case "blocked_nav": return "🚫 رابط خارج النطاق المسموح";
             default: return "❓ " + a;
         }
     }

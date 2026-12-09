@@ -71,10 +71,14 @@ public class HuntService extends Service {
         try { c.getSystemService(NotificationManager.class).notify(ID_ALERT, b.build()); } catch (Exception ignored) {}
     }
 
+    @Override public void onTaskRemoved(Intent root) { Diag.get(this).add("svc", "ev", "taskRemoved"); super.onTaskRemoved(root); }
+    @Override public void onTrimMemory(int level) { Diag.get(this).add("svc", "ev", "trimMemory", "level", level); super.onTrimMemory(level); }
+
     @Override public void onCreate() {
         super.onCreate();
         channels(this);
         running = this;
+        Diag.get(this).add("svc", "ev", "create");
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "cita:hunt");
         wl.setReferenceCounted(false);
@@ -86,6 +90,7 @@ public class HuntService extends Service {
         if (Build.VERSION.SDK_INT >= 34) startForeground(ID_WORK, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(ID_WORK, n);
         Hunter hu = Hunter.get(this);
+        Diag.get(this).add("svc", "ev", "startCommand", "flags", flags, "intent", intent == null ? "null(restart)" : "ok", "on", hu.on());
         if (!hu.on()) { stopSelf(); return START_NOT_STICKY; }
         hu.resume();           // restarted by the system (it killed the app) or after a reboot: carry on
         return START_STICKY;
@@ -93,6 +98,7 @@ public class HuntService extends Service {
 
     @Override public void onDestroy() {
         running = null;
+        Diag.get(this).add("svc", "ev", "destroy");
         if (wl != null && wl.isHeld()) wl.release();
         super.onDestroy();
     }

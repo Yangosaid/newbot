@@ -60,8 +60,20 @@ final class Browser {
         CookieManager.getInstance().setAcceptThirdPartyCookies(view, true);
         view.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return route(r.getUrl().toString()); }
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap favicon) { ev("started", url); }
             @Override public void onPageFinished(WebView v, String url) { ev("loaded", url); }
             @Override public void onReceivedClientCertRequest(WebView v, ClientCertRequest req) { clientCert(req); }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, android.webkit.WebResourceError e) {
+                // main-frame failures (DNS, no network, timeout, SSL handshake...) are what break the hunt; sub-resources are noise
+                if (r == null || r.isForMainFrame()) ev("error", (e == null ? "?" : e.getErrorCode() + " " + e.getDescription()) + " @ " + (r == null ? "" : r.getUrl()));
+            }
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, android.webkit.WebResourceResponse res) {
+                if (r != null && r.isForMainFrame()) ev("http_error", (res == null ? "?" : res.getStatusCode() + " " + res.getReasonPhrase()) + " @ " + r.getUrl());
+            }
+            @Override public void onReceivedSslError(WebView v, android.webkit.SslErrorHandler h, android.net.http.SslError e) {
+                ev("ssl_error", e == null ? "?" : ("primary=" + e.getPrimaryError() + " @ " + e.getUrl()));
+                super.onReceivedSslError(v, h, e);   // default: cancel the load (never accept a bad certificate)
+            }
         });
         view.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {

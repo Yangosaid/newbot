@@ -100,6 +100,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void captchaDone() { runOnUiThread(hunter::captchaDone); }
         @JavascriptInterface public void sendCode(String c) { runOnUiThread(() -> hunter.sendCode(c)); }
         @JavascriptInterface public void clearLog() { hunter.p.edit().remove("log").apply(); }
+        /** Writes the redacted diagnostic report and opens the share sheet (WhatsApp/Telegram/mail/save). A copy goes to Downloads. */
+        @JavascriptInterface public String exportLog() {
+            try {
+                java.io.File f = hunter.diag.export(hunter);
+                Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, u)
+                        .putExtra(Intent.EXTRA_SUBJECT, f.getName()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> { try { startActivity(Intent.createChooser(i, "📤 تصدير السجل")); } catch (Exception ignored) {} });
+                return f.getName();
+            } catch (Exception e) { hunter.log("❌ تعذّر تصدير السجل: " + e, "err"); return ""; }
+        }
         @JavascriptInterface public void showSite(int pct) { runOnUiThread(() -> MainActivity.this.showSite(pct)); }
         @JavascriptInterface public void openSite() { runOnUiThread(() -> { MainActivity.this.showSite(60); if (!hunter.on()) hunter.browser().go(Hunter.START); }); }
         @JavascriptInterface public void siteBack() { hunter.browser().back(); }
