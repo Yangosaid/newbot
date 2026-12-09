@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Spanish government sites (ICP cita previa, Cl@ve, redsara) use certificates issued by FNMT-RCM. Some devices lack
+  the newer FNMT roots and some servers send an incomplete chain (Android never fetches missing intermediates), which
+  shows up in WebView as SslError.SSL_UNTRUSTED (primary=3). For those domains ONLY we trust the system store plus the
+  official FNMT-RCM roots and server-CA intermediates bundled in res/raw (downloaded from
+  https://www.sede.fnmt.gob.es/descargas/certificados-raiz-de-la-fnmt). Intermediates as anchors also cover servers
+  that omit them from the chain. Every other domain keeps the plain system trust.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config>
+        <domain includeSubdomains="true">gob.es</domain>
+        <domain includeSubdomains="true">redsara.es</domain>
+        <domain includeSubdomains="true">fnmt.es</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/fnmt_raiz_rcm" />
+            <certificates src="@raw/fnmt_raiz_rcm_g2" />
+            <certificates src="@raw/fnmt_raiz_ss" />
+            <certificates src="@raw/fnmt_raiz_ss_g2r" />
+            <certificates src="@raw/fnmt_raiz_ss_g2r_cruzado" />
+            <certificates src="@raw/fnmt_componentes_informaticos" />
+            <certificates src="@raw/fnmt_ss_tipo1" />
+            <certificates src="@raw/fnmt_ss_tipo2" />
+            <certificates src="@raw/fnmt_ss_tipo1_g2" />
+            <certificates src="@raw/fnmt_ss_tipo2_g2" />
+            <certificates src="@raw/fnmt_ss_tipo2_g2r" />
+            <certificates src="@raw/fnmt_sector_publico_g2" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>
