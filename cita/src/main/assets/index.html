@@ -138,31 +138,37 @@ const TRAMITES = [
   ['RECOGIDA', 'استلام البطاقة (RECOGIDA DE TARJETA)'],
   ['ASILO', 'لجوء (ASILO)'],
 ];
-const FIELDS = [['nie', 'NIE (مثل Y1234567X)', 'ltr'], ['name', 'الاسم واللقب كما في الوثيقة', 'auto'], ['country', 'الجنسية كما في قائمة الموقع (مثل MARRUECOS)', 'ltr'],
-  ['year', 'سنة الميلاد (إن طلبها الموقع)', 'ltr'], ['phone', 'الهاتف (9 أرقام)', 'ltr'], ['email', 'البريد الإلكتروني', 'ltr']];
-let ST = {cfg:{}, log:[], seen:[]};
-const DEF = {prov:'Barcelona', tramite:'HUELLAS', offices:'', cert:true, auto:true, intense:false, nie:'', name:'', country:'', year:'', phone:'', email:''};
+const FIELDS = [['idNumber', 'رقم الوثيقة', 'ltr'], ['fullName', 'الاسم الكامل كما في الوثيقة', 'auto'], ['nationality', 'الجنسية (مثل MARRUECOS)', 'ltr'],
+  ['birthDate', 'تاريخ الميلاد (YYYY-MM-DD أو DD/MM/YYYY)', 'ltr'], ['phone', 'الهاتف (9 أرقام)', 'ltr'], ['email', 'البريد الإلكتروني', 'ltr']];
+let ST = {cfg:{}, profile:{}, log:[], seen:[], bookings:[]};
+const DEF = {prov:'Barcelona', tramite:'HUELLAS', offices:'', cert:true, autoBook:true, intense:false, maxDays:14};
 function cfg() { return Object.assign({}, DEF, ST.cfg || {}); }
 function saveCfg(c) {
   ST.cfg = c;
-  // what assets/hunt.js expects (regex-safe texts)
   const re = s => String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const out = Object.assign({}, c, {prov:re(c.prov.trim() || 'Barcelona'), tramite:re(c.tramite.trim() || 'HUELLAS'), nie:c.nie.toUpperCase().replace(/\s/g, ''),
-    name:c.name.trim().toUpperCase(), country:c.country.trim().toUpperCase(), phone:c.phone.replace(/\D/g, '').replace(/^34(?=\d{9}$)/, ''), provRaw:c.prov, tramiteRaw:c.tramite});
+  const out = Object.assign({}, c, {prov:re((c.prov||'').trim() || 'Barcelona'), tramite:re((c.tramite||'').trim() || 'HUELLAS'), provRaw:c.prov, tramiteRaw:c.tramite});
   A && A.saveCfg(JSON.stringify(out));
+}
+function saveProfile(p) {
+  ST.profile = p;
+  A && A.saveProfile(JSON.stringify(p));
 }
 function loadState() {
   if (!A) return;
   try { ST = JSON.parse(A.state()); } catch (e) {}
   if (ST.cfg && ST.cfg.provRaw !== undefined) { ST.cfg.prov = ST.cfg.provRaw; ST.cfg.tramite = ST.cfg.tramiteRaw; }
+  if (!ST.profile || typeof ST.profile !== 'object') {
+    try { ST.profile = JSON.parse(A.loadProfile() || '{}'); } catch (e) { ST.profile = {}; }
+  }
 }
+function profile(){return Object.assign({docType:'NIE',idNumber:'',fullName:'',nationality:'',birthDate:'',phone:'',email:''}, ST.profile||{});} 
 function missing() {
-  const c = cfg(), m = [];
-  if (!c.cert && !c.nie) m.push('NIE');
-  if (!c.cert && !c.name) m.push('الاسم');
-  if (!c.country) m.push('الجنسية');
-  if (c.phone.replace(/\D/g, '').length < 9) m.push('الهاتف');
-  if (!/@/.test(c.email)) m.push('البريد');
+  const c = cfg(), p = profile(), m = [];
+  if (!p.idNumber) m.push('رقم الوثيقة');
+  if (!p.fullName) m.push('الاسم الكامل');
+  if (!p.nationality) m.push('الجنسية');
+  if (p.phone.replace(/\D/g, '').length < 9) m.push('الهاتف');
+  if (!/@/.test(p.email)) m.push('البريد');
   if (c.cert && !A.certAlias()) m.push('اختيار الشهادة الرقمية');
   return m;
 }
@@ -192,16 +198,21 @@ function render() {
     <label class="tog"><span class="t">الدخول بالشهادة (Cl@ve)<div class="muted small">${alias ? '✅ ' + esc(alias) : '❌ لم تُختر بعد'} — يجد كثيرون مواعيد أكثر بهذا المدخل</div></span><span class="sw"><input type="checkbox" data-k="cert" ${c.cert ? 'checked' : ''}><span></span></span></label>
     <div class="row"><button class="btn ${alias ? '' : 'pri'}" id="bPick">${alias ? 'تغيير الشهادة' : 'اختيار شهادتي'}</button><button class="btn" id="bInst">تثبيت شهادة (.p12)</button>${alias ? '<button class="btn" id="bForget">نسيان</button>' : ''}</div>
     <p class="muted small">الشهادة تبقى في مخزن أندرويد الآمن، والتطبيق لا يرسلها إلا لمواقع الحكومة (gob.es).</p></div>
-  <div class="card"><h3>🪪 بياناتك</h3>${FIELDS.map(f => `<div class="field"><label>${f[1]}</label><input data-k="${f[0]}" dir="${f[2]}" value="${esc(c[f[0]] || '')}"${f[0] === 'phone' || f[0] === 'year' ? ' inputmode="numeric"' : f[0] === 'email' ? ' inputmode="email"' : ''}></div>`).join('')}</div>
+  <div class="card"><h3>🪪 بياناتك الشخصية (مشفّرة محلياً على جهازك)</h3>
+    <div class="field"><label>نوع الوثيقة</label><select data-p="docType"><option value="NIE" ${(profile().docType||'NIE')==='NIE'?'selected':''}>NIE</option><option value="DNI" ${profile().docType==='DNI'?'selected':''}>DNI</option><option value="PASSPORT" ${profile().docType==='PASSPORT'?'selected':''}>جواز سفر</option></select></div>
+    ${FIELDS.map(f => `<div class="field"><label>${f[1]}</label><input data-p="${f[0]}" dir="${f[2]}" value="${esc(profile()[f[0]] || '')}"${f[0] === 'phone' ? ' inputmode="numeric"' : f[0] === 'email' ? ' inputmode="email"' : ''}></div>`).join('')}
+    <p class="muted small">لا يتم إرسال هذه البيانات لأي خادم خارجي، وتُستخدم فقط داخل WebView الرسمي أثناء خطوة الحجز.</p></div>
   <div class="card"><h3>⚙️ الموعد</h3>
     <div class="field"><label>المقاطعة (كما في الموقع)</label><input data-k="prov" value="${esc(c.prov)}" dir="ltr"></div>
     <div class="field"><label>الإجراء</label><select data-k="tramite">${TRAMITES.map(t => `<option value="${t[0]}" ${c.tramite === t[0] ? 'selected' : ''}>${esc(t[1])}</option>`).join('')}${TRAMITES.some(t => t[0] === c.tramite) ? '' : `<option value="${esc(c.tramite)}" selected>${esc(c.tramite)}</option>`}</select></div>
-    <div class="field"><label>المكاتب المفضلة (اختياري، مفصولة بفاصلة؛ فارغ = أي مكتب)</label><input data-k="offices" value="${esc(c.offices)}" dir="ltr" placeholder="Rambla Guipúscoa, Sabadell"></div>
-    <label class="tog"><span class="t">⚡ حجز تلقائي لأول موعد<div class="muted small">بدونه ينبّهك فقط لتختار (المواعيد تختفي خلال ثوان)</div></span><span class="sw"><input type="checkbox" data-k="auto" ${c.auto ? 'checked' : ''}><span></span></span></label>
+    <div class="field"><label>احجز فقط في هذه المكاتب (اختياري)</label><input data-k="offices" value="${esc(c.offices)}" dir="ltr" placeholder="Rambla Guipúscoa, Sabadell"></div>
+    <div class="field"><label>أول موعد متاح خلال X يوم</label><input data-k="maxDays" value="${esc(String(c.maxDays||14))}" dir="ltr" inputmode="numeric"></div>
+    <label class="tog"><span class="t">⚡ الحجز التلقائي (Auto-book)<div class="muted small">مفتاح مستقل عن تشغيل المراقبة</div></span><span class="sw"><input type="checkbox" data-k="autoBook" ${c.autoBook ? 'checked' : ''}><span></span></span></label>
     <label class="tog"><span class="t">🔥 فحص مكثّف طوال النهار<div class="muted small">كل دقيقتين من 7:30 حتى 22:00 (بطارية أكثر، وخطر حظر مؤقت أكبر)</div></span><span class="sw"><input type="checkbox" data-k="intense" ${c.intense ? 'checked' : ''}><span></span></span></label>
     <button class="btn" id="bTest">🔔 جرّب صوت التنبيه</button></div>`;
   const seenH = {}; (ST.seen || []).forEach(t => { const k = new Date(t).getHours(); seenH[k] = (seenH[k] || 0) + 1; });
   if ((ST.seen || []).length) h += `<div class="card"><h3>📊 متى ظهرت المواعيد</h3><p class="small">${Object.keys(seenH).sort((a, b) => a - b).map(k => `${k}:00 ← ${seenH[k]}`).join(' · ')}</p><p class="muted small">يفحص أكثر في هذه الساعات تلقائيا.</p></div>`;
+  h += `<div class="card"><h3>📅 مواعيدي</h3><div class="small">${(ST.bookings||[]).slice(-20).reverse().map(b=>`<div class="al ok"><span class="muted">${new Date(b.t).toLocaleString('ar',{weekday:'short', hour:'2-digit', minute:'2-digit'})}</span> ${esc(b.summary||'موعد محجوز')}</div>`).join('')||'<p class="muted">لا يوجد مواعيد محفوظة بعد</p>'}</div></div>`;
   h += `<div class="card"><h3>📜 السجل</h3><div class="small">${(ST.log || []).slice(-50).reverse().map(l => `<div class="al ${l.k === 'success' ? 'ok' : l.k === 'blocked' || l.k === 'unknown' ? 'err' : ''}"><span class="muted">${new Date(l.t).toLocaleString('ar', {weekday:'short', hour:'2-digit', minute:'2-digit'})}</span> ${esc(l.m)}</div>`).join('') || '<p class="muted">لا شيء بعد</p>'}</div>
     ${(ST.log || []).length ? '<button class="btn" id="bClr">مسح السجل</button>' : ''}</div>`;
   const ae = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
@@ -209,11 +220,20 @@ function render() {
   if (ae) { const e = $(`[data-k="${ae}"]`); if (e && e.tagName === 'INPUT' && e.type !== 'checkbox') { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }
 }
 window.__state = () => { const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && ae.type !== 'checkbox') { loadState(); return; } loadState(); render(); };
-$('#v').addEventListener('input', e => { const k = e.target.dataset.k; if (k && e.target.type !== 'checkbox' && e.target.tagName === 'INPUT') { const c = cfg(); c[k] = e.target.value; saveCfg(c); } });
+$('#v').addEventListener('input', e => {
+  const k = e.target.dataset.k;
+  if (k && e.target.type !== 'checkbox' && e.target.tagName === 'INPUT') { const c = cfg(); c[k] = e.target.value; saveCfg(c); }
+  const pKey = e.target.dataset.p;
+  if (pKey && e.target.tagName === 'INPUT') { const p = profile(); p[pKey] = e.target.value; saveProfile(p); }
+});
 $('#v').addEventListener('change', e => {
-  const k = e.target.dataset.k; if (!k) return;
-  const c = cfg(); c[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; saveCfg(c);
-  if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') render();
+  const k = e.target.dataset.k;
+  if (k) {
+    const c = cfg(); c[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; saveCfg(c);
+    if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') render();
+  }
+  const pKey = e.target.dataset.p;
+  if (pKey) { const p = profile(); p[pKey] = e.target.value; saveProfile(p); if (e.target.tagName === 'SELECT') render(); }
 });
 $('#v').addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || document.activeElement.tagName !== 'INPUT') render(); }, 200));
 $('#v').addEventListener('click', e => {

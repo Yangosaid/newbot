@@ -92,6 +92,8 @@ public class MainActivity extends Activity {
     final class Bridge {
         @JavascriptInterface public String state() { return hunter.state(); }
         @JavascriptInterface public void saveCfg(String json) { hunter.p.edit().putString("cfg", json).apply(); }
+        @JavascriptInterface public void saveProfile(String json) { hunter.saveProfile(json); }
+        @JavascriptInterface public String loadProfile() { return hunter.loadProfile(); }
         @JavascriptInterface public void start() { runOnUiThread(hunter::start); }
         @JavascriptInterface public void stop() { runOnUiThread(() -> hunter.stop("■ أوقفته")); }
         @JavascriptInterface public void checkNow() { runOnUiThread(hunter::checkNow); }

@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.webkit.CookieManager;
 import android.webkit.WebView;
 
 import org.json.JSONArray;
@@ -16,12 +15,15 @@ import org.json.JSONObject;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The appointment hunter. Lives in HuntService (not in the screen), so it keeps going with the app closed or the
  * screen off, and it never gives up on its own: only a confirmed booking (or the user) stops it.
- * Each check opens the ICP site in its own WebView and runs assets/hunt.js on every page; that script recognises
- * the page by its text and does the next step (province, procedure, Cl@ve, data, office, contact, slot, confirm).
+ *
+ * ⚠️ Important legal notice: intensive automated use of official appointment portals may violate terms of use and can
+ * trigger temporary/permanent IP blocking. The user is fully responsible for how this automation is used.
  */
 final class Hunter {
     interface Listener { void onChange(); }
@@ -35,12 +37,12 @@ final class Hunter {
     final Context app;
     final SharedPreferences p;
     final MutableContextWrapper ctx;
-    Browser browser;                 // its WebView is shown inside the screen when the user wants to see it
+    private final SensitiveStore sensitive;
+    Browser browser;
     private final Handler h = new Handler(Looper.getMainLooper());
     private final String script;
 
-    // state of the running check (main thread only)
-    String status = "idle";          // idle | checking | waiting | captcha | code | found
+    String status = "idle";
     long next;
     private int steps, same, unknown;
     private String last = "", code = "";
@@ -48,16 +50,22 @@ final class Hunter {
     private Runnable loadWaiter, userWaiter;
     private int cycleId;
 
+    private int blockedStreak;
+    private long backoffMs;
+
     private Hunter(Context c) {
         app = c;
         p = c.getSharedPreferences("cita", Context.MODE_PRIVATE);
+        sensitive = new SensitiveStore(c);
         ctx = new MutableContextWrapper(c);
         String s = "";
         try (InputStream in = c.getAssets().open("hunt.js")) { s = new String(in.readAllBytes(), StandardCharsets.UTF_8); } catch (Exception ignored) {}
         script = s;
     }
 
-    // ------------------------------------------------------------------ setup
+    synchronized void saveProfile(String json) { sensitive.saveProfile(json); }
+    synchronized String loadProfile() { return sensitive.loadProfile(); }
+
     @SuppressLint("SetJavaScriptEnabled")
     Browser browser() {
         if (browser == null) {
@@ -68,7 +76,7 @@ final class Hunter {
         }
         return browser;
     }
-    /** Give the WebView a real size while it is not on screen, so the pages lay out as on a phone. */
+
     void sizeOffscreen() {
         WebView v = browser.view;
         if (v.getParent() != null) return;
@@ -84,27 +92,53 @@ final class Hunter {
             if ("loaded".equals(ev) && loadWaiter != null) { Runnable r = loadWaiter; loadWaiter = null; h.postDelayed(r, 700); }
             else if ("cert_ok".equals(ev)) log("🔐 استُخدمت الشهادة الرقمية", "");
             else if ("cert_fail".equals(ev)) log("❌ تعذّر استخدام الشهادة: اخترها من جديد", "err");
-            else if ("download".equals(ev)) log("📥 حُفظ في التنزيلات: " + e.optString("v"), "");
+            else if ("download".equals(ev)) log("📥 حُفظ في التنزيلات", "");
         } catch (Exception ignored) {}
     }
 
     JSONObject cfg() { try { return new JSONObject(p.getString("cfg", "{}")); } catch (Exception e) { return new JSONObject(); } }
     boolean on() { return p.getBoolean("on", false); }
 
-    // ------------------------------------------------------------------ control
+    private JSONObject cfgWithSensitive() {
+        JSONObject c = cfg();
+        try {
+            if (!c.has("autoBook") && c.has("auto")) c.put("autoBook", c.optBoolean("auto", true));
+            JSONObject s = new JSONObject(loadProfile());
+            String doc = s.optString("docType", "NIE");
+            c.put("docType", doc);
+            c.put("idNumber", s.optString("idNumber", "").trim().toUpperCase());
+            c.put("fullName", s.optString("fullName", "").trim().toUpperCase());
+            c.put("nationality", s.optString("nationality", "").trim().toUpperCase());
+            c.put("birthDate", s.optString("birthDate", "").trim());
+            c.put("phone", s.optString("phone", "").replaceAll("\\D", "").replaceFirst("^34(?=\\d{9}$)", ""));
+            c.put("email", s.optString("email", "").trim());
+
+            // backward compatibility with existing hunt.js keys
+            c.put("nie", c.optString("idNumber", ""));
+            c.put("name", c.optString("fullName", ""));
+            c.put("country", c.optString("nationality", ""));
+            String y = "";
+            Matcher m = Pattern.compile("(19|20)\\d{2}").matcher(c.optString("birthDate", ""));
+            if (m.find()) y = m.group();
+            c.put("year", y);
+        } catch (Exception ignored) {}
+        return c;
+    }
+
     void start() {
         p.edit().putBoolean("on", true).remove("booked").apply();
-        log("▶ بدأ الصيد: لن يتوقف حتى يحجز موعدا", "");
+        log("▶ بدأ الصيد: يراقب البوابة ويحجز تلقائيا إذا كان الحجز التلقائي مفعلا", "");
         HuntService.start(app, "🎯 يبدأ الفحص…");
         h.removeCallbacksAndMessages(null);
         h.post(this::cycle);
     }
-    /** After a restart of the service (reboot, the system killed it): carry on. */
+
     void resume() {
         if (!on() || !"idle".equals(status)) return;
         long wait = Math.max(5000, p.getLong("next", 0) - System.currentTimeMillis());
         schedule(Math.min(wait, 3 * 60000));
     }
+
     void stop(String why) {
         p.edit().putBoolean("on", false).apply();
         h.removeCallbacksAndMessages(null);
@@ -114,11 +148,11 @@ final class Hunter {
         HuntService.stop(app);
         changed();
     }
+
     void checkNow() { if (on() && !"checking".equals(status)) { h.removeCallbacksAndMessages(null); h.post(this::cycle); } }
     void captchaDone() { if (userWaiter != null) { Runnable r = userWaiter; userWaiter = null; status = "checking"; changed(); h.post(r); } }
     void sendCode(String c) { code = c == null ? "" : c.trim(); captchaDone(); }
 
-    // ------------------------------------------------------------------ one check
     private void cycle() {
         if (!on()) return;
         final int id = ++cycleId;
@@ -140,8 +174,8 @@ final class Hunter {
 
     private void step(int id) {
         if (!on() || id != cycleId) return;
-        if (++steps > 35) { end(id, delay()); return; }
-        JSONObject c = cfg();
+        if (++steps > 45) { end(id, delay()); return; }
+        JSONObject c = cfgWithSensitive();
         try { c.put("code", code); } catch (Exception ignored) {}
         browser.view.evaluateJavascript(script.replace("__CFG__", c.toString()), raw -> {
             if (id != cycleId) return;
@@ -156,55 +190,68 @@ final class Hunter {
         String act = r.optString("act"), msg = r.optString("msg");
         String sig = act + "|" + r.optString("url") + "|" + clip(r.optString("text"), 120);
         same = sig.equals(last) ? same + 1 : 0; last = sig;
-        if (!"none".equals(act)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + clip(msg, 140)), act);
+        if (!"none".equals(act)) log(label(act) + (msg.isEmpty() || "success".equals(act) ? "" : ": " + safeText(msg)), act);
         switch (act) {
-            case "none": log("— لا توجد مواعيد الآن", "none"); end(id, delay()); return;
+            case "none": blockedStreak = 0; log("— لا توجد مواعيد الآن", "none"); end(id, delay()); return;
             case "success": {
                 markSeen();
                 JSONObject b = new JSONObject();
-                try { b.put("t", System.currentTimeMillis()).put("text", clip(msg, 1500)).put("url", r.optString("url")); } catch (Exception ignored) {}
+                try {
+                    b.put("t", System.currentTimeMillis()).put("text", clip(msg, 1500)).put("url", r.optString("url"));
+                    addBooked(msg);
+                } catch (Exception ignored) {}
                 p.edit().putString("booked", b.toString()).apply();
-                HuntService.alert(app, "✅ تم حجز موعد البصمات!", clip(msg, 300));
-                stop("✅ تم الحجز! ستصلك رسالة بريد من الشرطة. الإثبات محفوظ هنا في التطبيق.");
+                HuntService.alert(app, "✅ تم حجز موعد البصمات!", bookingSummary(msg));
+                stop("✅ تم الحجز وإيقاف الصياد تلقائيا لمنع الحجز المزدوج.");
                 return;
             }
-            case "found":   // automatic booking is off: the user picks the slot
+            case "found":
                 markSeen();
-                HuntService.alert(app, "📅 توجد مواعيد الآن!", "افتح التطبيق واختر موعدك بسرعة: " + clip(msg, 150));
+                HuntService.alert(app, "📅 توجد مواعيد الآن!", "الحجز التلقائي متوقف. افتح التطبيق واختر موعدك بسرعة.");
                 waitUser(id, "found", 10 * 60000);
                 return;
             case "office": HuntService.alert(app, "🎯 توجد مواعيد! يحجز الآن…", clip(msg, 140)); markSeen(); break;
             case "slot": markSeen(); break;
             case "captcha":
-                HuntService.alert(app, "🧩 حلّ الاختبار بسرعة", "الموقع يطلب «لست روبوتا». افتح التطبيق وحلّه، ثم يكمل وحده.");
+                HuntService.alert(app, "🧩 يلزم تدخل بشري", "الموقع يطلب CAPTCHA. افتح التطبيق وحلّه ثم سيكمل من نفس النقطة.");
                 waitUser(id, "captcha", 10 * 60000);
                 return;
             case "code":
-                HuntService.alert(app, "🔢 أدخل رمز التحقق", "وصلك رمز (SMS أو بريد). افتح التطبيق واكتبه.");
+                HuntService.alert(app, "🔢 يلزم تدخل بشري", "أدخل رمز SMS/البريد ثم سيكمل من نفس النقطة.");
                 waitUser(id, "code", 10 * 60000);
                 return;
             case "code_sent": code = ""; break;
-            case "blocked": log("⛔ الموقع يحدّ الطلبات المتكررة: ينتظر 40 دقيقة ثم يكمل", "blocked"); end(id, 40 * 60000); return;
+            case "blocked":
+                blockedStreak++;
+                long now = Math.min(2 * 60 * 60 * 1000L, (long) (40 * 60000L * Math.pow(1.8, Math.max(0, blockedStreak - 1))));
+                backoffMs = now;
+                if (blockedStreak >= 3) {
+                    HuntService.alert(app, "⛔ توقف تلقائي بسبب الحظر", "تم اكتشاف حظر متكرر من البوابة. أوقف التطبيق نفسه للحماية.");
+                    stop("⛔ توقف تلقائي: حظر متكرر (403/429). حاول لاحقا أو من شبكة أخرى.");
+                    return;
+                }
+                log("⛔ حظر مؤقت: backoff تصاعدي " + Math.round(now / 60000.0) + " دقيقة", "blocked");
+                end(id, now);
+                return;
             case "expired":
                 if (same > 0) { end(id, 60000); return; }
                 browser.go(cfg().optString("start", START)); waitLoad(id, 20000, () -> step(id)); return;
-            case "office_none": log("⚠️ المواعيد في مكاتب غير مكاتبك المفضلة: يكمل البحث", ""); end(id, delay()); return;
+            case "office_none": log("⚠️ المواعيد في مكاتب غير مكاتبك المفضلة", ""); end(id, delay()); return;
             case "unknown": case "error":
-                if (++unknown >= 3 || same >= 2) { log("❓ صفحة غير متوقعة: " + r.optString("title") + " — " + clip(r.optString("text"), 160), "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
+                if (++unknown >= 3 || same >= 2) { log("❓ صفحة غير متوقعة: " + clip(r.optString("title"), 70), "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
                 h.postDelayed(() -> step(id), 1500); return;
         }
         if (same >= 2) { log("❓ الصفحة لا تتغير: يعيد لاحقا", "unknown"); end(id, Math.min(delay(), 5 * 60000)); return; }
         waitLoad(id, 20000, () -> h.postDelayed(() -> step(id), 400));
     }
 
-    /** captcha / sms code / choose a slot: wait for the user; if nobody answers, give up this check only and go on */
     private void waitUser(int id, String kind, long ms) {
         status = kind; changed();
         HuntService.update(app, "⏳ ينتظرك: " + label(kind));
-        Runnable r = () -> step(id);
+        Runnable r = () -> step(id); // resume from same flow/cycle id
         userWaiter = r;
         h.postDelayed(() -> {
-            if (userWaiter == r) { userWaiter = null; log("⌛ لم يُحلّ خلال 10 دقائق: يكمل البحث لاحقا", ""); end(id, 3 * 60000); }
+            if (userWaiter == r) { userWaiter = null; log("⌛ لم يتم الإدخال خلال 10 دقائق: يستأنف لاحقا", ""); end(id, 3 * 60000); }
         }, ms);
     }
 
@@ -227,7 +274,6 @@ final class Hunter {
         changed();
     }
 
-    /** often in the weekday morning release window and in hours where slots appeared before; rarely at night */
     long delay() {
         Calendar c = Calendar.getInstance();
         double hr = c.get(Calendar.HOUR_OF_DAY) + c.get(Calendar.MINUTE) / 60.0;
@@ -245,6 +291,10 @@ final class Hunter {
         else if (wd && ((hr >= 10.25 && hr < 15) || (hr >= 16 && hr < 21))) min = 10;
         else if (hr >= 7.5 && hr < 23) min = 20;
         else min = 45;
+        if (backoffMs > 0) {
+            min = Math.max(min, backoffMs / 60000.0);
+            backoffMs = 0;
+        }
         return Math.round(min * 60000 * (0.8 + Math.random() * 0.4));
     }
 
@@ -259,26 +309,60 @@ final class Hunter {
         } catch (Exception ignored) {}
     }
 
-    // ------------------------------------------------------------------ log / state for the screen
+    private void addBooked(String text) {
+        try {
+            JSONArray arr = new JSONArray(p.getString("bookings", "[]"));
+            JSONObject o = new JSONObject();
+            o.put("t", System.currentTimeMillis());
+            o.put("summary", bookingSummary(text));
+            arr.put(o);
+            JSONArray trimmed = new JSONArray();
+            for (int i = Math.max(0, arr.length() - 50); i < arr.length(); i++) trimmed.put(arr.get(i));
+            p.edit().putString("bookings", trimmed.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    private String bookingSummary(String t) {
+        String text = clip(t, 500).replaceAll("\\s+", " ");
+        String date = "";
+        Matcher dm = Pattern.compile("(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})").matcher(text);
+        if (dm.find()) date = dm.group(1);
+        Matcher tm = Pattern.compile("(\\d{1,2}:\\d{2})").matcher(text);
+        String time = tm.find() ? tm.group(1) : "";
+        return (date.isEmpty() ? "" : ("التاريخ: " + date + " ")) + (time.isEmpty() ? "" : ("الوقت: " + time + " ")) + clip(text, 180);
+    }
+
     synchronized void log(String m, String k) {
         try {
             JSONArray a = new JSONArray(p.getString("log", "[]"));
-            a.put(new JSONObject().put("t", System.currentTimeMillis()).put("m", m).put("k", k));
-            JSONArray b = new JSONArray(); for (int i = Math.max(0, a.length() - 120); i < a.length(); i++) b.put(a.get(i));
+            a.put(new JSONObject().put("t", System.currentTimeMillis()).put("m", safeText(m)).put("k", k));
+            JSONArray b = new JSONArray(); for (int i = Math.max(0, a.length() - 200); i < a.length(); i++) b.put(a.get(i));
             p.edit().putString("log", b.toString()).apply();
         } catch (Exception ignored) {}
         changed();
     }
-    String state() {   // called from the page's bridge thread: no WebView work here
+
+    String state() {
         try {
             return new JSONObject().put("on", on()).put("status", status).put("next", next).put("checks", p.getInt("checks", 0))
                 .put("seen", new JSONArray(p.getString("seen", "[]"))).put("log", new JSONArray(p.getString("log", "[]")))
-                .put("booked", p.getString("booked", "")).put("cfg", cfg()).put("cert", app.getSharedPreferences("browser", Context.MODE_PRIVATE).getString("alias", "")).toString();
+                .put("booked", p.getString("booked", "")).put("bookings", new JSONArray(p.getString("bookings", "[]")))
+                .put("cfg", cfg()).put("profile", new JSONObject(loadProfile()))
+                .put("cert", app.getSharedPreferences("browser", Context.MODE_PRIVATE).getString("alias", "")).toString();
         } catch (Exception e) { return "{}"; }
     }
+
     private void changed() { Listener l = listener; if (l != null) h.post(l::onChange); }
 
+    private static String safeText(String s) {
+        s = s == null ? "" : s.replaceAll("\\s+", " ").trim();
+        s = s.replaceAll("(?i)(NIE|DNI|PASSPORT|PASAPORTE|SMS|CODE)\\s*[:=]?\\s*[A-Z0-9-]+", "$1:[hidden]");
+        s = s.replaceAll("[A-Z]?[0-9]{6,}[A-Z]?", "[id]");
+        return s.length() > 240 ? s.substring(0, 240) + "…" : s;
+    }
+
     private static String clip(String s, int n) { s = s == null ? "" : s.replaceAll("\\s+", " ").trim(); return s.length() > n ? s.substring(0, n) + "…" : s; }
+
     private static String label(String a) {
         switch (a) {
             case "province": return "🗺️ اختار المقاطعة";
