@@ -143,9 +143,9 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 
 #rank{position:absolute;top:54%;left:3%;right:3%;bottom:calc(16% + 62px + 3.2vh + 6px);overflow:hidden;display:flex;flex-direction:column;gap:.5vh;padding:.8vh 2.5% 0;box-sizing:border-box;border-radius:18px;
   background:linear-gradient(180deg,rgba(40,48,110,.55),rgba(20,24,60,.35));border:1px solid rgba(160,180,255,.18)}
-#rank h4{margin:0;font:800 clamp(14px,2vh,21px)/1 var(--display);letter-spacing:.08em;display:flex;gap:8px;align-items:center;text-transform:uppercase}
-#rank h4 small{font:700 clamp(12px,1.7vh,18px) "Cairo",var(--body);color:var(--ink-dim);text-transform:none}
-#rank h4 em{margin-left:auto;font:700 clamp(11px,1.5vh,16px) var(--body);font-style:normal;color:var(--ink-dim);letter-spacing:0;text-transform:none}
+#rank h4{margin:0;min-width:0;font:800 clamp(13px,1.9vh,21px)/1.1 var(--display);letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;text-transform:uppercase}
+#rank h4 small{font:700 clamp(11px,1.5vh,17px)/1.1 "Cairo",var(--body);color:var(--ink-dim);text-transform:none;white-space:nowrap}
+#rank h4 em{margin-left:0;font:700 clamp(10px,1.35vh,15px)/1.1 var(--body);font-style:normal;color:var(--ink-dim);letter-spacing:0;text-transform:none}
 #podium{display:flex;justify-content:center;align-items:flex-end;gap:3%;height:10.6vh;flex:none;margin-top:.4vh}
 #podium:empty{display:none}
 .pd{flex:1;max-width:31%;display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}
@@ -216,7 +216,7 @@ input[type=range]{flex:1}
 #tourSub{color:var(--ink-dim);font-size:14px;margin-bottom:16px}#tourWinner{font:800 clamp(22px,5vw,34px)/1.2 var(--display);margin:10px 0;color:#fff}
 #tourRows{display:grid;gap:6px;margin:14px auto;max-width:360px;text-align:left}#tourRows div{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:9px;background:#ffffff0d;font-weight:700}
 #tourNext{font-size:13px;color:var(--ink-dim);margin-top:12px}
-#rankClock{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:3.25em;padding:3px 10px;border:1.5px solid #ffc93c;border-radius:9px;background:linear-gradient(135deg,#594014,#33264b);color:#fff;font:800 clamp(19px,2.8vh,29px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 0 10px #ffc93c;box-shadow:0 0 12px #ffc93c44}
+#rankClock{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:2.8em;padding:3px clamp(5px,1.5vw,10px);box-sizing:border-box;border:1.5px solid #ffc93c;border-radius:9px;background:linear-gradient(135deg,#594014,#33264b);color:#fff;font:800 clamp(14px,2.2vh,24px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.03em;text-shadow:0 0 10px #ffc93c;box-shadow:0 0 12px #ffc93c44;white-space:nowrap}
 #rankClock.low{color:#ff9a8a;border-color:#ff6b5e;animation:tick 1s ease-in-out infinite}
 </style>
 </head>
