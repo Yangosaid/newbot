@@ -105,7 +105,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .fc .av{width:2.4vh;height:2.4vh;min-width:18px;min-height:18px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:.75em}
 .fc .av img{width:100%;height:100%;object-fit:cover}
 .fc .nm{max-width:22vw;overflow:hidden;text-overflow:ellipsis;color:var(--ink-dim);font-weight:700}
-.fc.ok{background:rgba(40,160,90,.35);border-color:#4ade80}.fc.bad b{color:#ff9a8a}.fc.late{opacity:.5}
+.fc.ok,.fc.bad,.fc.late{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);opacity:1}.fc b{color:var(--ink)}
 @keyframes fcIn{from{transform:translateX(-30px) scale(.6);opacity:0}}
 #qcard.pop{animation:qin .6s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes qin{from{transform:scale(.85) translateY(10px);opacity:0}}
@@ -537,8 +537,8 @@ function fitQ(){var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||
   while((used()>avail||tooWide())&&fs>12&&n++<40){fs*=0.94;el.style.fontSize=fs+"px"}}
 function lateCredit(p,n){p.pts+=2;p.ok++;p.up=now();feedChip(p,n,"ok");paintRank();saveRank()}
 var AT="";
-function feedChip(p,n,cls){AT=(cls==="ok"?"✅ ":cls==="late"?"⏳ ":"❌ ")+n;var f=$("feed"),c=document.createElement("div");c.className="fc "+cls;
-  c.innerHTML='<span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span><b>'+n+'</b>'+(cls==="ok"?" ✅":cls==="late"?" ⏳":" ❌");
+function feedChip(p,n,cls){AT=String(n);var f=$("feed"),c=document.createElement("div");c.className="fc";
+  c.innerHTML='<span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span><b>'+n+'</b>';
   f.insertBefore(c,f.firstChild);while(f.children.length>8)f.removeChild(f.lastChild)}
 function answer(e){if(TOUR.ceremony||!R.q)return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e);
   if(R.st==="reveal"){if(n===R.q.a&&!R.hits.some(function(h){return h.p===p})){var h={p:p,at:now(),late:false};R.hits.push(h);lateCredit(p,n);bubble(h,Math.max(3,R.hits.length-1),R.hits)}else feedChip(p,n,n===R.q.a?"ok":"bad");return}
