@@ -216,19 +216,17 @@ input[type=range]{flex:1}
 #tourSub{color:var(--ink-dim);font-size:14px;margin-bottom:16px}#tourWinner{font:800 clamp(22px,5vw,34px)/1.2 var(--display);margin:10px 0;color:#fff}
 #tourRows{display:grid;gap:6px;margin:14px auto;max-width:360px;text-align:left}#tourRows div{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:9px;background:#ffffff0d;font-weight:700}
 #tourNext{font-size:13px;color:var(--ink-dim);margin-top:12px}
-#tourneyClock{border-color:#ffc93c;color:#ffe08a;font-variant-numeric:tabular-nums}
-#tourBanner{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:3px 0 5px;padding:5px 12px;border:2px solid #ffc93c;border-radius:12px;background:linear-gradient(90deg,#33264b,#594014,#33264b);box-shadow:0 0 16px #ffc93c55;color:#ffe08a;font:800 clamp(12px,1.8vh,18px)/1 var(--display);letter-spacing:.06em}
-#tourBanner strong{font:800 clamp(23px,3.4vh,34px)/1 var(--display);color:#fff;text-shadow:0 0 12px #ffc93c;min-width:3.4em;font-variant-numeric:tabular-nums}
-#tourBanner small{font:600 clamp(10px,1.3vh,13px)/1 var(--body);color:#ffe7a3}
+#rankClock{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:3.25em;padding:3px 10px;border:1.5px solid #ffc93c;border-radius:9px;background:linear-gradient(135deg,#594014,#33264b);color:#fff;font:800 clamp(19px,2.8vh,29px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 0 10px #ffc93c;box-shadow:0 0 12px #ffc93c44}
+#rankClock.low{color:#ff9a8a;border-color:#ff6b5e;animation:tick 1s ease-in-out infinite}
 </style>
 </head>
 <body>
 <div id="stage">\n  <div id="tourOverlay" hidden><div id="tourCard"><div class="trophy">🏆</div><div id="tourTitle">Tournament champion!</div><div id="tourSub">NÚMEROS · 10-minute tournament</div><div id="tourWinner"></div><div id="tourRows"></div><div id="tourNext">A new tournament starts shortly · Comienza otro torneo en unos segundos</div></div></div>
   <div id="bgNums"></div>
-  <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="timer">40</span><span class="pill" id="tourneyClock">🏆 10:00</span></div>
+  <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="timer">40</span></div>
   <div id="qcard">
     <div id="qLab">Solve it · Resuélvelo</div>
-    <div id="tourBanner"><span>🏆 NÚMEROS · TORNEO</span><strong id="tourCountdown">10:00</strong><small>Tiempo restante · Remaining</small></div>
+    
     <div id="qTxt"></div>
     <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b></div>
     <div id="catch" hidden><div><div class="big" id="cN">3</div><div class="lab">⚡ Someone got it right!<small>¡Alguien acertó!</small></div></div></div>
@@ -236,7 +234,7 @@ input[type=range]{flex:1}
   </div>
   <div id="tbar"><div id="tfill"></div></div>
   <iframe id="mix" src="float.html" title="" tabindex="-1" aria-hidden="true"></iframe>
-  <div id="rank"><h4>🏆 Leaderboard <small>Clasificación</small><em id="rkN"></em></h4><div id="podium"></div><div id="rows"></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
+  <div id="rank"><h4>🏆 Leaderboard <small>Clasificación</small><em id="rkN"></em><span id="rankClock">10:00</span></h4><div id="podium"></div><div id="rows"></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
   <div id="feed" aria-hidden="true"></div>
   <div id="pad" aria-hidden="true"><div class="prow"><div id="pAns"><span id="pWho"></span><span id="pVal" class="ph">Answer</span><span class="x" id="pX">✕</span></div><div class="pk" id="pBulb">💡</div><div class="pk" id="pEnt">ENTER</div></div>
     <div class="pgrid"><div class="pk" data-k="1">1</div><div class="pk" data-k="2">2</div><div class="pk" data-k="3">3</div><div class="pk" data-k="4">4</div><div class="pk" data-k="5">5</div><div class="pk" data-k="6">6</div><div class="pk" data-k="7">7</div><div class="pk" data-k="8">8</div><div class="pk" data-k="9">9</div><div class="pk" data-k="0">0</div></div></div>
@@ -591,8 +589,7 @@ function tick(){var t=now();
   if(TOUR.ceremony){var wait=Math.max(0,TOUR.until-Date.now());$("tourNext").textContent="Next tournament in "+Math.ceil(wait/1000)+" s · البطولة القادمة بعد "+Math.ceil(wait/1000)+" ث";if(wait<=0)beginNextTournament();return}
   var tournamentLeft=Math.max(0,600000-(Date.now()-TOUR.started));
   var tournamentText=String(Math.floor(tournamentLeft/60000)).padStart(2,"0")+":"+String(Math.floor(tournamentLeft%60000/1000)).padStart(2,"0");
-  $("tourneyClock").textContent="🏆 "+tournamentText;
-  var visibleTournamentClock=$("tourCountdown");if(visibleTournamentClock)visibleTournamentClock.textContent=tournamentText;
+  var rankClock=$("rankClock");if(rankClock){rankClock.textContent=tournamentText;rankClock.classList.toggle("low",tournamentLeft<60000)}
   if(tournamentLeft<=0){finishTournament();return}
   if(PAUSED)return;
   if(R.st==="ask"&&!R.hint&&t-R.t0>R.dur*550)showHint("");
