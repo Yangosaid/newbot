@@ -73,12 +73,12 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #pVal.typing:after{content:"|";color:var(--gold);animation:blink .7s steps(1) infinite;margin-left:2px}
 @keyframes blink{50%{opacity:0}}
 #pAns .x{font-size:clamp(16px,2.4vh,26px);color:rgba(255,255,255,.6);transition:transform .15s}
-#pAns.ok{background:#0f4a2c;border-color:#4ade80}#pAns.bad{background:#4a1418;border-color:#ff6b5e;animation:shake .35s}
+/* Answer feedback stays neutral so viewers cannot infer correctness. */
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pk{display:grid;place-items:center;border-radius:9px;background:#191d36;border:1px solid rgba(255,255,255,.08);font:600 clamp(16px,2.6vh,28px)/1 var(--body);color:#e8ecff;transition:background .12s,transform .12s,box-shadow .2s}
 #pBulb{flex:1}#pEnt{flex:2.2;font:700 clamp(15px,2.3vh,25px)/1 var(--body);letter-spacing:.06em}
 .pk.on{background:#3a4280;transform:scale(.93)}
-#pEnt.ok{background:#1f8a4c;box-shadow:0 0 16px rgba(74,222,128,.8)}#pEnt.bad{background:#a8302a}
+/* No correct/incorrect colour on the ENTER key. */
 #pBulb.lit{background:#5a4a10;box-shadow:0 0 18px rgba(255,210,60,.9);animation:beat 1.2s ease-in-out infinite}
 .pgrid{flex:2;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:.8vh}
 /* bubbles: everyone who answers right floats up with their photo and name */
@@ -610,7 +610,7 @@ function padNext(){if(R.st!=="ask"&&R.st!=="catch"){PAD.busy=false;return}var it
   var fast=PQ.length>2,dt=PQ.length>5?30:fast?55:110,digits=String(it.n),val=$("pVal"),i=0;
   $("pAns").className="";$("pEnt").className="pk";$("pWho").innerHTML='<span class="av">'+face(it.p)+'</span><span>'+esc(it.p.nick||it.p.id)+'</span>';val.textContent="";val.className="typing";
   (function type(){if(i<digits.length){var d=digits[i++];val.textContent+=d;var k=document.querySelector('.pk[data-k="'+(d==="-"?"0":d)+'"]');if(k)key(k,dt);setTimeout(type,dt+20);return}
-    val.className="";setTimeout(function(){key($("pEnt"),140);$("pEnt").classList.add(it.ok?"ok":"bad");$("pAns").className=it.ok?"ok":"bad";if(it.ok)sfx("pop",.5,1.4);
+    val.className="";setTimeout(function(){key($("pEnt"),140);
       setTimeout(function(){key($("pX"),100);padNext()},PQ.length>5?180:fast?350:650)},dt)})()}
 setInterval(function(){if(!PAD.busy&&PQ.length)padNext()},500);
 
