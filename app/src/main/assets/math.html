@@ -208,12 +208,21 @@ input[type=range]{flex:1}
 #cmLog{max-height:40vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:4px 0 0}
 #apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
 #monC{display:flex;gap:14px;font:800 20px/1 var(--display);margin:6px 0}
+
+/* Ten-minute NÚMEROS tournaments */
+#tourOverlay{position:absolute;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,8,25,.94);backdrop-filter:blur(9px);text-align:center}
+#tourCard{width:min(92vw,520px);border:1px solid #ffc93c;border-radius:22px;padding:24px 18px;background:linear-gradient(145deg,#22264f,#11162f);box-shadow:0 0 45px #ffc93c44}
+#tourCard .trophy{font-size:58px;line-height:1.2}#tourTitle{font:800 clamp(25px,6vw,42px)/1.1 var(--display);color:#ffc93c;margin:8px 0}
+#tourSub{color:var(--ink-dim);font-size:14px;margin-bottom:16px}#tourWinner{font:800 clamp(22px,5vw,34px)/1.2 var(--display);margin:10px 0;color:#fff}
+#tourRows{display:grid;gap:6px;margin:14px auto;max-width:360px;text-align:left}#tourRows div{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:9px;background:#ffffff0d;font-weight:700}
+#tourNext{font-size:13px;color:var(--ink-dim);margin-top:12px}
+#tourneyClock{border-color:#ffc93c;color:#ffe08a;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="stage">\n  <div id="tourOverlay" hidden><div id="tourCard"><div class="trophy">🏆</div><div id="tourTitle">Tournament champion!</div><div id="tourSub">NÚMEROS · 10-minute tournament</div><div id="tourWinner"></div><div id="tourRows"></div><div id="tourNext">A new tournament starts shortly · Comienza otro torneo en unos segundos</div></div></div>
   <div id="bgNums"></div>
-  <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="timer">40</span></div>
+  <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="timer">40</span><span class="pill" id="tourneyClock">🏆 10:00</span></div>
   <div id="qcard">
     <div id="qLab">Solve it · Resuélvelo</div>
     <div id="qTxt"></div>
@@ -529,7 +538,7 @@ var AT="";
 function feedChip(p,n,cls){AT=(cls==="ok"?"✅ ":cls==="late"?"⏳ ":"❌ ")+n;var f=$("feed"),c=document.createElement("div");c.className="fc "+cls;
   c.innerHTML='<span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span><b>'+n+'</b>'+(cls==="ok"?" ✅":cls==="late"?" ⏳":" ❌");
   f.insertBefore(c,f.firstChild);while(f.children.length>8)f.removeChild(f.lastChild)}
-function answer(e){if(!R.q)return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e);
+function answer(e){if(TOUR.ceremony||!R.q)return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e);
   if(R.st==="reveal"){if(n===R.q.a&&!R.hits.some(function(h){return h.p===p})){var h={p:p,at:now(),late:false};R.hits.push(h);lateCredit(p,n);bubble(h,Math.max(3,R.hits.length-1),R.hits)}else feedChip(p,n,n===R.q.a?"ok":"bad");return}
   if(R.st!=="ask"&&R.st!=="catch"){feedChip(p,n,"late");return}
   /* the live reaches viewers a few seconds late: a right answer to the previous question that arrives just after the new one starts still counts */
@@ -575,6 +584,10 @@ function reveal(){R.st="reveal";$("catch").hidden=true;var hits=R.hits.filter(fu
   var shown=hits.slice(0,8);shown.forEach(function(h,i){bubble(h,i,hits)});
   paintRank();saveRank();R.next=now()+3000}
 function tick(){var t=now();
+  if(TOUR.ceremony){var wait=Math.max(0,TOUR.until-Date.now());$("tourNext").textContent="Next tournament in "+Math.ceil(wait/1000)+" s · البطولة القادمة بعد "+Math.ceil(wait/1000)+" ث";if(wait<=0)beginNextTournament();return}
+  var tournamentLeft=Math.max(0,600000-(Date.now()-TOUR.started));
+  $("tourneyClock").textContent="🏆 "+String(Math.floor(tournamentLeft/60000)).padStart(2,"0")+":"+String(Math.floor(tournamentLeft%60000/1000)).padStart(2,"0");
+  if(tournamentLeft<=0){finishTournament();return}
   if(PAUSED)return;
   if(R.st==="ask"&&!R.hint&&t-R.t0>R.dur*550)showHint("");
   if(R.st==="ask"){var left=Math.max(0,R.end-t);$("timer").textContent=Math.ceil(left/1000);$("timer").classList.toggle("low",left<10000);
@@ -609,6 +622,28 @@ function paintRank(){var all=Array.from(P.values()).filter(function(p){return p.
   $("rows").innerHTML=rest.map(function(p,j){var i=j+3,o=LASTPOS[p.id],up=moved(p);return '<div class="r'+(up?" up":"")+'"><span class="bar" style="width:'+Math.max(8,Math.round(p.pts/lead*100))+'%"></span><span class="md">'+(i+1)+'</span><span class="av">'+face(p)+'</span><span class="nm">'+esc(p.nick||p.id)+'</span>'+(up&&o!==undefined?'<span class="mv">▲'+(o-i)+'</span>':'')+'<span class="ok">✔'+p.ok+'</span><span class="pts">'+p.pts+'</span></div>'}).join("");
   if(rest.length<all.length-3){/* rows that did not fit stay off screen */}
   LASTPOS=pos}
+
+/* ---------- ten-minute tournament cycle ---------- */
+var TOUR={started:Date.now(),ceremony:false,until:0};
+function finishTournament(){
+  if(TOUR.ceremony)return;
+  if(R.st==="ask"||R.st==="catch")reveal();
+  var all=Array.from(P.values()).filter(function(p){return p.pts>0}).sort(function(a,b){return b.pts-a.pts||b.ok-a.ok}).slice(0,10);
+  var record={endedAt:Date.now(),winner:all.length?{id:all[0].id,nick:all[0].nick||all[0].id,pts:all[0].pts}:null,ranking:all.map(function(p){return {id:p.id,nick:p.nick||p.id,pts:p.pts,ok:p.ok}})};
+  try{var history=JSON.parse(localStorage.getItem("math_tournaments")||"[]");if(!Array.isArray(history))history=[];history.unshift(record);localStorage.setItem("math_tournaments",JSON.stringify(history.slice(0,20)))}catch(e){}
+  $("tourTitle").textContent=all.length?"🏆 Tournament champion!":"Tournament complete";
+  $("tourSub").textContent="NÚMEROS · "+new Date(record.endedAt).toLocaleTimeString();
+  $("tourWinner").textContent=all.length?"🥇 "+(all[0].nick||all[0].id)+" · "+all[0].pts+" points":"No points scored this tournament";
+  $("tourRows").innerHTML=all.slice(0,5).map(function(p,i){return "<div><span>"+(["🥇","🥈","🥉","4.","5."][i])+" "+esc(p.nick||p.id)+"</span><b>"+p.pts+" pts</b></div>"}).join("");
+  $("tourOverlay").hidden=false;TOUR.ceremony=true;TOUR.until=Date.now()+8500;
+  if(all.length){confetti();sfx("tada",.9)}else sfx("flip",.7);
+}
+function beginNextTournament(){
+  P.forEach(function(p){p.pts=0;p.ok=0;p.streak=0;p.up=0});
+  R.lastWinner="";R.prev=null;LASTPOS={};saveRank();paintRank();
+  TOUR.started=Date.now();TOUR.ceremony=false;TOUR.until=0;$("tourOverlay").hidden=true;
+  startRound();
+}
 
 /* ---------- confetti ---------- */
 var fx=$("fx"),fc=fx.getContext("2d"),parts=[],fxOn=false;
