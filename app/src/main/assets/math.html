@@ -640,7 +640,7 @@ function finishTournament(){
 }
 function beginNextTournament(){
   P.forEach(function(p){p.pts=0;p.ok=0;p.streak=0;p.up=0});
-  R.lastWinner="";R.prev=null;LASTPOS={};saveRank();paintRank();
+  R.lastWinner="";R.prev=null;R.q=null;LASTPOS={};saveRank();paintRank();
   TOUR.started=Date.now();TOUR.ceremony=false;TOUR.until=0;$("tourOverlay").hidden=true;
   startRound();
 }
