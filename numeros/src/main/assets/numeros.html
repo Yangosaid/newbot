@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d1b"><title>NÚMEROS LIVE</title>
+<style>
+:root{--bg:#080d1b;--panel:#111a2d;--panel2:#17243a;--line:#283752;--ink:#f4f7ff;--muted:#9baac4;--gold:#ffc94a;--green:#4fe0a1;--red:#ff667d;--blue:#6ca9ff;--purple:#a98bff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% -15%,#24385d 0,#080d1b 55%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{overflow:auto}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;background:#263a5b;color:white;font-weight:800}button.primary{background:linear-gradient(135deg,#f6c64d,#f39a39);color:#241b0b}button:active{transform:scale(.98)}input,select{background:#0b1425;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--ink);min-width:0;width:100%}.app{max-width:1180px;margin:auto;padding:12px;display:grid;gap:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#ffe17b,#e99034);display:grid;place-items:center;color:#241b0b;font-size:23px;font-weight:1000;box-shadow:0 7px 25px #f7bd4c33}.brand h1{font-size:19px;margin:0;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em}.topright{display:flex;align-items:center;gap:8px}.lang{width:auto;min-width:104px}.status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#68758a}.dot.ok{background:var(--green);box-shadow:0 0 10px var(--green)}.connect{background:linear-gradient(120deg,#121f36,#172945);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:1.2fr 1.2fr 1fr auto;gap:8px;align-items:end}.field label{display:block;color:var(--muted);font-size:10px;margin:0 0 5px 3px}.smallbtn{padding:10px 12px;font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric{background:linear-gradient(145deg,#14223a,#10192b);border:1px solid var(--line);border-radius:15px;padding:11px;min-width:0}.metric .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.metric .value{font-size:clamp(20px,4vw,30px);font-weight:950;margin-top:3px;font-variant-numeric:tabular-nums}.metric .sub{font-size:10px;color:var(--muted);margin-top:2px}.timer{color:var(--gold)}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.9fr);gap:12px;align-items:start}.left,.right{display:grid;gap:12px;min-width:0}.question{position:relative;overflow:hidden;background:linear-gradient(150deg,#1a2a46,#111a2d 72%);border:1px solid #344b70;border-radius:20px;padding:15px;min-height:320px;display:flex;flex-direction:column;justify-content:space-between}.question:before{content:"";position:absolute;inset:-80px auto auto 55%;width:240px;height:240px;background:#ffca4b12;filter:blur(40px);border-radius:50%;pointer-events:none}.qhead,.qfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative}.pill{font-size:10px;padding:6px 9px;border-radius:30px;background:#ffffff10;border:1px solid #ffffff17;color:#dbe5f6}.level{color:var(--gold)}.qtime{font-size:18px;font-weight:950;font-variant-numeric:tabular-nums;color:var(--gold)}.prompt{position:relative;text-align:center;padding:22px 4px;font-size:clamp(27px,6vw,48px);font-weight:950;line-height:1.35;white-space:pre-line;overflow-wrap:anywhere}.progress{height:7px;border-radius:10px;background:#ffffff14;overflow:hidden;margin-top:5px}.progress>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#6fe2aa,#ffce55);transform-origin:left;transition:width .15s}.hint{min-height:22px;text-align:center;font-size:12px;color:#f5d68b}.qfoot{font-size:11px;color:var(--muted)}.feed{background:#0b1424a8;border:1px solid var(--line);border-radius:16px;padding:12px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.sectionhead h3{margin:0;font-size:13px}.feedlist{display:flex;gap:6px;flex-wrap:wrap;min-height:32px;max-height:100px;overflow:hidden}.chip{font-size:11px;padding:6px 9px;border-radius:20px;background:#1a2a43;color:#dce7f8;border:1px solid #2b3d58;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.winner{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.win{display:flex;align-items:center;gap:8px;background:#172942;border:1px solid #344b70;border-radius:12px;padding:8px 10px;min-width:0}.win b{font-size:12px}.win strong{color:var(--gold);font-size:12px}.card{background:linear-gradient(145deg,#131f34,#0e1728);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.tab{padding:8px 10px;font-size:10px;background:#1b2b45;color:#aebbd0}.tab.active{background:#f2bd4b;color:#20190d}.rows{display:grid;gap:6px}.rowitem{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:7px 8px;background:#ffffff06;border:1px solid #ffffff0c;border-radius:10px;font-size:11px;min-width:0}.rowitem .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rowitem .score{font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}.rowitem.me{border-color:#e9bd5c66;background:#e9bd5c0c}.empty{color:var(--muted);font-size:11px;padding:12px;text-align:center}.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}.team{border-radius:13px;padding:11px;background:#1b2a42;border:1px solid var(--line)}.team.red{border-color:#ff657d66}.team.blue{border-color:#6ca9ff66}.team .big{font-size:22px;font-weight:950}.team small{color:var(--muted)}.mission{background:#182941;border:1px solid #394e6d;border-radius:12px;padding:10px;margin-top:8px}.mission .title{font-size:12px;font-weight:850}.mission .desc{font-size:10px;color:var(--muted);margin:4px 0 8px}.bar{height:7px;border-radius:8px;background:#ffffff14;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#57dca1,#f6c64d)}.mission small{font-size:10px;color:#d8e4f6}.challenge{display:flex;align-items:center;justify-content:space-between;gap:10px}.challenge strong{font-size:14px}.challenge .count{font-size:20px;font-weight:950;color:var(--green);font-variant-numeric:tabular-nums}.historyitem{display:flex;justify-content:space-between;gap:8px;font-size:10px;padding:7px 0;border-bottom:1px solid #ffffff10}.historyitem:last-child{border:0}.eventbanner{border:1px solid #d6a94e77;background:linear-gradient(110deg,#5b421d,#302644);border-radius:14px;padding:11px;display:none}.eventbanner.show{display:block}.eventbanner b{font-size:12px}.eventbanner p{margin:4px 0 0;font-size:10px;color:#f1dfb8}.log{font:10px/1.5 ui-monospace,monospace;color:#9eb0ca;white-space:pre-wrap;max-height:100px;overflow:auto}.footer{color:#64748b;font-size:9px;text-align:center;padding:8px}.hidden{display:none!important}.modal{position:fixed;inset:0;background:#030711eF;display:grid;place-items:center;padding:18px;z-index:10}.modalbox{width:min(500px,100%);background:linear-gradient(145deg,#1a2a46,#10192b);border:1px solid #60749a;border-radius:22px;padding:22px;text-align:center;box-shadow:0 20px 70px #0009}.modalbox h2{font-size:24px;margin:4px}.modalbox .champ{font-size:28px;color:var(--gold);font-weight:950;margin:16px 0}.modalbox .sub{font-size:12px;color:var(--muted)}.modalbox .top5{display:grid;gap:5px;margin:12px 0;text-align:start}.modalbox .top5 div{display:flex;justify-content:space-between;background:#ffffff0b;padding:8px;border-radius:9px;font-size:11px}.modalbox button{margin-top:10px}.support{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9;background:#4b3820;border:1px solid #ffcf65;border-radius:30px;padding:9px 16px;font-size:12px;box-shadow:0 8px 35px #0009;display:none;max-width:90%;text-align:center}.support.show{display:block}body[dir=rtl] .brand,body[dir=rtl] .top,body[dir=rtl] .topright{direction:rtl}body[dir=rtl] .rowitem{direction:rtl}body[dir=rtl] .qfoot{direction:rtl}
+@media(max-width:760px){.connect{grid-template-columns:1fr 1fr}.connect button{grid-column:span 2}.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.question{min-height:290px}.right{grid-template-columns:1fr}.app{padding:9px;gap:9px}}
+@media(min-width:761px){.app{padding:18px}.right{position:sticky;top:10px}}
+</style></head>
+<body><div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">N</div><div><h1>NÚMEROS LIVE</h1><small>THINK FAST · PLAY TOGETHER</small></div></div>
+ <div class="topright"><span class="status"><i class="dot" id="dot"></i><span id="status">Sin conexión</span></span><select id="lang" class="lang" aria-label="Language"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option><option value="ar">🇸🇦 العربية</option></select></div>
+</header>
+<section class="connect">
+ <div class="field"><label id="userLabel">USUARIO DE TIKTOK</label><input id="user" placeholder="@usuario"></div>
+ <div class="field"><label id="keyLabel">CLAVE EULER STREAM (OPCIONAL)</label><input id="key" type="password" placeholder="API key"></div>
+ <button class="primary" id="connectBtn">Conectar directo</button>
+ <button class="smallbtn" id="loginBtn">Iniciar sesión TikTok</button>
+</section>
+<section class="metrics">
+ <div class="metric"><div class="label" id="tourLabel">Torneo actual</div><div class="value timer" id="tourClock">10:00</div><div class="sub" id="tourSub">Cada 10 minutos</div></div>
+ <div class="metric"><div class="label" id="seasonLabel">Temporada de hoy</div><div class="value" id="seasonPoints">0</div><div class="sub" id="seasonSub">Tus puntos acumulados</div></div>
+ <div class="metric"><div class="label" id="rankLabel">Tu posición</div><div class="value" id="myRank">—</div><div class="sub" id="rankSub">En el torneo actual</div></div>
+ <div class="metric"><div class="label" id="likesLabel">Meta colectiva</div><div class="value" id="likesCount">0%</div><div class="sub" id="likesSub">Likes para desbloquear pregunta dorada</div></div>
+</section>
+<div class="eventbanner" id="eventBanner"><b id="eventTitle"></b><p id="eventText"></p></div>
+<main class="layout">
+ <section class="left">
+  <article class="question">
+   <div class="qhead"><span class="pill" id="roundNo">RONDA 1</span><span class="pill level" id="level">⭐ FÁCIL</span><span class="qtime" id="qClock">15s</span></div>
+   <div><div class="prompt" id="prompt">12 + 8 = ?</div><div class="progress"><i id="qProgress"></i></div><div class="hint" id="hint"></div></div>
+   <div class="qfoot"><span id="qInstruction">Escribe tu respuesta en los comentarios</span><span id="answerCount">0 respuestas</span></div>
+  </article>
+  <article class="feed">
+   <div class="sectionhead"><h3 id="activityTitle">💬 Actividad en directo</h3><span class="pill" id="participantCount">0 jugadores</span></div>
+   <div class="feedlist" id="feed"></div>
+   <div class="winner" id="winners"></div>
+  </article>
+  <article class="card">
+   <div class="sectionhead"><h3 id="teamTitle">⚔️ Guerra de equipos</h3><span class="pill" id="teamJoin">Escribe RED o BLUE para unirte</span></div>
+   <div class="teams">
+    <div class="team red"><small id="redName">🔴 Equipo Rojo</small><div class="big" id="redScore">0</div><small id="redMembers">0 jugadores</small></div>
+    <div class="team blue"><small id="blueName">🔵 Equipo Azul</small><div class="big" id="blueScore">0</div><small id="blueMembers">0 jugadores</small></div>
+   </div>
+  </article>
+ </section>
+ <aside class="right">
+  <article class="card">
+   <div class="sectionhead"><h3 id="boardTitle">🏆 Clasificación</h3><span class="pill" id="boardCount">0</span></div>
+   <div class="tabs"><button class="tab active" data-tab="tour" id="tabTour">Torneo</button><button class="tab" data-tab="season" id="tabSeason">Temporada</button><button class="tab" data-tab="teams" id="tabTeams">Equipos</button><button class="tab" data-tab="history" id="tabHistory">Historial</button></div>
+   <div class="rows" id="board"></div>
+  </article>
+  <article class="card">
+   <div class="sectionhead"><h3 id="missionTitle">🎯 Tus misiones</h3><span class="pill" id="missionBadge">0/3</span></div>
+   <div id="missions"></div>
+  </article>
+  <article class="card">
+   <div class="challenge"><div><strong id="goalTitle">🚀 Objetivo de todos</strong><div class="sub" id="goalSub">10.000 likes abren una pregunta dorada</div></div><div class="count" id="goalCount">0/10k</div></div>
+   <div class="progress" style="margin-top:10px"><i id="goalProgress" style="width:0%"></i></div>
+  </article>
+  <article class="card"><div class="sectionhead"><h3 id="logTitle">📡 Conexión y eventos</h3></div><div class="log" id="log"></div></article>
+ </aside>
+</main>
+<div class="footer">NÚMEROS LIVE · Las puntuaciones y el historial de esta instalación se guardan localmente en el dispositivo.</div>
+</div>
+<div class="support" id="support"></div>
+<div class="modal hidden" id="ceremony"><div class="modalbox"><div style="font-size:36px">🏆</div><h2 id="ceremonyTitle">¡Campeón del torneo!</h2><div class="champ" id="champion"></div><div class="sub" id="ceremonySub"></div><div class="top5" id="top5"></div><button class="primary" id="closeCeremony">¡Vamos a la siguiente!</button></div></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const I18N={
+ es:{statusOff:"Sin conexión",statusOn:"Conectado",user:"USUARIO DE TIKTOK",key:"CLAVE EULER STREAM (OPCIONAL)",connect:"Conectar directo",login:"Iniciar sesión TikTok",tour:"Torneo actual",every10:"Cada 10 minutos",season:"Temporada de hoy",seasonPts:"Tus puntos acumulados",rank:"Tu posición",rankSub:"En el torneo actual",likes:"Meta colectiva",likesSub:"Likes para desbloquear pregunta dorada",round:"RONDA",easy:"FÁCIL",medium:"MEDIA",hard:"DIFÍCIL",trick:"TRAMPA",logic:"LÓGICA",instruction:"Escribe tu respuesta en los comentarios",activity:"💬 Actividad en directo",players:"jugadores",answers:"respuestas",team:"⚔️ Guerra de equipos",joinTeam:"Escribe RED o BLUE para unirte",red:"🔴 Equipo Rojo",blue:"🔵 Equipo Azul",board:"🏆 Clasificación",tournament:"Torneo",seasonTab:"Temporada",teams:"Equipos",history:"Historial",missions:"🎯 Tus misiones",goal:"🚀 Objetivo de todos",goalSub:"10.000 likes abren una pregunta dorada",connection:"📡 Conexión y eventos",gold:"PREGUNTA DORADA",eventGold:"¡Pregunta dorada desbloqueada!",eventGoldText:"Todos pueden ganar puntos extra. ¡Responde rápido!",eventTeams:"¡Desafío de equipos!",eventTeamsText:"Cada respuesta correcta suma para tu equipo.",eventRace:"¡Reto relámpago!",eventRaceText:"Los jugadores fuera del top 10 pueden remontar.",eventFinal:"¡Final de temporada!",eventFinalText:"Última oportunidad para mejorar tu posición.",champion:"¡Campeón del torneo!",noWinner:"Sin puntuaciones esta vez",next:"¡Vamos a la siguiente!",winner:"Ganador",noPlayers:"Aún no hay jugadores",noHistory:"Aún no hay torneos",teamRed:"Rojo",teamBlue:"Azul",mission1:"Racha de 3",mission1d:"Resuelve 3 preguntas seguidas.",mission2:"Mente lógica",mission2d:"Resuelve una pregunta de lógica o trampa.",mission3:"Velocidad",mission3d:"Responde correctamente en menos de 5 segundos.",mission4:"Participante",mission4d:"Participa en 5 rondas.",done:"Completada",reward:"Recompensa: insignia + puntos de temporada",support:"¡Gracias {name} por apoyar el directo!",assigned:"se unió al equipo",teamWon:"Equipo ganador",comeback:"BONUS DE REMONTADA",goldHint:"Pregunta dorada: puntos dobles",normalHint:"Pregunta especial",nextTour:"Próximo torneo en",points:"pts",wins:"torneos",rankPos:"Posición",connectHint:"Introduce el usuario de TikTok y conecta el directo.",connected:"Conectando…",logged:"Sesión de TikTok activa",notLogged:"Puedes iniciar sesión para leer más comentarios.",missionReward:"¡Misión completada! +15 puntos de temporada",event:"EVENTO ESPECIAL",level:"Nivel",roundWinner:"Respuestas recibidas",currentSeason:"Temporada diaria",you:"TÚ",likesGoal:"Meta de likes",teamScore:"Puntos del equipo",noAnswer:"Nadie respondió correctamente",streak:"racha",seasonReset:"Nueva temporada diaria iniciada"},
+ en:{statusOff:"Disconnected",statusOn:"Connected",user:"TIKTOK USERNAME",key:"EULER STREAM KEY (OPTIONAL)",connect:"Connect LIVE",login:"Log in to TikTok",tour:"Current tournament",every10:"Every 10 minutes",season:"Today's season",seasonPts:"Your accumulated points",rank:"Your position",rankSub:"In current tournament",likes:"Community goal",likesSub:"Likes to unlock golden question",round:"ROUND",easy:"EASY",medium:"MEDIUM",hard:"HARD",trick:"TRICK",logic:"LOGIC",instruction:"Write your answer in the comments",activity:"💬 LIVE activity",players:"players",answers:"answers",team:"⚔️ Team battle",joinTeam:"Write RED or BLUE to join",red:"🔴 Red Team",blue:"🔵 Blue Team",board:"🏆 Leaderboard",tournament:"Tournament",seasonTab:"Season",teams:"Teams",history:"History",missions:"🎯 Your missions",goal:"🚀 Community goal",goalSub:"10,000 likes unlock a golden question",connection:"📡 Connection & events",gold:"GOLDEN QUESTION",eventGold:"Golden question unlocked!",eventGoldText:"Everyone can earn bonus points. Answer fast!",eventTeams:"Team challenge!",eventTeamsText:"Every correct answer scores for your team.",eventRace:"Lightning comeback!",eventRaceText:"Players outside the top 10 can catch up.",eventFinal:"Season finale!",eventFinalText:"Last chance to improve your position.",champion:"Tournament champion!",noWinner:"No scores this time",next:"On to the next!",winner:"Winner",noPlayers:"No players yet",noHistory:"No tournaments yet",teamRed:"Red",teamBlue:"Blue",mission1:"3-answer streak",mission1d:"Solve 3 questions in a row.",mission2:"Logic mind",mission2d:"Solve a logic or trick question.",mission3:"Speed",mission3d:"Answer correctly in under 5 seconds.",mission4:"Participant",mission4d:"Take part in 5 rounds.",done:"Completed",reward:"Reward: badge + season points",support:"Thanks {name} for supporting the LIVE!",assigned:"joined the team",teamWon:"Winning team",comeback:"COMEBACK BONUS",goldHint:"Golden question: double points",normalHint:"Special question",nextTour:"Next tournament in",points:"pts",wins:"tournaments",rankPos:"Position",connectHint:"Enter the TikTok username and connect to the LIVE.",connected:"Connecting…",logged:"TikTok session active",notLogged:"Log in to read more comments.",missionReward:"Mission completed! +15 season points",event:"SPECIAL EVENT",level:"Level",roundWinner:"Answers received",currentSeason:"Daily season",you:"YOU",likesGoal:"Like goal",teamScore:"Team points",noAnswer:"Nobody answered correctly",streak:"streak",seasonReset:"A new daily season has started"},
+ ar:{statusOff:"غير متصل",statusOn:"متصل",user:"اسم مستخدم تيك توك",key:"مفتاح EULER STREAM (اختياري)",connect:"اتصال بالبث",login:"تسجيل الدخول إلى تيك توك",tour:"البطولة الحالية",every10:"كل 10 دقائق",season:"موسم اليوم",seasonPts:"مجموع نقاطك",rank:"ترتيبك",rankSub:"في البطولة الحالية",likes:"الهدف الجماعي",likesSub:"إعجاب لفتح السؤال الذهبي",round:"الجولة",easy:"سهل",medium:"متوسط",hard:"صعب",trick:"خدعة",logic:"منطق",instruction:"اكتب إجابتك في التعليقات",activity:"💬 نشاط البث المباشر",players:"لاعبون",answers:"إجابات",team:"⚔️ معركة الفرق",joinTeam:"اكتب RED أو BLUE للانضمام",red:"🔴 الفريق الأحمر",blue:"🔵 الفريق الأزرق",board:"🏆 الترتيب",tournament:"البطولة",seasonTab:"الموسم",teams:"الفرق",history:"السجل",missions:"🎯 مهامك",goal:"🚀 هدف الجمهور",goalSub:"10,000 إعجاب تفتح سؤالاً ذهبياً",connection:"📡 الاتصال والأحداث",gold:"السؤال الذهبي",eventGold:"تم فتح السؤال الذهبي!",eventGoldText:"يمكن للجميع كسب نقاط إضافية. أجب بسرعة!",eventTeams:"تحدي الفرق!",eventTeamsText:"كل إجابة صحيحة تضيف نقاطاً لفريقك.",eventRace:"تحدي العودة!",eventRaceText:"يمكن للاعبين خارج العشرة الأوائل العودة للمنافسة.",eventFinal:"نهائي الموسم!",eventFinalText:"فرصتك الأخيرة لتحسين ترتيبك.",champion:"بطل البطولة!",noWinner:"لا توجد نقاط هذه المرة",next:"إلى البطولة التالية!",winner:"الفائز",noPlayers:"لا يوجد لاعبون بعد",noHistory:"لا توجد بطولات بعد",teamRed:"الأحمر",teamBlue:"الأزرق",mission1:"سلسلة 3 إجابات",mission1d:"حل ثلاثة أسئلة متتالية.",mission2:"العقل المنطقي",mission2d:"حل سؤال منطق أو خدعة.",mission3:"السرعة",mission3d:"أجب بشكل صحيح خلال أقل من 5 ثوانٍ.",mission4:"المشارك",mission4d:"شارك في خمس جولات.",done:"مكتملة",reward:"المكافأة: شارة + نقاط للموسم",support:"شكراً {name} على دعم البث!",assigned:"انضم إلى الفريق",teamWon:"الفريق الفائز",comeback:"مكافأة العودة",goldHint:"السؤال الذهبي: نقاط مضاعفة",normalHint:"سؤال خاص",nextTour:"البطولة التالية بعد",points:"نقطة",wins:"بطولات",rankPos:"الترتيب",connectHint:"أدخل اسم مستخدم تيك توك واتصل بالبث المباشر.",connected:"جارٍ الاتصال…",logged:"جلسة تيك توك نشطة",notLogged:"سجّل الدخول لقراءة مزيد من التعليقات.",missionReward:"اكتملت المهمة! +15 نقطة للموسم",event:"حدث خاص",level:"المستوى",roundWinner:"الإجابات المستلمة",currentSeason:"الموسم اليومي",you:"أنت",likesGoal:"هدف الإعجابات",teamScore:"نقاط الفريق",noAnswer:"لم يجب أحد بشكل صحيح",streak:"سلسلة",seasonReset:"بدأ موسم يومي جديد"}
+};
+let lang=localStorage.getItem("numeros_lang")||"es";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.es[k]||k;
+function applyLang(){document.documentElement.lang=lang;document.body.dir=lang==="ar"?"rtl":"ltr";$("lang").value=lang;
+ const ids={userLabel:"user",keyLabel:"key",connectBtn:"connect",loginBtn:"login",tourLabel:"tour",tourSub:"every10",seasonLabel:"season",seasonSub:"seasonPts",rankLabel:"rank",rankSub:"rankSub",likesLabel:"likes",likesSub:"likesSub",activityTitle:"activity",teamTitle:"team",teamJoin:"joinTeam",redName:"red",blueName:"blue",boardTitle:"board",tabTour:"tournament",tabSeason:"seasonTab",tabTeams:"teams",tabHistory:"history",missionTitle:"missions",goalTitle:"goal",goalSub:"goalSub",logTitle:"connection"};
+ Object.keys(ids).forEach(id=>$(id).textContent=t(ids[id]));$("qInstruction").textContent=t("instruction");renderAll();}
+$("lang").onchange=()=>{lang=$("lang").value;localStorage.setItem("numeros_lang",lang);applyLang();};
+const today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let season={date:today(),players:{},red:0,blue:0};
+try{season=JSON.parse(localStorage.getItem("numeros_season")||"null")||season}catch(e){}
+if(season.date!==today()){season={date:today(),players:{},red:0,blue:0};}
+const P=new Map();
+Object.values(season.players||{}).forEach(p=>P.set(p.id,p));
+function save(){season.players={};P.forEach(p=>season.players[p.id]=p);localStorage.setItem("numeros_season",JSON.stringify(season));localStorage.setItem("numeros_history",JSON.stringify(history.slice(0,30)));}
+let history=[];try{history=JSON.parse(localStorage.getItem("numeros_history")||"[]")}catch(e){}
+const newMission=()=>[{id:"streak",progress:0,target:3,done:false},{id:"logic",progress:0,target:1,done:false},{id:"speed",progress:0,target:1,done:false},{id:"play",progress:0,target:5,done:false}];
+P.forEach(p=>{if(!p.missions)p.missions=newMission()});
+function person(e){let id=String(e.user||e.nick||"anonymous");let p=P.get(id);if(!p){p={id,nick:"",pts:0,season:0,ok:0,totalOk:0,streak:0,bestStreak:0,team:"",wins:0,rounds:0,missions:newMission(),badges:[]};P.set(id,p)}if(e.nick)p.nick=String(e.nick);if(e.avatar)p.avatar=e.avatar;return p;}
+const TOUR_MS=600000,LIKE_GOAL=10000;
+let tour={start:Date.now(),round:0,phase:"ask",end:0,question:null,hits:[],feed:[],hint:false,catchEnd:0,ceremony:false};
+let teams={red:0,blue:0},likes=0,liveStarted=Date.now(),eventsDone={},goldNext=false,currentTab="tour",lastWinner="",lastQuestionAt=0,likesBefore=0;
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(a){return a[rnd(0,a.length-1)]}
+function makeQ(){let lv=(tour.round%8===0)?5:(tour.round%5===0)?4:tour.round%3===0?3:rnd(1,2),a,b,q,ans;
+ if(lv===1){a=rnd(3,30);b=rnd(2,20);if(Math.random()<.25){q=a+" × "+b;ans=a*b}else{q=a+" + "+b;ans=a+b}}
+ else if(lv===2){a=rnd(3,15);b=rnd(2,9);let c=rnd(2,9);q=a+" + "+b+" × "+c;ans=a+b*c}
+ else if(lv===3){a=rnd(3,12);b=rnd(2,9);let c=rnd(2,8);q="("+a+" + "+b+") × "+c;ans=(a+b)*c}
+ else if(lv===4){let n=rnd(2,8),d=rnd(2,5);q=[n,n+d,n+2*d,n+3*d,"?"].join("  ·  ");ans=n+4*d}
+ else {let k=rnd(2,7),n=rnd(2,10);q="🔷 = "+k+"\n🔷 + 🔶 = "+(k+n)+"\n🔶 × 2 = ?";ans=n*2}
+ return {text:q,answer:ans,level:lv,gold:goldNext};}
+function levelName(l){return t(["","easy","medium","hard","trick","logic"][l]||"easy")}
+function startRound(){tour.round++;tour.question=makeQ();goldNext=false;tour.phase="ask";tour.hits=[];tour.feed=[];tour.hint=false;tour.start=performance.now();tour.end=tour.start+15000;tour.catchEnd=0;lastQuestionAt=Date.now();
+ $("roundNo").textContent=t("round")+" "+tour.round;$("level").textContent="⭐ "+levelName(tour.question.level)+(tour.question.gold?" · ✨ "+t("gold"):"");$("prompt").textContent=tour.question.text;$("hint").textContent=tour.question.gold?"✨ "+t("goldHint"):"";$("winners").innerHTML="";$("answerCount").textContent="0 "+t("answers");$("qProgress").style.width="100%";renderAll();}
+function normalizeDigits(s){return String(s).replace(/[٠-٩۰-۹]/g,c=>{let i="٠١٢٣٤٥٦٧٨٩".indexOf(c);if(i<0)i="۰۱۲۳۴۵۶۷۸۹".indexOf(c);return String(i)});}
+function answerNumber(text){let s=normalizeDigits(text).toLowerCase().trim();let m=s.match(/-?\d{1,4}/);if(m)return Number(m[0]);const words={cero:0,zero:0,uno:1,one:1,dos:2,two:2,tres:3,three:3,cuatro:4,four:4,cinco:5,five:5,seis:6,six:6,siete:7,seven:7,ocho:8,eight:8,nueve:9,nine:9,diez:10,ten:10,once:11,eleven:11,doce:12,twelve:12,trece:13,thirteen:13,catorce:14,fourteen:14,quince:15,fifteen:15,dieciseis:16,sixteen:16,diecisiete:17,seventeen:17,dieciocho:18,eighteen:18,diecinueve:19,nineteen:19,veinte:20,twenty:20,واحد:1,اثنان:2,اثنين:2,ثلاثة:3,اربعة:4,أربعة:4,خمسة:5,ستة:6,سبعة:7,ثمانية:8,تسعة:9,عشرة:10,أحدعشر:11,اثنا_عشر:12,ثلاثة_عشر:13,اربعة_عشر:14,أربعة_عشر:14,خمسة_عشر:15,عشرون:20};s=s.replace(/[.,!?؛،:]/g," ").replace(/\s+/g," ");return Object.prototype.hasOwnProperty.call(words,s)?words[s]:null;}
+function rank(list){return list.slice().sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.id.localeCompare(b.id))}
+function feedName(p){return p.nick||p.id}
+function addFeed(p,text){tour.feed.unshift({name:feedName(p),text:String(text).slice(0,45)});tour.feed=tour.feed.slice(0,12);$("feed").innerHTML=tour.feed.map(x=>'<span class="chip">'+escapeHtml(x.name)+': '+escapeHtml(x.text)+'</span>').join("");}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function joinTeam(p,team){if(!p.team){p.team=team;log(feedName(p)+" "+t("assigned")+" "+team);renderAll();} }
+function completeMission(p,m){if(m.done)return;m.done=true;p.season+=15;p.badges=p.badges||[];p.badges.push(m.id);showSupport(t("missionReward"));}
+function progressMissions(p,correct,elapsed,level){let ms=p.missions|| (p.missions=newMission());ms.find(x=>x.id==="play").progress=Math.min(5,p.rounds);if(correct){let streak=ms.find(x=>x.id==="streak");streak.progress=Math.min(3,p.streak);if(level>=4)ms.find(x=>x.id==="logic").progress=1;if(elapsed<5000)ms.find(x=>x.id==="speed").progress=1;}
+ ms.forEach(m=>{if(!m.done&&m.progress>=m.target)completeMission(p,m);});}
+function award(p,index,elapsed){let pts=index===0?10:index===1?6:index===2?4:2;let bonus=0;if(index===0&&lastWinner===p.id)bonus=2;
+ if(tour.question.gold)pts*=2;
+ let all=rank(Array.from(P.values()));let pos=all.findIndex(x=>x.id===p.id);if(pos>=10)bonus+=3;
+ p.pts+=pts+bonus;p.season+=pts+bonus;p.ok++;p.totalOk++;p.streak=index===0&&lastWinner===p.id?p.streak+1:Math.max(1,p.streak);p.bestStreak=Math.max(p.bestStreak,p.streak);p.rounds++;p.last=Date.now();
+ if(index===0)p.wins++;
+ if(p.team==="red")teams.red+=pts+bonus;if(p.team==="blue")teams.blue+=pts+bonus;
+ progressMissions(p,true,elapsed,tour.question.level);
+}
+function reveal(){if(tour.phase==="reveal")return;tour.phase="reveal";let hits=tour.hits.slice().sort((a,b)=>a.at-b.at);let pts=[10,6,4];hits.forEach((h,i)=>award(h.p,i,h.elapsed));if(hits.length)lastWinner=hits[0].p.id;
+ $("winners").innerHTML=hits.slice(0,5).map((h,i)=>'<div class="win"><b>'+["🥇","🥈","🥉","⭐","⭐"][i]+' '+escapeHtml(feedName(h.p))+'</b><strong>+'+(i===0?10:i===1?6:i===2?4:2)+'</strong></div>').join("")||'<div class="empty">'+t("noAnswer")+'</div>';
+ $("hint").textContent=hits.length?"🏆 "+escapeHtml(feedName(hits[0].p))+" · "+t("winner"):"";
+ $("answerCount").textContent=hits.length+" "+t("answers");renderAll();save();setTimeout(()=>{if(tour.phase==="reveal"&&!tour.ceremony)startRound()},2500);}
+function processChat(e){let p=person(e),text=String(e.text||"").trim();if(!text)return;
+ let low=text.toLowerCase();
+ if(/^(red|rojo|أحمر|احمر)$/.test(low)){joinTeam(p,"red");addFeed(p,"🔴 RED");return}
+ if(/^(blue|azul|أزرق|ازرق)$/.test(low)){joinTeam(p,"blue");addFeed(p,"🔵 BLUE");return}
+ if(tour.phase!=="ask")return;
+ let n=answerNumber(text);if(n===null)return;
+ addFeed(p,text);p.rounds=Math.max(p.rounds||0,0);
+ if(n===tour.question.answer&&!tour.hits.some(h=>h.p.id===p.id)){
+  let elapsed=performance.now()-tour.start;
+  tour.hits.push({p,at:Date.now(),elapsed});$("answerCount").textContent=tour.hits.length+" "+t("answers");
+  if(tour.hits.length===1){tour.phase="catch";tour.catchEnd=performance.now()+2200;}
+ }
+}
+function t ourNoop(){}
+
+function log(s){let el=$("log");el.textContent=(el.textContent+"\n"+new Date().toLocaleTimeString()+" "+s).trim().split("\n").slice(-60).join("\n");el.scrollTop=el.scrollHeight;}
+function showSupport(s){$("support").textContent=s;$("support").classList.add("show");setTimeout(()=>$("support").classList.remove("show"),3500);}
+function announce(title,desc){$("eventTitle").textContent=title;$("eventText").textContent=desc;$("eventBanner").classList.add("show");setTimeout(()=>$("eventBanner").classList.remove("show"),9000);showSupport(title);}
+function finishTournament(){if(tour.ceremony)return;t ourNoop();tour.ceremony=true;if(tour.phase==="ask"||tour.phase==="catch")reveal();let all=rank(Array.from(P.values())).filter(p=>p.pts>0).slice(0,10);let winner=all[0];if(winner){winner.wins=(winner.wins||0)+1;winner.season+=25;}
+ let rec={date:Date.now(),winner:winner?feedName(winner):"",points:winner?winner.pts:0,top:all.slice(0,5).map(p=>({name:feedName(p),pts:p.pts}))};history.unshift(rec);history=history.slice(0,30);$("ceremonyTitle").textContent=t("champion");$("champion").textContent=winner?"🥇 "+feedName(winner)+" · "+winner.pts+" "+t("points"):t("noWinner");$("ceremonySub").textContent=new Date().toLocaleTimeString()+" · "+t("seasonPts");$("top5").innerHTML=all.slice(0,5).map((p,i)=>'<div><span>'+["🥇","🥈","🥉","4","5"][i]+" "+escapeHtml(feedName(p))+'</span><b>'+p.pts+" "+t("points")+"</b></div>").join("");$("ceremony").classList.remove("hidden");if(winner)showSupport("🏆 "+t("champion")+" "+feedName(winner));save();}
+function nextTournament(){P.forEach(p=>{p.pts=0;p.ok=0;p.streak=0;p.rounds=0;p.missions=newMission()});teams={red:0,blue:0};lastWinner="";tour.start=Date.now();tour.ceremony=false;$("ceremony").classList.add("hidden");startRound();renderAll();save();}
+$("closeCeremony").onclick=nextTournament;
+function renderBoard(){let list=rank(Array.from(P.values()).filter(p=>currentTab==="season"?p.season>0:p.pts>0));$("boardCount").textContent=list.length;
+ if(currentTab==="teams"){let total=teams.red+teams.blue;let winner=teams.red===teams.blue?"—":teams.red>teams.blue?t("teamRed"):t("teamBlue");$("board").innerHTML='<div class="rowitem"><span>🔴</span><span class="name">'+t("teamRed")+'</span><span class="score">'+teams.red+'</span></div><div class="rowitem"><span>🔵</span><span class="name">'+t("teamBlue")+'</span><span class="score">'+teams.blue+'</span></div><div class="empty">'+t("teamWon")+": "+winner+" · "+total+"</div>";return}
+ if(currentTab==="history"){$("board").innerHTML=history.length?history.slice(0,12).map((h,i)=>'<div class="historyitem"><span>#'+(i+1)+" · "+escapeHtml(h.winner||t("noWinner"))+'</span><b>'+h.points+" "+t("points")+"</b></div>").join(""):'<div class="empty">'+t("noHistory")+"</div>";return}
+ $("board").innerHTML=list.slice(0,15).map((p,i)=>'<div class="rowitem '+(p.id===myId?"me":"")+'"><b>'+["🥇","🥈","🥉"][i]|| (i+1)+'</b><span class="name">'+escapeHtml(feedName(p))+(p.team==="red"?" 🔴":p.team==="blue"?" 🔵":"")+'</span><span class="score">'+(currentTab==="season"?p.season:p.pts)+"</span></div>').join("")||'<div class="empty">'+t("noPlayers")+"</div>";}
+function renderMissions(){let p=myId?P.get(myId):null;if(!p){$("missions").innerHTML='<div class="empty">'+t("connectHint")+"</div>";return}
+ const defs={streak:["mission1","mission1d"],logic:["mission2","mission2d"],speed:["mission3","mission3d"],play:["mission4","mission4d"]};
+ $("missions").innerHTML=p.missions.map(m=>{let d=defs[m.id];return '<div class="mission"><div class="title">'+(m.done?"✅ ":"🎯 ")+t(d[0])+'</div><div class="desc">'+t(d[1])+'</div><div class="bar"><i style="width:'+(100*m.progress/m.target)+'%"></i></div><small>'+(m.done?t("done"):m.progress+"/"+m.target)+" · "+t("reward")+"</small></div>"}).join("");$("missionBadge").textContent=p.missions.filter(m=>m.done).length+"/4";}
+function renderAll(){let left=Math.max(0,TOUR_MS-(Date.now()-tour.start));$("tourClock").textContent=String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");$("tourClock").style.color=left<60000?"#ff7585":"var(--gold)";
+ let me=myId?P.get(myId):null;let seasonList=rank(Array.from(P.values()).filter(p=>p.season>0));$("seasonPoints").textContent=me?me.season:0;$("myRank").textContent=me?(rank(Array.from(P.values())).findIndex(p=>p.id===myId)+1):"—";
+ $("participantCount").textContent=P.size+" "+t("players");$("redScore").textContent=teams.red;$("blueScore").textContent=teams.blue;$("redMembers").textContent=P.size+" "+t("players");$("blueMembers").textContent=P.size+" "+t("players");
+ $("likesCount").textContent=Math.min(100,Math.floor(likes/LIKE_GOAL*100))+"%";$("goalCount").textContent=likes.toLocaleString()+"/10k";$("goalProgress").style.width=Math.min(100,likes/LIKE_GOAL*100)+"%";
+ renderBoard();renderMissions();}
+let myId="";
+function scheduleEvents(){let m=Math.floor((Date.now()-liveStarted)/60000);
+ if(m>=20&&!eventsDone.gold){eventsDone.gold=true;goldNext=true;announce(t("eventGold"),t("eventGoldText"));}
+ if(m>=30&&!eventsDone.teams){eventsDone.teams=true;announce(t("eventTeams"),t("eventTeamsText"));}
+ if(m>=40&&!eventsDone.race){eventsDone.race=true;announce(t("eventRace"),t("eventRaceText"));}
+ if(m>=60&&!eventsDone.final){eventsDone.final=true;announce(t("eventFinal"),t("eventFinalText"));}
+}
+function onEvent(e){if(!e||!e.type)return;
+ if(e.type==="status"){let ok=!!e.ok;$("dot").classList.toggle("ok",ok);$("status").textContent=e.text||(ok?t("statusOn"):t("statusOff"));log(e.text||"status");return}
+ if(e.type==="host"){log("LIVE host: "+(e.nick||e.user||""));return}
+ if(e.type==="gift"){let name=e.nick||e.user||"viewer";showSupport(t("support").replace("{name}",name));log("🎁 "+name+" · "+(e.gift||"gift"));return}
+ if(e.type==="like"){likes+=Math.max(1,Number(e.count)||1);if(likes>=LIKE_GOAL){likes=likes%LIKE_GOAL;goldNext=true;announce(t("eventGold"),t("eventGoldText"));}renderAll();return}
+ if(e.type==="chat"){let nick=String(e.nick||e.user||"");if(!myId)myId=String(e.user||e.nick||"");processChat(e);renderAll();return}
+ if(e.type==="remove"&&e.user){P.delete(String(e.user));renderAll();}}
+window.__bus=onEvent;window.__busLog=log;window.__loginState=function(){log(t("logged"));};
+$("connectBtn").onclick=()=>{let u=$("user").value.trim().replace(/^@/,""),k=$("key").value.trim();if(!u){log(t("connectHint"));return}if(window.BusApp&&BusApp.connect){BusApp.connect(u,k);$("status").textContent=t("connected");log("Connecting to @"+u);}else log("Open this page inside NÚMEROS LIVE Android app.");};
+$("loginBtn").onclick=()=>{try{BusApp.tiktokLogin()}catch(e){log(t("notLogged"));}};
+$("user").value=window.BusApp&&BusApp.getUser?BusApp.getUser():"";$("key").value=window.BusApp&&BusApp.getKey?BusApp.getKey():"";
+Array.from(document.querySelectorAll(".tab")).forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));renderBoard();});
+function tick(){if(tour.ceremony)return;let left=Math.max(0,tour.end-performance.now());if(tour.phase==="ask"||tour.phase==="catch"){$("qClock").textContent=Math.ceil(left/1000)+"s";$("qProgress").style.width=(left/15000*100)+"%";if(tour.phase==="ask"&&left<=0)reveal();else if(tour.phase==="catch"&&performance.now()>=tour.catchEnd)reveal();}
+ let tleft=TOUR_MS-(Date.now()-tour.start);if(tleft<=0){finishTournament();return;}if(tour.phase==="reveal"&&tour.nextAt&&performance.now()>tour.nextAt)startRound();scheduleEvents();renderAll();}
+setInterval(tick,200);
+function init(){applyLang();$("dot").classList.remove("ok");$("status").textContent=t("statusOff");startRound();if(window.BusApp&&BusApp.ready)BusApp.ready();log(t("connectHint"));setInterval(save,10000);}
+init();
+})();</script></body></html>
