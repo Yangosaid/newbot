@@ -82,18 +82,18 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #pBulb.lit{background:#5a4a10;box-shadow:0 0 18px rgba(255,210,60,.9);animation:beat 1.2s ease-in-out infinite}
 .pgrid{flex:2;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:.8vh}
 /* bubbles: everyone who answers right floats up with their photo and name */
-#bubbles{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+#bubbles{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;border-radius:22px}
 .bb{position:absolute;bottom:24%;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translateX(-50%);animation:bbUp 3.8s cubic-bezier(.3,.5,.5,1) both;transform-origin:50% 100%}
 .bb .in{display:flex;flex-direction:column;align-items:center;gap:3px;animation:none}
-.bb .av{position:relative;width:min(13vw,6.6vh);height:min(13vw,6.6vh);border-radius:50%;overflow:hidden;border:3px solid #7dffb0;display:grid;place-items:center;font:800 4vh/1 var(--display);
+.bb .av{position:relative;width:min(9vw,4.2vh);height:min(9vw,4.2vh);border-radius:50%;overflow:hidden;border:3px solid #7dffb0;display:grid;place-items:center;font:800 4vh/1 var(--display);
   box-shadow:0 0 18px rgba(125,255,176,.8),inset 0 0 14px rgba(255,255,255,.5)}
 .bb .av img{width:100%;height:100%;object-fit:cover}
 .bb .av:after{content:"";position:absolute;left:16%;top:10%;width:34%;height:22%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1px);transform:rotate(-30deg)}
-.bb.first .av{width:min(18vw,8.8vh);height:min(18vw,8.8vh);border-color:var(--gold);box-shadow:0 0 26px rgba(255,201,60,.95),inset 0 0 14px rgba(255,255,255,.5)}
-.bb .nm{font:800 clamp(11px,1.6vh,17px)/1.1 var(--display);background:rgba(0,0,0,.55);padding:2px 9px;border-radius:99px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bb .pt{font:800 clamp(12px,1.8vh,19px)/1 var(--display);color:#7dffb0;text-shadow:0 0 8px rgba(0,0,0,.8)}
+.bb.first .av{width:min(11vw,5vh);height:min(11vw,5vh);border-color:var(--gold);box-shadow:0 0 26px rgba(255,201,60,.95),inset 0 0 14px rgba(255,255,255,.5)}
+.bb .nm{font:800 clamp(9px,1.25vh,13px)/1.1 var(--display);background:rgba(0,0,0,.55);padding:2px 6px;border-radius:99px;max-width:15vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb .pt{font:800 clamp(10px,1.4vh,15px)/1 var(--display);color:#7dffb0;text-shadow:0 0 8px rgba(0,0,0,.8)}
 .bb.first .pt{color:var(--gold)}
-@keyframes bbUp{0%{opacity:0;transform:translate(-50%,12px) scale(.65)}12%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-18vh) scale(.92)}}
+@keyframes bbUp{0%{opacity:0;transform:translate(-50%,6px) scale(.65)}12%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-5vh) scale(.92)}}
 #qTxt .q.sol{color:#7dffb0;text-shadow:0 0 22px rgba(125,255,176,.95);animation:qin .5s cubic-bezier(.2,.9,.3,1.3)}
 #qcard.solved{border-color:#7dffb0;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(80,255,160,.5)}
 #qcard.unsolved{border-color:#ff9a8a}
@@ -197,8 +197,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .ln label{flex:1;min-width:150px;font-size:14px}
 .ln .grow{flex:1;min-width:0}
 label.ln{flex-wrap:nowrap}label.ln span{flex:1;min-width:0}label.ln input{flex:none}
-.note{font-size:13px;line-height:1.45;color:var(--ink-dim);margin:8px 0}
-.btn{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:700 15px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.note{font-size:13px;line-height:1.45;color:var(--ink-dim);margin:8px 0}.btn{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:700 15px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .btn.go{background:var(--hot);border-color:var(--hot);color:#fff}
 input[type=text],select{background:#0c0820;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:500 15px var(--body)}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
@@ -218,7 +217,7 @@ input[type=range]{flex:1}
 #rankClock{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:2.8em;padding:3px clamp(5px,1.5vw,10px);box-sizing:border-box;border:1.5px solid #ffc93c;border-radius:9px;background:linear-gradient(135deg,#594014,#33264b);color:#fff;font:800 clamp(14px,2.2vh,24px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.03em;text-shadow:0 0 10px #ffc93c;box-shadow:0 0 12px #ffc93c44;white-space:nowrap}
 #rankClock.low{color:#ff9a8a;border-color:#ff6b5e;animation:tick 1s ease-in-out infinite}
 .pd .av,.r .av,.w .av,.bb .av,.tourRow .av{position:relative;overflow:visible!important}
-.starOrbit{position:absolute;left:50%;top:-1.35em;transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:1px;white-space:nowrap;animation:none}
+.starOrbit{position:absolute;left:50%;top:calc(-1 * (clamp(9px,1.3vh,15px) + 2px));transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:1px;white-space:nowrap;animation:none}
 .starOrbit span{position:static;font-size:clamp(9px,1.3vh,15px);line-height:1;transform:none;filter:drop-shadow(0 0 3px #ffc93c)}
 .starExtra{position:static;font:900 9px/1 var(--body);background:#241800;color:#ffe08a;border:1px solid #ffc93c;border-radius:99px;padding:2px 3px;margin-left:2px}
 #supportStage{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;padding:5%;box-sizing:border-box;background:radial-gradient(circle at 50% 40%,#50340d,#17162f 70%);text-align:center}
@@ -237,6 +236,7 @@ input[type=range]{flex:1}
     <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b><span class="supportInline"><i>🎁</i><span>Apoya el directo con un regalo · Support the LIVE with a gift · <b dir="rtl">ادعم البث بهدية</b></span></span></div>
     <div id="catch" hidden><div><div class="big" id="cN">3</div><div class="lab">⚡ Someone got it right!<small>¡Alguien acertó!</small></div></div></div>
     <div id="reveal" hidden><div id="rAns"><span>✅ Answer · Respuesta</span><b id="rA"></b></div><div id="rWin"></div><div id="rTrap" hidden></div><div id="rNone" hidden>❌ Nobody got it this time<small>Nadie acertó esta vez</small></div></div>
+    <div id="bubbles" aria-hidden="true"></div>
   </div>
   <div id="tbar"><div id="tfill"></div></div>
   <iframe id="mix" src="float.html" title="" tabindex="-1" aria-hidden="true"></iframe>
@@ -244,7 +244,6 @@ input[type=range]{flex:1}
   <div id="feed" aria-hidden="true"></div>
   <div id="pad" aria-hidden="true"><div class="prow"><div id="pAns"><span id="pWho"></span><span id="pVal" class="ph">Answer</span><span class="x" id="pX">✕</span></div><div class="pk" id="pBulb">💡</div><div class="pk" id="pEnt">ENTER</div></div>
     <div class="pgrid"><div class="pk" data-k="1">1</div><div class="pk" data-k="2">2</div><div class="pk" data-k="3">3</div><div class="pk" data-k="4">4</div><div class="pk" data-k="5">5</div><div class="pk" data-k="6">6</div><div class="pk" data-k="7">7</div><div class="pk" data-k="8">8</div><div class="pk" data-k="9">9</div><div class="pk" data-k="0">0</div></div></div>
-  <div id="bubbles"></div>
   <canvas id="fx"></canvas>
   <div id="pause" hidden><div>🧮 Break · Pausa<small>Touch the screen · Toca la pantalla</small></div></div>
   <button id="skip" aria-label="Next">⏭</button>
@@ -397,8 +396,7 @@ var MAKERS={
   trick:[
     function(){var a=ri(2,9);return Q(a+" + "+a+" × "+a+" = ?",a+a*a,4)},
     function(){var b=pick([2,3,4]),c=ri(2,6),a=b*ri(2,6);return Q(a+" ÷ "+b+" × "+c+" = ?",a/b*c,4)},
-    function(){var n=ri(5,9),a=[];for(var i=0;i<n;i++)a.push("1");return Q(a.join(" + ")+" × 0 = ?",n-1,4)},
-    function(){var a=ri(5,40);return Q(a+" ÷ ½ = ?",a*2,4)},
+    function(){var n=ri(5,9),a=[];for(var i=0;i<n;i++)a.push("1");return Q(a.join(" + ")+" × 0 = ?",n-1,4)},    function(){var a=ri(5,40);return Q(a+" ÷ ½ = ?",a*2,4)},
     function(){var a=ri(3,20);return Q(a+" − "+a+" × 0 = ?",a,4)},
     function(){var a=ri(2,9);return Q(a+" + "+a+" × "+a+" − "+a+" = ?",a*a,4)},
     function(){return Q("9 − 3 ÷ ⅓ + 1 = ?",1,4)},
@@ -562,8 +560,8 @@ function answer(e){if(TOUR.ceremony||!R.q)return;var n=readAns(e.text,R.q.a);if(
   if(R.st==="ask"){R.st="catch";R.catchAt=now();var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=R.end-R.catchAt;
     $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>"+supportInline();$("qAsk").classList.add("open");sfx("pop",.9)}}
 function bubble(h,ord,list){var box=$("bubbles");var p=h.p,g=h.late?1:ord<3?[10,6,4][ord]:2;if(ord===0&&!h.late&&p.streak>1)g+=2;
-  var d=document.createElement("div"),col=ord%6,row=Math.floor(ord/6);d.className="bb"+(ord===0?" first":"");
-  d.style.left=((col+.5)/6*100)+"%";d.style.bottom=(22+row*8)+"%";d.style.animationDelay=(Math.min(ord,24)*.035)+"s";d.style.opacity="0";
+  var d=document.createElement("div"),col=ord%6,row=Math.floor(ord/6)%3,cycle=Math.floor(ord/18);d.className="bb"+(ord===0?" first":"");
+  d.style.left=((col+.5)/6*100)+"%";d.style.bottom=(5+row*30)+"%";d.style.animationDelay=(cycle*.45+row*.04)+"s";d.style.opacity="0";
   d.innerHTML='<div class="in"><div class="av">'+face(p)+starRing(p)+'</div><div class="nm">'+(ord===0?"🥇 ":ord===1?"🥈 ":ord===2?"🥉 ":"✅ ")+esc(p.nick||p.id)+'</div><div class="pt">+'+g+'</div></div>';
   box.appendChild(d);setTimeout(function(){d.remove()},3900+Math.min(ord,24)*35);sfx("pop",.6,1+Math.min(ord,6)*0.08)}
 /* 💡 the hint: by itself after a bit more than half the time, or straight away when someone sends a gift */
@@ -597,8 +595,7 @@ function reveal(){R.st="reveal";$("catch").hidden=true;var hits=R.hits.filter(fu
 function tick(){var t=now();
   if(TOUR.ceremony){var wait=Math.max(0,TOUR.until-Date.now());$("tourNext").textContent=TOUR.support?"Support break · Pausa de apoyo · استراحة للدعم":"Next tournament in "+Math.ceil(wait/1000)+" s · البطولة القادمة بعد "+Math.ceil(wait/1000)+" ث";if(wait<=0){if(!TOUR.support){$("tourOverlay").hidden=true;showSupportStage();TOUR.support=true;TOUR.until=Date.now()+5000}else beginNextTournament()}return}
   var tournamentLeft=Math.max(0,600000-(Date.now()-TOUR.started));
-  var tournamentText=String(Math.floor(tournamentLeft/60000)).padStart(2,"0")+":"+String(Math.floor(tournamentLeft%60000/1000)).padStart(2,"0");
-  var rankClock=$("rankClock");if(rankClock){rankClock.textContent=tournamentText;rankClock.classList.toggle("low",tournamentLeft<60000)}
+  var tournamentText=String(Math.floor(tournamentLeft/60000)).padStart(2,"0")+":"+String(Math.floor(tournamentLeft%60000/1000)).padStart(2,"0");  var rankClock=$("rankClock");if(rankClock){rankClock.textContent=tournamentText;rankClock.classList.toggle("low",tournamentLeft<60000)}
   if(tournamentLeft<=0){finishTournament();return}
   if(PAUSED)return;
   if(R.st==="ask"&&!R.hint&&t-R.t0>R.dur*550)showHint("");
