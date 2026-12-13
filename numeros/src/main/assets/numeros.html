@@ -153,7 +153,7 @@ function finishTournament(){if(tour.ceremony)return;tour.ceremony=true;if(tour.p
 function nextTournament(){P.forEach(p=>{p.pts=0;p.ok=0;p.streak=0;});teams={red:0,blue:0};lastWinner="";tour.started=Date.now();tour.ceremony=false;$("ceremony").classList.add("hidden");startRound();renderAll();save();}
 $("closeCeremony").onclick=nextTournament;
 function renderBoard(){
- let list=rank(Array.from(P.values()).filter(p=>currentTab==="season"?p.season>0:p.pts>0));
+ let list=rank(Array.from(P.values()).filter(p=>currentTab==="season"?p.season>0:p.pts>0));if(currentTab==="season")list.sort((a,b)=>b.season-a.season||b.totalOk-a.totalOk);
  $("boardCount").textContent=list.length;
  if(currentTab==="teams"){
   let total=teams.red+teams.blue;
