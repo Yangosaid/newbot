@@ -375,6 +375,7 @@ public final class TikTokLive implements LiveSource {
                 else if ("WebcastLikeMessage".equals(method)) onLike(body);
                 else if ("WebcastMemberMessage".equals(method)) onMember(body);
                 else if ("WebcastSocialMessage".equals(method)) onSocial(body);
+                else if ("WebcastRoomUserSeqMessage".equals(method)) onViewers(body);
                 else if ("WebcastControlMessage".equals(method)) {
                     Proto.Reader c = new Proto.Reader(body);
                     long action = 0;
@@ -461,6 +462,19 @@ public final class TikTokLive implements LiveSource {
         }
         if (who == null || count <= 0) return;
         try { out.onEvent(who.json().put("type", "like").put("count", count).put("total", total).toString()); } catch (Exception ignored) {}
+    }
+
+    /** How many people are watching now (field 3) and how many have come in total (field 7), every few seconds. */
+    void onViewers(byte[] body) {
+        long now = 0, total = 0;
+        Proto.Reader r = new Proto.Reader(body);
+        while (r.next()) {
+            if (r.field == 3 && r.wire == 0) now = r.varint();
+            else if (r.field == 7 && r.wire == 0) total = r.varint();
+            else r.skip();
+        }
+        if (now <= 0 && total <= 0) return;
+        try { out.onEvent(new JSONObject().put("type", "viewers").put("count", now).put("total", total).toString()); } catch (Exception ignored) {}
     }
 
     /** Follow or share (action 1 = follow; 2 and 3 = shares). */

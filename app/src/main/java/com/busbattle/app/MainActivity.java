@@ -371,6 +371,37 @@ public class MainActivity extends Activity {
             }, "poster").start();
         }
 
+        /** Saves a text file (the live's statistics) to Downloads/BusBattle and optionally opens the share sheet. Before
+         *  Android 10 the text itself is shared instead (no file). */
+        @JavascriptInterface public void saveText(final String name, final String mime, final String text, final boolean share) {
+            new Thread(() -> {
+                try {
+                    Uri uri = null;
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        android.content.ContentValues v = new android.content.ContentValues();
+                        v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                        v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+                        v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/BusBattle");
+                        uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                        if (uri == null) throw new IllegalStateException("no uri");
+                        try (java.io.OutputStream o = getContentResolver().openOutputStream(uri)) { if (o == null) throw new IllegalStateException("no stream"); o.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+                    }
+                    final Uri u = uri;
+                    ui.post(() -> {
+                        if (u != null) android.widget.Toast.makeText(MainActivity.this, "Saved: Downloads › BusBattle › " + name, android.widget.Toast.LENGTH_LONG).show();
+                        if (!share && u != null) return;
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        if (u != null) i.setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        else i.setType("text/plain").putExtra(Intent.EXTRA_TEXT, text.length() > 300000 ? text.substring(0, 300000) : text);
+                        i.putExtra(Intent.EXTRA_SUBJECT, name);
+                        try { startActivity(Intent.createChooser(i, name)); } catch (Exception ignored) {}
+                    });
+                } catch (Exception e) {
+                    ui.post(() -> android.widget.Toast.makeText(MainActivity.this, "Could not save: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show());
+                }
+            }, "savetext").start();
+        }
+
         /** "tiktok" or "youtube": the page adapts its labels and scoring. */
         /** Floating stars over any app: on=true shows them (asks Android for the "display over other apps" permission the first time). */
         @JavascriptInterface public String floatShow(final boolean on, final String opts) {

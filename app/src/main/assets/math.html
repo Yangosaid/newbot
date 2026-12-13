@@ -255,6 +255,7 @@ input[type=range]{flex:1}
 #st.ok,#ttSt.ok{color:var(--ok)}#st.bad,#ttSt.bad{color:var(--bad)}
 #cmLog{max-height:40vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:4px 0 0}
 #apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
+#stSum,#stOld{white-space:pre-wrap;font:12px/1.45 monospace;color:#dfe6ff;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:6px 0 0;max-height:46vh;overflow:auto}
 #monC{display:flex;gap:14px;font:800 20px/1 var(--display);margin:6px 0}
 </style>
 </head>
@@ -285,6 +286,7 @@ input[type=range]{flex:1}
       <button class="tab" role="tab" data-p="pCtl" aria-selected="true">Game</button>
       <button class="tab" role="tab" data-p="pMore" aria-selected="false">Floating</button>
       <button class="tab" role="tab" data-p="pLink" aria-selected="false">Connection</button>
+      <button class="tab" role="tab" data-p="pStat" aria-selected="false">Stats</button>
       <button id="close" aria-label="Close">✕</button>
     </div>
     <div class="pane" id="pCtl">
@@ -322,6 +324,14 @@ input[type=range]{flex:1}
         <div class="ln"><label for="oFlSize">Size</label><select id="oFlSize"><option value="0.8">Small</option><option value="1">Normal</option><option value="1.25">Large</option></select></div>
         <div class="ln"><label for="oFlMode">What shows</label><select id="oFlMode"><option value="all">Bubbles and cards</option><option value="last">🏅 Only the last supporter's card</option><option value="taps">👆 Only the tappers' card</option><option value="duo">🏅👆 Both cards (separate)</option><option value="mix">🔀 One card for all (supporters first)</option></select></div>
       </div>
+    </div>
+    <div class="pane" id="pStat" hidden>
+      <div class="grp"><h3>📊 This live</h3>
+        <p class="note">Every 30 s the app writes down the viewers, the people active (commenting or tapping), comments, taps, gifts, joins, follows and shares, and what was on screen; and for every question its type, how many played and got it right. «Share file» sends everything (the last 14 days) so it can be studied, together with the app's own log (errors, connection, the last comments received, moments the screen froze, version, phone and settings) to fix problems; «Save table» puts this live in Downloads › BusBattle as a sheet (Excel, Google Sheets).</p>
+        <div class="ln"><button class="btn go" id="stJson">📤 Share file (stats + app log)</button><button class="btn" id="stCsv">📊 Save table</button><button class="btn" id="stClr">🗑 Old lives</button></div>
+        <pre id="stSum"></pre>
+      </div>
+      <div class="grp"><h3>Previous lives</h3><pre id="stOld"></pre></div>
     </div>
     <div class="pane" id="pLink" hidden>
       <div class="ln"><span>Status:</span><span id="st" class="bad">Not connected</span></div>
@@ -726,7 +736,7 @@ function isBoss(n){return cfg.diff==="mix"?n%12===0:n%10===0}
 function bossIn(){var w=cfg.diff==="mix"?12:10;return w-G.n%w}
 function startRound(){BQ.length=0;
   if(R.q)R.prev={a:R.q.a,round:G.n,until:now()+8000,got:R.got};$("brk").hidden=true;
-  G.n++;R.boss=isBoss(G.n);R.q=newQ();R.dur=qTime(R.q)+(R.boss?10:0);
+  G.n++;R.v0=ST.v;R.boss=isBoss(G.n);R.q=newQ();R.dur=qTime(R.q)+(R.boss?10:0);
   R.st="ask";R.t0=now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;
   $("round").textContent=R.boss?"👑 BOSS ×2":"Round "+G.n+" · Ronda "+G.n;$("round").classList.toggle("boss",R.boss);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&b<=3?" · 👑 "+b:"");
@@ -760,7 +770,7 @@ function drawChips(){chipQ=false;var f=$("feed");
     c.innerHTML=avh(x[0])+'<span class="nm">'+nm(x[0])+'</span><b>'+x[1]+'</b>'+(x[2]==="ok"?" ✅":x[2]==="late"?" ⏳":" ❌");f.insertBefore(c,f.firstChild)});
   while(f.children.length>8)f.removeChild(f.lastChild)}
 
-function answer(e){if(!R.q||R.st==="break")return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e),ok=n===R.q.a;
+function answer(e){if(!R.q||R.st==="break")return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e),ok=n===R.q.a;ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
   /* during the announcement a right answer from someone new still scores (the live reaches viewers late) */
   if(R.st==="reveal"){
     if(ok&&!R.got.has(p.id)){R.got.add(p.id);var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.boss?2:1),G.n)]);rankSoon();saveSoon()}
@@ -788,7 +798,7 @@ function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R
 
 /* the announcement: 1st +10, 2nd +6, 3rd +4, then +2 (late guessers +1); ×2 on the boss question; the same winner
    twice in a row +2; 3 right answers in a row and more 🔥 +1. Everyone right floats up in a bubble for 3 s. */
-function reveal(){R.st="reveal";
+function reveal(){stRound();R.st="reveal";
   var hits=R.hits.filter(function(h){return !h.late}).concat(R.hits.filter(function(h){return h.late})),mult=R.boss?2:1;
   var res=hits.map(function(h,i){var g=(h.late?1:i<3?[10,6,4][i]:2)*mult,again=i===0&&!h.late&&R.lastWinner===h.p.id?2*mult:0;return credit(h.p,g+again,G.n)});
   R.lastWinner=hits.length&&!hits[0].late?hits[0].p.id:"";
@@ -820,7 +830,7 @@ function bubble(h,c,ord){var box=$("rWin"),p=h.p,d=document.createElement("div")
   d.innerHTML='<div class="in">'+avh(p)+'<div class="nm">'+(MEDAL[ord]||"✅ ")+nm(p)+(c.fresh?" 🆕":"")+'</div><div class="pt">+'+c.g+(p.run>=3?" 🔥"+p.run:"")+(LASTPOS[p.id]!==undefined?' <small>#'+(LASTPOS[p.id]+1)+'</small>':"")+'</div></div>';
   box.appendChild(d);setTimeout(function(){d.remove()},(sm?2450:2300)+o*160);sfx("pop",sm?.3:.6,1+o*0.08);if(p.run===3&&c.fire)sfx("fire",.6)}
 
-function tick(){var t=now();
+function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
   if(PAUSED)return;
   if(R.st==="break"){paintBreak();if(t>=R.next)startTour();return}
   paintClock();
@@ -845,6 +855,7 @@ function paintClock(){if(!tourMs()){$("rkT").textContent="";return}var left=TOUR
 function endTour(){
   FINAL=ranked().slice(0,40).map(function(p){return {id:p.id,nick:p.nick,av:p.av,pts:p.pts,ok:p.ok}});
   R.st="break";R.q=null;R.prev=null;R.brk0=now();R.next=now()+Math.max(15000,(+cfg.brk||0)*60000);R.likes=0;R.ph="";R.bk="";
+  stEv("tour_end",{tour:TOUR.no,players:ranked().length,champ:FINAL[0]?FINAL[0].nick||FINAL[0].id:"",pts:FINAL[0]?FINAL[0].pts:0});
   var c=FINAL[0];if(c){var o=STARS[c.id],n=o&&o.u>Date.now()?(o.n||1)+1:1;STARS[c.id]={u:Date.now()+6*3600e3,n:n};saveStars()}
   $("reveal").hidden=true;$("brk").hidden=false;$("qcard").classList.remove("trick","boss","solved","unsolved");$("qTxt").innerHTML="";$("qStat").textContent="";$("qAsk").innerHTML="";padClear();$("feed").innerHTML="";CHIPS.length=0;
   $("round").textContent="☕ Break · Pausa";$("round").classList.remove("boss");$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
@@ -869,7 +880,7 @@ function paintBreak(){var t=now(),el=t-R.brk0,left=R.next-t,ph=(+cfg.brk>0&&el%6
 /* during the game: the support card fills the question box for 5 s after every 3rd question */
 function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bSup").hidden=false;R.ph="";
   $("bSup").innerHTML=supCard('<div class="nx">✨ ¡Gracias! · <bdi>شكراً لكم</bdi> · Thank you</div>');$("brk").hidden=false;$("timer").textContent="🙏"}
-function startTour(){TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;R.st="idle";
+function startTour(){for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;R.st="idle";
   $("brk").hidden=true;applyTheme();paintRank();saveRank();startRound();
   toast("🏆 Tournament "+TOUR.no+" · Torneo "+TOUR.no+" · <bdi><b>البطولة "+TOUR.no+"</b></bdi>");sfx("levelup",.8)}
 
@@ -934,12 +945,84 @@ mix.addEventListener("load",mixCfg);setInterval(mixCfg,2000);setTimeout(mixCfg,3
 
 /* ---------- events ---------- */
 var mon={g:0,l:0,c:0};
-function onEvent(e){if(!e||!e.type)return;
-  if(e.type==="status"){setStatus(e.ok,e.text);return}
+function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
+  if(e.type==="viewers"){if(e.count>0)ST.v=+e.count;if(e.total>0)ST.vt=+e.total;return}
+  if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
+  if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);else if(e.type==="gift"){W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0)}
+  else if(e.type==="join"){W.j++;return}else if(e.type==="follow"){W.f++;return}else if(e.type==="share"){W.sh++;return}
+  if(e.type==="status"){setStatus(e.ok,e.text);stEv("status",{ok:!!e.ok,text:String(e.text||"").slice(0,80)});return}
   if(e.type==="remove"){if(e.user){P.delete(String(e.user));paintRank()}return}
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});showHint(String(e.nick||e.user||""));monSoon();return}
   if(e.type==="like"){mon.l+=Math.max(1,e.count|0);if(R.st==="break")R.likes+=Math.max(1,e.count|0);toMix({bus:e});monSoon();return}
   if(e.type==="chat"){mon.c++;AT="—";try{answer(e)}finally{cmLog(e)}if(YT)toMix({bus:e});monSoon();return}}
+
+/* ---------- 📊 statistics of the live: every 30 s (viewers, active people, comments, taps, gifts, joins…) and every
+   question (type, how many played, how many got it right, viewers before and after). Kept on the phone for 14 days and
+   exported from ⚙ › Stats, to see when the audience grows, when it leaves and what was on screen at that moment. ---------- */
+var ST={v:0,vt:0,win:null,t0:Date.now(),last:Date.now()};
+function stWin(){return {c:0,a:0,ok:0,l:0,g:0,coins:0,j:0,f:0,sh:0,who:new Set(),ph:{}}}
+ST.win=stWin();
+var LOG=(function(){try{var o=JSON.parse(localStorage.getItem("math_log")||"null");if(o&&o.s)return o}catch(e){}return {s:[]}})();
+var SES={start:Date.now(),src:SRC,app:APP&&BusApp.edition?String(BusApp.edition()):"web",ver:APP&&BusApp.version?String(BusApp.version()):"",ua:navigator.userAgent,
+  screen:innerWidth+"x"+innerHeight+"@"+(window.devicePixelRatio||1),rows:[],rounds:[],ev:[],dbg:[]};
+/* 🛠 the app's own log, for fixing problems: errors, the connection log, freezes of the screen (over 150 ms) */
+function dbg(l){SES.dbg.push(new Date().toLocaleTimeString()+"  "+String(l).slice(0,300));if(SES.dbg.length>600)SES.dbg.splice(0,100)}
+window.addEventListener("error",function(e){dbg("JS error: "+e.message+" @"+(e.lineno||"")+":"+(e.colno||""))});
+window.addEventListener("unhandledrejection",function(e){dbg("Promise: "+(e.reason&&e.reason.message||e.reason))});
+try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>150)dbg("Screen froze "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+")")})}).observe({entryTypes:["longtask"]})}catch(e){}
+LOG.s.push(SES);
+function logSave(){var lim=Date.now()-14*864e5;LOG.s=LOG.s.filter(function(x){return x.start>lim&&(x===SES||x.rows.length>1)}).slice(-40);
+  var js=JSON.stringify(LOG);while(js.length>2.5e6&&LOG.s.length>1){LOG.s.shift();js=JSON.stringify(LOG)}try{localStorage.setItem("math_log",js)}catch(e){}}
+function phase(){return PAUSED?"paused":R.st==="break"?"break":R.st==="sup"?"support":R.st==="reveal"?"reveal":"question"}
+function stEv(k,o){o=o||{};o.t=Date.now();o.k=k;SES.ev.push(o);if(SES.ev.length>3000)SES.ev.shift()}
+function catOf(q){return !q?"":R.boss?"boss":["","easy","medium","hard","trick","logic","figures","look"][q.lv]||"?"}
+function stRow(){var w=ST.win,ph="",m=0;for(var k in w.ph)if(w.ph[k]>m){m=w.ph[k];ph=k}
+  SES.rows.push({t:Date.now(),v:ST.v,vt:ST.vt,act:w.who.size,c:w.c,a:w.a,ok:w.ok,l:w.l,g:w.g,coins:w.coins,j:w.j,f:w.f,sh:w.sh,ph:ph,phs:Object.keys(w.ph).join("+"),
+    r:G.n,tour:TOUR.no,cat:catOf(R.q)});
+  if(SES.rows.length>2000)SES.rows.shift();ST.win=stWin();if(SES.rows.length%2===0)logSave()}
+setInterval(stRow,30000);
+function stRound(){SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,q:String(R.q.t).slice(0,70).replace(/\n/g," | "),a:R.q.a,
+  secs:Math.round((now()-R.t0)/1000),who:R.who.size,ok:R.hits.length,bad:R.bad,first:R.hits.length?+((R.hits[0].at-R.t0)/1000).toFixed(1):null,v0:R.v0||0,v1:ST.v});
+  if(SES.rounds.length>1500)SES.rounds.shift()}
+window.addEventListener("pagehide",function(){stRow();logSave()});
+document.addEventListener("visibilitychange",function(){if(document.hidden)logSave()});
+function hm(t){var d=new Date(t);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+/* the readable summary: peak, the biggest drops and rises and what was on screen, viewers by phase and by question type */
+function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){return r.v>0}),key=hasV?"v":"act",name=hasV?"viewers":"active people";
+  if(rows.length<2)return "Not enough data yet: a line is added every 30 s.";
+  var mins=Math.round((rows[rows.length-1].t-S.start)/60000),peak=rows.reduce(function(a,b){return b[key]>a[key]?b:a}),sum=0;rows.forEach(function(r){sum+=r[key]});
+  var tot=function(k){return rows.reduce(function(s,r){return s+(r[k]||0)},0)};
+  L.push("Live of "+new Date(S.start).toLocaleString()+" · "+mins+" min · "+S.src);
+  L.push("Peak "+name+": "+peak[key]+" at "+hm(peak.t)+" · average "+Math.round(sum/rows.length)+" · start "+rows[0][key]+" · end "+rows[rows.length-1][key]);
+  L.push("Comments "+tot("c")+" (answers "+tot("a")+", right "+tot("ok")+") · taps "+tot("l")+" · gifts "+tot("g")+" ("+tot("coins")+" coins) · joins "+tot("j")+" · follows "+tot("f")+" · shares "+tot("sh"));
+  var d=[];for(var i=1;i<rows.length;i++)d.push({t:rows[i].t,d:rows[i][key]-rows[i-1][key],ph:rows[i].phs,cat:rows[i].cat||rows[i-1].cat,r:rows[i]});
+  var desc=function(x){return hm(x.t)+"  "+(x.d>0?"+":"")+x.d+"  during: "+x.ph+(x.cat?" · question type: "+x.cat:"")};
+  L.push("","📉 Biggest drops of "+name+" (30 s):");d.slice().sort(function(a,b){return a.d-b.d}).filter(function(x){return x.d<0}).slice(0,6).forEach(function(x){L.push("  "+desc(x))});
+  L.push("","📈 Biggest rises:");d.slice().sort(function(a,b){return b.d-a.d}).filter(function(x){return x.d>0}).slice(0,6).forEach(function(x){L.push("  "+desc(x))});
+  var byPh={};d.forEach(function(x){var p=x.r.ph||"?";(byPh[p]=byPh[p]||{n:0,s:0}).n++;byPh[p].s+=x.d});
+  L.push("","Average change of "+name+" per minute, by what was on screen:");Object.keys(byPh).forEach(function(p){L.push("  "+p+": "+(byPh[p].s/byPh[p].n*2).toFixed(1)+"/min  ("+byPh[p].n/2+" min)")});
+  var byC={};S.rounds.forEach(function(r){var c=(byC[r.cat]=byC[r.cat]||{n:0,who:0,ok:0,dv:0,first:0,fn:0});c.n++;c.who+=r.who;c.ok+=r.ok;c.dv+=(r.v1-r.v0);if(r.first!=null){c.first+=r.first;c.fn++}});
+  L.push("","By question type (questions · players · got it right · seconds to the 1st right · viewers during it):");
+  Object.keys(byC).forEach(function(k){var c=byC[k];L.push("  "+k+": "+c.n+" · "+(c.who/c.n).toFixed(1)+" · "+(c.who?Math.round(c.ok/c.who*100):0)+"% · "+(c.fn?(c.first/c.fn).toFixed(1)+" s":"—")+" · "+(c.dv>0?"+":"")+(c.dv/c.n).toFixed(1))});
+  var hard=S.rounds.filter(function(r){return r.who>=3&&r.ok===0}).slice(-5);if(hard.length){L.push("","Nobody got it (too hard?):");hard.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a)})}
+  var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
+  return L.join("\n")}
+function csvOf(S){var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  var out=["time,viewers,viewers_total,active_people,comments,answers,right,taps,gifts,coins,joins,follows,shares,phase,phases,round,tournament,question_type"];
+  S.rows.forEach(function(r){out.push([new Date(r.t).toLocaleTimeString(),r.v,r.vt,r.act,r.c,r.a,r.ok,r.l,r.g,r.coins,r.j,r.f,r.sh,r.ph,r.phs,r.r,r.tour,r.cat].map(q).join(","))});
+  out.push("","time,round,tournament,type,boss,question,answer,seconds,players,right,wrong,first_right_s,viewers_start,viewers_end");
+  S.rounds.forEach(function(r){out.push([new Date(r.t).toLocaleTimeString(),r.r,r.tour,r.cat,r.boss?1:0,r.q,r.a,r.secs,r.who,r.ok,r.bad,r.first,r.v0,r.v1].map(q).join(","))});
+  return "﻿"+out.join("\n")}
+function stamp(){var d=new Date(SES.start);return d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"_"+("0"+d.getHours()).slice(-2)+("0"+d.getMinutes()).slice(-2)}
+function saveFile(name,mime,text,share){if(APP&&BusApp.saveText){try{BusApp.saveText(name,mime,text,share)}catch(e){}return}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+function paintStats(){$("stSum").textContent=stSummary();
+  $("stOld").textContent=LOG.s.filter(function(x){return x!==SES&&x.rows.length>1}).slice(-8).reverse().map(function(x){var p=0;x.rows.forEach(function(r){p=Math.max(p,r.v||r.act)});
+    return new Date(x.start).toLocaleString()+" · "+Math.round((x.rows[x.rows.length-1].t-x.start)/60000)+" min · peak "+p+" · "+x.rounds.length+" questions"}).join("\n")||"—"}
+$("stJson").onclick=function(){logSave();var o={exported:new Date().toISOString(),app:SES.app,version:SES.ver,device:SES.ua,screen:SES.screen,settings:cfg,
+    summary:stSummary(),appLog:SES.dbg,lastComments:CM.slice(-150),sessions:LOG.s};saveFile("live_stats_"+stamp()+".json","application/json",JSON.stringify(o),true)};
+$("stCsv").onclick=function(){saveFile("live_stats_"+stamp()+".csv","text/csv",csvOf(SES),false)};
+$("stClr").onclick=function(){if(!confirm("Delete the statistics of the old lives?"))return;LOG.s=[SES];logSave();paintStats()};
 
 /* ---------- pause after 15 min without the host touching the screen ---------- */
 var PAUSED=false,lastHostTouch=now();
@@ -954,7 +1037,7 @@ $("oDiff").onchange=function(){cfg.diff=this.value;save()};$("oTime").onchange=f
 $("oVol").oninput=function(){cfg.vol=+this.value;save()};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
-function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;if(o){fill();paintMon();paintLogin();$("cmLog").textContent=CM.slice().reverse().join("\n")}}
+function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;if(o){fill();paintStats();paintMon();paintLogin();$("cmLog").textContent=CM.slice().reverse().join("\n")}}
 function paintLogin(){try{if(!window.BusApp||YT)return;$("ttLogin").hidden=false;var on=BusApp.tiktokSession();$("ttSt").textContent=on?"✅ Logged in":"⚠️ Not logged in";$("ttSt").className=on?"ok":"bad";$("ttIn").textContent=on?"Log in again":"Log in to TikTok";$("ttOut").hidden=!on}catch(e){}}
 $("ttIn").onclick=function(){try{BusApp.tiktokLogin()}catch(e){}};$("ttOut").onclick=function(){try{BusApp.tiktokLogout()}catch(e){}setTimeout(paintLogin,300)};
 window.__busLogin=function(){paintLogin()};paintLogin();
@@ -980,7 +1063,7 @@ function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textCon
 var CM=[];function cmLog(e){var d=new Date(),h=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
   CM.push(h+"  "+AT+"  "+String(e.nick||e.user||"?").slice(0,24)+": "+String(e.text||"").slice(0,80));if(CM.length>150)CM.shift();
   if(!$("sheet").hidden)later("cm",300,function(){$("cmLog").textContent=CM.slice().reverse().join("\n")})}
-function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
+function appLog(l){try{dbg("conn: "+l)}catch(e){}var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
 if(YT){$("apUserL").textContent="Your YouTube channel or live";$("apUser").placeholder="@yourchannel or live link";$("apKeyRow").firstChild.textContent="YouTube API key";$("apKey").placeholder="optional · empty = web reader";$("apKey").style.webkitTextSecurity="disc"}
 $("lnNote").textContent=!APP?"Preview: open this page from the app to get real comments.":YT?"Enter your channel (@user) and, if you have one, your YouTube API key BEFORE the live starts. Without a key the web reader is used.":"Enter your TikTok username. The app connects by itself when your live starts.";
 if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
@@ -1007,7 +1090,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)wake
 window.addEventListener("resize",function(){if(R.q)paintQ()});
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();wake();applyTheme();supNext();paintRank();startRound();
 })();
