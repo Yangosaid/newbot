@@ -136,7 +136,8 @@ function processChat(e){let p=person(e),text=String(e.text||"").trim();if(!text)
  if(tour.phase!=="ask"&&tour.phase!=="catch")return;
  let n=answerNumber(text);if(n===null)return;
  addFeed(p,text);if(p.lastParticipatedRound!==tour.round){p.lastParticipatedRound=tour.round;p.rounds=(p.rounds||0)+1;let pm=p.missions&&p.missions.find(x=>x.id==="play");if(pm)pm.progress=Math.min(pm.target,p.rounds);}
- if(n!==tour.question.answer){p.streak=0;return;}\n if(n===tour.question.answer&&!tour.hits.some(h=>h.p.id===p.id)){
+ if(n!==tour.question.answer){p.streak=0;return;}
+ if(n===tour.question.answer&&!tour.hits.some(h=>h.p.id===p.id)){
   let elapsed=performance.now()-tour.roundStart;
   tour.hits.push({p,at:Date.now(),elapsed});$("answerCount").textContent=tour.hits.length+" "+t("answers");
   if(tour.hits.length===1){tour.phase="catch";tour.catchEnd=performance.now()+2200;}
