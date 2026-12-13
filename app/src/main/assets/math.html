@@ -42,7 +42,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #qTxt{position:relative;font:800 48px/1.12 var(--display);margin:.8vh 0;white-space:pre-line;text-shadow:0 3px 12px rgba(0,0,0,.5);direction:ltr}
 #qTxt .q{color:var(--gold);text-shadow:0 0 18px rgba(255,201,60,.8);display:inline-block;animation:qm 1.4s ease-in-out infinite}
 @keyframes qm{50%{transform:scale(1.18) rotate(-6deg)}}
-#qAsk{position:relative;font:700 clamp(11px,1.6vh,17px)/1.15 var(--body);color:#ffd77a}
+#qAsk{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 clamp(11px,1.6vh,17px)/1.15 var(--body);color:#ffd77a}.supportInline{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font:700 clamp(9px,1.25vh,13px)/1.15 var(--body);color:#ffe09a}.supportInline i{font-style:normal;font-size:1.35em;display:inline-block;animation:supportBounce .75s ease-in-out infinite alternate,supportTurn 3s linear infinite}.supportInline b{font-family:"Cairo",var(--body);color:#8fffd0}
 #qAsk.open{color:#7dffb0;animation:askGlow 1s ease-in-out infinite}
 @keyframes askGlow{50%{text-shadow:0 0 14px rgba(80,255,160,.9)}}
 #qAsk b{font-family:"Cairo",var(--body)}
@@ -220,7 +220,7 @@ input[type=range]{flex:1}
 #rankClock.low{color:#ff9a8a;border-color:#ff6b5e;animation:tick 1s ease-in-out infinite}
 .pd .av,.r .av,.w .av,.bb .av,.tourRow .av{position:relative;overflow:visible!important}
 .starOrbit{position:absolute;inset:0;z-index:6;pointer-events:none;animation:starOrbitSpin 6s linear infinite}
-.starOrbit span{position:absolute;left:50%;top:50%;font-size:clamp(9px,1.3vh,15px);line-height:1;transform:rotate(calc(var(--i)*1turn/var(--n))) translateY(-1.25em);transform-origin:0 0;filter:drop-shadow(0 0 3px #ffc93c)}
+.starOrbit span{position:absolute;left:50%;top:50%;font-size:clamp(9px,1.3vh,15px);line-height:1;transform:rotate(var(--angle)) translateY(-1.25em);transform-origin:0 0;filter:drop-shadow(0 0 3px #ffc93c)}
 .starExtra{position:absolute;right:-10px;top:-9px;font:900 9px/1 var(--body);background:#241800;color:#ffe08a;border:1px solid #ffc93c;border-radius:99px;padding:2px 3px}
 @keyframes starOrbitSpin{to{transform:rotate(360deg)}}
 #supportStage{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;padding:5%;box-sizing:border-box;background:radial-gradient(circle at 50% 40%,#50340d,#17162f 70%);text-align:center}
@@ -236,7 +236,7 @@ input[type=range]{flex:1}
     <div id="qLab">Solve it · Resuélvelo</div>
     
     <div id="qTxt"></div>
-    <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b></div>
+    <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b><span class="supportInline"><i>🎁</i><span>Apoya el directo con un regalo · Support the LIVE with a gift · <b dir="rtl">ادعم البث بهدية</b></span></span></div>
     <div id="catch" hidden><div><div class="big" id="cN">3</div><div class="lab">⚡ Someone got it right!<small>¡Alguien acertó!</small></div></div></div>
     <div id="reveal" hidden><div id="rAns"><span>✅ Answer · Respuesta</span><b id="rA"></b></div><div id="rWin"></div><div id="rTrap" hidden></div><div id="rNone" hidden>❌ Nobody got it this time<small>Nadie acertó esta vez</small></div></div>
   </div>
@@ -325,7 +325,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {"&":"&amp
 function hue(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%360}
 function initial(s){var c=String(s).replace(/[^A-Za-z0-9À-ÿ؀-ۿ]/g,"").charAt(0);return (c||String(s).charAt(0)||"?").toUpperCase()}
 function face(p){var n=p.nick||p.id||"?";return p.av?'<img alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%" src="'+esc(p.av)+'">':'<span style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:hsl('+hue(p.id||n)+',70%,45%)">'+esc(initial(n))+'</span>'}
-function starRing(p){var n=Math.max(0,p&&p.stars|0);if(!n)return "";var shown=Math.min(12,n),out='<span class="starOrbit" aria-hidden="true" style="--n:'+shown+'">';for(var i=0;i<shown;i++)out+='<span style="--i:'+i+'">⭐</span>';if(n>shown)out+='<b class="starExtra">+'+(n-shown)+'</b>';return out+'</span>'}
+function starRing(p){var n=Math.max(0,p&&p.stars|0);if(!n)return "";var shown=Math.min(12,n),out='<span class="starOrbit" aria-hidden="true" style="--n:'+shown+'">';for(var i=0;i<shown;i++)out+='<span style="--angle:'+(360*i/shown)+'deg">⭐</span>';if(n>shown)out+='<b class="starExtra">+'+(n-shown)+'</b>';return out+'</span>'}
 
 /* ---------- sound/* ---------- sound (Android plays the samples, so Spotify keeps playing) ---------- */
 var SFX=["pop","sparkle","tada","flip","clap"];
@@ -530,9 +530,10 @@ function person(e){var id=String(e.user||e.nick||"?"),p=P.get(id);if(!p){p={id:i
 
 /* ---------- a round ---------- */
 var R={st:"idle",q:null,t0:0,end:0,catchAt:0,hits:[],wrong:{},lastWinner:"",timer:0};
+function supportInline(){return '<span class="supportInline"><i>🎁</i><span>Apoya el directo con un regalo · Support the LIVE with a gift · <b dir="rtl">ادعم البث بهدية</b></span></span>'}
 function startRound(){if(R.q)R.prev={a:R.q.a,until:now()+8000,got:new Set(R.hits.map(function(h){return h.p.id}))};G.n++;R.q=newQ();R.dur=qTime(R.q);R.st="ask";R.t0=now();R.end=R.t0+R.dur*1000;R.hits=[];R.wrong={};
   $("round").textContent="Round "+G.n+" · Ronda "+G.n;$("lvl").textContent=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica"][R.q.lv];R.tries=0;R.bad=0;R.wc={};$("feed").innerHTML="";$("qcard").classList.remove("solved","unsolved");$("qStat").className="";R.hint=false;$("qHint").hidden=true;$("pBulb").classList.remove("lit");padClear();$("qStat").textContent="";$("qcard").classList.toggle("trick",R.q.lv===4);$("qLab").textContent=R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":"Solve it · Resuélvelo";
-  paintQ();$("qAsk").innerHTML="✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b>";$("qAsk").classList.remove("open");$("catch").hidden=true;$("reveal").hidden=true;var c=$("qcard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");sfx("sparkle",.6)}
+  paintQ();$("qAsk").innerHTML="✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b>"+supportInline();$("qAsk").classList.remove("open");$("catch").hidden=true;$("reveal").hidden=true;var c=$("qcard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");sfx("sparkle",.6)}
 function paintQ(){var el=$("qTxt"),t=R.q.t;
   if(R.q.h){var W0=$("qcard").clientWidth,H0=$("qcard").clientHeight,rows=(R.q.h.match(/<tr>/g)||[]).length||4,cols=rows?((R.q.h.split("</tr>")[0].match(/<td>/g)||[]).length||4):4;
     el.style.fontSize=Math.max(14,Math.min(H0*0.7/(rows*1.25),W0*0.85/(cols*1.6),80))+"px";if(/sqrow/.test(R.q.h))el.style.fontSize=Math.max(14,H0*0.14)+"px";el.innerHTML=R.q.h;fitQ();return}
@@ -561,7 +562,7 @@ function answer(e){if(TOUR.ceremony||!R.q)return;var n=readAns(e.text,R.q.a);if(
   paintStat();
   var hit={p:p,at:now(),late:(R.wrong[p.id]||0)>=3};R.hits.push(hit);paintStat();
   if(R.st==="ask"){R.st="catch";R.catchAt=now();var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=R.end-R.catchAt;
-    $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>";$("qAsk").classList.add("open");sfx("pop",.9)}}
+    $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>"+supportInline();$("qAsk").classList.add("open");sfx("pop",.9)}}
 function bubble(h,ord,list){var box=$("rWin");var p=h.p,g=h.late?1:ord<3?[10,6,4][ord]:2;if(ord===0&&!h.late&&p.streak>1)g+=2;
   var d=document.createElement("div");d.className="bb"+(ord===0?" first":"");d.style.left=(ord===0?40:2+((ord*37)%88)+Math.random()*3)+"%";d.style.animationDelay=(ord*0.16)+"s";d.style.opacity="0";
   d.innerHTML='<div class="in"><div class="av">'+face(p)+starRing(p)+'</div><div class="nm">'+(ord===0?"🥇 ":ord===1?"🥈 ":ord===2?"🥉 ":"✅ ")+esc(p.nick||p.id)+'</div><div class="pt">+'+g+'</div></div>';
