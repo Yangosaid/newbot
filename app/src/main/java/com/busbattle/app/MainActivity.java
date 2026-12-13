@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     private LiveSource live;
     private WebTap tap;
     static final boolean YOUTUBE = "youtube".equals(BuildConfig.FLAVOR);
+    /** The stand-alone maths quiz app: opens straight on the quiz and shows no other games. */
+    static final boolean MATH = "math".equals(BuildConfig.FLAVOR);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean pageReady;
     private volatile String lastHost;
@@ -61,6 +63,9 @@ public class MainActivity extends Activity {
     private android.media.MediaPlayer busyPlayer;
     private Sfx sfx;
     private Sfx sfx() { if (sfx == null) sfx = new Sfx(this); return sfx; }
+    private Music bgm;
+    private String bgmName = "";
+    private float bgmVol;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -144,7 +149,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl("file:///android_asset/" + (MATH ? "math.html" : "index.html"));
 
         if (!prefs.getString("user", "").isEmpty()) startLive();
         ui.postDelayed(flusher, 60);
@@ -396,6 +401,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public String getSource() { return YOUTUBE ? "youtube" : "tiktok"; }
+        @JavascriptInterface public String edition() { return BuildConfig.FLAVOR; }
+        /** Background music of the page (assets/music/NAME.ogg) at volume 0..1; "" stops it. */
+        @JavascriptInterface public void bgm(final String name, final double vol) {
+            ui.post(() -> {
+                bgmName = name == null ? "" : name; bgmVol = (float) vol;
+                if (bgm == null) bgm = new Music(MainActivity.this);
+                if (!stopped) bgm.play(bgmName, bgmVol);
+            });
+        }
 
         /** Default teams and rules for this edition (assets/preset.json), or "". */
         @JavascriptInterface public String getPreset() {
@@ -544,6 +558,23 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    private boolean stopped;
+
+    /* the game's music only plays while the app is on screen */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        stopped = true;
+        if (bgm != null) bgm.play("", 0f);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        stopped = false;
+        if (bgm != null && !bgmName.isEmpty()) bgm.play(bgmName, bgmVol);
+    }
+
     protected void onPause() {
         super.onPause();
         stopBusyAudio();   // the bubble is only seen while the app is on screen
@@ -570,6 +601,7 @@ public class MainActivity extends Activity {
         FloatOverlay.get(this).hide();
         stopBusyAudio();
         if (sfx != null) sfx.release();
+        if (bgm != null) { bgm.release(); bgm = null; }
         if (music != null) music.stop();
         if (live != null) live.stop();
         live = null;

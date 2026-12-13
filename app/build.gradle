@@ -31,6 +31,12 @@ android {
             applicationIdSuffix '.yt'
             resValue 'string', 'app_name', 'Bus Battle Chat'
         }
+        // the maths quiz on its own: opens straight on the quiz, installs next to the other editions
+        math {
+            dimension 'platform'
+            applicationIdSuffix '.math'
+            resValue 'string', 'app_name', 'Math Battle LIVE'
+        }
     }
 
     // CI creates a signing key once and keeps it in the build cache (it is never committed), so each new APK
