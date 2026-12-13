@@ -204,7 +204,7 @@ function next(){var g=gq.shift();if(!g){showing=null;return}showing=g;var e=g.e,
   var n=t===2?14:t===1?8:4;for(var i=0;i<n;i++){var s=document.createElement("span");s.className="st";s.textContent=["✨","⭐","💖","🌟"][i%4];
     s.style.left="30px";s.style.top="30px";var a=Math.random()*6.28,d=40+Math.random()*60;s.style.setProperty("--dx",Math.cos(a)*d+"px");s.style.setProperty("--dy",Math.sin(a)*d+"px");s.style.animationDelay=(i*40)+"ms";el.appendChild(s)}
   /* a queue waiting makes each card a little shorter, but never under 1.5 s */
-  var dur=Math.max(1500,[2000,4000,6000][t]-gq.length*300);
+  var dur=giftDuration(g.coins,gq.length);
   setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();next()},340)},dur);
   addWall(e)}
 
@@ -294,7 +294,8 @@ function showTaps(V,same){var box=$(V.box),old=box.lastChild,ppl=V.cur.map(funct
    15 s for the biggest; shorter when several supporters are waiting), then the tappers. Whoever is on the card,
    supporter or tapper, stays there until somebody new arrives. ---- */
 var MV={kind:"",cur:[],at:0,box:"slotM",g:null,gAt:0,until:0,q:[]};
-function gdur(coins,waiting){var d=Math.min(15000,3000+2500*Math.log10(Math.max(1,coins)));if(waiting>=3)d*=.5;else if(waiting)d*=.75;return Math.max(2000,d)}
+function giftDuration(coins,waiting){var d=Math.max(2500,Math.min(10000,11000-2200*Math.log10(Math.max(1,coins))));if(waiting>=3)d*=.65;else if(waiting)d*=.82;return Math.max(2000,d)}
+function gdur(coins,waiting){return giftDuration(coins,waiting)}
 function mixGift(e){var k=String(e.user||e.nick),n=Math.max(1,e.count|0),coins=Math.max(1,e.coins|0)*n,t=now();
   if(MV.kind==="g"&&MV.g&&MV.g.k===k){MV.g.coins+=coins;MV.g.count+=n;MV.g.e=e;MV.until=Math.max(MV.until,MV.gAt+gdur(MV.g.coins,MV.q.length));showGift($(MV.box),MV.g,true);return}
   for(var i=0;i<MV.q.length;i++)if(MV.q[i].k===k){MV.q[i].coins+=coins;MV.q[i].count+=n;MV.q[i].e=e;return}
