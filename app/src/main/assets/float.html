@@ -297,7 +297,7 @@ var MV={kind:"",cur:[],at:0,box:"slotM",g:null,gAt:0,until:0,q:[]};
 function giftDuration(coins,waiting){var d=Math.max(2500,Math.min(10000,11000-2200*Math.log10(Math.max(1,coins))));if(waiting>=3)d*=.65;else if(waiting)d*=.82;return Math.max(2000,d)}
 function gdur(coins,waiting){return giftDuration(coins,waiting)}
 function mixGift(e){var k=String(e.user||e.nick),n=Math.max(1,e.count|0),coins=Math.max(1,e.coins|0)*n,t=now();
-  if(MV.kind==="g"&&MV.g&&MV.g.k===k){MV.g.coins+=coins;MV.g.count+=n;MV.g.e=e;MV.until=Math.max(MV.until,MV.gAt+gdur(MV.g.coins,MV.q.length));showGift($(MV.box),MV.g,true);return}
+  if(MV.kind==="g"&&MV.g&&MV.g.k===k){MV.g.coins+=coins;MV.g.count+=n;MV.g.e=e;MV.until=Math.max(t+1000,MV.gAt+gdur(MV.g.coins,MV.q.length));showGift($(MV.box),MV.g,true);return}
   for(var i=0;i<MV.q.length;i++)if(MV.q[i].k===k){MV.q[i].coins+=coins;MV.q[i].count+=n;MV.q[i].e=e;return}
   MV.q.push({k:k,e:e,coins:coins,count:n});mixTick()}
 function mixTick(){if(cfg.mode!=="mix")return;var t=now();
