@@ -98,6 +98,12 @@ public final class MainActivity extends Activity {
         tt.start();
     }
 
+    private static String cookieVal(String cookies,String name) {
+        if(cookies==null)return "";
+        for(String part:cookies.split(";")){String p=part.trim();if(p.startsWith(name+"="))return p.substring(name.length()+1);}
+        return "";
+    }
+
     private static String safe(String json) {
         StringBuilder b = null;
         for (int i=0;i<json.length();i++) {
@@ -139,9 +145,9 @@ public final class MainActivity extends Activity {
         poll[0]=new Runnable(){@Override public void run(){
             if(!dialog.isShowing())return;
             String c=cm.getCookie("https://www.tiktok.com");
-            String sid=TikTokLive.cookieVal(c,"sessionid");
+            String sid=cookieVal(c,"sessionid");
             if(!sid.isEmpty()){
-                prefs.edit().putString("tts",sid).putString("ttidc",TikTokLive.cookieVal(c,"tt-target-idc")).apply();
+                prefs.edit().putString("tts",sid).putString("ttidc",cookieVal(c,"tt-target-idc")).apply();
                 cm.flush(); dialog.dismiss(); send("window.__loginState&&window.__loginState(true)"); startLive();
             } else ui.postDelayed(this,1000);
         }};
