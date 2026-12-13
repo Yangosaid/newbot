@@ -557,7 +557,6 @@ public class MainActivity extends Activity {
         } catch (Exception e) { log("Sonido del vídeo: " + e); stopBusyAudio(); }
     }
 
-    @Override
     private boolean stopped;
 
     /* the game's music only plays while the app is on screen */
@@ -575,6 +574,7 @@ public class MainActivity extends Activity {
         if (bgm != null && !bgmName.isEmpty()) bgm.play(bgmName, bgmVol);
     }
 
+    @Override
     protected void onPause() {
         super.onPause();
         stopBusyAudio();   // the bubble is only seen while the app is on screen
