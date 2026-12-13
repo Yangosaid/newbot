@@ -70,8 +70,8 @@ jobs:
             done
             gh release edit "$tag" --title "$title" --notes "$notes"
           }
-          publish apk "Bus Battle APK (build ${GITHUB_RUN_NUMBER})" \
-            "Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}. Download bus-battle.apk on the phone and install it." bus-battle.apk
+          publish apk "Bus Battle + NÚMEROS APKs (build ${GITHUB_RUN_NUMBER})" \
+            "Bus Battle remains unchanged. Download numeros.apk for the standalone NÚMEROS LIVE app. Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}." bus-battle.apk numeros.apk
           publish vidsaver "VidSaver APK (build ${GITHUB_RUN_NUMBER})" \
             "TikTok / YouTube / Shorts downloader. Most phones: vidsaver-arm64.apk. Older 32-bit phones: vidsaver-armv7.apk." vidsaver-arm64.apk vidsaver-armv7.apk
           publish vox-psoe "Bus Battle Chat (build ${GITHUB_RUN_NUMBER})" \
