@@ -152,10 +152,22 @@ function finishTournament(){if(tour.ceremony)return;tour.ceremony=true;if(tour.p
  let rec={date:Date.now(),winner:winner?feedName(winner):"",points:winner?winner.pts:0,top:all.slice(0,5).map(p=>({name:feedName(p),pts:p.pts}))};history.unshift(rec);history=history.slice(0,20);$("ceremonyTitle").textContent=t("champion");$("champion").textContent=winner?"🥇 "+feedName(winner)+" · "+winner.pts+" "+t("points"):t("noWinner");$("ceremonySub").textContent=new Date().toLocaleTimeString()+" · "+t("seasonPts");$("top5").innerHTML=all.slice(0,5).map((p,i)=>'<div><span>'+["🥇","🥈","🥉","4","5"][i]+" "+escapeHtml(feedName(p))+'</span><b>'+p.pts+" "+t("points")+"</b></div>").join("");$("ceremony").classList.remove("hidden");if(winner)showSupport("🏆 "+t("champion")+" "+feedName(winner));save();}
 function nextTournament(){P.forEach(p=>{p.pts=0;p.ok=0;p.streak=0;});teams={red:0,blue:0};lastWinner="";tour.started=Date.now();tour.ceremony=false;$("ceremony").classList.add("hidden");startRound();renderAll();save();}
 $("closeCeremony").onclick=nextTournament;
-function renderBoard(){let list=rank(Array.from(P.values()).filter(p=>currentTab==="season"?p.season>0:p.pts>0));$("boardCount").textContent=list.length;
- if(currentTab==="teams"){let total=teams.red+teams.blue;let winner=teams.red===teams.blue?"—":teams.red>teams.blue?t("teamRed"):t("teamBlue");$("board").innerHTML='<div class="rowitem"><span>🔴</span><span class="name">'+t("teamRed")+'</span><span class="score">'+teams.red+'</span></div><div class="rowitem"><span>🔵</span><span class="name">'+t("teamBlue")+'</span><span class="score">'+teams.blue+'</span></div><div class="empty">'+t("teamWon")+": "+winner+" · "+total+"</div>";return}
- if(currentTab==="history"){$("board").innerHTML=history.length?history.slice(0,12).map((h,i)=>'<div class="historyitem"><span>#'+(i+1)+" · "+escapeHtml(h.winner||t("noWinner"))+'</span><b>'+h.points+" "+t("points")+"</b></div>").join(""):'<div class="empty">'+t("noHistory")+"</div>";return}
- $("board").innerHTML=list.slice(0,15).map((p,i)=>'<div class="rowitem '+(p.id===myId?"me":"")+'"><b>'+["🥇","🥈","🥉"][i]|| (i+1)+'</b><span class="name">'+escapeHtml(feedName(p))+(p.team==="red"?" 🔴":p.team==="blue"?" 🔵":"")+'</span><span class="score">'+(currentTab==="season"?p.season:p.pts)+"</span></div>').join("")||'<div class="empty">'+t("noPlayers")+"</div>";}
+function renderBoard(){
+ let list=rank(Array.from(P.values()).filter(p=>currentTab==="season"?p.season>0:p.pts>0));
+ $("boardCount").textContent=list.length;
+ if(currentTab==="teams"){
+  let total=teams.red+teams.blue;
+  let winner=teams.red===teams.blue?"—":teams.red>teams.blue?t("teamRed"):t("teamBlue");
+  $("board").innerHTML='<div class="rowitem"><span>🔴</span><span class="name">'+t("teamRed")+'</span><span class="score">'+teams.red+'</span></div><div class="rowitem"><span>🔵</span><span class="name">'+t("teamBlue")+'</span><span class="score">'+teams.blue+'</span></div><div class="empty">'+t("teamWon")+": "+winner+" · "+total+"</div>";
+  return;
+ }
+ if(currentTab==="history"){
+  $("board").innerHTML=history.length?history.slice(0,12).map((h,i)=>'<div class="historyitem"><span>#'+(i+1)+" · "+escapeHtml(h.winner||t("noWinner"))+'</span><b>'+h.points+" "+t("points")+"</b></div>").join(""):'<div class="empty">'+t("noHistory")+"</div>";
+  return;
+ }
+ $("board").innerHTML=list.slice(0,15).map((p,i)=>'<div data-player="'+escapeHtml(p.id)+'" class="rowitem '+(p.id===myId?"me":"")+'"><b>'+(i===0?"🥇":i===1?"🥈":i===2?"🥉":String(i+1))+'</b><span class="name">'+escapeHtml(feedName(p))+(p.team==="red"?" 🔴":p.team==="blue"?" 🔵":"")+'</span><span class="score">'+(currentTab==="season"?p.season:p.pts)+"</span></div>").join("")||'<div class="empty">'+t("noPlayers")+"</div>";
+}
+$("board").onclick=function(ev){let el=ev.target.closest("[data-player]");if(el){myId=el.getAttribute("data-player");renderAll();}};
 function renderMissions(){let p=myId?P.get(myId):null;if(!p){$("missions").innerHTML='<div class="empty">'+t("connectHint")+"</div>";return}
  const defs={streak:["mission1","mission1d"],logic:["mission2","mission2d"],speed:["mission3","mission3d"],play:["mission4","mission4d"]};
  $("missions").innerHTML=p.missions.map(m=>{let d=defs[m.id];return '<div class="mission"><div class="title">'+(m.done?"✅ ":"🎯 ")+t(d[0])+'</div><div class="desc">'+t(d[1])+'</div><div class="bar"><i style="width:'+(100*m.progress/m.target)+'%"></i></div><small>'+(m.done?t("done"):m.progress+"/"+m.target)+" · "+t("reward")+"</small></div>"}).join("");$("missionBadge").textContent=p.missions.filter(m=>m.done).length+"/4";}
