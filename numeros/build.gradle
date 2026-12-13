@@ -14,9 +14,22 @@ android {
         versionName "1.0.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
     }
 
+    def ciKey = file(System.getenv('BUS_KEYSTORE') ?: 'none')
+    if (ciKey.exists()) {
+        signingConfigs {
+            ci {
+                storeFile ciKey
+                storePassword System.getenv('BUS_KEYSTORE_PASS')
+                keyAlias 'bus'
+                keyPassword System.getenv('BUS_KEYSTORE_PASS')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig ciKey.exists() ? signingConfigs.ci : signingConfigs.debug
         }
     }
 
