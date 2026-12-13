@@ -327,7 +327,7 @@ function initial(s){var c=String(s).replace(/[^A-Za-z0-9À-ÿ؀-ۿ]/g,"").charAt
 function face(p){var n=p.nick||p.id||"?";return p.av?'<img alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%" src="'+esc(p.av)+'">':'<span style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:hsl('+hue(p.id||n)+',70%,45%)">'+esc(initial(n))+'</span>'}
 function starRing(p){var n=Math.max(0,p&&p.stars|0);if(!n)return "";var shown=Math.min(12,n),out='<span class="starOrbit" aria-hidden="true" style="--n:'+shown+'">';for(var i=0;i<shown;i++)out+='<span style="--angle:'+(360*i/shown)+'deg">⭐</span>';if(n>shown)out+='<b class="starExtra">+'+(n-shown)+'</b>';return out+'</span>'}
 
-/* ---------- sound/* ---------- sound (Android plays the samples, so Spotify keeps playing) ---------- */
+/* ---------- sound (Android plays the samples, so Spotify keeps playing) ---------- */
 var SFX=["pop","sparkle","tada","flip","clap"];
 if(APP&&BusApp.sfxLoad)try{BusApp.sfxLoad(SFX.join(","))}catch(e){}
 var webA={};
