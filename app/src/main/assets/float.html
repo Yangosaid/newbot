@@ -294,7 +294,7 @@ function showTaps(V,same){var box=$(V.box),old=box.lastChild,ppl=V.cur.map(funct
    15 s for the biggest; shorter when several supporters are waiting), then the tappers. Whoever is on the card,
    supporter or tapper, stays there until somebody new arrives. ---- */
 var MV={kind:"",cur:[],at:0,box:"slotM",g:null,gAt:0,until:0,q:[]};
-function giftDuration(coins,waiting){var d=Math.max(2500,Math.min(10000,11000-2200*Math.log10(Math.max(1,coins))));if(waiting>=3)d*=.65;else if(waiting)d*=.82;return Math.max(2000,d)}
+function giftDuration(coins,waiting){var d=Math.max(10000,Math.min(30000,12000+2500*Math.log10(Math.max(1,coins))));var pressure=Math.max(.75,1-.06*Math.max(0,waiting|0));return Math.round(d*pressure)}
 function gdur(coins,waiting){return giftDuration(coins,waiting)}
 function mixGift(e){var k=String(e.user||e.nick),n=Math.max(1,e.count|0),coins=Math.max(1,e.coins|0)*n,t=now();
   if(MV.kind==="g"&&MV.g&&MV.g.k===k){MV.g.coins+=coins;MV.g.count+=n;MV.g.e=e;MV.until=Math.max(t+1000,MV.gAt+gdur(MV.g.coins,MV.q.length));showGift($(MV.box),MV.g,true);return}
