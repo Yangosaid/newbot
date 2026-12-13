@@ -41,6 +41,7 @@ jobs:
         run: |
           cp app/build/outputs/apk/tiktok/release/app-tiktok-release.apk bus-battle.apk
           cp app/build/outputs/apk/youtube/release/app-youtube-release.apk vox-vs-psoe.apk
+          cp numeros/build/outputs/apk/release/numeros-release.apk numeros.apk
           cp downloader/build/outputs/apk/release/downloader-arm64-v8a-release.apk vidsaver-arm64.apk
           cp downloader/build/outputs/apk/release/downloader-armeabi-v7a-release.apk vidsaver-armv7.apk
           ls -la *.apk
