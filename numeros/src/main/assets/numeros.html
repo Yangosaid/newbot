@@ -168,12 +168,12 @@ function renderBoard(){
  $("board").innerHTML=list.slice(0,15).map((p,i)=>'<div data-player="'+escapeHtml(p.id)+'" class="rowitem '+(p.id===myId?"me":"")+'"><b>'+(i===0?"🥇":i===1?"🥈":i===2?"🥉":String(i+1))+'</b><span class="name">'+escapeHtml(feedName(p))+(p.team==="red"?" 🔴":p.team==="blue"?" 🔵":"")+'</span><span class="score">'+(currentTab==="season"?p.season:p.pts)+"</span></div>").join("")||'<div class="empty">'+t("noPlayers")+"</div>";
 }
 $("board").onclick=function(ev){let el=ev.target.closest("[data-player]");if(el){myId=el.getAttribute("data-player");renderAll();}};
-function renderMissions(){let p=myId?P.get(myId):null;if(!p){$("missions").innerHTML='<div class="empty">'+t("connectHint")+"</div>";return}
+function renderMissions(){let p=myId?P.get(myId):rank(Array.from(P.values()).filter(x=>x.season>0))[0];if(!p){$("missions").innerHTML='<div class="empty">'+t("connectHint")+"</div>";return}
  const defs={streak:["mission1","mission1d"],logic:["mission2","mission2d"],speed:["mission3","mission3d"],play:["mission4","mission4d"]};
  $("missions").innerHTML=p.missions.map(m=>{let d=defs[m.id];return '<div class="mission"><div class="title">'+(m.done?"✅ ":"🎯 ")+t(d[0])+'</div><div class="desc">'+t(d[1])+'</div><div class="bar"><i style="width:'+(100*m.progress/m.target)+'%"></i></div><small>'+(m.done?t("done"):m.progress+"/"+m.target)+" · "+t("reward")+"</small></div>"}).join("");$("missionBadge").textContent=p.missions.filter(m=>m.done).length+"/4";}
 function renderAll(){let left=Math.max(0,TOUR_MS-(Date.now()-tour.started));$("tourClock").textContent=String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");$("tourClock").style.color=left<60000?"#ff7585":"var(--gold)";
  let me=myId?P.get(myId):rank(Array.from(P.values()).filter(p=>p.season>0))[0];$("seasonPoints").textContent=me?me.season:0;$("myRank").textContent=me?(rank(Array.from(P.values())).findIndex(p=>p.id===me.id)+1):"—";
- $("participantCount").textContent=P.size+" "+t("players");$("redScore").textContent=teams.red;$("blueScore").textContent=teams.blue;$("redMembers").textContent=P.size+" "+t("players");$("blueMembers").textContent=P.size+" "+t("players");
+ $("participantCount").textContent=P.size+" "+t("players");$("redScore").textContent=teams.red;$("blueScore").textContent=teams.blue;$("redMembers").textContent=Array.from(P.values()).filter(p=>p.team==="red").length+" "+t("players");$("blueMembers").textContent=Array.from(P.values()).filter(p=>p.team==="blue").length+" "+t("players");
  $("likesCount").textContent=Math.min(100,Math.floor(likes/LIKE_GOAL*100))+"%";$("goalCount").textContent=likes.toLocaleString()+"/10k";$("goalProgress").style.width=Math.min(100,likes/LIKE_GOAL*100)+"%";
  renderBoard();renderMissions();}
 let myId="";
