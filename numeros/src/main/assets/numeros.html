@@ -93,8 +93,8 @@ const newMission=()=>[{id:"streak",progress:0,target:3,done:false},{id:"logic",p
 P.forEach(p=>{if(!p.missions)p.missions=newMission()});
 function person(e){let id=String(e.user||e.nick||"anonymous");let p=P.get(id);if(!p){p={id,nick:"",pts:0,season:0,ok:0,totalOk:0,streak:0,bestStreak:0,team:"",wins:0,rounds:0,missions:newMission(),badges:[]};P.set(id,p)}if(e.nick)p.nick=String(e.nick);if(e.avatar)p.avatar=e.avatar;return p;}
 const TOUR_MS=600000,LIKE_GOAL=10000;
-let tour={start:Date.now(),round:0,phase:"ask",end:0,question:null,hits:[],feed:[],hint:false,catchEnd:0,ceremony:false};
-let teams={red:0,blue:0},likes=0,liveStarted=Date.now(),eventsDone={},goldNext=false,currentTab="tour",lastWinner="",lastQuestionAt=0,likesBefore=0;
+let tour={started:Date.now(),roundStart:0,roundEnd:0,round:0,phase:"ask",end:0,question:null,hits:[],feed:[],hint:false,catchEnd:0,ceremony:false};
+let teams={red:0,blue:0},likes=0,liveStarted=Date.now(),eventsDone={},goldNext=false,teamChallengeUntil=0,currentTab="tour",lastWinner="",lastQuestionAt=0,likesBefore=0;
 function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function pick(a){return a[rnd(0,a.length-1)]}
 function makeQ(){let lv=(tour.round%8===0)?5:(tour.round%5===0)?4:tour.round%3===0?3:rnd(1,2),a,b,q,ans;
@@ -105,7 +105,7 @@ function makeQ(){let lv=(tour.round%8===0)?5:(tour.round%5===0)?4:tour.round%3==
  else {let k=rnd(2,7),n=rnd(2,10);q="🔷 = "+k+"\n🔷 + 🔶 = "+(k+n)+"\n🔶 × 2 = ?";ans=n*2}
  return {text:q,answer:ans,level:lv,gold:goldNext};}
 function levelName(l){return t(["","easy","medium","hard","trick","logic"][l]||"easy")}
-function startRound(){tour.round++;tour.question=makeQ();goldNext=false;tour.phase="ask";tour.hits=[];tour.feed=[];tour.hint=false;tour.start=performance.now();tour.end=tour.start+15000;tour.catchEnd=0;lastQuestionAt=Date.now();
+function startRound(){tour.round++;tour.question=makeQ();goldNext=false;tour.phase="ask";tour.hits=[];tour.feed=[];tour.hint=false;tour.roundStart=performance.now();tour.roundEnd=tour.roundStart+15000;tour.catchEnd=0;lastQuestionAt=Date.now();
  $("roundNo").textContent=t("round")+" "+tour.round;$("level").textContent="⭐ "+levelName(tour.question.level)+(tour.question.gold?" · ✨ "+t("gold"):"");$("prompt").textContent=tour.question.text;$("hint").textContent=tour.question.gold?"✨ "+t("goldHint"):"";$("winners").innerHTML="";$("answerCount").textContent="0 "+t("answers");$("qProgress").style.width="100%";renderAll();}
 function normalizeDigits(s){return String(s).replace(/[٠-٩۰-۹]/g,c=>{let i="٠١٢٣٤٥٦٧٨٩".indexOf(c);if(i<0)i="۰۱۲۳۴۵۶۷۸۹".indexOf(c);return String(i)});}
 function answerNumber(text){let s=normalizeDigits(text).toLowerCase().trim();let m=s.match(/-?\d{1,4}/);if(m)return Number(m[0]);const words={cero:0,zero:0,uno:1,one:1,dos:2,two:2,tres:3,three:3,cuatro:4,four:4,cinco:5,five:5,seis:6,six:6,siete:7,seven:7,ocho:8,eight:8,nueve:9,nine:9,diez:10,ten:10,once:11,eleven:11,doce:12,twelve:12,trece:13,thirteen:13,catorce:14,fourteen:14,quince:15,fifteen:15,dieciseis:16,sixteen:16,diecisiete:17,seventeen:17,dieciocho:18,eighteen:18,diecinueve:19,nineteen:19,veinte:20,twenty:20,واحد:1,اثنان:2,اثنين:2,ثلاثة:3,اربعة:4,أربعة:4,خمسة:5,ستة:6,سبعة:7,ثمانية:8,تسعة:9,عشرة:10,أحدعشر:11,اثنا_عشر:12,ثلاثة_عشر:13,اربعة_عشر:14,أربعة_عشر:14,خمسة_عشر:15,عشرون:20};s=s.replace(/[.,!?؛،:]/g," ").replace(/\s+/g," ");return Object.prototype.hasOwnProperty.call(words,s)?words[s]:null;}
@@ -121,7 +121,7 @@ function award(p,index,elapsed){let pts=index===0?10:index===1?6:index===2?4:2;l
  if(tour.question.gold)pts*=2;
  let all=rank(Array.from(P.values()));let pos=all.findIndex(x=>x.id===p.id);if(pos>=10)bonus+=3;
  p.pts+=pts+bonus;p.season+=pts+bonus;p.ok++;p.totalOk++;p.streak=index===0&&lastWinner===p.id?p.streak+1:Math.max(1,p.streak);p.bestStreak=Math.max(p.bestStreak,p.streak);p.rounds++;p.last=Date.now();
- if(index===0)p.wins++;
+ if(index===0)p.roundWins=(p.roundWins||0)+1;
  if(p.team==="red")teams.red+=pts+bonus;if(p.team==="blue")teams.blue+=pts+bonus;
  progressMissions(p,true,elapsed,tour.question.level);
 }
@@ -133,23 +133,23 @@ function processChat(e){let p=person(e),text=String(e.text||"").trim();if(!text)
  let low=text.toLowerCase();
  if(/^(red|rojo|أحمر|احمر)$/.test(low)){joinTeam(p,"red");addFeed(p,"🔴 RED");return}
  if(/^(blue|azul|أزرق|ازرق)$/.test(low)){joinTeam(p,"blue");addFeed(p,"🔵 BLUE");return}
- if(tour.phase!=="ask")return;
+ if(tour.phase!=="ask"&&tour.phase!=="catch")return;
  let n=answerNumber(text);if(n===null)return;
- addFeed(p,text);p.rounds=Math.max(p.rounds||0,0);
- if(n===tour.question.answer&&!tour.hits.some(h=>h.p.id===p.id)){
-  let elapsed=performance.now()-tour.start;
+ addFeed(p,text);if(p.lastParticipatedRound!==tour.round){p.lastParticipatedRound=tour.round;p.rounds=(p.rounds||0)+1;let pm=p.missions&&p.missions.find(x=>x.id==="play");if(pm)pm.progress=Math.min(pm.target,p.rounds);}
+ if(n!==tour.question.answer){p.streak=0;return;}\n if(n===tour.question.answer&&!tour.hits.some(h=>h.p.id===p.id)){
+  let elapsed=performance.now()-tour.roundStart;
   tour.hits.push({p,at:Date.now(),elapsed});$("answerCount").textContent=tour.hits.length+" "+t("answers");
   if(tour.hits.length===1){tour.phase="catch";tour.catchEnd=performance.now()+2200;}
  }
 }
-function t ourNoop(){}
+
 
 function log(s){let el=$("log");el.textContent=(el.textContent+"\n"+new Date().toLocaleTimeString()+" "+s).trim().split("\n").slice(-60).join("\n");el.scrollTop=el.scrollHeight;}
 function showSupport(s){$("support").textContent=s;$("support").classList.add("show");setTimeout(()=>$("support").classList.remove("show"),3500);}
 function announce(title,desc){$("eventTitle").textContent=title;$("eventText").textContent=desc;$("eventBanner").classList.add("show");setTimeout(()=>$("eventBanner").classList.remove("show"),9000);showSupport(title);}
-function finishTournament(){if(tour.ceremony)return;t ourNoop();tour.ceremony=true;if(tour.phase==="ask"||tour.phase==="catch")reveal();let all=rank(Array.from(P.values())).filter(p=>p.pts>0).slice(0,10);let winner=all[0];if(winner){winner.wins=(winner.wins||0)+1;winner.season+=25;}
- let rec={date:Date.now(),winner:winner?feedName(winner):"",points:winner?winner.pts:0,top:all.slice(0,5).map(p=>({name:feedName(p),pts:p.pts}))};history.unshift(rec);history=history.slice(0,30);$("ceremonyTitle").textContent=t("champion");$("champion").textContent=winner?"🥇 "+feedName(winner)+" · "+winner.pts+" "+t("points"):t("noWinner");$("ceremonySub").textContent=new Date().toLocaleTimeString()+" · "+t("seasonPts");$("top5").innerHTML=all.slice(0,5).map((p,i)=>'<div><span>'+["🥇","🥈","🥉","4","5"][i]+" "+escapeHtml(feedName(p))+'</span><b>'+p.pts+" "+t("points")+"</b></div>").join("");$("ceremony").classList.remove("hidden");if(winner)showSupport("🏆 "+t("champion")+" "+feedName(winner));save();}
-function nextTournament(){P.forEach(p=>{p.pts=0;p.ok=0;p.streak=0;p.rounds=0;p.missions=newMission()});teams={red:0,blue:0};lastWinner="";tour.start=Date.now();tour.ceremony=false;$("ceremony").classList.add("hidden");startRound();renderAll();save();}
+function finishTournament(){if(tour.ceremony)return;tour.ceremony=true;if(tour.phase==="ask"||tour.phase==="catch")reveal();let all=rank(Array.from(P.values())).filter(p=>p.pts>0).slice(0,10);let winner=all[0];if(winner){winner.wins=(winner.wins||0)+1;winner.season+=25;}
+ let rec={date:Date.now(),winner:winner?feedName(winner):"",points:winner?winner.pts:0,top:all.slice(0,5).map(p=>({name:feedName(p),pts:p.pts}))};history.unshift(rec);history=history.slice(0,20);$("ceremonyTitle").textContent=t("champion");$("champion").textContent=winner?"🥇 "+feedName(winner)+" · "+winner.pts+" "+t("points"):t("noWinner");$("ceremonySub").textContent=new Date().toLocaleTimeString()+" · "+t("seasonPts");$("top5").innerHTML=all.slice(0,5).map((p,i)=>'<div><span>'+["🥇","🥈","🥉","4","5"][i]+" "+escapeHtml(feedName(p))+'</span><b>'+p.pts+" "+t("points")+"</b></div>").join("");$("ceremony").classList.remove("hidden");if(winner)showSupport("🏆 "+t("champion")+" "+feedName(winner));save();}
+function nextTournament(){P.forEach(p=>{p.pts=0;p.ok=0;p.streak=0;});teams={red:0,blue:0};lastWinner="";tour.started=Date.now();tour.ceremony=false;$("ceremony").classList.add("hidden");startRound();renderAll();save();}
 $("closeCeremony").onclick=nextTournament;
 function renderBoard(){let list=rank(Array.from(P.values()).filter(p=>currentTab==="season"?p.season>0:p.pts>0));$("boardCount").textContent=list.length;
  if(currentTab==="teams"){let total=teams.red+teams.blue;let winner=teams.red===teams.blue?"—":teams.red>teams.blue?t("teamRed"):t("teamBlue");$("board").innerHTML='<div class="rowitem"><span>🔴</span><span class="name">'+t("teamRed")+'</span><span class="score">'+teams.red+'</span></div><div class="rowitem"><span>🔵</span><span class="name">'+t("teamBlue")+'</span><span class="score">'+teams.blue+'</span></div><div class="empty">'+t("teamWon")+": "+winner+" · "+total+"</div>";return}
@@ -158,7 +158,7 @@ function renderBoard(){let list=rank(Array.from(P.values()).filter(p=>currentTab
 function renderMissions(){let p=myId?P.get(myId):null;if(!p){$("missions").innerHTML='<div class="empty">'+t("connectHint")+"</div>";return}
  const defs={streak:["mission1","mission1d"],logic:["mission2","mission2d"],speed:["mission3","mission3d"],play:["mission4","mission4d"]};
  $("missions").innerHTML=p.missions.map(m=>{let d=defs[m.id];return '<div class="mission"><div class="title">'+(m.done?"✅ ":"🎯 ")+t(d[0])+'</div><div class="desc">'+t(d[1])+'</div><div class="bar"><i style="width:'+(100*m.progress/m.target)+'%"></i></div><small>'+(m.done?t("done"):m.progress+"/"+m.target)+" · "+t("reward")+"</small></div>"}).join("");$("missionBadge").textContent=p.missions.filter(m=>m.done).length+"/4";}
-function renderAll(){let left=Math.max(0,TOUR_MS-(Date.now()-tour.start));$("tourClock").textContent=String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");$("tourClock").style.color=left<60000?"#ff7585":"var(--gold)";
+function renderAll(){let left=Math.max(0,TOUR_MS-(Date.now()-tour.started));$("tourClock").textContent=String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");$("tourClock").style.color=left<60000?"#ff7585":"var(--gold)";
  let me=myId?P.get(myId):null;let seasonList=rank(Array.from(P.values()).filter(p=>p.season>0));$("seasonPoints").textContent=me?me.season:0;$("myRank").textContent=me?(rank(Array.from(P.values())).findIndex(p=>p.id===myId)+1):"—";
  $("participantCount").textContent=P.size+" "+t("players");$("redScore").textContent=teams.red;$("blueScore").textContent=teams.blue;$("redMembers").textContent=P.size+" "+t("players");$("blueMembers").textContent=P.size+" "+t("players");
  $("likesCount").textContent=Math.min(100,Math.floor(likes/LIKE_GOAL*100))+"%";$("goalCount").textContent=likes.toLocaleString()+"/10k";$("goalProgress").style.width=Math.min(100,likes/LIKE_GOAL*100)+"%";
@@ -166,7 +166,7 @@ function renderAll(){let left=Math.max(0,TOUR_MS-(Date.now()-tour.start));$("tou
 let myId="";
 function scheduleEvents(){let m=Math.floor((Date.now()-liveStarted)/60000);
  if(m>=20&&!eventsDone.gold){eventsDone.gold=true;goldNext=true;announce(t("eventGold"),t("eventGoldText"));}
- if(m>=30&&!eventsDone.teams){eventsDone.teams=true;announce(t("eventTeams"),t("eventTeamsText"));}
+ if(m>=30&&!eventsDone.teams){eventsDone.teams=true;teamChallengeUntil=Date.now()+60000;announce(t("eventTeams"),t("eventTeamsText"));}
  if(m>=40&&!eventsDone.race){eventsDone.race=true;announce(t("eventRace"),t("eventRaceText"));}
  if(m>=60&&!eventsDone.final){eventsDone.final=true;announce(t("eventFinal"),t("eventFinalText"));}
 }
@@ -175,15 +175,15 @@ function onEvent(e){if(!e||!e.type)return;
  if(e.type==="host"){log("LIVE host: "+(e.nick||e.user||""));return}
  if(e.type==="gift"){let name=e.nick||e.user||"viewer";showSupport(t("support").replace("{name}",name));log("🎁 "+name+" · "+(e.gift||"gift"));return}
  if(e.type==="like"){likes+=Math.max(1,Number(e.count)||1);if(likes>=LIKE_GOAL){likes=likes%LIKE_GOAL;goldNext=true;announce(t("eventGold"),t("eventGoldText"));}renderAll();return}
- if(e.type==="chat"){let nick=String(e.nick||e.user||"");if(!myId)myId=String(e.user||e.nick||"");processChat(e);renderAll();return}
+ if(e.type==="chat"){let nick=String(e.nick||e.user||"");processChat(e);renderAll();return}
  if(e.type==="remove"&&e.user){P.delete(String(e.user));renderAll();}}
 window.__bus=onEvent;window.__busLog=log;window.__loginState=function(){log(t("logged"));};
 $("connectBtn").onclick=()=>{let u=$("user").value.trim().replace(/^@/,""),k=$("key").value.trim();if(!u){log(t("connectHint"));return}if(window.BusApp&&BusApp.connect){BusApp.connect(u,k);$("status").textContent=t("connected");log("Connecting to @"+u);}else log("Open this page inside NÚMEROS LIVE Android app.");};
 $("loginBtn").onclick=()=>{try{BusApp.tiktokLogin()}catch(e){log(t("notLogged"));}};
 $("user").value=window.BusApp&&BusApp.getUser?BusApp.getUser():"";$("key").value=window.BusApp&&BusApp.getKey?BusApp.getKey():"";
 Array.from(document.querySelectorAll(".tab")).forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));renderBoard();});
-function tick(){if(tour.ceremony)return;let left=Math.max(0,tour.end-performance.now());if(tour.phase==="ask"||tour.phase==="catch"){$("qClock").textContent=Math.ceil(left/1000)+"s";$("qProgress").style.width=(left/15000*100)+"%";if(tour.phase==="ask"&&left<=0)reveal();else if(tour.phase==="catch"&&performance.now()>=tour.catchEnd)reveal();}
- let tleft=TOUR_MS-(Date.now()-tour.start);if(tleft<=0){finishTournament();return;}if(tour.phase==="reveal"&&tour.nextAt&&performance.now()>tour.nextAt)startRound();scheduleEvents();renderAll();}
+function tick(){if(tour.ceremony)return;let left=Math.max(0,tour.roundEnd-performance.now());if(tour.phase==="ask"||tour.phase==="catch"){$("qClock").textContent=Math.ceil(left/1000)+"s";$("qProgress").style.width=(left/15000*100)+"%";if(tour.phase==="ask"&&left<=0)reveal();else if(tour.phase==="catch"&&performance.now()>=tour.catchEnd)reveal();}
+ let tleft=TOUR_MS-(Date.now()-tour.started);if(tleft<=0){finishTournament();return;}scheduleEvents();renderAll();}
 setInterval(tick,200);
 function init(){applyLang();$("dot").classList.remove("ok");$("status").textContent=t("statusOff");startRound();if(window.BusApp&&BusApp.ready)BusApp.ready();log(t("connectHint"));setInterval(save,10000);}
 init();
