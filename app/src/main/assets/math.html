@@ -83,8 +83,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .pgrid{flex:2;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:.8vh}
 /* bubbles: everyone who answers right floats up with their photo and name */
 #bubbles{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
-.bb{position:absolute;bottom:-40%;display:flex;flex-direction:column;align-items:center;gap:2px;animation:bbUp 2.2s cubic-bezier(.3,.5,.5,1) both;transform-origin:50% 100%}
-.bb .in{display:flex;flex-direction:column;align-items:center;gap:3px;animation:bbSway 1.4s ease-in-out infinite}
+.bb{position:absolute;bottom:24%;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translateX(-50%);animation:bbUp 3.8s cubic-bezier(.3,.5,.5,1) both;transform-origin:50% 100%}
+.bb .in{display:flex;flex-direction:column;align-items:center;gap:3px;animation:none}
 .bb .av{position:relative;width:min(13vw,6.6vh);height:min(13vw,6.6vh);border-radius:50%;overflow:hidden;border:3px solid #7dffb0;display:grid;place-items:center;font:800 4vh/1 var(--display);
   box-shadow:0 0 18px rgba(125,255,176,.8),inset 0 0 14px rgba(255,255,255,.5)}
 .bb .av img{width:100%;height:100%;object-fit:cover}
@@ -93,8 +93,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .bb .nm{font:800 clamp(11px,1.6vh,17px)/1.1 var(--display);background:rgba(0,0,0,.55);padding:2px 9px;border-radius:99px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bb .pt{font:800 clamp(12px,1.8vh,19px)/1 var(--display);color:#7dffb0;text-shadow:0 0 8px rgba(0,0,0,.8)}
 .bb.first .pt{color:var(--gold)}
-@keyframes bbUp{0%{bottom:-40%;opacity:0;transform:scale(.3)}14%{opacity:1;transform:scale(1.12)}24%{transform:scale(1)}80%{opacity:1}100%{bottom:80%;opacity:0}}
-@keyframes bbSway{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+@keyframes bbUp{0%{opacity:0;transform:translate(-50%,12px) scale(.65)}12%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-18vh) scale(.92)}}
 #qTxt .q.sol{color:#7dffb0;text-shadow:0 0 22px rgba(125,255,176,.95);animation:qin .5s cubic-bezier(.2,.9,.3,1.3)}
 #qcard.solved{border-color:#7dffb0;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(80,255,160,.5)}
 #qcard.unsolved{border-color:#ff9a8a}
@@ -219,10 +218,9 @@ input[type=range]{flex:1}
 #rankClock{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:2.8em;padding:3px clamp(5px,1.5vw,10px);box-sizing:border-box;border:1.5px solid #ffc93c;border-radius:9px;background:linear-gradient(135deg,#594014,#33264b);color:#fff;font:800 clamp(14px,2.2vh,24px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.03em;text-shadow:0 0 10px #ffc93c;box-shadow:0 0 12px #ffc93c44;white-space:nowrap}
 #rankClock.low{color:#ff9a8a;border-color:#ff6b5e;animation:tick 1s ease-in-out infinite}
 .pd .av,.r .av,.w .av,.bb .av,.tourRow .av{position:relative;overflow:visible!important}
-.starOrbit{position:absolute;inset:0;z-index:6;pointer-events:none;animation:starOrbitSpin 6s linear infinite}
-.starOrbit span{position:absolute;left:50%;top:50%;font-size:clamp(9px,1.3vh,15px);line-height:1;transform:rotate(var(--angle)) translateY(-1.25em);transform-origin:0 0;filter:drop-shadow(0 0 3px #ffc93c)}
-.starExtra{position:absolute;right:-10px;top:-9px;font:900 9px/1 var(--body);background:#241800;color:#ffe08a;border:1px solid #ffc93c;border-radius:99px;padding:2px 3px}
-@keyframes starOrbitSpin{to{transform:rotate(360deg)}}
+.starOrbit{position:absolute;left:50%;top:-1.35em;transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:1px;white-space:nowrap;animation:none}
+.starOrbit span{position:static;font-size:clamp(9px,1.3vh,15px);line-height:1;transform:none;filter:drop-shadow(0 0 3px #ffc93c)}
+.starExtra{position:static;font:900 9px/1 var(--body);background:#241800;color:#ffe08a;border:1px solid #ffc93c;border-radius:99px;padding:2px 3px;margin-left:2px}
 #supportStage{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;padding:5%;box-sizing:border-box;background:radial-gradient(circle at 50% 40%,#50340d,#17162f 70%);text-align:center}
 #supportStage[hidden]{display:none!important}.supportGift{font-size:clamp(42px,8vh,76px);filter:drop-shadow(0 0 15px #ffc93c);animation:supportBounce .75s ease-in-out infinite alternate,supportTurn 3s linear infinite}.supportText{display:flex;flex-direction:column;gap:.55vh;font:800 clamp(14px,2.1vh,23px)/1.2 var(--display);color:#fff}.supportText b:first-child{color:#ffe08a}.supportText b:last-of-type{font-family:"Cairo",var(--body);color:#8fffd0}.supportText small{margin-top:.7vh;color:#d9def7;font:600 clamp(10px,1.4vh,15px)/1.35 var(--body)}
 @keyframes supportBounce{to{transform:translateY(-8px) scale(1.12)}}@keyframes supportTurn{to{rotate:360deg}}
@@ -563,10 +561,11 @@ function answer(e){if(TOUR.ceremony||!R.q)return;var n=readAns(e.text,R.q.a);if(
   var hit={p:p,at:now(),late:(R.wrong[p.id]||0)>=3};R.hits.push(hit);paintStat();
   if(R.st==="ask"){R.st="catch";R.catchAt=now();var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=R.end-R.catchAt;
     $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>"+supportInline();$("qAsk").classList.add("open");sfx("pop",.9)}}
-function bubble(h,ord,list){var box=$("rWin");var p=h.p,g=h.late?1:ord<3?[10,6,4][ord]:2;if(ord===0&&!h.late&&p.streak>1)g+=2;
-  var d=document.createElement("div");d.className="bb"+(ord===0?" first":"");d.style.left=(ord===0?40:2+((ord*37)%88)+Math.random()*3)+"%";d.style.animationDelay=(ord*0.16)+"s";d.style.opacity="0";
+function bubble(h,ord,list){var box=$("bubbles");var p=h.p,g=h.late?1:ord<3?[10,6,4][ord]:2;if(ord===0&&!h.late&&p.streak>1)g+=2;
+  var d=document.createElement("div"),col=ord%6,row=Math.floor(ord/6);d.className="bb"+(ord===0?" first":"");
+  d.style.left=((col+.5)/6*100)+"%";d.style.bottom=(22+row*8)+"%";d.style.animationDelay=(Math.min(ord,24)*.035)+"s";d.style.opacity="0";
   d.innerHTML='<div class="in"><div class="av">'+face(p)+starRing(p)+'</div><div class="nm">'+(ord===0?"🥇 ":ord===1?"🥈 ":ord===2?"🥉 ":"✅ ")+esc(p.nick||p.id)+'</div><div class="pt">+'+g+'</div></div>';
-  box.appendChild(d);setTimeout(function(){d.remove()},2300+ord*160);sfx("pop",.6,1+Math.min(ord,6)*0.08)}
+  box.appendChild(d);setTimeout(function(){d.remove()},3900+Math.min(ord,24)*35);sfx("pop",.6,1+Math.min(ord,6)*0.08)}
 /* 💡 the hint: by itself after a bit more than half the time, or straight away when someone sends a gift */
 function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R.q.a),t;
   if(s.length>1)t="💡 "+s.length+" digits, starts with "+s[0]+" · "+s.length+" cifras, empieza por "+s[0];
