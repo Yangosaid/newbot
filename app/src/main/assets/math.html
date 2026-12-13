@@ -93,7 +93,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .bb .nm{font:800 clamp(9px,1.25vh,13px)/1.1 var(--display);background:rgba(0,0,0,.55);padding:2px 6px;border-radius:99px;max-width:15vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bb .pt{font:800 clamp(10px,1.4vh,15px)/1 var(--display);color:#7dffb0;text-shadow:0 0 8px rgba(0,0,0,.8)}
 .bb.first .pt{color:var(--gold)}
-@keyframes bbUp{0%{opacity:0;transform:translate(-50%,6px) scale(.65)}12%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-5vh) scale(.92)}}
+@keyframes bbUp{0%{opacity:0;transform:translate(-50%,6px) scale(.65)}12%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-2vh) scale(.92)}}
 #qTxt .q.sol{color:#7dffb0;text-shadow:0 0 22px rgba(125,255,176,.95);animation:qin .5s cubic-bezier(.2,.9,.3,1.3)}
 #qcard.solved{border-color:#7dffb0;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(80,255,160,.5)}
 #qcard.unsolved{border-color:#ff9a8a}
@@ -197,8 +197,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .ln label{flex:1;min-width:150px;font-size:14px}
 .ln .grow{flex:1;min-width:0}
 label.ln{flex-wrap:nowrap}label.ln span{flex:1;min-width:0}label.ln input{flex:none}
-.note{font-size:13px;line-height:1.45;color:var(--ink-dim);margin:8px 0}.btn{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:700 15px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
-.btn.go{background:var(--hot);border-color:var(--hot);color:#fff}
+.note{font-size:13px;line-height:1.45;color:var(--ink-dim);margin:8px 0}.btn{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:700 15px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}.btn.go{background:var(--hot);border-color:var(--hot);color:#fff}
 input[type=text],select{background:#0c0820;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:500 15px var(--body)}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
 input[type=range]{flex:1}
@@ -397,8 +396,7 @@ var MAKERS={
     function(){var a=ri(2,9);return Q(a+" + "+a+" × "+a+" = ?",a+a*a,4)},
     function(){var b=pick([2,3,4]),c=ri(2,6),a=b*ri(2,6);return Q(a+" ÷ "+b+" × "+c+" = ?",a/b*c,4)},
     function(){var n=ri(5,9),a=[];for(var i=0;i<n;i++)a.push("1");return Q(a.join(" + ")+" × 0 = ?",n-1,4)},    function(){var a=ri(5,40);return Q(a+" ÷ ½ = ?",a*2,4)},
-    function(){var a=ri(3,20);return Q(a+" − "+a+" × 0 = ?",a,4)},
-    function(){var a=ri(2,9);return Q(a+" + "+a+" × "+a+" − "+a+" = ?",a*a,4)},
+    function(){var a=ri(3,20);return Q(a+" − "+a+" × 0 = ?",a,4)},    function(){var a=ri(2,9);return Q(a+" + "+a+" × "+a+" − "+a+" = ?",a*a,4)},
     function(){return Q("9 − 3 ÷ ⅓ + 1 = ?",1,4)},
     function(){var a=ri(2,6);return Q(a+"² + "+a+"² + "+a+"² = ?",3*a*a,4)},
     function(){var a=ri(10,60),b=ri(2,9);return Q(a+" × 0 + "+b+" = ?",b,4)},
@@ -561,9 +559,9 @@ function answer(e){if(TOUR.ceremony||!R.q)return;var n=readAns(e.text,R.q.a);if(
     $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>"+supportInline();$("qAsk").classList.add("open");sfx("pop",.9)}}
 function bubble(h,ord,list){var box=$("bubbles");var p=h.p,g=h.late?1:ord<3?[10,6,4][ord]:2;if(ord===0&&!h.late&&p.streak>1)g+=2;
   var d=document.createElement("div"),col=ord%6,row=Math.floor(ord/6)%3,cycle=Math.floor(ord/18);d.className="bb"+(ord===0?" first":"");
-  d.style.left=((col+.5)/6*100)+"%";d.style.bottom=(5+row*30)+"%";d.style.animationDelay=(cycle*.45+row*.04)+"s";d.style.opacity="0";
+  d.style.left=((col+.5)/6*100)+"%";d.style.bottom=(5+row*24)+"%";d.style.animationDelay=(cycle*.45+row*.04)+"s";d.style.opacity="0";
   d.innerHTML='<div class="in"><div class="av">'+face(p)+starRing(p)+'</div><div class="nm">'+(ord===0?"🥇 ":ord===1?"🥈 ":ord===2?"🥉 ":"✅ ")+esc(p.nick||p.id)+'</div><div class="pt">+'+g+'</div></div>';
-  box.appendChild(d);setTimeout(function(){d.remove()},3900+Math.min(ord,24)*35);sfx("pop",.6,1+Math.min(ord,6)*0.08)}
+  box.appendChild(d);setTimeout(function(){d.remove()},3900+Math.floor(ord/18)*450+Math.min(ord,24)*35);sfx("pop",.6,1+Math.min(ord,6)*0.08)}
 /* 💡 the hint: by itself after a bit more than half the time, or straight away when someone sends a gift */
 function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R.q.a),t;
   if(s.length>1)t="💡 "+s.length+" digits, starts with "+s[0]+" · "+s.length+" cifras, empieza por "+s[0];
@@ -597,8 +595,7 @@ function tick(){var t=now();
   var tournamentLeft=Math.max(0,600000-(Date.now()-TOUR.started));
   var tournamentText=String(Math.floor(tournamentLeft/60000)).padStart(2,"0")+":"+String(Math.floor(tournamentLeft%60000/1000)).padStart(2,"0");  var rankClock=$("rankClock");if(rankClock){rankClock.textContent=tournamentText;rankClock.classList.toggle("low",tournamentLeft<60000)}
   if(tournamentLeft<=0){finishTournament();return}
-  if(PAUSED)return;
-  if(R.st==="ask"&&!R.hint&&t-R.t0>R.dur*550)showHint("");
+  if(PAUSED)return;  if(R.st==="ask"&&!R.hint&&t-R.t0>R.dur*550)showHint("");
   if(R.st==="ask"){var left=Math.max(0,R.end-t);$("timer").textContent=Math.ceil(left/1000);$("timer").classList.toggle("low",left<10000);
     $("tfill").style.transform="scaleX("+(left/(R.dur*1000))+")";$("tfill").style.backgroundPosition=(100-left/(R.dur*10))+"% 0";if(left<=0)reveal()}
   else if(R.st==="catch"){var lf=Math.max(0,R.end-t);$("timer").textContent=Math.ceil(lf/1000);$("timer").classList.toggle("low",lf<5000);
