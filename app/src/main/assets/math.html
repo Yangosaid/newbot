@@ -361,7 +361,7 @@ var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="yout
 try{localStorage.setItem("game","math")}catch(e){}
 var DEF={diff:"mix",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:true,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
 var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}}catch(e){}
-function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}}
+function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}try{later("cfgev",3000,function(){stEv("settings",{cfg:JSON.parse(JSON.stringify(cfg))})})}catch(e){}}
 function now(){return performance.now()}
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function pick(a){return a[(Math.random()*a.length)|0]}
@@ -880,7 +880,7 @@ function paintBreak(){var t=now(),el=t-R.brk0,left=R.next-t,ph=(+cfg.brk>0&&el%6
 /* during the game: the support card fills the question box for 5 s after every 3rd question */
 function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bSup").hidden=false;R.ph="";
   $("bSup").innerHTML=supCard('<div class="nx">✨ ¡Gracias! · <bdi>شكراً لكم</bdi> · Thank you</div>');$("brk").hidden=false;$("timer").textContent="🙏"}
-function startTour(){for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;R.st="idle";
+function startTour(){stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;R.st="idle";
   $("brk").hidden=true;applyTheme();paintRank();saveRank();startRound();
   toast("🏆 Tournament "+TOUR.no+" · Torneo "+TOUR.no+" · <bdi><b>البطولة "+TOUR.no+"</b></bdi>");sfx("levelup",.8)}
 
@@ -948,8 +948,10 @@ var mon={g:0,l:0,c:0};
 function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="viewers"){if(e.count>0)ST.v=+e.count;if(e.total>0)ST.vt=+e.total;return}
   if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
-  if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);else if(e.type==="gift"){W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0)}
-  else if(e.type==="join"){W.j++;return}else if(e.type==="follow"){W.f++;return}else if(e.type==="share"){W.sh++;return}
+  if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
+  else if(e.type==="gift"){W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
+  else if(e.type==="join"){W.j++;return}else if(e.type==="follow"){W.f++;stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
+  else if(e.type==="share"){W.sh++;stEv("share",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   if(e.type==="status"){setStatus(e.ok,e.text);stEv("status",{ok:!!e.ok,text:String(e.text||"").slice(0,80)});return}
   if(e.type==="remove"){if(e.user){P.delete(String(e.user));paintRank()}return}
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});showHint(String(e.nick||e.user||""));monSoon();return}
@@ -962,7 +964,10 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
 var ST={v:0,vt:0,win:null,t0:Date.now(),last:Date.now()};
 function stWin(){return {c:0,a:0,ok:0,l:0,g:0,coins:0,j:0,f:0,sh:0,who:new Set(),ph:{}}}
 ST.win=stWin();
-var LOG=(function(){try{var o=JSON.parse(localStorage.getItem("math_log")||"null");if(o&&o.s)return o}catch(e){}return {s:[]}})();
+/* light on the app: each live is kept under its own key and only the live being played is written (every 2 min, and when
+   the app goes to the background); old lives are read only when exported. Old ones go after 14 days (40 lives at most). */
+try{localStorage.removeItem("math_log")}catch(e){}
+var LIDX=(function(){try{return JSON.parse(localStorage.getItem("mlog_idx")||"[]")||[]}catch(e){return []}})();
 var SES={start:Date.now(),src:SRC,app:APP&&BusApp.edition?String(BusApp.edition()):"web",ver:APP&&BusApp.version?String(BusApp.version()):"",ua:navigator.userAgent,
   screen:innerWidth+"x"+innerHeight+"@"+(window.devicePixelRatio||1),rows:[],rounds:[],ev:[],dbg:[]};
 /* 🛠 the app's own log, for fixing problems: errors, the connection log, freezes of the screen (over 150 ms) */
@@ -970,16 +975,18 @@ function dbg(l){SES.dbg.push(new Date().toLocaleTimeString()+"  "+String(l).slic
 window.addEventListener("error",function(e){dbg("JS error: "+e.message+" @"+(e.lineno||"")+":"+(e.colno||""))});
 window.addEventListener("unhandledrejection",function(e){dbg("Promise: "+(e.reason&&e.reason.message||e.reason))});
 try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>150)dbg("Screen froze "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+")")})}).observe({entryTypes:["longtask"]})}catch(e){}
-LOG.s.push(SES);
-function logSave(){var lim=Date.now()-14*864e5;LOG.s=LOG.s.filter(function(x){return x.start>lim&&(x===SES||x.rows.length>1)}).slice(-40);
-  var js=JSON.stringify(LOG);while(js.length>2.5e6&&LOG.s.length>1){LOG.s.shift();js=JSON.stringify(LOG)}try{localStorage.setItem("math_log",js)}catch(e){}}
+(function(){var lim=Date.now()-14*864e5,keep=[];LIDX.forEach(function(t,i){if(t>lim&&i>=LIDX.length-39)keep.push(t);else try{localStorage.removeItem("mlog_"+t)}catch(e){}});LIDX=keep})();
+function logSave(){if(SES.rows.length<2&&!SES.rounds.length)return;if(LIDX.indexOf(SES.start)<0){LIDX.push(SES.start);try{localStorage.setItem("mlog_idx",JSON.stringify(LIDX))}catch(e){}}
+  try{localStorage.setItem("mlog_"+SES.start,JSON.stringify(SES))}catch(e){/* storage full: drop the oldest live and try once more */
+    var o=LIDX.shift();if(o!==undefined&&o!==SES.start){try{localStorage.removeItem("mlog_"+o);localStorage.setItem("mlog_idx",JSON.stringify(LIDX));localStorage.setItem("mlog_"+SES.start,JSON.stringify(SES))}catch(x){}}}}
+function oldLives(){var out=[];LIDX.forEach(function(t){if(t===SES.start)return;try{var x=JSON.parse(localStorage.getItem("mlog_"+t)||"null");if(x)out.push(x)}catch(e){}});return out}
 function phase(){return PAUSED?"paused":R.st==="break"?"break":R.st==="sup"?"support":R.st==="reveal"?"reveal":"question"}
-function stEv(k,o){o=o||{};o.t=Date.now();o.k=k;SES.ev.push(o);if(SES.ev.length>3000)SES.ev.shift()}
+function stEv(k,o){o=o||{};o.t=Date.now();o.k=k;SES.ev.push(o);if(SES.ev.length>3000)SES.ev.splice(0,300)}
 function catOf(q){return !q?"":R.boss?"boss":["","easy","medium","hard","trick","logic","figures","look"][q.lv]||"?"}
 function stRow(){var w=ST.win,ph="",m=0;for(var k in w.ph)if(w.ph[k]>m){m=w.ph[k];ph=k}
   SES.rows.push({t:Date.now(),v:ST.v,vt:ST.vt,act:w.who.size,c:w.c,a:w.a,ok:w.ok,l:w.l,g:w.g,coins:w.coins,j:w.j,f:w.f,sh:w.sh,ph:ph,phs:Object.keys(w.ph).join("+"),
     r:G.n,tour:TOUR.no,cat:catOf(R.q)});
-  if(SES.rows.length>2000)SES.rows.shift();ST.win=stWin();if(SES.rows.length%2===0)logSave()}
+  if(SES.rows.length>2000)SES.rows.shift();ST.win=stWin();if(SES.rows.length%4===0)(window.requestIdleCallback||setTimeout)(logSave)}
 setInterval(stRow,30000);
 function stRound(){SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,q:String(R.q.t).slice(0,70).replace(/\n/g," | "),a:R.q.a,
   secs:Math.round((now()-R.t0)/1000),who:R.who.size,ok:R.hits.length,bad:R.bad,first:R.hits.length?+((R.hits[0].at-R.t0)/1000).toFixed(1):null,v0:R.v0||0,v1:ST.v});
@@ -1005,6 +1012,8 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   L.push("","By question type (questions · players · got it right · seconds to the 1st right · viewers during it):");
   Object.keys(byC).forEach(function(k){var c=byC[k];L.push("  "+k+": "+c.n+" · "+(c.who/c.n).toFixed(1)+" · "+(c.who?Math.round(c.ok/c.who*100):0)+"% · "+(c.fn?(c.first/c.fn).toFixed(1)+" s":"—")+" · "+(c.dv>0?"+":"")+(c.dv/c.n).toFixed(1))});
   var hard=S.rounds.filter(function(r){return r.who>=3&&r.ok===0}).slice(-5);if(hard.length){L.push("","Nobody got it (too hard?):");hard.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a)})}
+  var gp={};S.ev.forEach(function(e){if(e.k==="gift"||e.k==="follow"||e.k==="share"){var g=(gp[e.ph||"?"]=gp[e.ph||"?"]||{gift:0,coins:0,follow:0,share:0});g[e.k]+=e.k==="gift"?e.n:1;if(e.k==="gift")g.coins+=e.coins*e.n}});
+  if(Object.keys(gp).length){L.push("","Gifts, follows and shares by what was on screen:");Object.keys(gp).forEach(function(p){var g=gp[p];L.push("  "+p+": 🎁 "+g.gift+" ("+g.coins+" coins) · ➕ "+g.follow+" · 🔁 "+g.share)})}
   var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
   return L.join("\n")}
 function csvOf(S){var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -1017,12 +1026,13 @@ function stamp(){var d=new Date(SES.start);return d.getFullYear()+("0"+(d.getMon
 function saveFile(name,mime,text,share){if(APP&&BusApp.saveText){try{BusApp.saveText(name,mime,text,share)}catch(e){}return}
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 function paintStats(){$("stSum").textContent=stSummary();
-  $("stOld").textContent=LOG.s.filter(function(x){return x!==SES&&x.rows.length>1}).slice(-8).reverse().map(function(x){var p=0;x.rows.forEach(function(r){p=Math.max(p,r.v||r.act)});
+  $("stOld").textContent=oldLives().slice(-8).reverse().map(function(x){var p=0;x.rows.forEach(function(r){p=Math.max(p,r.v||r.act)});
     return new Date(x.start).toLocaleString()+" · "+Math.round((x.rows[x.rows.length-1].t-x.start)/60000)+" min · peak "+p+" · "+x.rounds.length+" questions"}).join("\n")||"—"}
 $("stJson").onclick=function(){logSave();var o={exported:new Date().toISOString(),app:SES.app,version:SES.ver,device:SES.ua,screen:SES.screen,settings:cfg,
-    summary:stSummary(),appLog:SES.dbg,lastComments:CM.slice(-150),sessions:LOG.s};saveFile("live_stats_"+stamp()+".json","application/json",JSON.stringify(o),true)};
+    summary:stSummary(),appLog:SES.dbg,lastComments:CM.slice(-150),sessions:oldLives().concat([SES])};saveFile("live_stats_"+stamp()+".json","application/json",JSON.stringify(o),true)};
 $("stCsv").onclick=function(){saveFile("live_stats_"+stamp()+".csv","text/csv",csvOf(SES),false)};
-$("stClr").onclick=function(){if(!confirm("Delete the statistics of the old lives?"))return;LOG.s=[SES];logSave();paintStats()};
+$("stClr").onclick=function(){if(!confirm("Delete the statistics of the old lives?"))return;LIDX.forEach(function(t){if(t!==SES.start)try{localStorage.removeItem("mlog_"+t)}catch(e){}});
+  LIDX=LIDX.filter(function(t){return t===SES.start});try{localStorage.setItem("mlog_idx",JSON.stringify(LIDX))}catch(e){}paintStats()};
 
 /* ---------- pause after 15 min without the host touching the screen ---------- */
 var PAUSED=false,lastHostTouch=now();
@@ -1090,7 +1100,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)wake
 window.addEventListener("resize",function(){if(R.q)paintQ()});
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();wake();applyTheme();supNext();paintRank();startRound();
 })();
