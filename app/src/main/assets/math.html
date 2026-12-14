@@ -305,6 +305,10 @@ input[type=range]{flex:1}
         <div class="ln"><button class="btn" id="bNext">⏭ Next question</button><button class="btn" id="bReset">🗑 Clear leaderboard</button></div>
         <p class="note">The ⏭ button (bottom left) skips to a new question during the live.</p>
       </div>
+      <div class="grp"><h3>👑 Throne war · حرب العروش</h3>
+        <div class="ln"><button class="btn" id="bThrone">👑 Open Throne war</button></div>
+        <p class="note">4 teams compete for 10 minutes; the audience joins by writing 1, 2, 3 or 4.</p>
+      </div>
       <div class="grp" id="grpGames"><h3>🎮 Games</h3>
         <div class="ln"><button class="btn" id="bParty">🕺 Hall</button><button class="btn" id="bRace">🏁 Race</button><button class="btn" id="bPrint">🖨️ Printer</button><button class="btn" id="bWin">🏆 Challenge</button><button class="btn" id="bNat">🌍 Nations</button><button class="btn" id="bPaint">🎨 Painter</button><button class="btn" id="bLan">🏮 Lanterns</button></div>
       </div>
@@ -358,7 +362,7 @@ input[type=range]{flex:1}
 var $=function(id){return document.getElementById(id)};
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
-try{localStorage.setItem("game","math")}catch(e){}
+try{if(localStorage.getItem("game")==="throne"){location.replace("throne.html")}else localStorage.setItem("game","math")}catch(e){}
 var DEF={diff:"mix",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:true,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
 var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}try{later("cfgev",3000,function(){stEv("settings",{cfg:JSON.parse(JSON.stringify(cfg))})})}catch(e){}}
@@ -1056,7 +1060,7 @@ $("gear").onclick=function(){openSheet(true)};$("close").onclick=function(){open
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.setAttribute("aria-selected",x===t?"true":"false");$(x.dataset.p).hidden=x!==t})}});
 function go(g,page){try{localStorage.setItem("game",g)}catch(e){}location.href=page}
 $("bParty").onclick=function(){go("party","party.html")};$("bRace").onclick=function(){go("race","race.html")};$("bPrint").onclick=function(){go("print","print.html")};
-$("bWin").onclick=function(){go("win","win.html")};$("bNat").onclick=function(){go("nations","nations.html")};$("bPaint").onclick=function(){go("paint","paint.html")};$("bLan").onclick=function(){go("lantern","lantern.html")};
+$("bWin").onclick=function(){go("win","win.html")};$("bNat").onclick=function(){go("nations","nations.html")};$("bPaint").onclick=function(){go("paint","paint.html")};$("bLan").onclick=function(){go("lantern","lantern.html")};$("bThrone").onclick=function(){go("throne","throne.html")};
 
 /* tests: a crowd answering (about 1 in 3 right, a few seconds after the question) and tapping */
 var SIM=null,simN=0,NAMES=["Omar","Lucía","Valentina","Sara","Carlos","Camila","Pablo","Aisha","Hamza","María","Mateo","Diego"];
