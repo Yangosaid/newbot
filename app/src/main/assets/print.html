@@ -230,7 +230,7 @@ var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{localStorage.setItem("game","print")}catch(e){}
 
-var DEF={giftOnly:true,menu:true,mnLang:"en",vol:70,e0:"🌹",e1:"🍩",e2:"💯",e3:"💎",t1:10,t2:100,t3:1000,pChat:true,pFollow:true,pShare:true,pJoin:true,hostSnd:"mix",topBanner:true,hint2:false,host:false,hostSize:"m",hostShape2:"card",hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hostVx:50,hostVy:50,hostVz:1,hostVol:0,look:"wood",lookMin:15,need:1,again2:-1,repeat:true,speed:1,hint:true,q:"ultra",auto:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var DEF={giftOnly:true,menu:true,mnLang:"en",vol:60,e0:"🌹",e1:"🍩",e2:"💯",e3:"💎",t1:10,t2:100,t3:1000,pChat:true,pFollow:true,pShare:true,pJoin:true,hostSnd:"mix",topBanner:true,hint2:false,host:false,hostSize:"m",hostShape2:"card",hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hostVx:50,hostVy:50,hostVz:1,hostVol:0,look:"wood",lookMin:15,need:1,again2:-1,repeat:true,speed:1,hint:true,q:"ultra",auto:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
 var cfg=Object.assign({},DEF);
 try{var sv=JSON.parse(localStorage.getItem("print1")||"null");if(sv)cfg=Object.assign(cfg,sv)}catch(e){}
 function save(){try{localStorage.setItem("print1",JSON.stringify(cfg))}catch(e){}}
@@ -521,7 +521,7 @@ function tryStart(now){ageSort(now);
 function closePage(){gapLeft=PGAP;perforation(feedS+PGAP/2);page={users:[],rows:0,no:page.no+1}}
 function startJob(its,kind,now,k){k=k||2;G.giftRows=its.some(function(it){return !it.g})?0:(G.giftRows|0)+1;   /* rows in a row without a tapper */its.forEach(function(it){ensurePhoto(it.u);page.users.push(it.u);if(it.g&&it.g.img)giftPic(it.g.img)});
   var h=kind==="page"?PAGEH:kind==="row"?CH:slotSize(k).ch,top=its.reduce(function(m,it){return Math.max(m,it.tier)},-1);
-  job={items:its,kind:kind,h:h,k:k,tier:top,t0:now,drawn:false,u0:0};paintHint();if(top>=2)flashGift(top);G.sndAt=0;paintMenu()}
+  job={items:its,kind:kind,h:h,k:k,tier:top,t0:now,drawn:false,u0:0};paintHint();if(top>=2)flashGift(top);sfx("pr_feed",top>=0?0.5:0.3);paintMenu()}
 
 function stepPrinter(now,dt){var sp=+cfg.speed||1;
   if(gapLeft>0){var g=Math.min(gapLeft,dt*Math.max(0.6,gapLeft*3)*sp);gapLeft-=g;feedTo+=g}            /* a smooth pull between rows and pages */
@@ -535,18 +535,17 @@ function stepPrinter(now,dt){var sp=+cfg.speed||1;
     /* line feed: the motor pulls the paper in small steps while the head runs across; big prints take a little longer, never much */
     var dur=(job.kind==="page"?4.4:job.kind==="row"?3.2:2.6*job.h/CH)/sp,step=0.07;if(now-job.last>step/(job.h/dur)*1000){job.last=now;feedTo=Math.min(job.u0+job.h,feedTo+step)}
     G.head.position.x=Math.sin(now/110)*(PW/2-0.6);
-    if(job.drawn&&now-(G.sndAt||0)>860/sp){G.sndAt=now;sfx("printer",job.tier>=0?0.55:0.3,Math.min(1.3,sp))}
     var gold=job.tier>=0;G.led.color.setHex(Math.sin(now/80)>0?(gold?0xffc93c:0x33ff88):0x0b3a1f);
     if(Math.random()<0.8)ink(G.head.position.x,PL+0.05);if(gold&&Math.random()<(job.tier+1)*0.3)sparkle(G.head.position.x,0.3,PL+0.3,job.tier);
     if(feedS>=job.u0+job.h-0.005){countCards(job.items.length);job.items.forEach(function(it){it.u.lastPrint=now;it.u.printPage=page.no;mon.p++});paintMon();G.rowEnd=now;G.led.color.setHex(0x33ff88);
-      if(job.tier>=2)G.burstAt=now;var k=job.kind,jt=job.tier;job=null;sfx("cut",0.7);if(jt>=2){sfx("tada",0.8);setTimeout(function(){sfx("clap",0.6)},350)}else if(jt>=0)sfx("pop",0.6);paintMenu();
+      if(job.tier>=2)G.burstAt=now;var k=job.kind,jt=job.tier;job=null;sfx("pr_done",0.5);if(jt>=2)sfx("pr_fin",0.6);paintMenu();
       if(k==="page")closePage();
       else{page.rows++;if(page.rows>=2)closePage();else gapLeft=ROWGAP}paintHint()}}
   else G.head.position.x=damp(G.head.position.x,0,3,dt);
   /* confetti from the printer when a poster comes out */
   if(G.burstAt&&now-G.burstAt<1600&&Math.random()<0.6)for(var b=0;b<4;b++)sparkle(rnd(-PW/2,PW/2),rnd(0.5,1.5),PL+rnd(0.5,3),3);
   /* a page whose tear line has gone over the desk edge counts as fallen */
-  while(PERF.length&&feedS-PERF[0]>(EDGE-PL)+BEND*Math.PI/2+1.2){PERF.shift();STAT.drops++;paintStats(false);sfx("whoosh",0.35,0.8)}
+  while(PERF.length&&feedS-PERF[0]>(EDGE-PL)+BEND*Math.PI/2+1.2){PERF.shift();STAT.drops++;paintStats(false)}
   var prev=feedS;feedS=damp(feedS,feedTo,22,dt);var v=(feedS-prev)/Math.max(dt,1e-3);clearTo(feedS+2);
   tapeT.offset.y=-feedS/LT;G.paperT.offset.y=-feedS/(PL+6.6);G.roll.rotation.x=-feedS/0.62;G.pinch.forEach(function(p){p.rotation.x=-feedS/0.11});
   G.sway=damp(G.sway||0,Math.min(0.35,Math.abs(v)*0.25),2,dt);if((G.fr=(G.fr||0)+1)%2===0)shapeTape(0.06+G.sway,now/1000)}
@@ -608,7 +607,7 @@ function stepInk(dt){var a=G.ink.geometry.attributes.position.array;G.inkP.forEa
 
 /* ---------- events: only taps print ---------- */
 /* ---------- sound: Android plays the samples without taking the audio focus (Spotify keeps playing); never the same one twice in 60 ms ---------- */
-var SFXN=["printer","cut","chime","pop","sparkle","levelup","tada","clap","whoosh"];
+var SFXN=["pr_g1","pr_g2","pr_g3","pr_g4","pr_feed","pr_done","pr_fin"];
 if(APP&&BusApp.sfxLoad)try{BusApp.sfxLoad(SFXN.join(","))}catch(e){}
 var webA={},lastSfx={};
 function sfx(n,v,r){v=(v==null?1:v)*(+cfg.vol||0)/100;if(v<=0.01||document.hidden)return;r=r||1;var t=perf();if(t-(lastSfx[n]||0)<60)return;lastSfx[n]=t;
@@ -629,7 +628,10 @@ function mnFix(){if(cfg.mnLang!=="all"){mnL=MNK[cfg.mnLang]!=null?MNK[cfg.mnLang
 setInterval(function(){if(cfg.menu&&!document.hidden&&cfg.mnLang==="all"){mnL=[2,0,1][(([2,0,1].indexOf(mnL))+1)%3];mnText(true)}},5000);
 /* a gift arrives: its tile flashes with the giver's name, a sound by value */
 function giftIn(u,e){var c=Math.max(1,e.coins|0)*Math.max(1,e.count|0),t=tierOf(c);
-  if(t>=3)sfx("tada",0.9);else if(t===2)sfx("levelup",0.8);else{sfx("chime",t?0.8:0.6,t?1.12:1);if(t)setTimeout(function(){sfx("sparkle",0.5)},120)}
+  /* original soft mallet / bell sounds, one per level. Gifts in a row climb a pentatonic scale (always in tune, never the same
+     note twice in a row); in a gift rain at most one sound every 0.3 s, so it stays music and not noise */
+  var now=perf();if(now-(G.gsAt||0)>(t>=2?0:300)){G.gsAt=now;G.gsN=now-(G.gsLast||0)<4000?((G.gsN||0)+1)%5:0;G.gsLast=now;
+    sfx("pr_g"+(t+1),t>=3?0.8:t===2?0.7:0.6,t>=2?1:[1,1.125,1.25,1.5,1.6875][G.gsN])}
   paintMenu();var d=$("mnT").children[t];if(!d)return;var w=d.querySelector(".who");w.textContent=u.nick;d.classList.remove("hit");void d.offsetWidth;d.classList.add("hit");
   clearTimeout(mnHit[t]);mnHit[t]=setTimeout(function(){d.classList.remove("hit")},2600)}
 function onEvent(e){if(!e||!e.type)return;
@@ -775,7 +777,7 @@ bind("oQ","q");bind("oPChat","pChat");bind("oPFollow","pFollow");bind("oPShare",
 $("oGiftOnly").addEventListener("change",function(){if(cfg.giftOnly){ACT.length=0;ACTI={};BK.length=0;candMemo.v=null}});
 ["oMenu","oT1","oT2","oT3"].forEach(function(id){$(id).addEventListener("change",paintMenu)});
 [0,1,2,3].forEach(function(i){$("oE"+i).addEventListener("input",function(){var v=this.value.trim();if(v){cfg["e"+i]=v;save();paintMenu()}})});
-$("oVol").addEventListener("input",function(){cfg.vol=+this.value;save()});$("oVol").addEventListener("change",function(){sfx("chime",0.8)});
+$("oVol").addEventListener("input",function(){cfg.vol=+this.value;save()});$("oVol").addEventListener("change",function(){sfx("pr_g2",0.7)});
 /* the stand-alone Gift Printer app: only this game */
 if(APP&&BusApp.edition&&String(BusApp.edition())==="printer")$("grpGames").hidden=true;
 paintMenu();mnFix();
