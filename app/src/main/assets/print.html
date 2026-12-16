@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* Fan printer: every viewer who taps the screen is printed on a card with their photo and name, line by line;
-   the paper moves forward and the cards drop over the edge of the desk. No sounds, so the host's music keeps playing. */
+   the paper moves forward and the cards drop over the edge of the desk. Gift-only by default, with a sign of what each gift prints; short sound effects that mix with the host's music. */
 :root{
   color-scheme:dark;
   --night:#05020c; --panel:#140d2a; --panel-2:#1f1640; --line:#3b2d6b;
@@ -88,6 +88,26 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
 #st.ok{color:var(--ok)}#st.bad{color:var(--bad)}
 #apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
 #perf{font:12px monospace;color:var(--ink-dim)}
+/* the gift sign: what each gift prints (information only, no request) */
+#menu{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 9%);transform:translateX(-50%);width:min(96%,470px);pointer-events:none;z-index:3;
+  padding:3px 5px 5px;border-radius:14px;background:linear-gradient(180deg,rgba(40,18,6,.86),rgba(20,8,2,.86));border:2px solid #c89a3a;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,230,160,.35)}
+#menu .hd{display:flex;justify-content:center;align-items:center;gap:6px;font:800 13px/1.45 var(--display);color:#ffe7a8;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000}
+#menu .hd b{font-weight:800;transition:opacity .35s}#menu .hd b.out{opacity:0}
+#menu .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#menu .tl{position:relative;border-radius:10px;padding:3px 2px 2px;text-align:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,220,140,.25);overflow:hidden}
+#menu .tl[data-t="0"]{background:linear-gradient(180deg,rgba(255,60,90,.28),rgba(120,10,30,.25))}
+#menu .tl[data-t="1"]{background:linear-gradient(180deg,rgba(255,200,60,.32),rgba(140,90,0,.25))}
+#menu .tl[data-t="2"]{background:linear-gradient(180deg,rgba(255,150,40,.36),rgba(150,60,0,.28))}
+#menu .tl[data-t="3"]{background:linear-gradient(180deg,rgba(120,200,255,.34),rgba(150,60,255,.3))}
+#menu .top{display:flex;align-items:center;justify-content:center;gap:3px}#menu .g{font-size:21px;line-height:1.15}
+#menu .c{display:inline-block;padding:0 6px;border-radius:999px;background:#ffd34d;color:#3a2400;font:900 14px/1.35 var(--display)}
+#menu .r{display:block;margin-top:0;font:800 13px/1.55 var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000;transition:opacity .35s}#menu .r.out{opacity:0}
+#menu .q{position:absolute;top:2px;right:3px;min-width:18px;padding:0 4px;border-radius:999px;background:#ff3d6e;color:#fff;font:900 12px/18px var(--display)}
+#menu .who{position:absolute;left:0;right:0;bottom:0;padding:1px 2px;background:rgba(0,0,0,.78);color:#ffe066;font:800 12px/1.5 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translateY(100%);transition:transform .25s}
+#menu .tl.hit .who{transform:none}
+#menu .tl.hit{animation:tlHit .9s ease-out}#menu .tl.now{box-shadow:0 0 0 2px #ffe066,0 0 14px 2px rgba(255,214,90,.8)}
+@keyframes tlHit{0%{transform:scale(1.18);filter:brightness(1.8)}100%{transform:none;filter:none}}
+#gtab{width:100%;border-collapse:collapse}#gtab td{padding:4px 3px}#gtab input{width:64px;font-size:20px;text-align:center;padding:4px}#gtab select{padding:6px}
 #monC{display:flex;gap:14px;font:800 20px/1 var(--display);margin:6px 0}
 </style>
 </head>
@@ -99,6 +119,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
   <div id="viewers" aria-hidden="true" hidden><span class="dot"></span>👁 <b id="vwN">0</b></div>
   <div id="coins" aria-hidden="true"><span class="ci">S</span><span class="bar" id="cN">0/150</span></div>
   <div id="stats" aria-hidden="true"><span><i>🏃</i><b id="sR">0</b></span><span><i>🦘</i><b id="sP">0</b></span><span><i>🤕</i><b id="sD">0</b></span></div>
+  <div id="menu" aria-hidden="true" hidden><div class="hd">🎁 ➜ 🖨️ <b id="mnH"></b></div><div class="tiles" id="mnT"></div></div>
   <div id="hint" aria-hidden="true"><span class="tap">👆<i>❤️</i><i>❤️</i></span><svg viewBox="0 0 34 22"><path d="M2 11h24M18 3l9 8-9 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pr">🖨️</span><div class="me" id="hintMe">📷</div></div>
   <div id="host" aria-hidden="true" hidden><video id="hostCam" autoplay playsinline muted></video><div id="hostMsg" hidden></div>
     <div id="hostBusy" hidden><div id="hbBg"></div><video id="hbVid" loop muted playsinline hidden></video><span id="hbIcon">☕</span><span id="hbHeart">❤️</span></div></div>
@@ -115,6 +136,17 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
       <div class="grp"><h3>🖨️ Imprenta</h3>
         <p class="note">Cada espectador que toca la pantalla sale impreso en una tarjeta con su foto y su nombre. Los regalos van primero: 💎 1000+ = página entera, 👑 100–999 = póster de toda la fila, ⭐ 10–99 = tarjeta dorada, 🌹 = tarjeta roja con el regalo pegado. Las tarjetas de regalo salen siempre grandes, aunque toque mucha gente. Un regalo grande sale antes que los pequeños; entre los pequeños sale primero el que más ha esperado, y un regalo que lleva más de 60 s esperando sale en una de cada dos filas de regalos, así ninguno se queda atrás. Reparto justo para los que tocan: después de dos filas sin nadie que toca sale una fila de los que tocan (una página 💎 nunca espera), y en las filas de regalos pequeños la segunda tarjeta suele ser para alguien que toca. Entra quien ha tocado en los últimos 12 s; primero los que todavía no han salido; quien acaba de salir descansa más páginas cuanta más gente toca. Junto al cabezal se ven los dos siguientes 👀.</p>
               </div>
+      <div class="grp"><h3>🎁 Gifts only · Sign</h3>
+        <label class="ln"><input type="checkbox" id="oGiftOnly"><span>🎁 Only gifts are printed (taps and comments don't print)</span></label>
+        <label class="ln"><input type="checkbox" id="oMenu"><span>🪧 Sign at the top: what each gift prints</span></label>
+        <div class="ln"><label for="oMnLang">Sign language</label><select id="oMnLang"><option value="en">English</option><option value="es">Español</option><option value="ar">العربية</option><option value="all">🔁 English · Español · العربية (every 5 s)</option></select></div>
+        <table id="gtab"><tr><td><input type="text" id="oE0" maxlength="4" aria-label="Emoji 1"></td><td>1+</td><td>➜ 🃏 Card</td></tr>
+          <tr><td><input type="text" id="oE1" maxlength="4" aria-label="Emoji 2"></td><td><select id="oT1"><option>5</option><option>10</option><option>20</option><option>30</option><option>50</option></select>+</td><td>➜ ✨ Gold card</td></tr>
+          <tr><td><input type="text" id="oE2" maxlength="4" aria-label="Emoji 3"></td><td><select id="oT2"><option>99</option><option>100</option><option>199</option><option>299</option><option>500</option></select>+</td><td>➜ 🖼️ Poster</td></tr>
+          <tr><td><input type="text" id="oE3" maxlength="4" aria-label="Emoji 4"></td><td><select id="oT3"><option>500</option><option>1000</option><option>3000</option><option>5000</option></select>+</td><td>➜ 📜 Full page</td></tr></table>
+        <p class="note">TikTok coins per gift (the same gift sent several times adds up). Write the emoji you want on each tile. The sign only informs: it never asks for anything.</p>
+        <div class="ln"><label for="oVol">🔊 Sound effects</label><input type="range" id="oVol" min="0" max="100" step="5"></div>
+      </div>
       <div class="grp"><h3>🫧 Estrellas flotantes (encima de cualquier juego)</h3>
         <p class="note">Sale encima de cualquier app que abras durante el directo (otro juego, YouTube…): los que tocan suben como burbujas con su foto y su nombre, y cada regalo entra como una tarjeta con la foto, el nombre y el regalo (el de más valor primero). No bloquea el juego de debajo. Muévela arrastrando el pequeño ✥; doble toque en ✥ la esconde un momento. La primera vez Android pide permiso para «mostrar sobre otras apps».</p>
         <div class="ln"><button class="btn go" id="bFloat">Activar</button><button class="btn" id="bFloatTest">🧪 Probar 20 s</button><span class="note" id="floatSt"></span></div>
@@ -153,7 +185,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
         <div class="ln"><label for="oLookMin">Cambiar cada</label><select id="oLookMin"><option value="0">Nunca</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div>
         <div class="ln" id="lookBtns"></div>
       </div>
-      <div class="grp"><h3>🎮 Juegos</h3>
+      <div class="grp" id="grpGames"><h3>🎮 Juegos</h3>
         <div class="ln"><button class="btn" id="bParty">🕺 Sala</button><button class="btn" id="bRace">🏁 Carrera</button><button class="btn" id="bWin">🏆 Desafío</button><button class="btn" id="bNat">🌍 Naciones</button><button class="btn" id="bPaint">🎨 Pintor</button><button class="btn" id="bLantern">🏮 Faroles</button><button class="btn" id="bMath">🧮 Números</button><button class="btn" id="bBus">🚌 Buses</button></div>
       </div>
       <div class="grp"><h3>Probar</h3>
@@ -198,7 +230,7 @@ var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{localStorage.setItem("game","print")}catch(e){}
 
-var DEF={pChat:true,pFollow:true,pShare:true,pJoin:true,hostSnd:"mix",topBanner:true,hint2:false,host:false,hostSize:"m",hostShape2:"card",hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hostVx:50,hostVy:50,hostVz:1,hostVol:0,look:"wood",lookMin:15,need:1,again2:-1,repeat:true,speed:1,hint:true,q:"ultra",auto:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var DEF={giftOnly:true,menu:true,mnLang:"en",vol:70,e0:"🌹",e1:"🍩",e2:"💯",e3:"💎",t1:10,t2:100,t3:1000,pChat:true,pFollow:true,pShare:true,pJoin:true,hostSnd:"mix",topBanner:true,hint2:false,host:false,hostSize:"m",hostShape2:"card",hostMirror:true,hostSup:true,hostX:null,hostY:null,hostIcon:"☕",hostVx:50,hostVy:50,hostVz:1,hostVol:0,look:"wood",lookMin:15,need:1,again2:-1,repeat:true,speed:1,hint:true,q:"ultra",auto:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
 var cfg=Object.assign({},DEF);
 try{var sv=JSON.parse(localStorage.getItem("print1")||"null");if(sv)cfg=Object.assign(cfg,sv)}catch(e){}
 function save(){try{localStorage.setItem("print1",JSON.stringify(cfg))}catch(e){}}
@@ -410,7 +442,7 @@ function perforation(u){PERF.push(u);STAT.pages++;paintStats(false);onTape(u,0.0
      • the two who come next are shown beside the print head (👀), so nobody feels forgotten. */
 var job=null,page={users:[],rows:0,no:0},pendSince=0,gapLeft=0,gq=[],gSeq=0;
 var ROWW=2*CW+0.3,PAGEH=2*CH+ROWGAP;
-function tierOf(c){return c>=1000?3:c>=100?2:c>=10?1:0}
+function tierOf(c){return c>=(+cfg.t3||1000)?3:c>=(+cfg.t2||100)?2:c>=(+cfg.t1||10)?1:0}
 /* ---- the active tappers, kept so that every tap costs the same whether 1 or 1 000 000 people are tapping ----
    an array + index (add, remove and random pick in constant time), pruned through one bucket per second */
 var ACT=[],ACTI={},BK=[];
@@ -429,7 +461,7 @@ function score(u,now){var base=u.printPage==null?1e6-(u.firstTap||now)/1000:(now
    Up to 300 active tappers: everyone is scored. Beyond that: 96 picked at random are scored (constant time); since the
    pick is random, everyone still tapping keeps the same chance, and the never-printed among them still go first. */
 var candMemo={at:0,key:"",v:null};
-function candidates(skip){var now=perf(),n=ACT.length,busy=job?job.items.map(function(it){return it.u}):[];skip=skip||[];
+function candidates(skip){if(cfg.giftOnly)return [];var now=perf(),n=ACT.length,busy=job?job.items.map(function(it){return it.u}):[];skip=skip||[];
   var key=n+"|"+skip.map(function(u){return u.uid}).join(",")+"|"+busy.map(function(u){return u.uid}).join(",")+"|"+page.no;
   if(candMemo.v&&now-candMemo.at<150&&candMemo.key===key)return candMemo.v.slice();
   var pool;if(n<=300)pool=ACT.slice();else{pool=[];var seen={};for(var i=0;i<96;i++){var u=ACT[(Math.random()*n)|0];if(!seen[u.uid]){seen[u.uid]=1;pool.push(u)}}}
@@ -489,7 +521,7 @@ function tryStart(now){ageSort(now);
 function closePage(){gapLeft=PGAP;perforation(feedS+PGAP/2);page={users:[],rows:0,no:page.no+1}}
 function startJob(its,kind,now,k){k=k||2;G.giftRows=its.some(function(it){return !it.g})?0:(G.giftRows|0)+1;   /* rows in a row without a tapper */its.forEach(function(it){ensurePhoto(it.u);page.users.push(it.u);if(it.g&&it.g.img)giftPic(it.g.img)});
   var h=kind==="page"?PAGEH:kind==="row"?CH:slotSize(k).ch,top=its.reduce(function(m,it){return Math.max(m,it.tier)},-1);
-  job={items:its,kind:kind,h:h,k:k,tier:top,t0:now,drawn:false,u0:0};paintHint();if(top>=2)flashGift(top)}
+  job={items:its,kind:kind,h:h,k:k,tier:top,t0:now,drawn:false,u0:0};paintHint();if(top>=2)flashGift(top);G.sndAt=0;paintMenu()}
 
 function stepPrinter(now,dt){var sp=+cfg.speed||1;
   if(gapLeft>0){var g=Math.min(gapLeft,dt*Math.max(0.6,gapLeft*3)*sp);gapLeft-=g;feedTo+=g}            /* a smooth pull between rows and pages */
@@ -503,17 +535,18 @@ function stepPrinter(now,dt){var sp=+cfg.speed||1;
     /* line feed: the motor pulls the paper in small steps while the head runs across; big prints take a little longer, never much */
     var dur=(job.kind==="page"?4.4:job.kind==="row"?3.2:2.6*job.h/CH)/sp,step=0.07;if(now-job.last>step/(job.h/dur)*1000){job.last=now;feedTo=Math.min(job.u0+job.h,feedTo+step)}
     G.head.position.x=Math.sin(now/110)*(PW/2-0.6);
+    if(job.drawn&&now-(G.sndAt||0)>860/sp){G.sndAt=now;sfx("printer",job.tier>=0?0.55:0.3,Math.min(1.3,sp))}
     var gold=job.tier>=0;G.led.color.setHex(Math.sin(now/80)>0?(gold?0xffc93c:0x33ff88):0x0b3a1f);
     if(Math.random()<0.8)ink(G.head.position.x,PL+0.05);if(gold&&Math.random()<(job.tier+1)*0.3)sparkle(G.head.position.x,0.3,PL+0.3,job.tier);
     if(feedS>=job.u0+job.h-0.005){countCards(job.items.length);job.items.forEach(function(it){it.u.lastPrint=now;it.u.printPage=page.no;mon.p++});paintMon();G.rowEnd=now;G.led.color.setHex(0x33ff88);
-      if(job.tier>=2)G.burstAt=now;var k=job.kind;job=null;
+      if(job.tier>=2)G.burstAt=now;var k=job.kind,jt=job.tier;job=null;sfx("cut",0.7);if(jt>=2){sfx("tada",0.8);setTimeout(function(){sfx("clap",0.6)},350)}else if(jt>=0)sfx("pop",0.6);paintMenu();
       if(k==="page")closePage();
       else{page.rows++;if(page.rows>=2)closePage();else gapLeft=ROWGAP}paintHint()}}
   else G.head.position.x=damp(G.head.position.x,0,3,dt);
   /* confetti from the printer when a poster comes out */
   if(G.burstAt&&now-G.burstAt<1600&&Math.random()<0.6)for(var b=0;b<4;b++)sparkle(rnd(-PW/2,PW/2),rnd(0.5,1.5),PL+rnd(0.5,3),3);
   /* a page whose tear line has gone over the desk edge counts as fallen */
-  while(PERF.length&&feedS-PERF[0]>(EDGE-PL)+BEND*Math.PI/2+1.2){PERF.shift();STAT.drops++;paintStats(false)}
+  while(PERF.length&&feedS-PERF[0]>(EDGE-PL)+BEND*Math.PI/2+1.2){PERF.shift();STAT.drops++;paintStats(false);sfx("whoosh",0.35,0.8)}
   var prev=feedS;feedS=damp(feedS,feedTo,22,dt);var v=(feedS-prev)/Math.max(dt,1e-3);clearTo(feedS+2);
   tapeT.offset.y=-feedS/LT;G.paperT.offset.y=-feedS/(PL+6.6);G.roll.rotation.x=-feedS/0.62;G.pinch.forEach(function(p){p.rotation.x=-feedS/0.11});
   G.sway=damp(G.sway||0,Math.min(0.35,Math.abs(v)*0.25),2,dt);if((G.fr=(G.fr||0)+1)%2===0)shapeTape(0.06+G.sway,now/1000)}
@@ -574,6 +607,31 @@ function ink(x,z){var p=G.inkP[G.inkI];G.inkI=(G.inkI+1)%G.inkP.length;p.x=x+rnd
 function stepInk(dt){var a=G.ink.geometry.attributes.position.array;G.inkP.forEach(function(p,i){if(p.y>0.03){p.v+=9*dt;p.y-=p.v*dt}else p.y=-9;a[i*3]=p.x;a[i*3+1]=p.y;a[i*3+2]=p.z});G.ink.geometry.attributes.position.needsUpdate=true}
 
 /* ---------- events: only taps print ---------- */
+/* ---------- sound: Android plays the samples without taking the audio focus (Spotify keeps playing); never the same one twice in 60 ms ---------- */
+var SFXN=["printer","cut","chime","pop","sparkle","levelup","tada","clap","whoosh"];
+if(APP&&BusApp.sfxLoad)try{BusApp.sfxLoad(SFXN.join(","))}catch(e){}
+var webA={},lastSfx={};
+function sfx(n,v,r){v=(v==null?1:v)*(+cfg.vol||0)/100;if(v<=0.01||document.hidden)return;r=r||1;var t=perf();if(t-(lastSfx[n]||0)<60)return;lastSfx[n]=t;
+  if(window.__sndLog)window.__sndLog.push(n);
+  if(APP){if(BusApp.sfx)try{BusApp.sfx(n,v,r)}catch(e){}return}
+  try{var a=webA[n];if(!a)a=webA[n]=new Audio("sfx/"+n+".wav");var b=a.cloneNode();b.volume=Math.min(1,v);b.playbackRate=r;b.play().catch(function(){})}catch(e){}}
+/* ---------- the gift sign: each gift ➜ what it prints, in Spanish, Arabic and English by turns (information, never a request) ---------- */
+var MNL=[{h:"Cada regalo se imprime",r:["Tarjeta","Dorada","Póster","Página"]},{h:"كل هدية تُطبع",r:["بطاقة","ذهبية","ملصق","صفحة"]},{h:"Every gift gets printed",r:["Card","Gold","Poster","Full page"]}],
+  MNI=["🃏","✨","🖼️","📜"],MNK={es:0,ar:1,en:2},mnL=2,mnHit=[0,0,0,0];
+function paintMenu(){var el=$("menu");el.hidden=!cfg.menu;$("coins").hidden=$("stats").hidden=!!cfg.menu;if(el.hidden)return;var T=$("mnT");
+  if(T.children.length!==4||T.dataset.k!==[cfg.e0,cfg.e1,cfg.e2,cfg.e3,cfg.t1,cfg.t2,cfg.t3].join("|")){T.dataset.k=[cfg.e0,cfg.e1,cfg.e2,cfg.e3,cfg.t1,cfg.t2,cfg.t3].join("|");
+    var mins=[1,+cfg.t1,+cfg.t2,+cfg.t3];T.innerHTML=[0,1,2,3].map(function(i){return '<div class="tl" data-t="'+i+'"><span class="top"><span class="g">'+esc(cfg["e"+i]||"🎁")+'</span><span class="c">'+mins[i]+(i?"+":"")+'</span></span><span class="r"></span><span class="q" hidden></span><span class="who"></span></div>'}).join("");mnText(false)}
+  var q=[0,0,0,0];gq.forEach(function(g){q[tierOf(g.coins)]++});var on=job?job.tier:-1;
+  Array.prototype.forEach.call(T.children,function(d,i){var b=d.querySelector(".q");b.hidden=!q[i];b.textContent=q[i];d.classList.toggle("now",on===i)})}
+function mnText(fade){var L=MNL[mnL],T=$("mnT"),h=$("mnH"),set=function(){h.textContent=L.h;h.dir=mnL===1?"rtl":"ltr";Array.prototype.forEach.call(T.children,function(d,i){var r=d.querySelector(".r");r.textContent=(mnL===1?"⬅ ":"➜ ")+MNI[i]+" "+L.r[i];r.dir=mnL===1?"rtl":"ltr";r.classList.remove("out")});h.classList.remove("out")};
+  if(!fade){set();return}h.classList.add("out");Array.prototype.forEach.call(T.querySelectorAll(".r"),function(r){r.classList.add("out")});setTimeout(set,350)}
+function mnFix(){if(cfg.mnLang!=="all"){mnL=MNK[cfg.mnLang]!=null?MNK[cfg.mnLang]:2;mnText(false)}}
+setInterval(function(){if(cfg.menu&&!document.hidden&&cfg.mnLang==="all"){mnL=[2,0,1][(([2,0,1].indexOf(mnL))+1)%3];mnText(true)}},5000);
+/* a gift arrives: its tile flashes with the giver's name, a sound by value */
+function giftIn(u,e){var c=Math.max(1,e.coins|0)*Math.max(1,e.count|0),t=tierOf(c);
+  if(t>=3)sfx("tada",0.9);else if(t===2)sfx("levelup",0.8);else{sfx("chime",t?0.8:0.6,t?1.12:1);if(t)setTimeout(function(){sfx("sparkle",0.5)},120)}
+  paintMenu();var d=$("mnT").children[t];if(!d)return;var w=d.querySelector(".who");w.textContent=u.nick;d.classList.remove("hit");void d.offsetWidth;d.classList.add("hit");
+  clearTimeout(mnHit[t]);mnHit[t]=setTimeout(function(){d.classList.remove("hit")},2600)}
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
   /* YouTube: a moderator deleted a comment or removed someone → their words leave the next cards, a removed person leaves the queue */
@@ -583,9 +641,10 @@ function onEvent(e){if(!e||!e.type)return;
   /* every interaction can print: comments, follows, shares and people entering count like taps (each can be switched off);
      the card then carries a small mark of what they did (💬 with their words, ➕ follow, 🔗 share, 👋 entered) */
   var KIND={chat:"pChat",follow:"pFollow",share:"pShare",join:"pJoin"};
+  if(cfg.giftOnly&&(KIND[e.type]||e.type==="like")){if(e.type==="like"){mon.l+=Math.max(1,e.count|0);monSoon()}else if(e.type==="chat")mon.c=(mon.c||0)+1;return}
   if(KIND[e.type]){if(!cfg[KIND[e.type]]&&!(YT&&e.type==="chat"))return;var ui=userOf(e),ni=perf();ui.kind=e.type;ui.kindAt=ni;if(e.type==="chat"){ui.said=String(e.text||"").slice(0,60);if(e.id)saidBy(e.id,ui)}
     if(e.type==="chat")mon.c=(mon.c||0)+1;ui.taps=Math.max(ui.taps,Math.max(1,cfg.need|0));ui.lastTap=ni;if(!ui.firstTap)ui.firstTap=ni;actAdd(ui,ni);hintSoon();monSoon();return}
-  if(e.type==="gift"){mon.g=(mon.g||0)+Math.max(1,e.count|0);addGift(userOf(e),e);paintHint();paintMon();return}
+  if(e.type==="gift"){mon.g=(mon.g||0)+Math.max(1,e.count|0);var gu=userOf(e);addGift(gu,e);giftIn(gu,e);paintHint();paintMon();return}
   if(e.type==="like"){var c=Math.max(1,e.count|0);mon.l+=c;var u=userOf(e),now=perf();u.taps+=c;u.lastTap=now;if(!u.firstTap)u.firstTap=now;if(now-(u.kindAt||0)>10000)u.kind="like";
     if(u.taps>=Math.max(1,cfg.need|0))actAdd(u,now);
     hintSoon();monSoon()}}
@@ -599,7 +658,7 @@ function unsay(e){var u=e.id?SAID[e.id]:e.user?users[String(e.user)]:null;if(!u)
 var hintT=0,monT=0;function hintSoon(){if(!hintT)hintT=setTimeout(function(){hintT=0;paintHint()},300)}function monSoon(){if(!monT)monT=setTimeout(function(){monT=0;paintMon()},400)}
 
 /* ---------- hint ---------- */
-function paintHint(){var el=$("hint");el.hidden=!cfg.hint2;if(el.hidden)return;var u=job?job.items[0].u:latest();
+function paintHint(){var el=$("hint");el.hidden=!cfg.hint2||!!cfg.giftOnly;if(el.hidden)return;var u=job?job.items[0].u:latest();
   $("hintMe").innerHTML=u&&u.src?'<img alt="" referrerpolicy="no-referrer" src="'+esc(u.src)+'">':u?'<span style="display:grid;place-items:center;width:100%;height:100%;background:hsl('+u.hue+',70%,45%)">'+esc(initial(u.nick))+'</span>':"📷";
 }
 
@@ -710,9 +769,16 @@ function resize(){W=innerWidth;H=innerHeight;if(!ok3d)return;var pr=Math.min(win
 window.addEventListener("resize",resize);
 
 /* ---------- settings ---------- */
-function fill(){$("oPChat").checked=cfg.pChat;$("oPFollow").checked=cfg.pFollow;$("oPShare").checked=cfg.pShare;$("oPJoin").checked=cfg.pJoin;$("oTop").checked=!!cfg.topBanner;$("oHost").checked=cfg.host;$("oHostSize").value=cfg.hostSize;$("oHostShape").value=cfg.hostShape2;$("oHostMirror").checked=cfg.hostMirror;$("oHostSup").checked=cfg.hostSup;$("oLookMin").value=String(cfg.lookMin);$("oQ").value=cfg.q;$("oAuto").checked=cfg.auto;$("oNeed").value=String(cfg.need);$("oSpeed").value=String(cfg.speed);$("oHint").checked=cfg.hint2}
+function fill(){$("oGiftOnly").checked=!!cfg.giftOnly;$("oMnLang").value=cfg.mnLang;$("oMenu").checked=!!cfg.menu;$("oVol").value=String(cfg.vol);["e0","e1","e2","e3"].forEach(function(k,i){$("oE"+i).value=cfg[k]});["t1","t2","t3"].forEach(function(k,i){$("oT"+(i+1)).value=String(cfg[k])});$("oPChat").checked=cfg.pChat;$("oPFollow").checked=cfg.pFollow;$("oPShare").checked=cfg.pShare;$("oPJoin").checked=cfg.pJoin;$("oTop").checked=!!cfg.topBanner;$("oHost").checked=cfg.host;$("oHostSize").value=cfg.hostSize;$("oHostShape").value=cfg.hostShape2;$("oHostMirror").checked=cfg.hostMirror;$("oHostSup").checked=cfg.hostSup;$("oLookMin").value=String(cfg.lookMin);$("oQ").value=cfg.q;$("oAuto").checked=cfg.auto;$("oNeed").value=String(cfg.need);$("oSpeed").value=String(cfg.speed);$("oHint").checked=cfg.hint2}
 function bind(id,key,num){var el=$(id);el.onchange=function(){cfg[key]=el.type==="checkbox"?el.checked:num?+el.value:el.value;save();if(key==="topBanner")showBanner();if(key==="q")applyQuality();paintHint()}}
-bind("oQ","q");bind("oPChat","pChat");bind("oPFollow","pFollow");bind("oPShare","pShare");bind("oPJoin","pJoin");bind("oTop","topBanner");bind("oLookMin","lookMin",1);bind("oAuto","auto");bind("oNeed","need",1);bind("oSpeed","speed",1);bind("oHint","hint2");
+bind("oQ","q");bind("oPChat","pChat");bind("oPFollow","pFollow");bind("oPShare","pShare");bind("oPJoin","pJoin");bind("oTop","topBanner");bind("oLookMin","lookMin",1);bind("oAuto","auto");bind("oNeed","need",1);bind("oSpeed","speed",1);bind("oHint","hint2");bind("oGiftOnly","giftOnly");bind("oMnLang","mnLang");$("oMnLang").addEventListener("change",mnFix);bind("oMenu","menu");bind("oT1","t1",1);bind("oT2","t2",1);bind("oT3","t3",1);
+$("oGiftOnly").addEventListener("change",function(){if(cfg.giftOnly){ACT.length=0;ACTI={};BK.length=0;candMemo.v=null}});
+["oMenu","oT1","oT2","oT3"].forEach(function(id){$(id).addEventListener("change",paintMenu)});
+[0,1,2,3].forEach(function(i){$("oE"+i).addEventListener("input",function(){var v=this.value.trim();if(v){cfg["e"+i]=v;save();paintMenu()}})});
+$("oVol").addEventListener("input",function(){cfg.vol=+this.value;save()});$("oVol").addEventListener("change",function(){sfx("chime",0.8)});
+/* the stand-alone Gift Printer app: only this game */
+if(APP&&BusApp.edition&&String(BusApp.edition())==="printer")$("grpGames").hidden=true;
+paintMenu();mnFix();
 function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;if(o){fill();paintMon()}}
 $("gear").onclick=function(){openSheet(true)};$("close").onclick=function(){openSheet(false)};
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.onclick=function(){

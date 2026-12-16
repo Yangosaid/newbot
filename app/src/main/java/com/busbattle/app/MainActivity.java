@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     static final boolean YOUTUBE = "youtube".equals(BuildConfig.FLAVOR);
     /** The stand-alone maths quiz app: opens straight on the quiz and shows no other games. */
     static final boolean MATH = "math".equals(BuildConfig.FLAVOR);
+    static final boolean PRINTER = "printer".equals(BuildConfig.FLAVOR);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean pageReady;
     private volatile String lastHost;
@@ -149,7 +150,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl("file:///android_asset/" + (MATH ? "math.html" : "index.html"));
+        web.loadUrl("file:///android_asset/" + (MATH ? "math.html" : PRINTER ? "print.html" : "index.html"));
 
         if (!prefs.getString("user", "").isEmpty()) startLive();
         ui.postDelayed(flusher, 60);

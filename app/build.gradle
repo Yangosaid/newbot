@@ -37,6 +37,12 @@ android {
             applicationIdSuffix '.math'
             resValue 'string', 'app_name', 'Math Battle LIVE'
         }
+        // the gift printer on its own: every gift is printed, a sign shows what each gift prints
+        printer {
+            dimension 'platform'
+            applicationIdSuffix '.printer'
+            resValue 'string', 'app_name', 'Gift Printer LIVE'
+        }
     }
 
     // CI creates a signing key once and keeps it in the build cache (it is never committed), so each new APK
