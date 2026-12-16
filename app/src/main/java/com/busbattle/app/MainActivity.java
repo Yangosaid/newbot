@@ -36,9 +36,9 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private LiveSource live;
     private WebTap tap;
-    static final boolean YOUTUBE = "youtube".equals(BuildConfig.FLAVOR);
+    static final boolean YOUTUBE = "youtube".equals(BuildConfig.FLAVOR) || "mathyt".equals(BuildConfig.FLAVOR);
     /** The stand-alone maths quiz app: opens straight on the quiz and shows no other games. */
-    static final boolean MATH = "math".equals(BuildConfig.FLAVOR);
+    static final boolean MATH = "math".equals(BuildConfig.FLAVOR) || "mathyt".equals(BuildConfig.FLAVOR);
     static final boolean PRINTER = "printer".equals(BuildConfig.FLAVOR);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean pageReady;
@@ -58,6 +58,9 @@ public class MainActivity extends Activity {
     private String musicSource = "output";
     private static final int REQ_AUDIO = 11;
     private static final int REQ_CAM = 12;
+    private static final int REQ_LIVE = 21;
+    private static final int REQ_LIVE_AUDIO = 22;
+    private String liveKey, liveQ, liveAudio;
     private android.webkit.PermissionRequest camRequest;
     private boolean pickingVideo;
     /* the sound of the host's "busy" video, played natively WITHOUT asking for audio focus, so Spotify keeps playing alongside */
@@ -76,6 +79,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 28)
             getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         prefs = getSharedPreferences("bus", MODE_PRIVATE);
+        LiveService.listener = json -> js("window.__bus&&window.__bus(" + safe(json) + ")");
         highRefreshRate();
         // Keep the GPU at a steady clock during a long live (only on phones that support it).
         if (Build.VERSION.SDK_INT >= 24) {
@@ -324,12 +328,62 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (req == REQ_LIVE_AUDIO) { askScreen(); return; }
         if (req != REQ_AUDIO) return;
         if (res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) startMusic(musicSource);
         else js("window.__busAudioState&&window.__busAudioState(\"denied\")");
     }
 
+    // ------------------------------------------------------------ going live on YouTube from the app (LiveService)
+
+    /** The microphone (or the app's sound) first, then Android's screen sharing prompt; the live starts when both are allowed. */
+    private void startGoLive() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                && !"none".equals(liveAudio) && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_LIVE_AUDIO);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 23 && !"none".equals(liveAudio) && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            String[] p = Build.VERSION.SDK_INT >= 33 ? new String[]{android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.POST_NOTIFICATIONS}
+                    : new String[]{android.Manifest.permission.RECORD_AUDIO};
+            requestPermissions(p, REQ_LIVE_AUDIO);
+            return;
+        }
+        askScreen();
+    }
+
+    private void askScreen() {
+        if (!"none".equals(liveAudio) && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            js("window.__bus&&window.__bus(" + safe("{\"type\":\"golive\",\"state\":\"off\",\"text\":\"Microphone not allowed: choose 'No sound' or allow it in Android settings\"}") + ")");
+            return;
+        }
+        try {
+            android.media.projection.MediaProjectionManager m = (android.media.projection.MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+            startActivityForResult(m.createScreenCaptureIntent(), REQ_LIVE);
+        } catch (Exception e) { log("Screen sharing: " + e.getMessage()); }
+    }
+
     final class Bridge {
+        /** Go live: stream key ("" = the saved one), quality "540" / "720" / "1080", sound "mic" / "app" / "none". */
+        @JavascriptInterface public void goLive(String key, String quality, String audio) {
+            String k = key == null ? "" : key.trim().replaceFirst("(?i)^rtmps?://[^ ]*/live2/", "");
+            if (!k.isEmpty()) prefs.edit().putString("ytStreamKey", k).apply();
+            final String use = prefs.getString("ytStreamKey", "");
+            if (use.isEmpty()) { js("window.__bus&&window.__bus(" + safe("{\"type\":\"golive\",\"state\":\"off\",\"text\":\"Paste your stream key first\"}") + ")"); return; }
+            ui.post(() -> { liveKey = use; liveQ = quality; liveAudio = audio; startGoLive(); });
+        }
+        @JavascriptInterface public void stopLive() { LiveService.stop(MainActivity.this); }
+        @JavascriptInterface public boolean hasStreamKey() { return !prefs.getString("ytStreamKey", "").isEmpty(); }
+        @JavascriptInterface public void forgetStreamKey() { prefs.edit().remove("ytStreamKey").apply(); }
+        @JavascriptInterface public String liveState() { return LiveService.last; }
+        /** YouTube Studio's live page (stream key, latency) in the browser or the Studio app, where the user is already signed in. */
+        @JavascriptInterface public void openStudio() {
+            ui.post(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://studio.youtube.com/channel/UC/livestreaming/stream"))); }
+                catch (Exception e) { log("No browser: " + e.getMessage()); }
+            });
+        }
+
         @JavascriptInterface public String getUser() { return prefs.getString("user", ""); }
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
         /** True while another app (Spotify, YouTube Music…) is playing music, so the hall never starts sounds that would pause it. */
@@ -544,6 +598,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_LIVE) {
+            if (res == RESULT_OK && data != null) LiveService.start(this, res, data, liveKey, liveQ, liveAudio);
+            else js("window.__bus&&window.__bus(" + safe("{\"type\":\"golive\",\"state\":\"off\",\"text\":\"Screen sharing was not allowed\"}") + ")");
+            return;
+        }
         if (req != PICK_FILE || fileCallback == null) return;
         Uri u = res == RESULT_OK && data != null ? data.getData() : null;
         if (u != null && pickingVideo) copyBusyVideo(u);
@@ -630,6 +689,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         ui.removeCallbacks(flusher);
+        LiveService.listener = null;
+        if (isFinishing()) LiveService.stop(this);
         FloatOverlay.get(this).hide();
         stopBusyAudio();
         if (sfx != null) sfx.release();

@@ -43,6 +43,12 @@ android {
             applicationIdSuffix '.printer'
             resValue 'string', 'app_name', 'Gift Printer LIVE'
         }
+        // the maths quiz on its own for YouTube lives: reads the live chat and can go live from the phone itself
+        mathyt {
+            dimension 'platform'
+            applicationIdSuffix '.mathyt'
+            resValue 'string', 'app_name', 'Math Battle Chat'
+        }
     }
 
     // CI creates a signing key once and keeps it in the build cache (it is never committed), so each new APK
@@ -75,4 +81,6 @@ android {
 dependencies {
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'androidx.webkit:webkit:1.8.0'
+    // going live from the phone: screen + sound encoded and sent by RTMP (YouTube ingest)
+    implementation 'com.github.pedroSG94.RootEncoder:library:2.5.0'
 }

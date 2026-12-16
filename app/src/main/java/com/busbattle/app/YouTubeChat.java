@@ -467,7 +467,8 @@ public final class YouTubeChat implements LiveSource {
             for (Iterator<String> it = next.keys(); it.hasNext(); ) { JSONObject o = next.optJSONObject(it.next()); if (o != null && o.has("continuation")) { data = o; break; } }
             if (data == null) return "El directo ha terminado";
             cont = data.getString("continuation");
-            long wait = Math.max(1000, Math.min(5000, data.optLong("timeoutMs", 3000)));
+            // poll about once a second (like an open chat tab), so an answer reaches the game ~1 s after YouTube has it
+            long wait = Math.max(700, Math.min(1200, data.optLong("timeoutMs", 1000)));
             Thread.sleep(wait);
         }
         return "Detenido";
