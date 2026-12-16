@@ -41,7 +41,7 @@ final class Sfx {
     }
 
     private Integer id(String name) {
-        if (name.isEmpty() || !name.matches("[a-z0-9]+")) return null;
+        if (name.isEmpty() || !name.matches("[a-z0-9_]+")) return null;
         Integer id = ids.get(name);
         if (id != null) return id;
         try (AssetFileDescriptor fd = ctx.getAssets().openFd("sfx/" + name + ".wav")) {
