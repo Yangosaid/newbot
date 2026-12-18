@@ -235,6 +235,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #gear i.ok{background:var(--ok)}
 #gear.live{opacity:.75;box-shadow:0 0 0 2px #ff2d2d}#gear.live i{background:#ff2d2d;animation:lvb 1.2s ease-in-out infinite}@keyframes lvb{50%{opacity:.3}}
 #goLive .lst{font:800 16px/1.4 var(--display)}#goLive .lst.on{color:#ff5a5a}#goLive .lst.wait{color:#ffd34d}
+#talk{position:absolute;left:56px;bottom:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(10,6,24,.45);color:var(--ink);font-size:17px;opacity:.3;z-index:10}
+#talk.on{opacity:.9;background:#c81e3c;box-shadow:0 0 0 2px #fff}
 #skip{position:absolute;left:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(10,6,24,.45);color:var(--ink);font-size:17px;opacity:.3;z-index:10}
 #sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);
   border-radius:18px 18px 0 0;padding:0 16px 22px;box-shadow:0 -12px 40px rgba(0,0,0,.5);z-index:20}
@@ -282,6 +284,7 @@ input[type=range]{flex:1}
   <canvas id="fx"></canvas>
   <div id="pause" hidden><div>🧮 Break · Pausa<small>Touch the screen · Toca la pantalla</small></div></div>
   <button id="skip" aria-label="Next">⏭</button>
+  <button id="talk" aria-label="I'm talking">🎙️</button>
   <button id="gear" aria-label="Settings">⚙<i id="dot"></i></button>
   <div id="sheet" hidden>
     <div id="tabs" role="tablist">
@@ -302,7 +305,15 @@ input[type=range]{flex:1}
         <div class="ln"><label for="oBrk">🙏 Support break after each tournament</label><select id="oBrk"><option value="5">5 minutes</option><option value="3">3 minutes</option><option value="2">2 minutes</option><option value="1">1 minute</option><option value="0">None (only the champion, 15 s)</option></select></div>
         <label class="ln"><input type="checkbox" id="oSup"><span>🙏 Ask for support during the game: a line under the question, and the support card (Arabic, English, Spanish together) in the question box for 5 s after every 3rd question</span></label>
         <div class="ln"><label for="oMus">🎵 Music</label><input type="range" id="oMus" min="0" max="100" step="5"></div>
+        <div class="ln"><button class="btn" id="bMyMus">📂 My music (MP3)</button><span class="note" id="myMusN"></span><button class="btn" id="bMyMusDel" hidden>🗑</button><input type="file" id="myMusF" accept="audio/*" hidden></div>
+        <label class="ln" id="myMusUse" hidden><input type="checkbox" id="oMyMus"><span>🎵 Play my MP3 instead of the game music (it loops all live long)</span></label>
+        <div class="ln"><label for="oDuck">🔉 While someone talks the music goes to</label><select id="oDuck"><option value="0.6">60 %</option><option value="0.4">40 %</option><option value="0.25">25 %</option></select></div>
+        <p class="note">The music dips by itself while the Spanish announcer talks and comes back up after. 🎙️ (bottom left, next to ⏭): tap it before you talk to the audience, the music dips and the announcer stays quiet; tap again when you're done (or it comes back by itself after 2 minutes).</p>
         <div class="ln"><label for="oVol">🔊 Effects</label><input type="range" id="oVol" min="0" max="100" step="5"></div>
+        <div class="ln"><label for="oVoz">🗣️ Spanish announcer</label><select id="oVoz"><option value="mucho">Talkative</option><option value="normal">Normal</option><option value="poco">Only the important moments</option><option value="off">Off</option></select></div>
+        <div class="ln"><label for="oVozReg">Accent</label><select id="oVozReg"><option value="es-ES">🇪🇸 Spain</option><option value="es-US">🌎 Latin America</option></select><button class="btn" id="bVoz">▶ Test</button></div>
+        <div class="ln"><label for="oVozVol">🗣️ Voice volume</label><input type="range" id="oVozVol" min="0" max="100" step="5"></div>
+        <p class="note">The phone's own voice comments the game in Spanish: the first right answer (with the name), how many got it, the last seconds, the result, a new leader, streaks, the boss question, the tournament and its champion, and thanks for gifts. Every moment has many different lines and none repeats until all the others have been said. The music dips while it talks. For the best voice: Android settings → Text-to-speech → Google, and download the Spanish voice.</p>
         <label class="ln"><input type="checkbox" id="oPause"><span>⏸ Pause by itself if you don't touch the screen for 15 minutes (TikTok wants a person on the live)</span></label>
         <div class="ln"><button class="btn" id="bNext">⏭ Next question</button><button class="btn" id="bReset">🗑 Clear leaderboard</button></div>
         <p class="note">The ⏭ button (bottom left) skips to a new question during the live.</p>
@@ -375,7 +386,7 @@ var $=function(id){return document.getElementById(id)};
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{if(localStorage.getItem("game")==="throne"){location.replace("throne.html")}else localStorage.setItem("game","math")}catch(e){}
-var DEF={diff:"mix",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:true,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var DEF={myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"mix",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:true,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
 var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}try{later("cfgev",3000,function(){stEv("settings",{cfg:JSON.parse(JSON.stringify(cfg))})})}catch(e){}}
 function now(){return performance.now()}
@@ -397,10 +408,15 @@ function sfx(n,v,r){v=(v==null?1:v)*(+cfg.vol||0)/100;if(v<=0.01||document.hidde
   try{var a=webA[n];if(!a)a=webA[n]=new Audio("sfx/"+n+".wav");var b=a.cloneNode();b.volume=Math.min(1,v);b.playbackRate=r;b.play().catch(function(){})}catch(e){}}
 /* background music: "think" during the questions, "boss" on the boss question (assets/music, original loops) */
 var MUS="",webM={};
-function music(n){MUS=n||"";var v=Math.min(1,(+cfg.mus||0)/100*0.6),name=v>0.005?MUS:"";
+var DUCK=1,TALK=false,talkT=0;
+function paintMyMus(){var has=!!MYMUS;$("myMusN").textContent=has?"🎵 "+MYMUS:"";$("bMyMusDel").hidden=!has;$("myMusUse").hidden=!has;$("oMyMus").checked=!!cfg.myMus}
+function duck(ms){if(TALK)return;DUCK=+cfg.duck||0.4;music(MUS);clearTimeout(duck.t);duck.t=setTimeout(function(){if(!TALK){DUCK=1;music(MUS)}},ms)}
+/* 🎵 the host's own MP3 replaces the game music (one track for the whole live, it never restarts between questions) */
+var MYMUS=APP&&BusApp.myMusic?String(BusApp.myMusic()||""):"",webMine="";
+function music(n){MUS=n||"";var v=Math.min(1,(+cfg.mus||0)/100*0.6)*DUCK,name=v>0.005?(MUS&&cfg.myMus&&(MYMUS||webMine)?"custom":MUS):"";
   if(APP){if(BusApp.bgm)try{BusApp.bgm(name,v)}catch(e){}return}
   Object.keys(webM).forEach(function(k){if(k!==name)webM[k].pause()});if(!name)return;
-  try{var a=webM[name];if(!a){a=webM[name]=new Audio("music/"+name+".ogg");a.loop=true}a.volume=v;if(a.paused)a.play().catch(function(){})}catch(e){}}
+  try{var a=webM[name];if(!a){a=webM[name]=new Audio(name==="custom"?webMine:"music/"+name+".ogg");a.loop=true}a.volume=v;if(a.paused)a.play().catch(function(){})}catch(e){}}
 addEventListener("pagehide",function(){music("")});
 
 /* ---------- the puzzles: made on the spot, never the same one twice in a session (thousands of combinations).
@@ -743,6 +759,79 @@ function credit(p,g,round){var fresh=!p.ever;p.ever=1;
   var fire=p.run>=3?1:0;p.pts+=g+fire;p.ok++;p.up=now();return {g:g+fire,fire:fire,fresh:fresh}}
 function runOf(p){return p.last>=G.n-1&&p.run>=2?p.run:0}
 
+/* ---------- 🗣️ the Spanish announcer: the phone's own voice reacts to the game (first right answer, time running out,
+   the result, a new leader, streaks, the boss question, the tournament…). Every moment has its own bag of lines, drawn
+   at random WITHOUT repeating: a line comes back only after all the others of its bag have been said, and never twice in
+   a row. One line at a time; the music dips while it talks; small talk is skipped when something matters more. ---------- */
+var VL={
+  first:["¡{n} lo tiene!","¡Primera respuesta correcta: {n}!","¡Rapidísimo, {n}!","¡{n} da en el clavo!","¡Bravo, {n}! ¿Quién más se atreve?","¡Qué velocidad, {n}!","¡{n} se adelanta a todos!","¡Correcto, {n}! Todavía hay tiempo para los demás","¡Eso es, {n}!","¡{n}, genio de los números!","¡Ya tenemos al primero: {n}!","¡{n} no perdona!","¡Vaya cabeza, {n}!","¡{n} lo ha clavado!","¡Muy bien, {n}! ¡A por la siguiente!","¡Lo sabía! {n} siempre atento","¡Primero en llegar: {n}!","¡Toma ya! {n} acierta","¡Impresionante, {n}!","¡{n} va a por todas!"],
+  first0:["¡Ya hay una respuesta correcta!","¡Alguien lo ha sacado!","¡Primer acierto! ¿Quién más?","¡Bien! Ya tenemos al primero","¡Correcto! Todavía estás a tiempo"],
+  fast:["¡En {s} segundos! ¡Qué rapidez, {n}!","¡{n} lo resuelve en {s} segundos!","¡{s} segundos! {n} vuela","¡Solo {s} segundos! Increíble, {n}","¡{n}, {s} segundos! ¡Eres una calculadora!"],
+  count:["¡Ya son {k} los que aciertan!","¡{k} respuestas correctas!","¡{k} cerebros funcionando!","¡Van {k}! ¿Te unes?","¡{k} aciertos y subiendo!","¡Ya lo tienen {k} personas!","¡{k} genios en el directo!","¡Mirad, ya van {k}!","¡{k} ya están dentro!","¡Esto se llena: {k} aciertos!","¡{k} y contando!","¡Ya hay {k} con puntos!"],
+  open:["¡Todavía estás a tiempo!","¡Aún puedes responder!","¡Escribe tu respuesta, que se cierra!","¡No te quedes sin puntos!","¡Quedan segundos, escribe ya!","¡Corre, que aún cuenta!","¡Hay sitio para más!","¡Tú también puedes!","¡Aún quedan puntos!","¡Que no se te escape!"],
+  t10:["¡Diez segundos!","¡Quedan diez segundos!","¡Diez segundos y nadie lo tiene!","¡Diez segundos, pensad rápido!","¡Venga, diez segundos!","¡Último esfuerzo, diez segundos!"],
+  t5:["¡Cinco segundos!","¡Se acaba el tiempo!","¡Últimos segundos!","¡Corre, corre!","¡Tic, tac, tic, tac!","¡Date prisa!","¡Queda poquito!","¡Ya casi!","¡Ahora o nunca!","¡Rápido, rápido!","¡Que se acaba!","¡Venga, venga!","¡El tiempo vuela!","¡Escribe ya!","¡Cuenta atrás!","¡Apúrate!"],
+  hint:["Os doy una pista","Mirad la pista","¡Pista en pantalla!","Aquí va una ayudita","Una pista para los valientes","Fíjate en la pista"],
+  wrong:["Muchos fallos… ¡pensadlo bien!","Casi, casi…","¡Cuidado, que esta engaña!","Mmm… no es tan fácil, ¿eh?","¡Nadie todavía! Tómate un segundo","¡Ojo! Revisa la cuenta"],
+  rev:["¡La respuesta era {a}! {k} aciertos","¡Era {a}! Felicidades a los {k}","¡Correcto: {a}! {k} personas lo sabían","¡{a}! Muy bien, {k} aciertos","¡Era {a}! ¡{k} cracks!","¡Respuesta: {a}! {k} puntos repartidos","¡{a} era la buena! {k} lo sacaron","¡Lo dicho: {a}! {k} aciertos","¡Exacto, {a}! Bien hecho, {k}","¡{a}! Aplausos para los {k}","¡Era {a}! ¡Qué nivel, {k} aciertos!"],
+  rev1:["¡Era {a}! Solo {n} lo sabía","¡{a}! Únicamente {n} lo sacó","¡Era {a}! {n}, el único que acertó","¡Solo {n}! La respuesta era {a}"],
+  none:["¡Nadie lo sacó! Era {a}","¡Uy! La respuesta era {a}","Difícil, ¿eh? Era {a}","¡Esta era complicada! La respuesta: {a}","¡Ni uno! Era {a}","¡Se os escapó! Era {a}","¡Vaya! La buena era {a}","¡Se resistió! Era {a}","¡Esta ganó al público! Era {a}","¡A la próxima! Era {a}"],
+  trap:["¡Muchos cayeron en la trampa del {x}!","¡Ojo! {x} era la trampa","¡{x} no era! Cuidado con las trampas","¡La trampa del {x} ha funcionado!"],
+  lead:["¡{n} pasa a liderar!","¡Cambio de líder! Ahora manda {n}","¡{n} sube al primer puesto!","¡Nuevo número uno: {n}!","¡{n} se pone en cabeza!","¡{n} toma el mando!"],
+  streak:["¡{n} lleva {k} seguidas!","¡{n} está en racha: {k} de {k}!","¡{k} seguidas! {n} está imparable","¡Racha de {k} para {n}!","¡Fuego! {n} suma {k} seguidas"],
+  boss:["¡Pregunta jefe! ¡Puntos dobles!","¡Atención! Pregunta jefe, ¡vale el doble!","¡Llega el jefe! Doble de puntos","¡Pregunta jefe! ¿Quién se atreve?","¡Puntos dobles! Esta es la pregunta jefe"],
+  next:["¡Siguiente pregunta!","¡Atentos!","¡Vamos con otra!","A ver quién saca esta","¡Nueva pregunta!","¡Seguimos!","¡Otra más!","¡Preparados!","¡Allá va!","¡Esta es para ti!","¡A pensar!","¡Calculadoras listas!","¡Esta os va a gustar!","¡Otra ronda!","¡Vamos allá!","¿Quién será el más rápido?","¡Concentración!"],
+  trick:["Ojo, que esta tiene trampa","¡Cuidado! Pregunta trampa","Piénsalo dos veces","Esta parece fácil… pero no lo es"],
+  logic:["Esta es de lógica","¡A descubrir la regla!","Busca el patrón","Pregunta de lógica, pensad bien"],
+  look:["¡Mirad bien la imagen!","Cuenta con cuidado","Esta es de observar","¡Ojos bien abiertos!"],
+  fig:["Mirad bien la figura","¿Qué número falta?","Busca la regla de la figura","Esta es de figuras"],
+  tour:["¡Empieza el torneo {k}! ¡Suerte a todos!","¡Torneo {k}! Todos empiezan de cero","¡Arranca el torneo {k}! ¿Quién será el campeón?","¡Nuevo torneo! ¡El número {k}! A por la estrella"],
+  last:["¡Último minuto del torneo!","¡Queda un minuto! Todo puede cambiar","¡Último minuto! ¡A por la estrella!","¡Un minuto para el final del torneo!"],
+  champ:["¡{n} es el campeón del torneo con {p} puntos!","¡Enhorabuena, {n}! Campeón con {p} puntos","¡Tenemos campeón! ¡{n}, con {p} puntos!","¡{n} gana el torneo! ¡Estrella durante seis horas!","¡Aplausos para {n}! ¡Campeón del torneo!"],
+  nochamp:["Torneo terminado. ¡En el próximo, a por todas!","¡Fin del torneo! El siguiente empieza pronto"],
+  gift:["¡Gracias por el regalo, {n}!","¡Muchísimas gracias, {n}!","¡Qué detalle, {n}! Gracias","¡Gracias, {n}! ¡Eres grande!","¡{n}, mil gracias!","¡Gracias de corazón, {n}!","¡Un aplauso para {n}! Gracias"],
+  gift0:["¡Gracias por el regalo!","¡Muchísimas gracias!","¡Qué detalle! Gracias"],
+  sup:["Gracias por estar aquí","¡Gracias por acompañarnos!","¡Qué bien que estéis aquí!","¡Gracias a todos!"]
+};
+/* openers put in front of some lines (their own bag too), so even a line said before sounds new */
+VL.op=["¡Madre mía!","¡Atención!","¡Wow!","¡Increíble!","¡Vamos!","¡Uf!","¡Mira tú!","¡Venga!","¡Bueno, bueno!","¡Ay, ay, ay!","¡Atentos!","¡Qué bueno!","¡Fantástico!","¡Ole!","¡Espectacular!","¡Esto se pone bueno!"];
+var VZOP={first:1,fast:1,count:1,lead:1,streak:1,rev:1,rev1:1,champ:1,gift:1};
+var VZ={busy:0,cur:0,pend:null,bags:{},lastI:{},hist:{},recent:[],gap:0,ttsOk:true};
+function vzBag(cat){var L=VL[cat],b=VZ.bags[cat];
+  if(!b||!b.length){b=VZ.bags[cat]=[];for(var i=0;i<L.length;i++)b.push(i);
+    for(i=b.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=b[i];b[i]=b[j];b[j]=t}
+}
+  /* never one of the last few lines of this moment, even across a new bag (up to half the bag) */
+  var h=VZ.hist[cat]||(VZ.hist[cat]=[]),keep=Math.min(6,Math.floor(L.length/2));
+  if(h.indexOf(b[b.length-1])>=0)for(var q=b.length-2;q>=0;q--)if(h.indexOf(b[q])<0){var z=b[q];b[q]=b[b.length-1];b[b.length-1]=z;break}
+  var k=b.pop();VZ.lastI[cat]=k;h.push(k);while(h.length>keep)h.shift();return L[k]}
+/* a name the Spanish voice can read: letters only, two words, short; "" when nothing readable is left */
+function vzName(p){var s=String(p&&(p.nick||p.id)||"").normalize("NFC").replace(/[_.\-]+/g," ").replace(/[^A-Za-zÀ-ÿ ]+/g," ").replace(/\s+/g," ").trim();
+  s=s.split(" ").filter(function(w){return w.length>1||/^[A-Za-z]$/.test(w)}).slice(0,2).join(" ");if(s.length>16)s=s.slice(0,16).replace(/\s\S*$/,"");
+  if(s===s.toUpperCase()&&s.length>=3)s=s.charAt(0)+s.slice(1).toLowerCase();return s.length>=2?s:""}
+function vzFill(t,v){return t.replace(/\{(\w)\}/g,function(m,k){return v&&v[k]!=null?String(v[k]):""})}
+var VZF={mucho:[.8,1,600],normal:[.35,.85,2200],poco:[.1,.45,4500]};
+/* prio 1 small talk (may be skipped), 2 normal, 3 important (may cut small talk short) */
+function vz(cat,v,prio){var mode=cfg.voz;if(!mode||mode==="off"||TALK||PAUSED||document.hidden||!VL[cat])return;var f=VZF[mode]||VZF.normal,t=now();
+  if(prio<3&&Math.random()>(prio===1?f[0]:f[1]))return;
+  if(prio===1&&VZ.lastCat===cat)return;
+  if(t<VZ.busy+(prio>=3?0:f[2])&&!(prio>=3&&VZ.cur<=1)){if(prio>=2&&(!VZ.pend||prio>=VZ.pend.prio))VZ.pend={cat:cat,v:v,prio:prio,at:t};return}
+  vzSay(cat,v,prio)}
+function vzSay(cat,v,prio){var line="";
+  /* the exact sentence said in the last 40 lines is not said again: take the next line of the bag */
+  for(var tr=0;tr<4;tr++){line=vzFill(vzBag(cat),v).replace(/\b1 segundos\b/g,"un segundo").replace(/\s+([!?,.])/g,"$1").replace(/\s{2,}/g," ").trim();if(VZ.recent.indexOf(line)<0)break}
+  if(!line)return;VZ.recent.push(line);if(VZ.recent.length>40)VZ.recent.shift();
+  if(VZOP[cat]&&Math.random()<.3&&!/^¡(Wow|Uf|Vamos|Venga|Toma|Ojo)/.test(line))line=vzBag("op")+" "+line;
+  var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;
+  if(window.__vzLog)window.__vzLog.push(cat+": "+line);
+  duck(ms+300);var vol=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
+  if(APP){try{if(BusApp.announce)BusApp.announce(line,cfg.vozReg||"es-ES",pitch,rate,vol);else if(BusApp.say)BusApp.say(line,"es")}catch(e){}return}
+  try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();var u=new SpeechSynthesisUtterance(line);u.lang=cfg.vozReg||"es-ES";u.rate=rate;u.pitch=pitch;u.volume=vol;
+    var vs=ss.getVoices().filter(function(x){return /^es/i.test(x.lang)}),best=vs.filter(function(x){return x.lang.replace("_","-")===u.lang})[0]||vs[0];if(best)u.voice=best;ss.speak(u)}catch(e){}}
+setInterval(function(){var p=VZ.pend;if(!p)return;var t=now();if(t-p.at>3000){VZ.pend=null;return}if(t>=VZ.busy+250)vzSay(p.cat,p.v,p.prio)},150);
+/* the name-or-not variant of a bag: "first" with a readable name, else "first0" */
+function vzN(cat,p,v,prio){var n=vzName(p);v=v||{};if(n){v.n=n;vz(cat,v,prio)}else if(VL[cat+"0"])vz(cat+"0",v,prio)}
+
 /* ---------- a round: ask → catch (someone got it, still open for the others) → reveal (3 s) → next ---------- */
 var R={st:"idle",q:null,hits:[],got:new Set(),wrong:{},wc:{},who:new Set(),lastWinner:""};
 var LV=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica","🔷 Figures · Figuras","👀 Look · Mira"];
@@ -753,8 +842,9 @@ function bossIn(){var w=cfg.diff==="mix"?12:10;return w-G.n%w}
 function startRound(){BQ.length=0;
   if(R.q)R.prev={a:R.q.a,round:G.n,until:now()+8000,got:R.got};$("brk").hidden=true;
   G.n++;R.v0=ST.v;R.boss=isBoss(G.n);R.q=newQ();R.dur=qTime(R.q)+(R.boss?10:0);
-  R.st="ask";R.t0=now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;
+  R.st="ask";R.t0=now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=false;
   $("round").textContent=R.boss?"👑 BOSS ×2":"Round "+G.n+" · Ronda "+G.n;$("round").classList.toggle("boss",R.boss);
+  if(R.boss)vz("boss",null,3);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":"next",null,1);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&b<=3?" · 👑 "+b:"");
   var c=$("qcard");c.classList.remove("solved","unsolved","pop");c.classList.toggle("trick",R.q.lv===4);c.classList.toggle("boss",R.boss);
   $("qLab").textContent=R.boss?"👑 Boss question · ×2 points":R.q.lab?R.q.lab:R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":R.q.lv===6?"🔷 Find the missing number · Encuentra el número":"Solve it · Resuélvelo";
@@ -797,12 +887,13 @@ function answer(e){if(!R.q||R.st==="break")return;var n=readAns(e.text,R.q.a);if
   chip(p,n,ok?"ok":"bad");
   if(R.got.has(p.id))return;   /* already right: later comments change nothing */
   R.who.add(p.id);padPush(p,n,ok);
-  if(!ok){R.wrong[p.id]=(R.wrong[p.id]||0)+1;R.bad++;R.wc[n]=(R.wc[n]||0)+1;statSoon();return}
+  if(!ok){R.wrong[p.id]=(R.wrong[p.id]||0)+1;R.bad++;if(R.bad===8&&!R.hits.length)vz("wrong",null,1);R.wc[n]=(R.wc[n]||0)+1;statSoon();return}
   /* someone who first sent 3 wrong answers still scores, after the others and only +1 (guessing does not pay) */
   R.got.add(p.id);R.hits.push({p:p,at:now(),late:(R.wrong[p.id]||0)>=3});statSoon();
-  if(R.st==="ask")catchStart();else sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04)}
+  if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)vz("count",{k:hk},hk>=20?2:1)}}
 /* the first right answer: the question stays open a few more seconds for the others */
-function catchStart(){R.st="catch";R.catchAt=now();var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
+function catchStart(){R.st="catch";R.catchAt=now();
+  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0)vzN(sec0<4&&vzName(h0.p)?"fast":"first",h0.p,{s:Math.max(1,Math.round(sec0))},3);var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
   $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>";$("qAsk").classList.add("open");sfx("ding",.8)}
 function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent;$("qStat").innerHTML="👥 "+R.who.size+" · <b>❌ "+R.bad+"</b> · <i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
 
@@ -810,7 +901,7 @@ function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent
 function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R.q.a),en,es;
   if(s.length>1){en=s.length+" digits, starts with "+s[0];es=s.length+" cifras, empieza por "+s[0]}
   else if(R.q.a%2){en="Odd number";es="Número impar"}else{en="Even number";es="Número par"}
-  $("qHint").innerHTML=(who?"🎁 "+esc(who)+": ":"")+"💡 "+esc(en)+" · "+esc(es);$("qHint").hidden=false;fitQ();$("pBulb").classList.add("lit");sfx("sparkle",.7)}
+  $("qHint").innerHTML=(who?"🎁 "+esc(who)+": ":"")+"💡 "+esc(en)+" · "+esc(es);$("qHint").hidden=false;fitQ();$("pBulb").classList.add("lit");sfx("sparkle",.7);vz("hint",null,1)}
 
 /* the announcement: 1st +10, 2nd +6, 3rd +4, then +2 (late guessers +1); ×2 on the boss question; the same winner
    twice in a row +2; 3 right answers in a row and more 🔥 +1. Everyone right floats up in a bubble for 3 s. */
@@ -827,11 +918,21 @@ function reveal(){stRound();R.st="reveal";
   $("qStat").innerHTML=hits.length?"✅ "+hits.length+" · 🥇 "+nm(hits[0].p)+" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s +"+res[0].g:"❌ Nobody got it · Nadie acertó";
   $("qHint").hidden=true;fitQ();
   if(hits.length){sfx("tada",.9);confetti()}else sfx("fail",.6);
-  paintRank();saveRank();
+  var lead0=VZ.lead;paintRank();saveRank();vzReveal(hits,tc,top,lead0);
   /* everyone right floats up: the first 8 big, the others smaller one after the other (up to 12 s for a big crowd) */
   R.rv0=now();R.next=now()+(R.boss?4000:3000);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
   hits.slice(8).forEach(function(h,j){BQ.push([h,res[j+8]])})}
+/* what the announcer says at the end of a question: one thing, the most interesting first */
+function vzReveal(hits,tc,top,lead0){var r=ranked(),L=r[0];VZ.lead=L&&L.pts>0?L.id:"";
+  var trap=tc>=4&&tc>=R.bad*.4&&G.n-(VZ.trapN||-9)>=3;if(trap)VZ.trapN=G.n;
+  if(!hits.length){if(trap)vz("trap",{x:top},2);else vz("none",{a:R.q.a},2);return}
+  var st=hits.filter(function(h){return !h.late&&h.p.run>=3}).sort(function(a,b){return b.p.run-a.p.run})[0];
+  if(L&&lead0&&L.id!==lead0&&vzName(L)&&R.got.has(L.id)){vzN("lead",L,null,2);return}
+  if(st&&(st.p.run===3||st.p.run%5===0)&&vzName(st.p)){vzN("streak",st.p,{k:st.p.run},2);return}
+  if(trap&&Math.random()<.5){vz("trap",{x:top},2);return}
+  if(hits.length===1&&vzName(hits[0].p)){vzN("rev1",hits[0].p,{a:R.q.a},2);return}
+  vz("rev",{a:R.q.a,k:hits.length},2)}
 /* the others (and the late ones) are shown after the bubbles, 12 at a time on a clean wall (photo, name, points), page after
    page until everyone has been on screen; the announcement lasts as long as that needs, at most 20 s */
 var BQ=[],BN=0;
@@ -855,6 +956,8 @@ function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
     $("timer").textContent=sec;$("timer").classList.toggle("low",left<(R.st==="ask"?10000:5000));
     $("tfill").style.transform="scaleX("+(left/span)+")";$("tfill").style.backgroundPosition=(100-left/span*100)+"% 0";
     if(sec<=5&&sec>0&&sec!==R.sec){R.sec=sec;sfx("tick",.55,sec===1?1.5:1)}   /* the last 5 seconds tick */
+    if(R.st==="ask"&&sec===10&&!R.v10&&R.dur>=20){R.v10=true;vz("t10",null,R.hits.length?1:2)}
+    if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1)}
     if(left<=0)reveal()}
   else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&Date.now()>=TOUR.end)endTour();else if(cfg.sup&&G.n%3===0)supBreak();else startRound()}
   else if(R.st==="sup"&&t>=R.next)startRound()}
@@ -867,7 +970,7 @@ function mmss(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+"
 function toast(h,ms){var el=$("toast");el.innerHTML=h;el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},ms||3800)}
 function paintClock(){if(!tourMs()){$("rkT").textContent="";return}var left=TOUR.end-Date.now(),txt="⏱ "+mmss(left);
   if($("rkT").textContent!==txt){$("rkT").textContent=txt;$("rkT").classList.toggle("low",left<60000)}
-  if(left<60000&&left>0&&!TOUR.warned){TOUR.warned=true;toast("⏳ Last minute! · ¡Último minuto! · <bdi><b>الدقيقة الأخيرة!</b></bdi>");sfx("boss",.6)}}
+  if(left<60000&&left>0&&!TOUR.warned){TOUR.warned=true;vz("last",null,2);toast("⏳ Last minute! · ¡Último minuto! · <bdi><b>الدقيقة الأخيرة!</b></bdi>");sfx("boss",.6)}}
 function endTour(){
   FINAL=ranked().slice(0,40).map(function(p){return {id:p.id,nick:p.nick,av:p.av,pts:p.pts,ok:p.ok}});
   R.st="break";R.q=null;R.prev=null;R.brk0=now();R.next=now()+Math.max(15000,(+cfg.brk||0)*60000);R.likes=0;R.ph="";R.bk="";
@@ -878,6 +981,7 @@ function endTour(){
   $("bChamp").innerHTML=c?'<h2>🏆 Champion · Campeón · <bdi><b>البطل</b></bdi></h2>'+avh(c)+'<div class="nm"><bdi>'+nm(c)+'</bdi></div><div class="pt">'+c.pts+' pts · ✔ '+c.ok+'</div><div class="pt">⭐ 6 h · 6 horas · <bdi><b>نجمة لمدة 6 ساعات</b></bdi></div>'
     :'<h2>🏁 Tournament '+TOUR.no+' · Torneo '+TOUR.no+'</h2><div class="pt">Nobody scored · Nadie puntuó · <b>لا أحد</b></div>';
   paintBreak();paintRank();saveRank();
+  if(c&&vzName(c))setTimeout(function(){vzN("champ",c,{p:c.pts},3)},900);else setTimeout(function(){vz("nochamp",null,2)},900);VZ.lead="";
   if(c){confetti();setTimeout(confetti,700);setTimeout(confetti,1500);sfx("tada",1);setTimeout(function(){sfx("clap",.8)},500);setTimeout(function(){sfx("levelup",.9)},1200)}
   music("think")}
 /* the break: the champion for 12 s of every minute, the support card (Arabic, English, Spanish, 6 s each) the rest of the time */
@@ -895,10 +999,10 @@ function paintBreak(){var t=now(),el=t-R.brk0,left=R.next-t,ph=(+cfg.brk>0&&el%6
       +'<div class="nx">🏆 Próximo torneo · <bdi>البطولة القادمة</bdi> · Next <bdi dir="ltr">'+tm+'</bdi></div>')}}
 /* during the game: the support card fills the question box for 5 s after every 3rd question */
 function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bSup").hidden=false;R.ph="";
-  $("bSup").innerHTML=supCard('<div class="nx">✨ ¡Gracias! · <bdi>شكراً لكم</bdi> · Thank you</div>');$("brk").hidden=false;$("timer").textContent="🙏"}
+  $("bSup").innerHTML=supCard('<div class="nx">✨ ¡Gracias! · <bdi>شكراً لكم</bdi> · Thank you</div>');$("brk").hidden=false;$("timer").textContent="🙏";vz("sup",null,1)}
 function startTour(){stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;R.st="idle";
   $("brk").hidden=true;applyTheme();paintRank();saveRank();startRound();
-  toast("🏆 Tournament "+TOUR.no+" · Torneo "+TOUR.no+" · <bdi><b>البطولة "+TOUR.no+"</b></bdi>");sfx("levelup",.8)}
+  toast("🏆 Tournament "+TOUR.no+" · Torneo "+TOUR.no+" · <bdi><b>البطولة "+TOUR.no+"</b></bdi>");sfx("levelup",.8);vz("tour",{k:TOUR.no},2)}
 
 /* 🙏 support line under the question, all game long: one message at a time in Arabic, English and Spanish */
 var SUP=[{ar:"❤️ اضغط على الشاشة لدعم البث",en:"❤️ Tap the screen to support the live",es:"❤️ Toca la pantalla para apoyar el directo"},
@@ -971,7 +1075,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="golive"){onGoLive(e);return}
   if(e.type==="status"){setStatus(e.ok,e.text);stEv("status",{ok:!!e.ok,text:String(e.text||"").slice(0,80)});return}
   if(e.type==="remove"){if(e.user){P.delete(String(e.user));paintRank()}return}
-  if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});showHint(String(e.nick||e.user||""));monSoon();return}
+  if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(VZ.gAt===undefined)VZ.gAt={};var gk=String(e.user||e.nick||"");if(VZ.gAt[gk]===undefined||now()-VZ.gAt[gk]>20000){VZ.gAt[gk]=now();vzN("gift",{nick:e.nick,id:e.user},null,2)}if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});showHint(String(e.nick||e.user||""));monSoon();return}
   if(e.type==="like"){mon.l+=Math.max(1,e.count|0);if(R.st==="break")R.likes+=Math.max(1,e.count|0);toMix({bus:e});monSoon();return}
   if(e.type==="chat"){mon.c++;AT="—";try{answer(e)}finally{cmLog(e)}if(YT)toMix({bus:e});monSoon();return}}
 
@@ -1057,14 +1161,24 @@ document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED
 var PAUSED_AT=0;setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000){PAUSED=true;PAUSED_AT=Date.now();$("pause").hidden=false}},5000);
 
 /* ---------- settings ---------- */
-function fill(){$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup}
+function fill(){$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup}
 $("oTour").onchange=function(){cfg.tour=+this.value;save();if(tourMs()){TOUR.end=Date.now()+tourMs();TOUR.warned=false}paintRank();supI=0;supNext()};
 $("oBrk").onchange=function(){cfg.brk=+this.value;save()};$("oSup").onchange=function(){cfg.sup=this.checked;save();supNext()};
 $("oDiff").onchange=function(){cfg.diff=this.value;save()};$("oTime").onchange=function(){cfg.time=+this.value;save()};$("oWait").onchange=function(){cfg.wait=+this.value;save()};
-$("oVol").oninput=function(){cfg.vol=+this.value;save()};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
+$("oVol").oninput=function(){cfg.vol=+this.value;save()};
+$("oMyMus").onchange=function(){cfg.myMus=this.checked;save();music(MUS)};$("oDuck").onchange=function(){cfg.duck=+this.value;save()};
+$("bMyMus").onclick=function(){if(APP&&BusApp.pickMusic){$("myMusN").textContent="⏳ …";BusApp.pickMusic()}else $("myMusF").click()};
+$("myMusF").onchange=function(){var f=this.files&&this.files[0];if(!f)return;if(webMine)try{URL.revokeObjectURL(webMine)}catch(e){}delete webM.custom;webMine=URL.createObjectURL(f);MYMUS=f.name;cfg.myMus=true;save();paintMyMus();music(MUS)};
+$("bMyMusDel").onclick=function(){if(APP&&BusApp.forgetMusic)BusApp.forgetMusic();MYMUS="";webMine="";delete webM.custom;paintMyMus();music(MUS)};
+window.__busMusic=function(st,name){if(st==="ready"){MYMUS=name||"MP3";cfg.myMus=true;save();paintMyMus();music("");setTimeout(function(){music(MUS||"think")},200);toast("🎵 "+esc(MYMUS),2500)}else{paintMyMus();if(st==="error")$("myMusN").textContent="⚠️ "+name}};
+$("talk").onclick=function(){TALK=!TALK;this.classList.toggle("on",TALK);
+  if(TALK){DUCK=+cfg.duck||0.4;music(MUS);if(APP&&BusApp.hush)try{BusApp.hush()}catch(e){}else try{speechSynthesis.cancel()}catch(e){}VZ.pend=null;talkT=setTimeout(function(){if(TALK)$("talk").click()},120000)}
+  else{clearTimeout(talkT);DUCK=1;music(MUS)}};
+$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;save()};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
+$("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy=0;VZ.cur=0;vzN("first",{nick:"Lucía"},{},3);cfg.voz=m};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
-function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;if(o){fill();paintStats();paintMon();paintLogin();$("cmLog").textContent=CM.slice().reverse().join("\n")}}
+function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;$("talk").hidden=o;if(o){fill();paintStats();paintMon();paintLogin();$("cmLog").textContent=CM.slice().reverse().join("\n")}}
 function paintLogin(){try{if(!window.BusApp||YT)return;$("ttLogin").hidden=false;var on=BusApp.tiktokSession();$("ttSt").textContent=on?"✅ Logged in":"⚠️ Not logged in";$("ttSt").className=on?"ok":"bad";$("ttIn").textContent=on?"Log in again":"Log in to TikTok";$("ttOut").hidden=!on}catch(e){}}
 $("ttIn").onclick=function(){try{BusApp.tiktokLogin()}catch(e){}};$("ttOut").onclick=function(){try{BusApp.tiktokLogout()}catch(e){}setTimeout(paintLogin,300)};
 window.__busLogin=function(){paintLogin()};paintLogin();

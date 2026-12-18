@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
+import android.os.Build;
 import android.speech.tts.TextToSpeech;
 
 import java.util.HashMap;
@@ -23,6 +24,9 @@ final class Sfx {
     private TextToSpeech tts;
     private boolean ttsReady;
     private String pendingText, pendingLang;
+    /* the maths announcer's voice: its own pitch, speed and volume, and the best installed Spanish voice */
+    private float pitch = 1.15f, rate = 1.05f, volume = 1f;
+    private String voiceFor;
 
     Sfx(Context c) { ctx = c.getApplicationContext(); }
 
@@ -59,7 +63,20 @@ final class Sfx {
         pool().play(id, v, v, 1, 0, Math.max(0.5f, Math.min(2f, rate)));
     }
 
+    /** The announcer: lang "es-ES" (Spain) or "es-US" (Latin America); vol 0–1. Interrupts what it was saying. */
+    synchronized void announce(String text, String lang, float p, float r, float vol) {
+        pitch = p; rate = r; volume = Math.max(0f, Math.min(1f, vol));
+        sayRaw(text, lang);
+    }
+
+    synchronized void stopTalking() { try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }
+
     synchronized void say(String text, String lang) {
+        pitch = 1.15f; rate = 1.05f; volume = 1f;
+        sayRaw(text, lang);
+    }
+
+    private void sayRaw(String text, String lang) {
         if (text == null || text.isEmpty()) return;
         if (tts == null) {
             pendingText = text; pendingLang = lang;
@@ -77,11 +94,37 @@ final class Sfx {
 
     private void speak(String text, String lang) {
         try {
-            Locale l = "ar".equals(lang) ? new Locale("ar") : "en".equals(lang) ? Locale.US : new Locale("es", "ES");
-            if (tts.isLanguageAvailable(l) >= TextToSpeech.LANG_AVAILABLE) tts.setLanguage(l);
-            tts.setPitch(1.15f);
-            tts.setSpeechRate(1.05f);
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "painter");
+            Locale l = "ar".equals(lang) ? new Locale("ar") : "en".equals(lang) ? Locale.US
+                    : "es-US".equals(lang) ? new Locale("es", "US") : new Locale("es", "ES");
+            if (!String.valueOf(lang).equals(voiceFor)) {
+                voiceFor = String.valueOf(lang);
+                if (tts.isLanguageAvailable(l) >= TextToSpeech.LANG_AVAILABLE) tts.setLanguage(l);
+                bestVoice(l);
+                if (Build.VERSION.SDK_INT >= 21) tts.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_GAME).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            }
+            tts.setPitch(pitch);
+            tts.setSpeechRate(rate);
+            android.os.Bundle b = new android.os.Bundle();
+            b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume);
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, b, "voice");
+        } catch (Exception ignored) {}
+    }
+
+    /** The clearest installed voice for the language: same country first, highest quality, no "not installed" ones. */
+    private void bestVoice(Locale want) {
+        if (Build.VERSION.SDK_INT < 21) return;
+        try {
+            android.speech.tts.Voice best = null;
+            int bestScore = -1;
+            for (android.speech.tts.Voice v : tts.getVoices()) {
+                Locale vl = v.getLocale();
+                if (vl == null || !want.getLanguage().equals(vl.getLanguage())) continue;
+                if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                int score = v.getQuality() + (want.getCountry().equals(vl.getCountry()) ? 1000 : 0) + (v.isNetworkConnectionRequired() ? 0 : 50);
+                if (score > bestScore) { bestScore = score; best = v; }
+            }
+            if (best != null) tts.setVoice(best);
         } catch (Exception ignored) {}
     }
 

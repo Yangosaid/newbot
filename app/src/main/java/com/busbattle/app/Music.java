@@ -32,6 +32,11 @@ final class Music {
 
     Music(Context c) { ctx = c.getApplicationContext(); }
 
+    static java.io.File customFile(Context c) { return new java.io.File(c.getFilesDir(), "custom_music"); }
+
+    /** Forget the current track so the next play() opens the file again (after the host picked a new MP3). */
+    void reload() { stopFade(); }
+
     /** Plays NAME at volume 0..1; an empty name or volume 0 fades the music out. Call on the UI thread. */
     void play(String n, float v) {
         n = n == null ? "" : n.trim();
@@ -40,10 +45,19 @@ final class Music {
         if (n.equals(name) && cur != null) { kick(); return; }
         if (!n.matches("[a-z0-9]+")) return;
         MediaPlayer m = new MediaPlayer();
-        try (AssetFileDescriptor fd = ctx.getAssets().openFd("music/" + n + ".ogg")) {
+        try {
             m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            m.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            if ("custom".equals(n)) {
+                // the host's own MP3, copied into the app's files by MainActivity.pickMusic
+                java.io.File f = customFile(ctx);
+                if (!f.exists()) { m.release(); return; }
+                m.setDataSource(f.getPath());
+            } else {
+                try (AssetFileDescriptor fd = ctx.getAssets().openFd("music/" + n + ".ogg")) {
+                    m.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                }
+            }
             m.setLooping(true);
             m.prepare();
         } catch (Exception e) { m.release(); return; }

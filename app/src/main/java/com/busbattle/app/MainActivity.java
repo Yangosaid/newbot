@@ -60,6 +60,7 @@ public class MainActivity extends Activity {
     private static final int REQ_CAM = 12;
     private static final int REQ_LIVE = 21;
     private static final int REQ_LIVE_AUDIO = 22;
+    private static final int REQ_MUSIC = 23;
     private String liveKey, liveQ, liveAudio;
     private android.webkit.PermissionRequest camRequest;
     private boolean pickingVideo;
@@ -480,6 +481,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void sfx(final String name, final double vol, final double rate) { MainActivity.this.sfx().play(String.valueOf(name), (float) vol, (float) rate); }
         @JavascriptInterface public void sfxLoad(final String names) { MainActivity.this.sfx().preload(String.valueOf(names)); }
         @JavascriptInterface public void say(final String text, final String lang) { ui.post(() -> MainActivity.this.sfx().say(text, lang)); }
+        /** The maths announcer (Spanish voice): pitch, speed and volume of its own. */
+        @JavascriptInterface public void announce(final String text, final String lang, final double pitch, final double rate, final double vol) {
+            ui.post(() -> MainActivity.this.sfx().announce(text, lang, (float) pitch, (float) rate, (float) vol));
+        }
+        /** The host's own music: pick an MP3 (or any audio file) from the phone; the page hears back through __busMusic. */
+        @JavascriptInterface public void pickMusic() {
+            ui.post(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");
+                try { startActivityForResult(i, REQ_MUSIC); } catch (Exception e) { log("No file picker: " + e.getMessage()); }
+            });
+        }
+        @JavascriptInterface public String myMusic() { return Music.customFile(MainActivity.this).exists() ? prefs.getString("myMusicName", "MP3") : ""; }
+        @JavascriptInterface public void forgetMusic() {
+            prefs.edit().remove("myMusicName").apply();
+            ui.post(() -> { if (bgm != null) bgm.reload(); });
+            //noinspection ResultOfMethodCallIgnored
+            Music.customFile(MainActivity.this).delete();
+        }
+        @JavascriptInterface public void hush() { ui.post(() -> MainActivity.this.sfx().stopTalking()); }
         @JavascriptInterface public void floatTest() { ui.post(() -> FloatOverlay.get(MainActivity.this).test()); }
         @JavascriptInterface public String floatState() {
             if (FloatOverlay.get(MainActivity.this).isShown()) return "on";
@@ -598,6 +618,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_MUSIC) {
+            Uri mu = res == RESULT_OK && data != null ? data.getData() : null;
+            if (mu != null) copyMusic(mu); else js("window.__busMusic&&window.__busMusic(\"cancel\",\"\")");
+            return;
+        }
         if (req == REQ_LIVE) {
             if (res == RESULT_OK && data != null) LiveService.start(this, res, data, liveKey, liveQ, liveAudio);
             else js("window.__bus&&window.__bus(" + safe("{\"type\":\"golive\",\"state\":\"off\",\"text\":\"Screen sharing was not allowed\"}") + ")");
@@ -608,6 +633,28 @@ public class MainActivity extends Activity {
         if (u != null && pickingVideo) copyBusyVideo(u);
         fileCallback.onReceiveValue(u == null ? null : new Uri[]{u});
         fileCallback = null;
+    }
+
+    /** The host's MP3 for the game music: copied once into the app's files, so it plays even offline and after a restart. */
+    private void copyMusic(final Uri u) {
+        String nm = "MP3";
+        try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) nm = c.getString(0);
+        } catch (Exception ignored) {}
+        final String name = nm;
+        new Thread(() -> {
+            java.io.File dst = Music.customFile(this), tmp = new java.io.File(getFilesDir(), "custom_music.part");
+            try (java.io.InputStream in = getContentResolver().openInputStream(u); java.io.OutputStream out = new java.io.FileOutputStream(tmp)) {
+                byte[] buf = new byte[65536]; int n;
+                while (in != null && (n = in.read(buf)) > 0) out.write(buf, 0, n);
+            } catch (Exception e) { tmp.delete(); js("window.__busMusic&&window.__busMusic(\"error\"," + JSONObject.quote(String.valueOf(e.getMessage())) + ")"); return; }
+            //noinspection ResultOfMethodCallIgnored
+            dst.delete();
+            boolean ok = tmp.renameTo(dst);
+            prefs.edit().putString("myMusicName", ok ? name : "").apply();
+            ui.post(() -> { if (bgm != null) bgm.reload(); });
+            js("window.__busMusic&&window.__busMusic(" + (ok ? "\"ready\"" : "\"error\"") + "," + JSONObject.quote(name) + ")");
+        }, "copy-music").start();
     }
 
     private java.io.File busyFile() { return new java.io.File(getFilesDir(), "busy_video"); }
