@@ -312,7 +312,7 @@ input[type=range]{flex:1}
         <div class="ln"><label for="oWait">After the first right answer, the question stays open for the others</label><select id="oWait"><option value="10">10 s (recommended)</option><option value="15">15 s</option><option value="20">20 s</option><option value="-1">Until the time runs out</option><option value="6">6 s</option><option value="3">3 s</option></select></div>
         <div class="ln"><label for="oTour">🏆 A tournament every</label><select id="oTour"><option value="10">10 minutes (recommended)</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="0">Off: one long leaderboard</option></select></div>
         <div id="grpSupOpts"><div class="ln"><label for="oBrk">🙏 Support break after each tournament</label><select id="oBrk"><option value="5">5 minutes</option><option value="3">3 minutes</option><option value="2">2 minutes</option><option value="1">1 minute</option><option value="0">None (only the champion, 15 s)</option></select></div>
-        <label class="ln"><input type="checkbox" id="oSup"><span>🙏 Ask for support during the game: a line under the question, and the support card (Arabic, English, Spanish together) in the question box for 5 s after every 3rd question</span></label></div>
+        <label class="ln"><input type="checkbox" id="oSup"><span>🙏 A small support line under the question (off by default; never a card between questions)</span></label></div>
         <div class="ln"><label for="oMus">🎵 Music</label><input type="range" id="oMus" min="0" max="100" step="5"></div>
         <div class="ln"><button class="btn" id="bMyMus">📂 My music (MP3)</button><span class="note" id="myMusN"></span><button class="btn" id="bMyMusDel" hidden>🗑</button><input type="file" id="myMusF" accept="audio/*" hidden></div>
         <label class="ln" id="myMusUse" hidden><input type="checkbox" id="oMyMus"><span>🎵 Play my MP3 instead of the game music (it loops all live long)</span></label>
@@ -395,8 +395,8 @@ var $=function(id){return document.getElementById(id)};
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{if(localStorage.getItem("game")==="throne"){location.replace("throne.html")}else localStorage.setItem("game","math")}catch(e){}
-var DEF={safe:!YT,hostLed:true,myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"mix",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:true,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
-var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}if(!sv||!sv.v8){cfg.safe=!YT;cfg.hostLed=true;if(!YT)cfg.voz="off";cfg.v8=1}}catch(e){}
+var DEF={safe:!YT,hostLed:true,myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"mix",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:false,autoPause:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}if(!sv||!sv.v9){cfg.sup=false;cfg.v9=1}if(!sv||!sv.v8){cfg.safe=!YT;cfg.hostLed=true;if(!YT)cfg.voz="off";cfg.v8=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}try{later("cfgev",3000,function(){stEv("settings",{cfg:JSON.parse(JSON.stringify(cfg))})})}catch(e){}}
 function now(){return performance.now()}
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
@@ -968,7 +968,7 @@ function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
     if(R.st==="ask"&&sec===10&&!R.v10&&R.dur>=20){R.v10=true;vz("t10",null,R.hits.length?1:2)}
     if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1)}
     if(left<=0)reveal()}
-  else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&Date.now()>=TOUR.end)endTour();else if(cfg.safe&&cfg.hostLed)hold();else if(cfg.sup&&G.n%3===0)supBreak();else startRound()}
+  else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&Date.now()>=TOUR.end)endTour();else if(cfg.safe&&cfg.hostLed)hold();else startRound()}
   else if(R.st==="sup"&&t>=R.next)startRound()}
 
 /* ▶ creator-led: after the answer the game waits for the host, who comments it and presses ▶ for the next question */
