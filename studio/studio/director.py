@@ -205,6 +205,8 @@ def plan_shorts(a, profile):
             continue
         if c["text"] and any(_jaccard(c["text"], p["text"]) > .5 for p in picked):
             continue                           # near-identical content: avoid duplicates
+        if c["i"] is not None and any(p["i"] is not None and min(c["j"], p["j"]) - max(c["i"], p["i"]) + 1 >= 2 for p in picked):
+            continue                           # shares two or more whole sentences with a picked clip
         if picked and c["score"] < picked[0]["score"] * P["min_rel_score"]:
             break
         picked.append(c)

@@ -267,7 +267,14 @@ def make_thumbnail(src, info, pieces, cam, grade, title, analysis, out_path):
                 cur = (cur + " " + w).strip()
         lines.append(cur)
         lines = lines[:4]
-        y = 260
+        # title in the lower part (faces sit in the upper half after reframing), over a soft dark gradient
+        y = OUT_H - 330 - 140 * len(lines)
+        grad = Image.new("L", (1, OUT_H), 0)
+        for yy in range(OUT_H):
+            grad.putpixel((0, yy), int(max(0, min(1, (yy - (y - 160)) / 420)) * 190))
+        shade = Image.new("RGB", (OUT_W, OUT_H), (0, 0, 0))
+        im = Image.composite(shade, im, grad.resize((OUT_W, OUT_H)))
+        d = ImageDraw.Draw(im)
         for ln in lines:
             tw = d.textlength(ln, font=font)
             d.text(((OUT_W - tw) / 2, y), ln, font=font, fill=(255, 222, 40) if ln is lines[0] else (255, 255, 255),

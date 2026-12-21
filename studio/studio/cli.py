@@ -51,6 +51,11 @@ def run_shorts(source=None, job_dir=None, max_shorts=None, lang=None, music="aut
     results = []
     n = len(plan["shorts"])
     for k, sh in enumerate(plan["shorts"]):
+        mp = job.root / "shorts" / sh["id"] / "meta.json"
+        if mp.exists():                       # keep reviewed titles across re-renders
+            m = json.loads(mp.read_text())
+            if not m.get("title_is_draft", True):
+                sh["title_final"] = m["title"]
         for v in sh["versions"]:          # B (hook-first) only exists for clips with a clearly stronger inner line
             key = f"render:{sh['id']}:{v['name']}"
             outdir = str(job.path("shorts", sh["id"], v["name"], ".keep").parent)
@@ -197,6 +202,52 @@ def cmd_fix(job_dir, pairs, rerender=True):
         run_shorts(job_dir=job_dir)
 
 
+def cmd_trim(job_dir, sid, start=None, end=None):
+    """Editorial trim of one short (e.g. to start on a complete idea). Logged in decisions.json; reversible."""
+    from . import director as DR
+    job = Job(job_dir)
+    plan = job.read_json("decisions.json")
+    a = job.read_json("analysis.json")
+    sh = next(x for x in plan["shorts"] if x["id"] == sid)
+    old = [sh["src_in"], sh["src_out"]]
+    s0, e0 = start if start is not None else sh["src_in"], end if end is not None else sh["src_out"]
+    segs = DR.keep_segments(a["transcript"]["words"], s0, e0, load_profile("shorts")["shorts"]["gap_max"])
+    sh.update(src_in=s0, src_out=e0, duration_est=round(sum(b - a_ for a_, b in segs), 2))
+    for v in sh["versions"]:
+        v["segments"] = segs
+        if v.get("teaser") and not (s0 <= v["teaser"][0] < e0):
+            v["teaser"] = None
+    sh["versions"] = [v for v in sh["versions"] if v["name"] == "A_chronological" or v.get("teaser")]
+    if sh["recommended"] not in [v["name"] for v in sh["versions"]]:
+        sh["recommended"] = "A_chronological"
+    plan.setdefault("editorial_log", []).append({"short": sid, "action": "trim", "from": old, "to": [s0, e0]})
+    job.write_json("decisions.json", plan)
+    for k in list(job.state["stages"]):
+        if k.startswith(f"render:{sid}:") or k == "complete":
+            del job.state["stages"][k]
+    job.save()
+    shutil.rmtree(job.root / "shorts" / sid, ignore_errors=True)
+    print(f"{sid}: {old} -> {[s0, e0]}; run `resume` to render it")
+
+
+def cmd_drop(job_dir, sid, reason):
+    """Remove a short from delivery (kept in the log, files moved to _dropped)."""
+    job = Job(job_dir)
+    plan = job.read_json("decisions.json")
+    sh = next(x for x in plan["shorts"] if x["id"] == sid)
+    plan["shorts"] = [x for x in plan["shorts"] if x["id"] != sid]
+    plan.setdefault("dropped", []).append({**sh, "drop_reason": reason})
+    plan.setdefault("editorial_log", []).append({"short": sid, "action": "drop", "reason": reason})
+    job.write_json("decisions.json", plan)
+    src = job.root / "shorts" / sid
+    if src.exists():
+        dst = job.root / "_dropped" / sid
+        dst.parent.mkdir(exist_ok=True)
+        shutil.rmtree(dst, ignore_errors=True)
+        shutil.move(str(src), str(dst))
+    print(f"dropped {sid}: {reason}")
+
+
 def clear_renders(job):
     for k in list(job.state["stages"]):
         if k.startswith("render:") or k == "complete":
@@ -244,6 +295,8 @@ def main(argv=None):
     p = sp.add_parser("subs"); p.add_argument("job"); p.add_argument("short"); p.add_argument("--srt", required=True); p.add_argument("--lang", required=True); p.add_argument("--version")
     p = sp.add_parser("fix"); p.add_argument("job"); p.add_argument("pairs", nargs="+", help='e.g. "Fejo=Feijóo"')
     p = sp.add_parser("rerender"); p.add_argument("job")
+    p = sp.add_parser("trim"); p.add_argument("job"); p.add_argument("short"); p.add_argument("--start", type=float); p.add_argument("--end", type=float)
+    p = sp.add_parser("drop"); p.add_argument("job"); p.add_argument("short"); p.add_argument("--reason", required=True)
     p = sp.add_parser("feedback"); p.add_argument("text"); p.add_argument("--set", action="append")
     sp.add_parser("check")
     a = ap.parse_args(argv)
@@ -265,6 +318,10 @@ def main(argv=None):
         cmd_feedback(a.text, a.set)
     elif a.cmd == "fix":
         cmd_fix(a.job, a.pairs)
+    elif a.cmd == "trim":
+        cmd_trim(a.job, a.short, a.start, a.end)
+    elif a.cmd == "drop":
+        cmd_drop(a.job, a.short, a.reason)
     elif a.cmd == "rerender":
         job = Job(a.job); clear_renders(job); run_shorts(job_dir=a.job)
     elif a.cmd == "check":

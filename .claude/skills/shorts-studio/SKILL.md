@@ -34,6 +34,8 @@ Run it with `run_in_background: true` (long videos take a while on CPU) and tell
 Progress: `cat /home/user/studio-jobs/<job>/progress.json`. If the container restarted: `python3 -m studio resume <job>`
 (finished stages are skipped — analysis, decisions and finished renders are checkpoints).
 `--music duck` runs Demucs to keep background music under the voice (slower); default leaves music as is.
+Editorial tools: `fix <job> "wrong=right"` (misheard words), `trim <job> <short> --start/--end`, `drop <job> <short> --reason`,
+`rerender <job>`. All are logged in decisions.json and never touch the original.
 
 ## 3. Creative review (you, before delivering)
 Read `<job>/decisions.json`: style chosen, each short's `text`, `hook_text`, `reasons`, `versions`.
@@ -55,6 +57,16 @@ For each short: send the recommended version's `final.mp4`, `thumbnail.jpg`, and
 then give title + description (from `meta.json`, after your review) and a one-line QC summary. Mention when a
 `B_hook_first` alternative exists. Files over ~100 MB: also upload to a GitHub release of this repo
 (`gh release` is unavailable; use `gh api` uploads) and give the link.
+
+## 5b. Control panel (phone)
+Panel page: https://claude.ai/artifact/M89xtng7ZCqHd1ZftRUfui (db collections `uploads`, `jobs`; assets store).
+- New upload from the panel: `ArtifactData list` on `uploads` → for a row with status `new`, fetch the file with
+  `Artifact read` (url = panel, `path` = the row's `asset_id`, `out_dir` = /home/user/studio-inbox), then set the row's
+  status to `queued`/`running`/`done` (pin `if_version`).
+- Progress: write `jobs/<job-folder-name>` {title, source_name, status, pct, msg, style, lang, updated (ISO), shorts[]} at
+  start, after analysis and at the end. For each short: make a 720x1280 CRF 27 preview (<15 MB), upload preview +
+  thumbnail with `Artifact publish asset:true file_paths:[…]`, and put `preview_asset`/`thumb_asset` ids, title,
+  description, verdict, duration, recommended and a one-line `qc` in the job document.
 
 ## 6. Translation and dubbing
 Captions in another language: translate the short's SRT yourself (keep timings, faithful meaning — no

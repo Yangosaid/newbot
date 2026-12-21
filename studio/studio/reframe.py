@@ -20,7 +20,7 @@ class Camera:
         self.aspect = out_aspect
         dur = analysis["media"]["duration"]
         cuts = sorted({round(s[0], 2) for s in analysis.get("scenes", []) if s[0] > 0})
-        tgt, tgt_y, kind = [], [], []
+        tgt, tgt_y, kind, fh = [], [], [], []
         last = .5
         subj, pend, snaps = None, 0, set()
 
@@ -50,15 +50,15 @@ class Camera:
                 if subj is not None and abs(chosen[0] - subj) > .2:
                     snaps.add(i)                                    # far switch = cut, never a pan across the frame
                 subj = chosen[0]
-                tgt.append(chosen[0]); tgt_y.append(chosen[1]); kind.append("face"); last = chosen[0]
+                tgt.append(chosen[0]); tgt_y.append(chosen[1]); kind.append("face"); last = chosen[0]; fh.append(chosen[3])
             else:
                 pend = 0
                 sal = vi["sal"][i] if i < len(vi["sal"]) else None
                 if sal is not None:
                     v = .7 * last + .3 * sal[0]
-                    tgt.append(v); tgt_y.append(sal[1]); kind.append("motion"); last = v
+                    tgt.append(v); tgt_y.append(sal[1]); kind.append("motion"); last = v; fh.append(None)
                 else:
-                    tgt.append(last); tgt_y.append(.45); kind.append("hold")
+                    tgt.append(last); tgt_y.append(.45); kind.append("hold"); fh.append(None)
         self.followed = list(tgt)
         self.kind = kind
         n = int(dur * fps) + 2
@@ -82,6 +82,17 @@ class Camera:
             x[k] = cur
         self.x = x
         self.y = np.convolve(raw_y, np.ones(15) / 15, mode="same")
+        # adaptive zoom: in wide shots the face is small, so move in until it fills ~28 % of the frame height
+        # (max 1.7x to keep resolution), smoothed over ~1.5 s, reset at cuts
+        zs = np.array([float(np.clip(.28 / h, 1.0, 1.7)) if h else 1.0 for h in fh]) if fh else np.ones(1)
+        zf = np.interp(t_fine, np.arange(len(zs)) * self.step, zs)
+        z = np.empty(n); cz = zf[0]
+        for k in range(n):
+            if k in cut_frames:
+                cz = zf[min(n - 1, k + int(.5 * fps))]
+            cz += (zf[k] - cz) * .03
+            z[k] = cz
+        self.zf = z
 
     def crop_w_norm(self):
         cw = min(self.W, self.H * self.aspect)
@@ -90,6 +101,8 @@ class Camera:
     def window(self, t, zoom=1.0):
         """Crop rectangle (x, y, w, h) in source pixels for source time t."""
         k = int(np.clip(round(t * self.fps), 0, len(self.x) - 1))
+        auto = self.zf[k] if hasattr(self, "zf") else 1.0
+        zoom = zoom * auto
         i = int(np.clip(t / self.step, 0, len(self.bb) - 1))
         b = self.bb[i]
         self.ax, self.ay = b[0] * self.W + 2, b[1] * self.H + 2
@@ -101,7 +114,7 @@ class Camera:
             cw = self.aw / zoom
             ch = cw / self.aspect
         cx = self.x[k] * self.W
-        cy = (self.ay + self.ah / 2) if zoom <= 1.001 else (self.y[k] * self.H + .1 * ch)  # eyes in the upper third when zoomed
+        cy = (self.ay + self.ah / 2) if zoom <= 1.001 else (self.y[k] * self.H + .12 * ch)  # eyes in the upper third when zoomed
         x0 = float(np.clip(cx - cw / 2, self.ax, self.ax + self.aw - cw))
         y0 = float(np.clip(cy - ch / 2, self.ay, self.ay + self.ah - ch))
         return x0, y0, cw, ch
