@@ -1,0 +1,21 @@
+{
+  "_doc": "Default Shorts profile. Learned preferences are layered on top from preferences.json (never edit this file for taste changes).",
+  "shorts": {"min_len": 18, "target_len": 38, "max_len": 58, "max_shorts": 6, "max_overlap": 0.25, "min_rel_score": 0.72,
+             "gap_max": 0.45, "teaser_max": 6.0, "platform_max": 180},
+  "edit": {"gap_max": 0.9},
+  "captions": {"font": "Poppins ExtraBold", "size": 84, "y": 1270, "uppercase": true, "outline": 7,
+               "color": [255, 255, 255], "active": [255, 222, 40], "key": [80, 255, 140], "keyword_cards": true, "card_font": "Anton"},
+  "motion": {"cut_zoom": 1.09, "drift": 0.035, "teaser_zoom": 1.14},
+  "color": {"enabled": true, "strength": 0.6},
+  "audio": {"lufs": -14.0, "true_peak": -1.5, "denoise": "auto", "music_duck_db": -14},
+  "sfx": {"enabled": true, "level_db": -20},
+  "encode": {"crf": 18, "preset": "medium"},
+  "styles": {
+    "talking_head": {"motion": {"cut_zoom": 1.1}},
+    "interview":    {"motion": {"cut_zoom": 1.06}, "shorts": {"gap_max": 0.55}},
+    "tutorial":     {"captions": {"keyword_cards": false}, "motion": {"drift": 0.02}},
+    "vlog":         {},
+    "action":       {"sfx": {"enabled": false}, "motion": {"cut_zoom": 1.0, "drift": 0.02}, "color": {"strength": 0.7}},
+    "ambient":      {"sfx": {"enabled": false}, "motion": {"cut_zoom": 1.0, "drift": 0.025}, "captions": {"keyword_cards": false}}
+  }
+}
