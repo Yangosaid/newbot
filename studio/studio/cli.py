@@ -64,7 +64,7 @@ def run_shorts(source=None, job_dir=None, max_shorts=None, lang=None, music="aut
                 prog = lambda p, m="", k=k: job.progress("render", 100 * (k + p / 100) / n, f"{sh['id']} {v['name']}: {m}")
                 mp4, dec = RD.render_version(job, a, sh, v, prof, cam, outdir, prog, music_mode=music)
                 words = json.load(open(os.path.join(outdir, "_work", "words_out.json")))
-                fr = cam.framing_report([(p["src_in"], p["src_out"]) for p in dec["pieces"]])
+                fr = None if dec.get("layout") == "fit" else cam.framing_report([(p["src_in"], p["src_out"]) for p in dec["pieces"]])
                 rep = QC.review(mp4, outdir, prof, words, dec, fr, prof["shorts"]["platform_max"])
                 job.mark(key, verdict=rep["verdict"])
                 shutil.rmtree(os.path.join(outdir, "_work", "demucs"), ignore_errors=True)
@@ -164,7 +164,8 @@ def cmd_retitle(job_dir, sid, title, desc):
             d = json.loads(dec.read_text())
             pieces = [(p["src_in"], p["src_out"], p["out_at"], p["kind"]) for p in d["pieces"]]
             g = RD.grade_params(str(job.original), [(p[0], p[1]) for p in pieces], prof["color"]["strength"])
-            RD.make_thumbnail(str(job.original), a["media"], pieces, cam, g, title, a, str(vdir / "thumbnail.jpg"))
+            RD.make_thumbnail(str(job.original), a["media"], pieces, cam, g, title, a, str(vdir / "thumbnail.jpg"),
+                             d.get("layout", "crop"))
     print("updated", m)
 
 

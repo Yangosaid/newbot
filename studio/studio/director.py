@@ -191,6 +191,9 @@ def plan_shorts(a, profile):
                          - .015 * abs(d - P["target_len"]))
                 cands.append({"i": i, "j": j, "s": block[0]["s"], "e": block[-1]["e"], "score": float(score),
                               "hook_i": hook_i, "text": " ".join(b["text"] for b in block)})
+    elif a["media"]["duration"] <= P["max_len"]:   # the source is already short-length: keep its whole story
+        dur = a["media"]["duration"]
+        cands.append({"i": None, "j": None, "s": 0.0, "e": float(dur), "score": 1.0, "hook_i": 0, "text": ""})
     else:  # little or no speech: pick around audio/visual peaks, aligned to scene cuts
         dur = a["media"]["duration"]
         step = 2.0
@@ -212,6 +215,11 @@ def plan_shorts(a, profile):
         picked.append(c)
         if len(picked) >= P["max_shorts"]:
             break
+    # layout: follow a face with a 9:16 crop, or show the whole frame over a blurred backdrop
+    # (surveillance/action footage where the event spans the frame, or sources too small to crop into)
+    m = a["media"]
+    small = min(m["width"], m["height"]) < 480 and m["width"] / max(1, m["height"]) > .62
+    layout = "fit" if ((style["style"] in ("action", "ambient") and style["face_ratio"] < .3) or small) else "crop"
     shorts = []
     allsc = np.array([c["score"] for c in cands]) if cands else np.array([0])
     for k, c in enumerate(picked):
@@ -230,7 +238,7 @@ def plan_shorts(a, profile):
         rec = versions[-1]["name"] if len(versions) > 1 and pct > .5 else versions[0]["name"]
         hook_text = (block[c["hook_i"]]["text"] if block else "")
         shorts.append({
-            "id": f"short_{k + 1:02d}", "rank": k + 1, "src_in": c["s"], "src_out": c["e"],
+            "id": f"short_{k + 1:02d}", "rank": k + 1, "layout": layout, "src_in": c["s"], "src_out": c["e"],
             "duration_est": round(sum(b - a for a, b in segs), 2), "heuristic_score": round(c["score"], 3),
             "percentile_in_this_video": round(pct, 3), "reasons": reasons,
             "confidence_note": "heuristic ranking within this video only; not a prediction of views",

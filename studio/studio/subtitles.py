@@ -42,7 +42,7 @@ def is_key(w, long_cut):
     return n in EMPHASIS or bool(re.search(r"\d", n)) or len(n) >= long_cut
 
 
-def build_ass(words, style, W=1080, H=1920, keywords_overlay=None):
+def build_ass(words, style, W=1080, H=1920, keywords_overlay=None, headline=None, duration=0):
     font = style.get("font", "Poppins ExtraBold")
     size = style.get("size", 84)
     y = style.get("y", 1270)
@@ -61,12 +61,22 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{font},{size},{base},{base},&H00101010,&H80000000,0,0,0,0,100,100,0,0,1,{outline},3,5,60,60,60,1
+Style: Head,{style.get('card_font', 'Anton')},102,&H00FFFFFF,&H00FFFFFF,&H00101010,&H00000000,0,0,0,0,100,100,1,0,1,6,2,8,70,70,90,1
 Style: Card,{style.get('card_font', 'Anton')},{int(size * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,1,0,3,18,0,5,60,60,60,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
+    if headline and duration > 0:
+        lines, cur = [], ""
+        for wd in headline.upper().replace("{", "(").replace("}", ")").split():
+            if cur and len(cur) + 1 + len(wd) > 20:
+                lines.append(cur); cur = wd
+            else:
+                cur = (cur + " " + wd).strip()
+        lines.append(cur)
+        ev.append(f"Dialogue: 2,{fmt_ass(0)},{fmt_ass(duration)},Head,,0,0,0,,{{\\fad(250,0)}}" + "\\N".join(lines[:4]))
     for ch in chunks(words):
         tx = [(w["w"].upper() if upper else w["w"]) for w in ch]
         keys = [is_key(w, long_cut) for w in ch]

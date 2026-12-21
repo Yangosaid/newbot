@@ -58,9 +58,10 @@ def detect_language(m, audio, sr=16000):
     by real transcription confidence — Whisper-small's language ID alone confuses related languages."""
     import numpy as np
     L = len(audio)
+    short = L < 90 * sr                      # short clip: one look at the whole thing is enough
     votes = {}
-    for k in range(6):
-        st = max(0, int((k + .5) / 6 * L) - 15 * sr)
+    for k in ([0] if short else range(6)):
+        st = 0 if short else max(0, int((k + .5) / 6 * L) - 15 * sr)
         _, _, allp = m.detect_language(audio[st:st + 30 * sr])
         for l, p in allp[:5]:
             votes[l] = votes.get(l, 0) + p
@@ -68,13 +69,26 @@ def detect_language(m, audio, sr=16000):
     scores = {}
     for lg in ranked:
         lp = []
-        for k in (1, 3, 5):
-            st = max(0, int(k / 6 * L) - 10 * sr)
-            ss, _ = m.transcribe(audio[st:st + 20 * sr], language=lg, beam_size=1, vad_filter=True)
+        for k in ((None,) if short else (1, 3, 5)):
+            st = 0 if short else max(0, int(k / 6 * L) - 10 * sr)
+            # one greedy pass, no temperature fallback / context: music or noise must not make it loop
+            ss, _ = m.transcribe(audio[st:st + 30 * sr], language=lg, beam_size=1, vad_filter=True,
+                                 temperature=0.0, condition_on_previous_text=False)
             lp += [s.avg_logprob for s in ss]
         scores[lg] = float(np.mean(lp)) if lp else -9
     best = max(scores, key=scores.get)
+    # the language Whisper itself votes for finds no speech at all -> the "speech" is noise/music
+    if scores.get(ranked[0], -9) <= -9:
+        best = None
     return best, {"votes": {k: round(v, 3) for k, v in votes.items() if k in ranked}, "confidence_logprob": {k: round(v, 3) for k, v in scores.items()}}
+
+
+def _hallucinated(seg):
+    """Whisper invents text over music/noise: long runs of one token, or near-certain 'no speech'."""
+    toks = seg.text.split()
+    if len(toks) >= 6 and len(set(toks)) / len(toks) < .3:
+        return True
+    return seg.no_speech_prob > .7 and seg.avg_logprob < -.8
 
 
 def transcribe(wav, model_size="small", language=None):
@@ -90,10 +104,15 @@ def transcribe(wav, model_size="small", language=None):
     if not language:
         language, det = detect_language(m, audio, sr)
         lang_info.update(det)
+        if language is None:
+            lang_info["no_speech"] = True
+            return {"language": None, "language_detection": lang_info, "segments": [], "words": []}
     segs, info = BatchedInferencePipeline(m).transcribe(audio, language=language, word_timestamps=True,
                                                         batch_size=8, vad_filter=True)
     out, words = [], []
     for s in segs:
+        if _hallucinated(s):
+            continue
         ws = [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3), "p": round(w.probability, 3)}
               for w in (s.words or []) if w.word.strip()]
         out.append({"s": round(s.start, 3), "e": round(s.end, 3), "text": s.text.strip(), "words": ws,

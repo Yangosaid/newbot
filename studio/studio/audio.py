@@ -100,10 +100,18 @@ DIALOG_CHAIN = ("highpass=f=80,lowpass=f=15000,deesser=i=0.35,"
                 "acompressor=threshold=0.09:ratio=3:attack=8:release=120:makeup=1.5,alimiter=limit=0.95")
 
 
-def process_dialogue(raw_wav, work, profile, music_mode="auto"):
+AMBIENT_CHAIN = "highpass=f=35,alimiter=limit=0.95"
+
+
+def process_dialogue(raw_wav, work, profile, music_mode="auto", speech=True):
     """Return (final_wav, report)."""
     a = profile["audio"]
     rep = {}
+    if not speech:     # nothing to clean up for: denoisers would erase the ambience/music that carries the clip
+        out = os.path.join(work, "dialog.wav")
+        m = loudnorm(raw_wav, out, I=a["lufs"], TP=a["true_peak"], pre=AMBIENT_CHAIN)
+        rep.update(denoise="skipped (no speech)", chain=AMBIENT_CHAIN, loudness_target=a["lufs"], input_lufs=float(m["input_i"]))
+        return out, rep
     clean_in = raw_wav
     music = None
     if music_mode == "duck":
