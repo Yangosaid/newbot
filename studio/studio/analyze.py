@@ -8,6 +8,7 @@ Outputs analysis.json with:
   visual     : per-sample (4/s) luma, contrast, sharpness, motion, faces [[cx, cy, w, h, score], ...], saliency centroid
 """
 import json, os
+from pathlib import Path
 import numpy as np
 from .util import MODELS, probe, sh
 
@@ -95,6 +96,11 @@ def transcribe(wav, model_size="small", language=None):
     from faster_whisper import WhisperModel, BatchedInferencePipeline
     import soundfile as sf
     os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    import glob
+    # model already complete on disk -> don't let a Hub metadata request stall the job behind the proxy
+    if any(glob.glob(str(p)) for p in (MODELS / "whisper" / f"models--Systran--faster-whisper-{model_size}" / "snapshots" / "*" / "model.bin",
+                                        Path.home() / ".cache/huggingface/hub" / f"models--Systran--faster-whisper-{model_size}" / "snapshots" / "*" / "model.bin")):
+        os.environ["HF_HUB_OFFLINE"] = "1"
     m = WhisperModel(model_size, device="cpu", compute_type="int8", download_root=str(MODELS / "whisper"),
                      cpu_threads=os.cpu_count() or 4)
     audio, sr = sf.read(wav, dtype="float32")          # decode ourselves: no dependency on PyAV versions
