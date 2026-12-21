@@ -139,6 +139,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #rNone small{display:block;font:700 clamp(14px,2.1vh,22px) "Cairo",var(--body);color:#ffd0c8}
 
 /* the card that shows supporters first, then the people tapping (float.html, embedded) */
+/* 🛡️ TikTok-safe: the likes card and the support line are gone, so the question box takes their place (16.4% → 54.2%) */
+#stage.safe #qcard{height:37.8%}#stage.safe #tbar{top:54.6%}
 #mix{position:absolute;top:48.7%;left:3%;width:94%;height:6.9%;border:0;background:transparent;pointer-events:none;color-scheme:normal}
 
 #rank{position:absolute;top:56%;left:3%;right:3%;bottom:calc(16% + 62px + 3.2vh + 6px);overflow:hidden;display:flex;flex-direction:column;gap:.5vh;padding:.8vh 2.5% 0;box-sizing:border-box;border-radius:18px;
@@ -1070,7 +1072,7 @@ function fxFrame(){fc.clearRect(0,0,fx.width,fx.height);parts=parts.filter(funct
 /* the iframe may finish loading before this script runs, so the settings are simply sent again every 2 s (harmless) */
 var mix=$("mix");
 /* 🛡️ TikTok-safe: no avatar card, no floating overlay, no Throne war, no support loop; gifts change nothing */
-function applySafe(){var on=!!cfg.safe;mix.hidden=on;$("grpThrone").hidden=on;$("tabFloat").hidden=on;$("grpSupOpts").hidden=on;
+function applySafe(){var on=!!cfg.safe,was=$("stage").classList.contains("safe");$("stage").classList.toggle("safe",on);if(was!==on&&R.q&&(R.st==="ask"||R.st==="catch"))paintQ();mix.hidden=on;$("grpThrone").hidden=on;$("tabFloat").hidden=on;$("grpSupOpts").hidden=on;
   if(on){try{if(APP&&BusApp.floatShow&&flState()==="on")BusApp.floatShow(false,"{}")}catch(e){}}
   supNext();if(!on||!cfg.hostLed)$("skip").classList.remove("wait")}
 function toMix(m){try{mix.contentWindow.postMessage(m,"*")}catch(e){}}
