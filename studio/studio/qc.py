@@ -89,12 +89,18 @@ def review(final_mp4, outdir, profile, words_out, decision, framing=None, platfo
         last = words_out[-1]
         add("ending: last word not cut", last["e"] <= d + .05, f"last word ends {last['e']:.2f}s / {d:.2f}s")
         add("ending: complete thought", bool(re.search(r"[.!?…]['\")»]*$", last["w"])), f"last word '{last['w']}'", "WARN")
-        # caption sync: captions must sit on audible speech in the RENDERED audio
+        # caption sync, measured on the RENDERED file: cross-correlate "a caption word is showing" with the
+        # speech-band energy envelope and find the time shift that matches best. In sync ⇒ best lag ≈ 0.
         y = _rms_track(final_mp4)
-        on = [y[min(len(y) - 1, int(((w["s"] + w["e"]) / 2) / .05))] for w in words_out]
-        floor = np.percentile(y, 10)
-        audible = float(np.mean(np.array(on) > floor + 12))
-        add("caption sync (words on audible speech)", audible >= .85, f"{audible:.0%} of caption words land on speech", "WARN")
+        act = np.zeros(len(y))
+        for w in words_out:
+            act[int(w["s"] / .05):int(w["e"] / .05) + 1] = 1
+        env = (y - y.mean()) / (y.std() + 1e-6)
+        a_ = (act - act.mean()) / (act.std() + 1e-6)
+        lags = range(-20, 21)                                    # ±1 s in 50 ms steps
+        cors = [float(np.mean(a_[max(0, -l):len(a_) - max(0, l)] * env[max(0, l):len(env) - max(0, -l)])) for l in lags]
+        best = list(lags)[int(np.argmax(cors))] * .05
+        add("caption sync (audio cross-correlation)", abs(best) <= .15, f"best match at {best:+.2f}s offset (corr {max(cors):.2f})", "WARN")
         cov = sum(w["e"] - w["s"] for w in words_out) / max(1e-6, d)
         add("captions present", len(words_out) > 0, f"{len(words_out)} words, {cov:.0%} of runtime spoken")
     if framing and framing.get("face_samples"):

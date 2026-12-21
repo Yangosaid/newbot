@@ -1,0 +1,189 @@
+<title>استوديو الشورتات</title>
+<meta name="claude:search" content="A mobile control panel for an automatic short-video editing studio. Upload a video, follow each editing job's progress, and preview, read and download the finished vertical shorts with their titles, descriptions and quality-check results. Dark, film-studio look with yellow accents, in Arabic.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0f12;--card:#17191e;--line:#262a31;--ink:#f2f3f5;--mute:#9aa0aa;--acc:#ffde28;--ok:#3ddc84;--warn:#ffb020;--bad:#ff5a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:16px/1.6 Cairo,system-ui,sans-serif;direction:rtl;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:980px;margin:0 auto}
+header.band{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px;font-weight:800}
+h1 b{color:var(--acc)}
+h2{font-size:20px;margin:0 0 12px;font-weight:800}
+p{margin:0}
+.sub{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.drop{border:2px dashed #3a3f48;border-radius:16px;padding:22px;text-align:center;cursor:pointer;display:block}
+.drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.drop strong{display:block;font-size:18px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+textarea{width:100%;margin-top:12px;background:#0e0f12;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px Cairo,system-ui,sans-serif;min-height:70px}
+button{font:700 16px Cairo,system-ui,sans-serif;border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--acc);color:#111;width:100%;margin-top:12px}
+.ghost{background:#252830;color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.msg{margin-top:10px;font-size:15px;color:var(--mute)}
+.msg.err{color:var(--bad)}
+.bar{height:8px;background:#262a31;border-radius:8px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font-size:13px;border-radius:99px;padding:2px 10px;background:#252830;color:var(--mute)}
+.pill.ok{background:rgba(61,220,132,.15);color:var(--ok)}.pill.warn{background:rgba(255,176,32,.15);color:var(--warn)}.pill.bad{background:rgba(255,90,74,.15);color:var(--bad)}.pill.rec{background:var(--acc);color:#111}
+.jobs{display:grid;gap:16px}
+.shorts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.short{background:#101216;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.short video,.short img{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+.short .in{padding:12px;display:grid;gap:8px}
+.short h3{font-size:17px;line-height:1.35;margin:0;direction:auto;unicode-bidi:plaintext;text-align:start}
+.desc{font-size:14px;color:var(--mute);white-space:pre-wrap;direction:auto;unicode-bidi:plaintext;text-align:start;max-height:7.5em;overflow:auto}
+.qc{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:26px 10px}
+.uploads{display:grid;gap:8px;margin-top:12px}
+.up{display:flex;justify-content:space-between;gap:10px;font-size:14px;background:#101216;border-radius:12px;padding:10px 12px}
+.up span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
+.note{font-size:14px;color:var(--mute);border-inline-start:3px solid var(--acc);padding-inline-start:10px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<header class="band">
+  <h1>استوديو <b>الشورتات</b></h1>
+  <p class="sub">ارفع فيديو، واطلب المونتاج في المحادثة، وتابع هنا التقدم والمعاينات والنتائج.</p>
+</header>
+
+<section class="band">
+  <div class="card">
+    <h2>رفع فيديو جديد</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="video/*">
+      <strong id="dropT">اختر فيديو من هاتفك</strong>
+      <span class="sub" id="dropS">حتى 32 ميغابايت من هنا. الأكبر: أرفقه مباشرة في المحادثة.</span>
+    </label>
+    <textarea id="note" placeholder="ملاحظات اختيارية: عدد المقاطع، أسلوب، لغة الترجمة…"></textarea>
+    <button class="primary" id="send" disabled>ارفع واطلب المونتاج</button>
+    <div class="bar" id="ubar" hidden><i></i></div>
+    <p class="msg" id="umsg" role="status"></p>
+    <div class="uploads" id="uploads"></div>
+    <p class="note">بعد الرفع اكتب في المحادثة: «عدّل الفيديو الذي رفعته». الملف الأصلي لا يُعدَّل ولا يُحذف أبدًا.</p>
+  </div>
+</section>
+
+<section class="band">
+  <h2>المشاريع</h2>
+  <div class="jobs" id="jobs"><div class="card empty" id="jobsEmpty">لا توجد مشاريع بعد. ستظهر هنا مع شريط التقدم بمجرد بدء المونتاج.</div></div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MAX = 32 * 1024 * 1024;
+const fmtMB = b => (b / 1048576).toFixed(1) + " MB";
+const blob = id => id ? "/_blob/" + encodeURIComponent(id) : "";
+const ST = {new:"بانتظار الطلب", queued:"في الطابور", running:"قيد المونتاج", done:"جاهز", failed:"تعذّر"};
+let db = null, assets = null, downloads = null, picked = null;
+
+$("#file").addEventListener("change", e => {
+  picked = e.target.files[0] || null;
+  $("#umsg").className = "msg"; $("#umsg").textContent = "";
+  if (!picked) { $("#send").disabled = true; return; }
+  $("#dropT").textContent = picked.name;
+  $("#dropS").textContent = fmtMB(picked.size);
+  if (picked.size > MAX) {
+    $("#umsg").className = "msg err";
+    $("#umsg").textContent = "الملف أكبر من 32 ميغابايت. أرفقه مباشرة في المحادثة مع Claude وسيُعالج بنفس الطريقة.";
+    $("#send").disabled = true; return;
+  }
+  $("#send").disabled = !assets;
+  if (!assets) { $("#umsg").textContent = "الرفع من هذه الصفحة متاح لمالك الصفحة فقط. أرفق الفيديو في المحادثة."; }
+});
+
+$("#send").addEventListener("click", async () => {
+  if (!picked || !assets || !db) return;
+  $("#send").disabled = true; $("#ubar").hidden = false; $("#ubar i").style.width = "35%";
+  $("#umsg").className = "msg"; $("#umsg").textContent = "جارٍ الرفع…";
+  try {
+    const a = await assets.upload(picked);
+    $("#ubar i").style.width = "80%";
+    await db.collection("uploads").add({asset_id: a.id, name: picked.name, size: picked.size,
+      type: picked.type || "video/mp4", note: $("#note").value.trim().slice(0, 1000), status: "new", at: new Date().toISOString()});
+    $("#ubar i").style.width = "100%";
+    $("#umsg").textContent = "تم الرفع. اكتب الآن في المحادثة: «عدّل الفيديو الذي رفعته».";
+    $("#note").value = ""; picked = null; $("#file").value = "";
+    $("#dropT").textContent = "اختر فيديو من هاتفك"; $("#dropS").textContent = "حتى 32 ميغابايت من هنا. الأكبر: أرفقه مباشرة في المحادثة.";
+  } catch (e) {
+    $("#umsg").className = "msg err";
+    $("#umsg").textContent = "تعذّر الرفع: " + (e && e.message ? e.message : "خطأ غير معروف") + ". يمكنك إرفاق الفيديو في المحادثة.";
+    $("#send").disabled = false;
+  } finally { setTimeout(() => { $("#ubar").hidden = true; $("#ubar i").style.width = "0"; }, 1500); }
+});
+
+function renderUploads(docs) {
+  $("#uploads").innerHTML = docs.map(d => { const u = d.data();
+    return `<div class="up"><span>${esc(u.name)}</span><span class="pill">${esc(ST[u.status] || u.status)}</span></div>`; }).join("");
+}
+
+function badge(v) { const c = v === "PASS" ? "ok" : v === "WARN" ? "warn" : v === "FAIL" ? "bad" : ""; return `<span class="pill ${c}">${esc(v || "—")}</span>`; }
+
+function renderJobs(docs) {
+  $("#jobsEmpty").hidden = docs.length > 0;
+  const html = docs.map(d => { const j = d.data(); const pct = Math.max(0, Math.min(100, Number(j.pct) || 0));
+    const shorts = Array.isArray(j.shorts) ? j.shorts : [];
+    return `<article class="card" data-id="${esc(d.id)}">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(j.title || j.source_name || d.id)}</h2><span class="pill ${j.status === "done" ? "ok" : j.status === "failed" ? "bad" : ""}">${esc(ST[j.status] || j.status)}</span></div>
+      <p class="sub">${esc(j.msg || "")}</p>
+      ${j.status === "done" ? "" : `<div class="bar"><i style="width:${pct}%"></i></div>`}
+      <div class="row qc" style="margin-top:8px">${j.style ? `<span class="pill">الأسلوب: ${esc(j.style)}</span>` : ""}${j.lang ? `<span class="pill">اللغة: ${esc(j.lang)}</span>` : ""}${shorts.length ? `<span class="pill">${shorts.length} مقطع</span>` : ""}</div>
+      <div class="shorts">${shorts.map((s, i) => `
+        <div class="short">
+          ${s.preview_asset ? `<video controls playsinline preload="none" poster="${blob(s.thumb_asset)}" src="${blob(s.preview_asset)}"></video>` : (s.thumb_asset ? `<img alt="" src="${blob(s.thumb_asset)}">` : "")}
+          <div class="in">
+            <div class="row">${s.recommended ? `<span class="pill rec">النسخة المقترحة</span>` : ""}${badge(s.verdict)}${s.duration ? `<span class="pill">${esc(Number(s.duration).toFixed(0))} ث</span>` : ""}</div>
+            <h3>${esc(s.title)}</h3>
+            <div class="desc">${esc(s.description)}</div>
+            ${s.qc ? `<div class="qc">${esc(s.qc)}</div>` : ""}
+            <div class="row">
+              <button class="ghost" data-copy="${i}">نسخ العنوان والوصف</button>
+              ${s.preview_asset ? `<button class="ghost" data-dl="${i}">تنزيل المعاينة</button>` : ""}
+            </div>
+            <p class="qc">الجودة الكاملة 1080×1920 تصلك في المحادثة.</p>
+          </div>
+        </div>`).join("")}</div>
+    </article>`; }).join("");
+  const keep = $("#jobsEmpty");
+  $("#jobs").innerHTML = html; $("#jobs").prepend(keep);
+  window.__jobs = docs.map(d => ({id: d.id, ...d.data()}));
+}
+
+$("#jobs").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const card = b.closest("[data-id]"); const job = (window.__jobs || []).find(j => j.id === card.dataset.id); if (!job) return;
+  if (b.dataset.copy !== undefined) {
+    const s = job.shorts[+b.dataset.copy];
+    try { await navigator.clipboard.writeText(`${s.title}\n\n${s.description}`); b.textContent = "تم النسخ"; }
+    catch { b.textContent = "تعذّر النسخ"; }
+    setTimeout(() => b.textContent = "نسخ العنوان والوصف", 1600);
+  }
+  if (b.dataset.dl !== undefined) {
+    const s = job.shorts[+b.dataset.dl];
+    if (!downloads) { b.textContent = "التنزيل غير متاح هنا"; return; }
+    try { b.disabled = true; const r = await fetch(blob(s.preview_asset)); const data = await r.blob();
+      await downloads.save({filename: `${(s.id || "short")}_preview.mp4`, data}); }
+    catch { } finally { b.disabled = false; }
+  }
+});
+
+(async () => {
+  if (!window.claude?.use) { $("#umsg").textContent = "افتح هذه الصفحة داخل Claude لاستخدام الرفع والمتابعة."; return; }
+  [db, assets, downloads] = await Promise.all([claude.use("db"), claude.use("assets"), claude.use("downloads")]);
+  if (!db) { $("#umsg").textContent = "سجّل الدخول إلى Claude لرؤية مشاريعك."; return; }
+  const timer = setTimeout(() => { if (!window.__jobs) $("#jobsEmpty").textContent = "يتعذّر الاتصال بالبيانات الآن. أعد فتح الصفحة لاحقًا."; }, 10000);
+  db.collection("jobs").orderBy("updated", "desc").limit(30).onSnapshot(s => { clearTimeout(timer); renderJobs(s.docs); }, () => clearTimeout(timer));
+  db.collection("uploads").orderBy("at", "desc").limit(10).onSnapshot(s => renderUploads(s.docs), () => {});
+  if (picked) $("#send").disabled = !assets || picked.size > MAX;
+})();
+}
+</script>

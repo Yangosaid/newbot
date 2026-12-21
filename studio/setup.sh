@@ -20,7 +20,7 @@ py_ok() { python3 -c "import $1" 2>/dev/null; }
 PIP="pip install --break-system-packages -q"
 py_ok cv2 && py_ok faster_whisper && py_ok scenedetect && py_ok soundfile && py_ok PIL || \
   { log "pip core"; $PIP opencv-python-headless "scenedetect[opencv-headless]" faster-whisper soundfile pillow numpy; }
-py_ok torch || { log "pip torch (cpu)"; $PIP torch torchaudio --index-url https://download.pytorch.org/whl/cpu || log "torch: CPU index unreachable (optional components will be skipped)"; }
+py_ok torch && py_ok torchaudio || { log "pip torch+torchaudio (cpu)"; $PIP torch torchaudio --index-url https://download.pytorch.org/whl/cpu || log "torch: CPU index unreachable (optional components will be skipped)"; }
 if py_ok torch; then
   command -v demucs >/dev/null || { log "pip demucs"; $PIP demucs || log "demucs failed (optional)"; }
   command -v deepFilter >/dev/null || { log "pip deepfilternet"; $PIP deepfilternet || log "deepfilternet failed (optional)"; }
@@ -29,6 +29,11 @@ fi
 # 3. models and binaries
 [ -s "$MODELS/face_yunet.onnx" ] && [ "$(stat -c%s "$MODELS/face_yunet.onnx")" -gt 100000 ] || \
   { log "YuNet face model"; curl -fsSL -o "$MODELS/face_yunet.onnx" https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx; }
+if [ ! -f "$MODELS/dfn/DeepFilterNet3/config.ini" ]; then
+  log "DeepFilterNet3 weights"; mkdir -p "$MODELS/dfn"
+  curl -fsSL -o "$BIN/dfn3.zip" https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet3.zip \
+    && unzip -q -o "$BIN/dfn3.zip" -d "$MODELS/dfn" && rm -f "$BIN/dfn3.zip"
+fi
 [ -s "$MODELS/dialog.rnnn" ] || { log "RNNoise model"; curl -fsSL -o "$MODELS/dialog.rnnn" https://raw.githubusercontent.com/richardpl/arnndn-models/master/std.rnnn; }
 if [ ! -x "$BIN/realesrgan/realesrgan-ncnn-vulkan" ]; then
   log "Real-ESRGAN ncnn"; mkdir -p "$BIN/dl"

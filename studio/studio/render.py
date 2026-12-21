@@ -21,6 +21,20 @@ def timeline(version):
     return pieces, t
 
 
+def apply_corrections(words, corr):
+    """corr: {"Fejo": "Feijóo"} — whole-word, case-insensitive, punctuation kept."""
+    if not corr:
+        return words
+    import re as _re
+    out = []
+    for w in words:
+        t = w["w"]
+        for bad, good in corr.items():
+            t = _re.sub(rf"(?<![\w]){_re.escape(bad)}(?![\w])", good, t, flags=_re.IGNORECASE)
+        out.append({**w, "w": t})
+    return out
+
+
 def map_words(words, pieces):
     out = []
     for s, e, o, kind in pieces:
@@ -171,7 +185,8 @@ def render_version(job, analysis, short, version, profile, cam, outdir, progress
         sh(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo", "-t", f"{dur:.3f}", final_audio])
         rep["note"] = "source has no audio; silent track"
     # ---- captions ----
-    words = words_override if words_override is not None else map_words(analysis["transcript"]["words"], pieces)
+    corr = job.read_json("corrections.json", {}) or {}
+    words = words_override if words_override is not None else apply_corrections(map_words(analysis["transcript"]["words"], pieces), corr)
     lang = lang_override or analysis["transcript"].get("language") or "und"
     ass_path = os.path.join(outdir, f"captions.{lang}.ass")
     kw_cards = []

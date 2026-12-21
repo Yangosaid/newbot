@@ -23,18 +23,47 @@ def extract_pieces(src, pieces, out_wav):
     sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-filter_complex", fc, "-map", "[out]", "-ac", "2", "-ar", SR, out_wav])
 
 
+_DF = None
+
+
+def _deepfilter():
+    """Load DeepFilterNet3 once. Its file I/O imports a torchaudio module removed in torchaudio ≥2.9,
+    so we stub that import and do our own audio I/O."""
+    global _DF
+    if _DF is None:
+        import sys, types
+        stub = types.ModuleType("torchaudio.backend.common"); stub.AudioMetaData = object
+        sys.modules.setdefault("torchaudio.backend", types.ModuleType("torchaudio.backend"))
+        sys.modules.setdefault("torchaudio.backend.common", stub)
+        from df.enhance import enhance, init_df
+        model, state, _ = init_df(model_base_dir=str(MODELS / "dfn" / "DeepFilterNet3"), log_level="ERROR")
+        _DF = (enhance, model, state)
+    return _DF
+
+
 def has_deepfilter():
-    return shutil.which("deepFilter") is not None
+    try:
+        return (MODELS / "dfn" / "DeepFilterNet3" / "config.ini").exists() and _deepfilter() is not None
+    except Exception as e:
+        print("DeepFilterNet unavailable:", e)
+        return False
 
 
 def denoise(in_wav, out_wav, method="auto"):
     if method in ("auto", "deepfilter") and has_deepfilter():
-        tmpdir = os.path.dirname(out_wav)
-        r = subprocess.run(["deepFilter", "--output-dir", tmpdir, in_wav], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-        produced = os.path.join(tmpdir, os.path.basename(in_wav).replace(".wav", "_DeepFilterNet3.wav"))
-        if r.returncode == 0 and os.path.exists(produced):
-            shutil.move(produced, out_wav)
-            return "deepfilternet3"
+        import torch
+        enhance, model, state = _deepfilter()
+        y, sr = sf.read(in_wav, dtype="float32", always_2d=True)
+        if sr != state.sr():
+            raise RuntimeError("expected 48 kHz input for DeepFilterNet")
+        out = []
+        step = sr * 60                                  # 60 s blocks keep memory flat on long clips
+        for ch in range(y.shape[1]):
+            parts = [enhance(model, state, torch.from_numpy(np.ascontiguousarray(y[i:i + step, ch])[None, :]))[0].numpy()
+                     for i in range(0, len(y), step)]
+            out.append(np.concatenate(parts)[:len(y)])
+        sf.write(out_wav, np.stack(out, 1), sr)
+        return "deepfilternet3"
     model = MODELS / "dialog.rnnn"
     if model.exists():
         sh(["ffmpeg", "-y", "-v", "error", "-i", in_wav, "-af", f"arnndn=m={model}:mix=0.85", out_wav])

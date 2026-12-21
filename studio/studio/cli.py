@@ -6,6 +6,8 @@
   python -m studio status JOB_DIR
   python -m studio retitle JOB_DIR SHORT_ID --title T [--description D]   (re-draws the thumbnail)
   python -m studio subs   JOB_DIR SHORT_ID --srt translated.srt --lang ar  (burn a translated caption track)
+  python -m studio fix    JOB_DIR "Fejo=Feijóo" ...                       (correct misheard words, re-render)
+  python -m studio rerender JOB_DIR                                         (re-render after profile changes)
   python -m studio feedback "text" [--set key=value ...]                   (persistent preferences)
   python -m studio check                                                    (verify installed components)
 """
@@ -181,6 +183,27 @@ def cmd_subs(job_dir, sid, srt, lang, version=None):
     print("wrote", mp4)
 
 
+def cmd_fix(job_dir, pairs, rerender=True):
+    """Correct misheard words (names, terms) for a job, then re-render its shorts."""
+    job = Job(job_dir)
+    corr = job.read_json("corrections.json", {}) or {}
+    for p in pairs:
+        bad, good = p.split("=", 1)
+        corr[bad.strip()] = good.strip()
+    job.write_json("corrections.json", corr)
+    print("corrections:", corr)
+    if rerender:
+        clear_renders(job)
+        run_shorts(job_dir=job_dir)
+
+
+def clear_renders(job):
+    for k in list(job.state["stages"]):
+        if k.startswith("render:") or k == "complete":
+            del job.state["stages"][k]
+    job.save()
+
+
 def cmd_check():
     import importlib, subprocess
     rows = []
@@ -197,7 +220,10 @@ def cmd_check():
     chk("YuNet face model", lambda: str((MODELS / "face_yunet.onnx").stat().st_size) + " bytes")
     chk("RNNoise model", lambda: str((MODELS / "dialog.rnnn").stat().st_size) + " bytes")
     chk("whisper model cache", lambda: str(sum(1 for _ in (MODELS / "whisper").rglob("*.bin"))) + " model file(s)")
-    chk("deepFilter", lambda: shutil.which("deepFilter") or 1 / 0)
+    def dfn():
+        from .audio import has_deepfilter
+        return "DeepFilterNet3 loads (Python API)" if has_deepfilter() else 1 / 0
+    chk("DeepFilterNet3", dfn)
     chk("demucs", lambda: shutil.which("demucs") or 1 / 0)
     chk("realesrgan-ncnn-vulkan", lambda: str((BIN / "realesrgan" / "realesrgan-ncnn-vulkan").stat().st_size) + " bytes")
     chk("fonts", lambda: ", ".join(sorted(p.name for p in Path("/usr/share/fonts/truetype/studio").glob("*.ttf"))))
@@ -216,6 +242,8 @@ def main(argv=None):
     p = sp.add_parser("status"); p.add_argument("job")
     p = sp.add_parser("retitle"); p.add_argument("job"); p.add_argument("short"); p.add_argument("--title", required=True); p.add_argument("--description")
     p = sp.add_parser("subs"); p.add_argument("job"); p.add_argument("short"); p.add_argument("--srt", required=True); p.add_argument("--lang", required=True); p.add_argument("--version")
+    p = sp.add_parser("fix"); p.add_argument("job"); p.add_argument("pairs", nargs="+", help='e.g. "Fejo=Feijóo"')
+    p = sp.add_parser("rerender"); p.add_argument("job")
     p = sp.add_parser("feedback"); p.add_argument("text"); p.add_argument("--set", action="append")
     sp.add_parser("check")
     a = ap.parse_args(argv)
@@ -235,6 +263,10 @@ def main(argv=None):
         cmd_subs(a.job, a.short, a.srt, a.lang, a.version)
     elif a.cmd == "feedback":
         cmd_feedback(a.text, a.set)
+    elif a.cmd == "fix":
+        cmd_fix(a.job, a.pairs)
+    elif a.cmd == "rerender":
+        job = Job(a.job); clear_renders(job); run_shorts(job_dir=a.job)
     elif a.cmd == "check":
         cmd_check()
 
