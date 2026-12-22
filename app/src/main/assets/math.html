@@ -145,6 +145,25 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 
 #rank{position:absolute;top:56%;left:3%;right:3%;bottom:calc(16% + 62px + 3.2vh + 6px);overflow:hidden;display:flex;flex-direction:column;gap:.5vh;padding:.8vh 2.5% 0;box-sizing:border-box;border-radius:18px;
   background:linear-gradient(180deg,var(--rk),rgba(20,24,60,.35));border:1px solid rgba(160,180,255,.18)}
+#gThx{position:absolute;inset:0;z-index:5;display:flex;align-items:center;gap:4%;padding:0 5%;box-sizing:border-box;border-radius:18px;overflow:hidden;
+  background:radial-gradient(circle at 22% 50%,rgba(255,61,139,.55),transparent 55%),linear-gradient(135deg,#3a0f3f,#1b1240 60%,#0f2a4a);border:2px solid #ff7ab0;box-shadow:inset 0 0 40px rgba(255,61,139,.35)}
+#gThx.in{animation:thxIn .5s cubic-bezier(.2,.9,.3,1.25)}
+#gThx .tx-av{position:relative;flex:0 0 auto}
+#gThx .av{width:min(11vh,25vw);height:min(11vh,25vw);border-radius:50%;overflow:hidden;display:grid;place-items:center;border:4px solid #ffc93c;box-shadow:0 0 30px rgba(255,201,60,.8);font:800 6vh/1 var(--display);animation:thxGlow 1.6s ease-in-out infinite}
+#gThx .av img{width:100%;height:100%;object-fit:cover}
+#gThx .tx-av i{position:absolute;right:-6%;bottom:-2%;font-style:normal;font-size:min(5vh,9vw);animation:gbeat 1.3s ease-in-out infinite}
+#gThx .tx-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6vh}
+#gThx .tx-n{font:800 clamp(17px,2.6vh,28px)/1.15 var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gThx .tx-n bdi{font-family:"Cairo",var(--body)}
+#gThx .tx-g{display:flex;align-items:center;gap:.4em;font:800 clamp(16px,2.6vh,28px)/1 var(--display);color:#ffd1e3;min-width:0}
+#gThx .tx-g .gi{width:min(5.5vh,12vw);height:min(5.5vh,12vw);object-fit:contain;font-size:min(4.6vh,10vw);line-height:1;flex:0 0 auto;filter:drop-shadow(0 0 12px rgba(255,201,60,.8));animation:gpop 1.4s ease-in-out infinite}
+#gThx .tx-g b{color:#ffc93c;font-size:1.25em}#gThx .tx-g b.pop{animation:thxPop .4s ease-out}
+#gThx .tx-g span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#gThx .tx-t{font:800 clamp(13px,1.9vh,20px)/1.2 var(--display);color:#ffc93c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gThx .tx-t bdi{font-family:"Cairo",var(--body)}
+#gThx .tx-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.1)}#gThx .tx-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff3d8b,#ffc93c);transform-origin:left;transition:transform .1s linear}
+@keyframes thxIn{from{transform:scale(.85) translateY(12px);opacity:0}}
+@keyframes thxGlow{0%,100%{box-shadow:0 0 22px rgba(255,201,60,.6)}50%{box-shadow:0 0 40px rgba(255,61,139,.95)}}
+@keyframes thxPop{50%{transform:scale(1.5)}}
+@keyframes gpop{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 #rank h4{margin:0;white-space:nowrap;font:800 clamp(14px,2vh,21px)/1 var(--display);letter-spacing:.08em;display:flex;gap:8px;align-items:center;text-transform:uppercase}
 #rank h4 small{overflow:hidden;text-overflow:ellipsis;min-width:0;font:700 clamp(12px,1.7vh,18px) "Cairo",var(--body);color:var(--ink-dim);text-transform:none}
 #rank h4 em{margin-left:auto;font:700 clamp(11px,1.5vh,16px) var(--body);font-style:normal;color:var(--ink-dim);letter-spacing:0;text-transform:none}
@@ -304,7 +323,7 @@ input[type=range]{flex:1}
   <div id="sup" aria-hidden="true"></div>
   <div id="toast" hidden></div>
   <iframe id="mix" src="float.html" title="" tabindex="-1" aria-hidden="true"></iframe>
-  <div id="rank"><h4><span id="rkH">🏆 Leaderboard</span> <small id="rkS">Clasificación</small><em><span id="rkT"></span> <span id="rkN"></span></em></h4><div id="podium"></div><div id="rows"></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
+  <div id="rank"><h4><span id="rkH">🏆 Leaderboard</span> <small id="rkS">Clasificación</small><em><span id="rkT"></span> <span id="rkN"></span></em></h4><div id="podium"></div><div id="rows"></div><div id="gThx" hidden></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
   <div id="feed" aria-hidden="true"></div>
   <div id="pad" aria-hidden="true"><div class="prow"><div id="pAns"><span id="pWho"></span><span id="pVal" class="ph">Answer</span><span class="x" id="pX">✕</span></div><div class="pk" id="pBulb">💡</div><div class="pk" id="pEnt">ENTER</div></div>
     <div class="pgrid"><div class="pk" data-k="1">1</div><div class="pk" data-k="2">2</div><div class="pk" data-k="3">3</div><div class="pk" data-k="4">4</div><div class="pk" data-k="5">5</div><div class="pk" data-k="6">6</div><div class="pk" data-k="7">7</div><div class="pk" data-k="8">8</div><div class="pk" data-k="9">9</div><div class="pk" data-k="0">0</div></div></div>
@@ -330,13 +349,14 @@ input[type=range]{flex:1}
       <div class="grp"><h3>🧮 Number duel</h3>
         <p class="note">A maths puzzle appears and viewers answer in the comments; the app reads every answer by itself (also ١٢٣ and numbers in words: «quince», «fifteen», «خمسة عشر»). «Mix» plays waves of 12 questions from easy (25 s) to hard, shuffled every time, with tricks 😈 and logic 🧩; the last one of each wave is the 👑 boss question (double points). After the first right answer the question stays open a few seconds for the others, then the answer is announced and everyone right floats up in a bubble. Points: 1st +10, 2nd +6, 3rd +4, the rest +2; the same winner twice in a row +2; 3 right answers in a row and more 🔥 +1 each. Guessing does not pay: after 3 wrong answers a right one is worth +1, and a comment with more than 3 numbers is ignored.</p>
         <p class="note">🏆 Tournaments: the leaderboard starts from zero every 10 minutes (or what you choose). When the time is up the question being played is finished, the champion is celebrated and wears a ⭐ over their photo for 6 hours, the final standings stay on screen, and the next tournament starts when you press ▶ (TikTok-safe mode) or after the break you choose. The colours change with every tournament.</p>
-        <div class="ln"><label for="oDiff">Difficulty</label><select id="oDiff"><option value="e3m1">🔁 3 easy + 1 medium (repeats)</option><option value="mix">🎯 Mix: waves from easy to hard, always shuffled</option><option value="easy">🙂 Easy</option><option value="mid">🤔 Medium</option><option value="hard">🧠 Hard (still simple)</option><option value="trick">😈 Lots of tricks</option><option value="logic">🧩 Logic (find the rule)</option><option value="fig">🔷 Figures (numbers in shapes)</option><option value="look">👀 Look and count (quick)</option></select></div>
+        <div class="ln"><label for="oDiff">Difficulty</label><select id="oDiff"><option value="e3m1">🔁 3 easy + 1 medium (repeats)</option><option value="mix">🎯 Mix: waves from easy to hard, always shuffled</option><option value="easyp">🙂✨ Easy + a little challenge</option><option value="easy">🙂 Easy</option><option value="mid">🤔 Medium</option><option value="hard">🧠 Hard (still simple)</option><option value="trick">😈 Lots of tricks</option><option value="logic">🧩 Logic (find the rule)</option><option value="fig">🔷 Figures (numbers in shapes)</option><option value="look">👀 Look and count (quick)</option></select></div>
         <div class="ln"><label for="oTime">Time per question</label><select id="oTime"><option value="0">⚡ Auto: easy 25 s, harder ones longer</option><option value="25">25 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
         <div class="ln"><label for="oWait">After the first right answer, the question stays open for the others</label><select id="oWait"><option value="10">10 s (recommended)</option><option value="15">15 s</option><option value="20">20 s</option><option value="-1">Until the time runs out</option><option value="6">6 s</option><option value="3">3 s</option></select></div>
         <div class="ln"><label for="oTour">🏆 A tournament every</label><select id="oTour"><option value="10">10 minutes (recommended)</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="0">Off: one long leaderboard</option></select></div>
         <div id="grpSupOpts"><div class="ln"><label for="oBrk">🙏 Support break after each tournament</label><select id="oBrk"><option value="5">5 minutes</option><option value="3">3 minutes</option><option value="2">2 minutes</option><option value="1">1 minute</option><option value="0">None (only the champion, 15 s)</option></select></div>
         <label class="ln"><input type="checkbox" id="oSup"><span>🙏 A small support line under the question (off by default; never a card between questions)</span></label></div>
         <label class="ln"><input type="checkbox" id="oGcard"><span>🎁 Gift card after the champion (symbols only, every language understands it; nothing in the game depends on gifts)</span></label>
+        <label class="ln"><input type="checkbox" id="oGthx"><span>💖 Experiment: the leaderboard turns into a thank-you (photo, gift, name) for a few seconds when someone sends a gift</span></label>
         <div class="ln"><label for="oGoal">🎯 Goal of the live on the card</label><select id="oGoal"><option value="10">10 🪙</option><option value="30">30 🪙</option><option value="100">100 🪙</option><option value="300">300 🪙</option><option value="1000">1000 🪙</option></select></div>
         <div class="ln"><label for="oMus">🎵 Music</label><input type="range" id="oMus" min="0" max="100" step="5"></div>
         <div class="ln"><button class="btn" id="bMyMus">📂 My music (MP3)</button><span class="note" id="myMusN"></span><button class="btn" id="bMyMusDel" hidden>🗑</button><input type="file" id="myMusF" accept="audio/*" hidden></div>
@@ -420,8 +440,8 @@ var $=function(id){return document.getElementById(id)};
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{if(localStorage.getItem("game")==="throne"){location.replace("throne.html")}else localStorage.setItem("game","math")}catch(e){}
-var DEF={safe:!YT,hostLed:true,myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"e3m1",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:false,autoPause:true,gcard:true,goal:30,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
-var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}if(!sv||!sv.v9){cfg.sup=false;cfg.v9=1}if(!sv||!sv.v10){cfg.diff="e3m1";cfg.gcard=true;cfg.v10=1}if(!sv||!sv.v8){cfg.safe=!YT;cfg.hostLed=true;if(!YT)cfg.voz="off";cfg.v8=1}}catch(e){}
+var DEF={safe:!YT,hostLed:true,myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"easyp",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:false,autoPause:true,gcard:true,goal:30,gthx:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}if(!sv||!sv.v9){cfg.sup=false;cfg.v9=1}if(!sv||!sv.v10){cfg.diff="e3m1";cfg.gcard=true;cfg.v10=1}if(!sv||!sv.v11){if(cfg.diff==="easy"||cfg.diff==="e3m1")cfg.diff="easyp";cfg.gthx=true;cfg.v11=1}if(!sv||!sv.v8){cfg.safe=!YT;cfg.hostLed=true;if(!YT)cfg.voz="off";cfg.v8=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}try{later("cfgev",3000,function(){stEv("settings",{cfg:JSON.parse(JSON.stringify(cfg))})})}catch(e){}}
 function now(){return performance.now()}
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
@@ -714,10 +734,25 @@ MAKERS.logic.push(
   function(){return mapQ(function(){return ri(2,12)},function(n){return n*(n-1)})},
   function(){var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ",ix=[];while(ix.length<4){var i=ri(0,25);if(ix.indexOf(i)<0)ix.push(i)}ix.sort(function(a,b){return a-b});
     return Q(ix.map(function(i,j){return A[i]+" = "+(j<3?i+1:"?")}).join("\n"),ix[3]+1,5)});
+/* 🙂✨ "Easy + a little challenge": still easy and quick, but with the kinds that got more players and comments in the
+   lives: sequences going down, mixed − and +, × 5, a small growing step. Same look as the easy questions (level 1, 25 s) */
+MAKERS.easyc=[
+  function(){var s0=ri(25,50),d=ri(2,6);return Q([s0,s0-d,s0-2*d,s0-3*d].join(", ")+", ?",s0-4*d,1)},
+  function(){var s=ri(1,15),d=ri(3,7);return Q([s,s+d,s+2*d,s+3*d].join(", ")+", ?",s+4*d,1)},
+  function(){var a=ri(10,20),b=ri(2,9),c=ri(2,9);return Q(a+" − "+b+" + "+c+" = ?",a-b+c,1)},
+  function(){var a=ri(5,15),b=ri(5,15),c=ri(2,9);return Q(a+" + "+b+" − "+c+" = ?",a+b-c,1)},
+  function(){var a=ri(11,19);return Q(a+" × 5 = ?",a*5,1)},
+  function(){var a=ri(15,30),x=ri(3,a-3);return Q(a+" − ? = "+(a-x),x,1)},
+  function(){var a=ri(6,12);return Q(a+" + "+a+" + "+a+" = ?",3*a,1)},
+  function(){var a=ri(3,12);return Q("? × 3 = "+3*a,a,1)},
+  function(){var s=ri(1,6),d=ri(1,3),L=[s];for(var i=0;i<4;i++)L.push(L[i]+d+i);return Q(L.slice(0,4).join(", ")+", ?",L[4],1)},
+  function(){var a=ri(15,30);return Q(2*a+" ÷ 2 = ?",a,1)},
+  function(){var a=ri(2,9),b=ri(2,9);return Q("10 − "+a+" + "+b+" = ?",10-a+b,1)}
+];
 /* puzzles already shown are remembered between lives, so a new live does not repeat the last ones */
 var seen=new Set(),G={n:0};try{(JSON.parse(localStorage.getItem("math_seen")||"[]")).forEach(function(k){seen.add(k)})}catch(e){}
 function saveSeen(){try{var a=Array.from(seen);localStorage.setItem("math_seen",JSON.stringify(a.slice(-3000)))}catch(e){}}
-function plan(){var d=cfg.diff;if(d==="e3m1")return G.n%4===0?"mid":"easy";if(d==="easy")return "easy";if(d==="mid")return "mid";if(d==="hard")return "hard";
+function plan(){var d=cfg.diff;if(d==="easyp")return Math.random()<.45?"easyc":"easy";if(d==="e3m1")return G.n%4===0?"mid":"easy";if(d==="easy")return "easy";if(d==="mid")return "mid";if(d==="hard")return "hard";
   if(d==="trick")return pick(["trick","trick","trick","mid","logic","hard"]);
   if(d==="logic")return pick(["logic","logic","logic","mid","trick"]);
   if(d==="fig")return pick(["fig","fig","fig","logic","look"]);
@@ -1037,6 +1072,28 @@ function paintBreak(){var t=now(),el=t-R.brk0,left=R.next-t,ph=(+cfg.brk>0&&el%6
       +'<div class="nx">🏆 Próximo torneo · <bdi>البطولة القادمة</bdi> · Next <bdi dir="ltr">'+tm+'</bdi></div>')}}
 /* 🎁 the gift card after the champion: the champion, a glowing rose, one line that changes language every 3 s, the goal
    of this live (coins) and the names of today's supporters. Gifts never change the questions, the points or the ranking */
+/* 💖 thank-you card: for a few seconds the leaderboard shows the photo of who sent a gift, the gift and "thank you" in
+   three languages. The same person sending more of the same gift adds to the card; others wait their turn. It is only a
+   thank-you: nothing in the game changes */
+var THX={q:[],cur:null,t:0};
+function thxGift(e){var n=Math.max(1,e.count|0),k=String(e.user||e.nick||"")+"|"+String(e.gift||""),c=THX.cur;
+  if(c&&c.k===k){c.n+=n;c.coins+=(+e.coins||1)*n;c.end=Math.min(c.end+1500,c.t0+12000);thxPaint(true);return}
+  for(var i=0;i<THX.q.length;i++)if(THX.q[i].k===k){THX.q[i].n+=n;THX.q[i].coins+=(+e.coins||1)*n;return}
+  if(THX.q.length>=12)THX.q.shift();
+  THX.q.push({k:k,nick:String(e.nick||e.user||"").slice(0,26),id:String(e.user||e.nick||""),av:String(e.avatar||""),gift:String(e.gift||"🎁").slice(0,24),img:String(e.img||e.emoji||""),n:n,coins:(+e.coins||1)*n});
+  if(!c)thxNext()}
+function thxDur(g){var d=4500+Math.min(5500,Math.log(1+g.coins)*900);if(THX.q.length>3)d=Math.min(d,3500);return d}
+function thxNext(){var g=THX.q.shift();THX.cur=g||null;if(!g){thxEnd();return}g.t0=now();g.end=g.t0+thxDur(g);thxPaint(false);sfx(g.coins>=100?"tada":"sparkle",.55)}
+function thxPaint(bump){var g=THX.cur,el=$("gThx");if(!g)return;
+  var gi=/^https:/.test(g.img)?'<img class="gi" alt="" referrerpolicy="no-referrer" src="'+esc(g.img)+'">':'<span class="gi">'+(g.img&&g.img.length<=4?esc(g.img):"🎁")+'</span>';
+  if(!bump||el.hidden){el.innerHTML='<div class="tx-av"><span class="av">'+face({id:g.id,nick:g.nick,av:g.av})+'</span><i>💖</i></div>'
+    +'<div class="tx-b"><div class="tx-n"><bdi>'+esc(g.nick)+'</bdi></div><div class="tx-g">'+gi+'<b id="thxN">'+(g.n>1?"×"+g.n:"")+'</b><span>'+esc(g.gift)+'</span></div>'
+    +'<div class="tx-t">Thank you · ¡Gracias! · <bdi>شكراً</bdi></div></div><div class="tx-bar"><i id="thxBar"></i></div>';
+    el.hidden=false;el.classList.remove("in");void el.offsetWidth;el.classList.add("in");$("rank").classList.add("thx")}
+  else{$("thxN").textContent="×"+g.n;var b=$("thxN");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
+function thxEnd(){THX.cur=null;THX.q.length=Math.min(THX.q.length,cfg.gthx?99:0);if(!THX.q.length){$("gThx").hidden=true;$("rank").classList.remove("thx")}else thxNext()}
+function thxTick(){var g=THX.cur;if(!g)return;var t=now();if(t>=g.end){thxNext();return}var b=$("thxBar");if(b)b.style.transform="scaleX("+Math.max(0,(g.end-t)/(g.end-g.t0))+")"}
+setInterval(thxTick,100);
 var SUPP={c:0,u:{}};
 function suppAdd(e){var n=Math.max(1,e.count|0),c=(+e.coins||1)*n,k=String(e.nick||e.user||"").slice(0,22);SUPP.c+=c;if(k)SUPP.u[k]=(SUPP.u[k]||0)+c}
 function goalOf(){var g=+cfg.goal||30;while(SUPP.c>=g)g*=2;return g}
@@ -1129,7 +1186,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="viewers"){if(e.count>0)ST.v=+e.count;if(e.total>0)ST.vt=+e.total;return}
   if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
   if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
-  else if(e.type==="gift"){suppAdd(e);W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
+  else if(e.type==="gift"){suppAdd(e);if(cfg.gthx)thxGift(e);W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
   else if(e.type==="join"){W.j++;return}else if(e.type==="follow"){W.f++;stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   else if(e.type==="share"){W.sh++;stEv("share",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   if(e.type==="golive"){onGoLive(e);return}
@@ -1222,9 +1279,9 @@ document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED
 var PAUSED_AT=0;setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000){PAUSED=true;PAUSED_AT=Date.now();$("pause").hidden=false}},5000);
 
 /* ---------- settings ---------- */
-function fill(){$("oSafe").checked=!!cfg.safe;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oGoal").value=String(cfg.goal||30)}
+function fill(){$("oSafe").checked=!!cfg.safe;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oGthx").checked=!!cfg.gthx;$("oGoal").value=String(cfg.goal||30)}
 $("oTour").onchange=function(){cfg.tour=+this.value;save();if(tourMs()){TOUR.end=Date.now()+tourMs();TOUR.warned=false}paintRank();supI=0;supNext()};
-$("oBrk").onchange=function(){cfg.brk=+this.value;save()};$("oSup").onchange=function(){cfg.sup=this.checked;save();supNext()};$("oGoal").onchange=function(){cfg.goal=+this.value;save()};$("oGcard").onchange=function(){cfg.gcard=this.checked;save();R.ph=""};
+$("oBrk").onchange=function(){cfg.brk=+this.value;save()};$("oSup").onchange=function(){cfg.sup=this.checked;save();supNext()};$("oGthx").onchange=function(){cfg.gthx=this.checked;save();if(!cfg.gthx)thxEnd()};$("oGoal").onchange=function(){cfg.goal=+this.value;save()};$("oGcard").onchange=function(){cfg.gcard=this.checked;save();R.ph=""};
 $("oDiff").onchange=function(){cfg.diff=this.value;save()};$("oTime").onchange=function(){cfg.time=+this.value;save()};$("oWait").onchange=function(){cfg.wait=+this.value;save()};
 $("oVol").oninput=function(){cfg.vol=+this.value;save()};
 $("oSafe").onchange=function(){cfg.safe=this.checked;save();$("oHostLed").disabled=!cfg.safe;applySafe()};$("oHostLed").onchange=function(){cfg.hostLed=this.checked;save();applySafe()};
