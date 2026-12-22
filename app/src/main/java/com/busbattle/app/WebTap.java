@@ -56,10 +56,12 @@ final class WebTap {
         @Override public void run() {
             if (w == null) return;
             long quiet = System.currentTimeMillis() - Math.max(lastFrame, startedAt);
-            if (quiet > 90000) { sink.log("Lector web: sin datos de TikTok, recargando la página del directo"); load(); }
-            ui.postDelayed(this, 30000);
+            if (quiet > 45000) { sink.log("Lector web: sin datos de TikTok, recargando la página del directo"); load(); }
+            ui.postDelayed(this, 10000);
         }
     };
+
+    private final Runnable retry = () -> load();
 
     WebTap(Activity act, Sink sink) { this.act = act; this.sink = sink; }
 
@@ -97,6 +99,10 @@ final class WebTap {
         w.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { if (!early) v.evaluateJavascript(HOOK, null); }
             @Override public void onPageFinished(WebView v, String url) { v.evaluateJavascript(HOOK, null); }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, android.webkit.WebResourceError e) {
+                // the page itself did not load (no internet yet): try again in a few seconds
+                if (r.isForMainFrame() && w == v) { sink.log("Lector web: la página no cargó, reintento en 5 s"); ui.removeCallbacks(retry); ui.postDelayed(retry, 5000); }
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
                 // the live video and its pieces: not needed to read the comments
@@ -109,11 +115,21 @@ final class WebTap {
         ViewGroup root = act.findViewById(android.R.id.content);
         root.addView(w, 0, new FrameLayout.LayoutParams(720, 1280));
         load();
-        ui.postDelayed(watchdog, 30000);
+        ui.postDelayed(watchdog, 10000);
+    }
+
+    /** Reload the page now unless it brought data in the last few seconds (called when the network comes back or the
+        main connection had to reconnect). */
+    void reload(String why) {
+        long t = System.currentTimeMillis();
+        if (w == null || t - lastFrame < 8000 || t - startedAt < 20000) return;
+        sink.log("Lector web: " + why + ", recargando la página del directo");
+        load();
     }
 
     private void load() {
         if (w == null) return;
+        ui.removeCallbacks(retry);
         startedAt = System.currentTimeMillis();
         w.loadUrl("https://www.tiktok.com/@" + user + "/live");
     }
@@ -122,6 +138,7 @@ final class WebTap {
 
     void stop() {
         ui.removeCallbacks(watchdog);
+        ui.removeCallbacks(retry);
         if (w == null) return;
         WebView v = w;
         w = null;

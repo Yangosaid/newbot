@@ -35,6 +35,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private SharedPreferences prefs;
     private LiveSource live;
+    /* the phone's internet: when it comes back after a cut, the connection and the web reader start again at once */
+    private volatile boolean netLost, wasLive;
+    private android.net.ConnectivityManager.NetworkCallback netCb;
     private WebTap tap;
     static final boolean YOUTUBE = "youtube".equals(BuildConfig.FLAVOR) || "mathyt".equals(BuildConfig.FLAVOR);
     /** The stand-alone maths quiz app: opens straight on the quiz and shows no other games. */
@@ -157,19 +160,54 @@ public class MainActivity extends Activity {
         });
         web.loadUrl("file:///android_asset/" + (MATH ? "math.html" : PRINTER ? "print.html" : "index.html"));
 
+        watchNetwork();
         if (!prefs.getString("user", "").isEmpty()) startLive();
         ui.postDelayed(flusher, 60);
     }
 
     // ------------------------------------------------------------ TikTok connection
 
+    private void watchNetwork() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null || Build.VERSION.SDK_INT < 24) return;
+            netCb = new android.net.ConnectivityManager.NetworkCallback() {
+                @Override public void onLost(android.net.Network n) {
+                    android.net.Network a = cm.getActiveNetwork();
+                    if (a == null || a.equals(n)) { netLost = true; log("Internet del teléfono perdido: esperando a que vuelva"); }
+                }
+                @Override public void onAvailable(android.net.Network n) {
+                    if (!netLost) return;
+                    netLost = false;
+                    log("Internet de vuelta: reconectando el directo y el lector web");
+                    ui.postDelayed(MainActivity.this::reconnectNow, 1500);
+                }
+            };
+            cm.registerDefaultNetworkCallback(netCb);
+        } catch (Exception e) { log("Sin aviso de red: " + e.getMessage()); }
+    }
+
+    /** Connect again right away (network back): the main connection and the hidden web reader. */
+    private void reconnectNow() {
+        LiveSource l = live;
+        if (l instanceof TikTokLive) ((TikTokLive) l).kick(true);
+        if (tap != null) tap.reload("internet de vuelta");
+    }
+
     private synchronized void startLive() {
+        wasLive = false;
         if (live != null) live.stop();
         String user = prefs.getString("user", ""), key = prefs.getString("key", "");
         if (user.trim().isEmpty()) { live = null; return; }
         TikTokLive.Listener l = new TikTokLive.Listener() {
             @Override public void onEvent(String json) {
-                if (json.contains("\"type\":\"status\"")) lastStatus = json;
+                if (json.contains("\"type\":\"status\"")) {
+                    lastStatus = json;
+                    // the main connection came back after a drop: make sure the web reader (all the comments) comes back too
+                    boolean ok = json.contains("\"ok\":true");
+                    if (ok && wasLive) ui.post(() -> { if (tap != null) tap.reload("la conexión volvió"); });
+                    if (ok) wasLive = true;
+                }
                 if (json.contains("\"type\":\"host\"")) { lastHost = json; js("window.__bus&&window.__bus(" + safe(json) + ")"); return; }
                 // a flood of taps must never delay gifts: drop taps when the page is behind
                 if (queued.get() > 300 && json.contains("\"type\":\"join\"")) return;
@@ -735,6 +773,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { if (netCb != null) ((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb); } catch (Exception ignored) {}
         ui.removeCallbacks(flusher);
         LiveService.listener = null;
         if (isFinishing()) LiveService.stop(this);

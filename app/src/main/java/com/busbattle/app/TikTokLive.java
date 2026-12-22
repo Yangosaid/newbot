@@ -68,6 +68,8 @@ public final class TikTokLive implements LiveSource {
     private final String deviceId;
     private volatile boolean running;
     private volatile WebSocket ws;
+    private volatile long lastMsg;
+    private final Object nap = new Object();
     private Thread thread;
     private boolean seenGift;
     private final java.util.Set<String> unknown = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -105,6 +107,14 @@ public final class TikTokLive implements LiveSource {
         thread.start();
     }
 
+    /** The phone's internet came back (or changed): stop waiting and connect again now. With dropDead, a socket that
+        has been silent for a few seconds is closed first, because after a network change it is dead even if it looks open. */
+    public void kick(boolean dropDead) {
+        WebSocket w = ws;
+        if (dropDead && w != null && System.currentTimeMillis() - lastMsg > 5000) { log("La red cambió: reconectando ya"); w.cancel(); }
+        synchronized (nap) { nap.notifyAll(); }
+    }
+
     @Override public synchronized void stop() {
         running = false;
         WebSocket w = ws;
@@ -138,7 +148,7 @@ public final class TikTokLive implements LiveSource {
             log(why + " · reintento en " + wait + " s");
             hint(why);
             status(false, "Sin conexión: " + cut(why, 140));
-            try { Thread.sleep(wait * 1000L); } catch (InterruptedException e) { break; }
+            try { synchronized (nap) { nap.wait(wait * 1000L); } } catch (InterruptedException e) { break; }
         }
     }
 
@@ -269,6 +279,7 @@ public final class TikTokLive implements LiveSource {
             log("Entrando con tu sesión de TikTok (para leer todos los comentarios)");
         }
         final long openedAt = System.currentTimeMillis();
+        lastMsg = openedAt;
         Request wr = new Request.Builder().url(toHttp(url)).header("User-Agent", UA).header("Cookie", jar).build();
         ws = http.newWebSocket(wr, new WebSocketListener() {
             @Override public void onOpen(WebSocket w, Response r) {
@@ -277,6 +288,8 @@ public final class TikTokLive implements LiveSource {
                         .string(5, "audience").string(6, "").varint(7, 0).varint(8, uniq()).string(9, "0").toBytes();
                 w.send(ByteString.of(frame(0, "im_enter_room", enter)));
                 hb.scheduleAtFixedRate(() -> {
+                    // a socket that stopped bringing anything is dead (lost network): close it and connect again
+                    if (System.currentTimeMillis() - lastMsg > 60000) { why[0] = "Sin datos de TikTok en 60 s"; w.cancel(); closed.countDown(); return; }
                     byte[] beat = new Proto.Writer().varint(1, Long.parseLong(roomFinal)).varint(2, seq[0]++).toBytes();
                     w.send(ByteString.of(frame(0, "hb", beat)));
                 }, 10, 10, TimeUnit.SECONDS);
@@ -284,6 +297,7 @@ public final class TikTokLive implements LiveSource {
                 status(true, "Conectado al directo de @" + user);
             }
             @Override public void onMessage(WebSocket w, ByteString bytes) {
+                lastMsg = System.currentTimeMillis();
                 try { onFrame(w, bytes.toByteArray(), why); } catch (Exception e) { log("Mensaje no leído: " + e.getMessage()); }
             }
             @Override public void onClosing(WebSocket w, int code, String reason) { w.close(1000, null); }
@@ -509,11 +523,13 @@ public final class TikTokLive implements LiveSource {
         Who who = null;
         String text = "";
         byte[] user = null;
+        long ts = 0;
         // read the text first and the user apart: an odd profile must never cost a comment
         try {
             Proto.Reader r = new Proto.Reader(body);
             while (r.next()) {
-                if (r.field == 2 && r.wire == 2) user = r.bytes();
+                if (r.field == 1 && r.wire == 2) ts = createTime(r.bytes());
+                else if (r.field == 2 && r.wire == 2) user = r.bytes();
                 else if (r.field == 3 && r.wire == 2) text = r.string();
                 else r.skip();
             }
@@ -521,7 +537,21 @@ public final class TikTokLive implements LiveSource {
         if (user != null) { try { who = Who.parse(user); } catch (Exception e) { log("Perfil no leído en un comentario: " + e.getMessage()); } }
         if (who == null) { who = new Who(); log("Comentario sin usuario: " + cut(text, 40)); }
         if (chats++ == 0) log("Primer comentario recibido");
-        try { out.onEvent(who.json().put("type", "chat").put("text", text).toString()); } catch (Exception ignored) {}
+        try {
+            JSONObject o = who.json().put("type", "chat").put("text", text);
+            // when it was written: comments that arrive late after a reconnection must not count for the next question
+            if (ts > 1500000000000L) o.put("ts", ts);
+            out.onEvent(o.toString());
+        } catch (Exception ignored) {}
+    }
+
+    /** createTime (ms) from a message's common header. */
+    private static long createTime(byte[] common) {
+        try {
+            Proto.Reader c = new Proto.Reader(common);
+            while (c.next()) { if (c.field == 4 && c.wire == 0) return c.varint(); c.skip(); }
+        } catch (Exception ignored) {}
+        return 0;
     }
 
     static final class Who {

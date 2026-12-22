@@ -911,7 +911,7 @@ function bossIn(){var w=cfg.diff==="mix"||cfg.diff==="e3m1"?12:10;return w-G.n%w
 function startRound(){BQ.length=0;$("skip").classList.remove("wait");
   if(R.q)R.prev={a:R.q.a,round:G.n,until:now()+8000,got:R.got};$("brk").hidden=true;
   G.n++;R.v0=ST.v;R.boss=isBoss(G.n);R.q=newQ();R.dur=qTime(R.q)+(R.boss?10:0);
-  R.st="ask";R.t0=now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=false;
+  R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=false;
   $("round").textContent=R.boss?"👑 BOSS ×2":"Round "+G.n+" · Ronda "+G.n;$("round").classList.toggle("boss",R.boss);
   if(R.boss)vz("boss",null,3);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":"next",null,1);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&b<=3?" · 👑 "+b:"");
@@ -945,7 +945,7 @@ function drawChips(){chipQ=false;var f=$("feed");
     c.innerHTML=avh(x[0])+'<span class="nm">'+nm(x[0])+'</span><b>'+x[1]+'</b>'+(x[2]==="ok"?" ✅":x[2]==="late"?" ⏳":" ❌");f.insertBefore(c,f.firstChild)});
   while(f.children.length>8)f.removeChild(f.lastChild)}
 
-function answer(e){if(!R.q||R.st==="break")return;var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e),ok=n===R.q.a;ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
+function answer(e){if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askAt-3000){R.stale=(R.stale||0)+1;return}var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e),ok=n===R.q.a;ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
   /* during the announcement a right answer from someone new still scores (the live reaches viewers late) */
   if(R.st==="reveal"){
     if(ok&&!R.got.has(p.id)){R.got.add(p.id);var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.boss?2:1),G.n)]);rankSoon();saveSoon()}
