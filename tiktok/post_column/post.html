@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Cairo:wght@700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+body{background:radial-gradient(circle at 50% 30%,#1d4a6b 0%,#0d2236 45%,#070f1a 100%);color:#fff;font-family:"Barlow Condensed",sans-serif;position:relative}
+.bg span{position:absolute;color:rgba(255,255,255,.05);font:800 160px/1 "Barlow Condensed"}
+.top{position:absolute;top:150px;width:100%;text-align:center}
+.pill{display:inline-block;padding:14px 40px;border-radius:99px;background:linear-gradient(90deg,#ffd966,#ffb02e);color:#1a1205;font:800 46px/1.2 "Barlow Condensed";letter-spacing:.04em;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+h1{margin:44px 0 0;font:800 104px/1.02 "Barlow Condensed";letter-spacing:.02em;text-shadow:0 0 30px rgba(255,201,60,.45)}
+h1 em{font-style:normal;color:#ffc93c}
+.sub{margin-top:18px;font:700 50px/1.3 "Barlow Condensed";color:#cfe6ff}
+.sub b{font-family:Cairo;font-weight:800}
+.card{position:absolute;left:70px;right:70px;top:620px;height:840px;border-radius:48px;border:4px solid #ffc93c;
+ background:linear-gradient(160deg,rgba(40,90,140,.55),rgba(40,22,60,.75));box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 50px rgba(255,201,60,.35);display:grid;place-items:center}
+svg{height:780px}
+svg polygon,svg line{fill:none;stroke:#e8f3ff;stroke-width:3.2}
+svg text{fill:#fff;font:700 64px "Barlow Condensed";text-anchor:middle;dominant-baseline:central}
+svg text.q{fill:#ffc93c;font-size:80px;font-weight:800}
+.ans{position:absolute;top:1500px;width:100%;text-align:center}
+.ans .c{font:800 62px/1.25 "Barlow Condensed"}
+.ans .c b{font-family:Cairo;font-weight:800}
+.ans .t{display:inline-block;margin-top:26px;padding:12px 36px;border-radius:99px;border:3px solid #ff3d8b;color:#ffd1e3;font:800 48px/1.2 "Barlow Condensed";background:rgba(255,61,139,.15)}
+.ans .big{font:800 140px/1 "Barlow Condensed";color:#3dff8b;text-shadow:0 0 30px rgba(61,255,139,.6)}
+.brand{position:absolute;bottom:50px;width:100%;text-align:center;font:800 40px "Barlow Condensed";color:rgba(255,255,255,.55);letter-spacing:.12em}
+</style></head><body>
+<div class="bg"><span style="left:60px;top:40px">÷</span><span style="right:80px;top:320px">7</span><span style="left:30px;top:1500px">×</span><span style="right:40px;top:1700px">?</span><span style="left:80px;top:430px">3</span></div>
+<div class="top"><div class="pill" id="pill">🧠 1 / 10</div>
+<h1 id="h1">Can you find <em>?</em></h1>
+<div class="sub" id="sub">¿Puedes resolverlo? · <b>هل تستطيع حلها؟</b></div></div>
+<div class="card"><svg viewBox="0 0 220 600" id="fig"></svg></div>
+<div class="ans" id="ans"></div>
+<div class="brand">MATH BATTLE LIVE</div>
+<script>
+var mode=location.search.slice(1)||"q";
+var V=[14,23,32,41,mode==="a"?50:"?"],b="";
+V.forEach(function(v,i){var y=10+i*116;b+='<rect x="40" y="'+y+'" width="140" height="116" style="fill:none;stroke:#e8f3ff;stroke-width:3.2"/>'+'<text x="110" y="'+(y+60)+'"'+(i===4?' class="q"':'')+'>'+v+'</text>'});
+document.getElementById("fig").innerHTML=b;
+if(mode==="q"){document.getElementById("ans").innerHTML='<div class="c">👇 Comment your answer</div><div class="c" style="font-size:54px;color:#cfe6ff">Comenta tu respuesta · <b dir="rtl">اكتب الإجابة</b></div><div class="t">⏱ 10 s</div>'}
+else{document.getElementById("pill").textContent="✅ ANSWER · RESPUESTA";document.getElementById("h1").innerHTML='<em>?</em> = 50';
+ document.getElementById("sub").innerHTML='+9 ➜ 14 · 23 · 32 · 41 · <span style="color:#ffc93c">50</span>';
+ document.getElementById("ans").innerHTML='<div class="c">1+4 = 2+3 = 3+2 = 4+1 = <span style="color:#3dff8b">5+0</span> = 5</div><div class="t">🔁 Did you get it? · ¿Acertaste? · <b style="font-family:Cairo">هل أصبت؟</b></div>'}
+</script></body></html>
