@@ -31,7 +31,7 @@ final class PiperVoice implements Neural.Engine {
         v.setNoiseScale(0.667f); v.setNoiseScaleW(0.8f); v.setLengthScale(1f);
         OfflineTtsModelConfig m = new OfflineTtsModelConfig();
         m.setVits(v);
-        m.setNumThreads(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)));
+        m.setNumThreads(2);
         m.setProvider("cpu");
         OfflineTtsConfig cfg = new OfflineTtsConfig();
         cfg.setModel(m);
@@ -62,7 +62,7 @@ final class PiperVoice implements Neural.Engine {
                     track.write(samples, 0, samples.length, AudioTrack.WRITE_BLOCKING);
                     return my == gen.get() ? 1 : 0;
                 });
-            } catch (Exception ignored) {}
+            } catch (Throwable ignored) {}
         });
     }
 

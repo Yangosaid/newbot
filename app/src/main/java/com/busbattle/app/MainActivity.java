@@ -83,6 +83,14 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 28)
             getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         prefs = getSharedPreferences("bus", MODE_PRIVATE);
+        // a crash of the game is written down, and shown in the app log at the next start (to find its cause)
+        final Thread.UncaughtExceptionHandler prevCrash = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try (java.io.PrintWriter w = new java.io.PrintWriter(new java.io.FileWriter(new java.io.File(getFilesDir(), "last_crash.txt")))) {
+                w.println(new java.util.Date() + " · " + t.getName()); e.printStackTrace(w);
+            } catch (Exception ignored) {}
+            if (prevCrash != null) prevCrash.uncaughtException(t, e);
+        });
         LiveService.listener = json -> js("window.__bus&&window.__bus(" + safe(json) + ")");
         highRefreshRate();
         // Keep the GPU at a steady clock during a long live (only on phones that support it).
@@ -433,6 +441,18 @@ public class MainActivity extends Activity {
                 try { js("window.__bus&&window.__bus(" + safe(new JSONObject().put("type", "voice").put("st", st).toString()) + ")"); }
                 catch (Exception ignored) {}
             });
+        }
+        /** the last crash of the game (if any), once */
+        @JavascriptInterface public String lastCrash() {
+            java.io.File f = new java.io.File(getFilesDir(), "last_crash.txt");
+            if (!f.exists()) return "";
+            try {
+                byte[] b = new byte[(int) Math.min(f.length(), 3000)];
+                int n; try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { n = in.read(b); }
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+                return n > 0 ? new String(b, 0, n, "UTF-8") : "";
+            } catch (Exception e) { return ""; }
         }
         @JavascriptInterface public void voiceRemove() { Neural.remove(MainActivity.this); }
         /** True while another app (Spotify, YouTube Music…) is playing music, so the hall never starts sounds that would pause it. */

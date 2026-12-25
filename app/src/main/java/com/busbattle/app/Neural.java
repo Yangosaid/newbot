@@ -29,7 +29,6 @@ final class Neural {
     interface Listener { void state(String st); }
 
     static final String URL_ZIP = "https://github.com/Yangosaid/newbot/releases/download/voice/ryan.zip";
-    private static Engine engine;
     private static volatile String state;   // none · get:NN · unzip · loading · ready · error:… · unsupported
     private static volatile boolean busy;
 
@@ -43,14 +42,19 @@ final class Neural {
     static String state(Context c) {
         if (!supported()) return "unsupported";
         if (state != null) return state;
-        return installed(c) ? "installed" : "none";
+        return installed(c) ? (crashedBefore(c) ? "crashed" : "installed") : "none";
     }
 
-    static boolean ready() { return engine != null && "ready".equals(state); }
+    static boolean ready() { return remote != null && "ready".equals(state); }
 
-    /** Downloads (if needed) and loads the voice in the background; reports each step. */
+    private static android.os.Messenger remote, reply;
+    private static Listener listener;
+    private static android.content.ServiceConnection conn;
+
+    /** Downloads (if needed), then loads the voice in its own process; reports each step. */
     static synchronized void prepare(final Context c, final Listener l) {
         if (!supported()) { l.state("unsupported"); return; }
+        listener = l;
         if (ready()) { l.state("ready"); return; }
         if (busy) return;
         busy = true;
@@ -59,14 +63,65 @@ final class Neural {
             try {
                 if (!installed(app)) download(app, l);
                 set(l, "loading");
-                Engine e = (Engine) Class.forName("com.busbattle.app.PiperVoice").newInstance();
-                e.init(app, dir(app));
-                engine = e;
-                set(l, "ready");
+                bind(app);
             } catch (Throwable t) {
+                busy = false;
                 set(l, "error:" + String.valueOf(t.getMessage()).replace('"', '\''));
-            } finally { busy = false; }
+            }
         }, "voice-prepare").start();
+    }
+
+    /** Was the last load of the voice cut short by a crash? Then it isn't loaded again on its own. */
+    static boolean crashedBefore(Context c) { return new File(dir(c).getParentFile(), "loading").exists(); }
+
+    private static void bind(final Context app) {
+        final File mark = new File(dir(app).getParentFile(), "loading");
+        try { //noinspection ResultOfMethodCallIgnored
+            mark.createNewFile(); } catch (Exception ignored) {}
+        reply = new android.os.Messenger(new android.os.Handler(android.os.Looper.getMainLooper()) {
+            @Override public void handleMessage(android.os.Message m) {
+                if (m.what != VoiceService.STATE) return;
+                String st = m.getData().getString("st", "");
+                if (!st.startsWith("loading")) { //noinspection ResultOfMethodCallIgnored
+                    mark.delete(); busy = false; }
+                if (st.startsWith("error:")) st = "error:" + st.substring(6).replace('"', '\'');
+                set(listener, st);
+            }
+        });
+        conn = new android.content.ServiceConnection() {
+            @Override public void onServiceConnected(android.content.ComponentName n, android.os.IBinder b) {
+                remote = new android.os.Messenger(b);
+                android.os.Message m = android.os.Message.obtain(null, VoiceService.LOAD);
+                android.os.Bundle d = new android.os.Bundle(); d.putString("dir", dir(app).getAbsolutePath()); m.setData(d);
+                m.replyTo = reply;
+                try { remote.send(m); } catch (Exception e) { set(listener, "error:" + e.getMessage()); }
+            }
+            @Override public void onServiceDisconnected(android.content.ComponentName n) {
+                // the voice process died (engine crash or the phone freed memory): back to the phone's voice
+                remote = null; busy = false;
+                String why = readCrash(app);
+                set(listener, "error:Ryan stopped on this phone" + (why.isEmpty() ? "" : " · " + why));
+                try { app.unbindService(this); } catch (Exception ignored) {}
+            }
+        };
+        android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.post(() -> {
+            if (!app.bindService(new android.content.Intent(app, VoiceService.class), conn, Context.BIND_AUTO_CREATE)) {
+                busy = false; set(listener, "error:voice service unavailable");
+            }
+        });
+    }
+
+    private static String readCrash(Context c) {
+        File f = new File(dir(c).getParentFile(), "crash.txt");
+        if (!f.exists()) return "";
+        try {
+            byte[] b = new byte[400];
+            int n; try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { n = in.read(b); }
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+            return n > 0 ? new String(b, 0, n, "UTF-8").split("\n")[0] : "";
+        } catch (Exception e) { return ""; }
     }
 
     private static void set(Listener l, String st) { state = st; try { l.state(st); } catch (Exception ignored) {} }
@@ -121,8 +176,11 @@ final class Neural {
     }
 
     static synchronized void remove(Context c) {
-        if (engine != null) { try { engine.stop(); } catch (Exception ignored) {} engine = null; }
-        state = null; deleteAll(dir(c));
+        stop();
+        if (conn != null) { try { c.getApplicationContext().unbindService(conn); } catch (Exception ignored) {} conn = null; }
+        remote = null; state = null; deleteAll(dir(c));
+        //noinspection ResultOfMethodCallIgnored
+        new File(dir(c).getParentFile(), "loading").delete();
     }
 
     private static void deleteAll(File f) {
@@ -132,6 +190,15 @@ final class Neural {
         f.delete();
     }
 
-    static void speak(String text, float speed, float vol) { Engine e = engine; if (e != null) e.speak(text, speed, vol); }
-    static void stop() { Engine e = engine; if (e != null) e.stop(); }
+    static void speak(String text, float speed, float vol) {
+        android.os.Messenger r = remote;
+        if (r == null) return;
+        android.os.Message m = android.os.Message.obtain(null, VoiceService.SPEAK);
+        android.os.Bundle d = new android.os.Bundle(); d.putString("text", text); d.putFloat("speed", speed); d.putFloat("vol", vol); m.setData(d);
+        try { r.send(m); } catch (Exception ignored) {}
+    }
+    static void stop() {
+        android.os.Messenger r = remote;
+        if (r != null) try { r.send(android.os.Message.obtain(null, VoiceService.STOP)); } catch (Exception ignored) {}
+    }
 }

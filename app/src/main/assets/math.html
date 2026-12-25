@@ -1167,6 +1167,7 @@ function ryanSt(st){RYAN.st=st;var t="",b=false;
   if(st==="ready")t="✅ Ryan is ready";else if(st==="installed")t="Ryan is installed · loading…";else if(st==="loading")t="⏳ Loading Ryan…";
   else if(st==="unzip")t="📦 Unpacking…";else if(/^get:/.test(st))t="⬇️ Downloading Ryan… "+st.slice(4)+"%";
   else if(/^error/.test(st)){t="⚠️ "+st.slice(6,66)+" · try again (Wi-Fi)";b=true}
+  else if(st==="crashed"){t="⚠️ Ryan closed last time on this phone. The phone's voice is used. Try again?";b=true}
   else if(st==="unsupported")t="This version can't use Ryan: the phone's English voice is used";
   else{t="Ryan needs a one-time download (≈115 MB, Wi-Fi recommended). Until then the phone's English voice is used.";b=true}
   var e=$("vzSt");if(e)e.textContent=t;var g=$("bVzGet");if(g)g.style.display=b?"":"none"}
@@ -1398,7 +1399,7 @@ window.__busMusic=function(st,name){if(st==="ready"){MYMUS=name||"MP3";cfg.myMus
 $("talk").onclick=function(){TALK=!TALK;this.classList.toggle("on",TALK);
   if(TALK){DUCK=+cfg.duck||0.4;music(MUS);if(APP&&BusApp.hush)try{BusApp.hush()}catch(e){}else try{speechSynthesis.cancel()}catch(e){}VZ.pend=null;talkT=setTimeout(function(){if(TALK)$("talk").click()},120000)}
   else{clearTimeout(talkT);DUCK=1;music(MUS)}};
-$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save();ryanUi()};$("bVzGet").onclick=function(){if(APP&&BusApp.voicePrepare){BusApp.voicePrepare();ryanSt("get:0")}};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
+$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save();ryanUi()};$("bVzGet").onclick=function(){if(APP&&BusApp.voicePrepare){var st=String(BusApp.voiceState());BusApp.voicePrepare();ryanSt(st==="crashed"?"loading":"get:0")}};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
 $("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy=0;VZ.cur=0;vzN("first",{nick:vzEn()?"Lucy":"Lucía"},{},3);cfg.voz=m};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
@@ -1481,7 +1482,7 @@ window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
 window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
-fill();ryanUi();wake();applyTheme();supNext();paintRank();startRound();
+fill();ryanUi();try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
 })();
 
 /* YouTube edition: every symbol that means "tap" becomes "comment" (💬) */
