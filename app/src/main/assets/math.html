@@ -56,6 +56,16 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .vo em{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,201,60,.45),rgba(255,201,60,.15));transition:width .3s}.vo b,.vo span,.vo i{position:relative}
 #teams{display:inline-flex;gap:4px;align-items:center;margin-left:6px;font:700 12px var(--body);letter-spacing:0;text-transform:none;vertical-align:middle}
 #teams[hidden]{display:none}#teams .tm{padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.1);white-space:nowrap}#teams .tm.top{background:rgba(255,201,60,.25);box-shadow:0 0 10px rgba(255,201,60,.4)}
+#tbat{flex:1;display:flex;align-items:center;gap:5px;min-width:0;font:800 13px var(--body);letter-spacing:0;text-transform:none}#tbat[hidden]{display:none}
+#tbat .f{position:relative;display:flex;align-items:center;gap:3px;font-size:15px}#tbat .f b{font-size:14px}
+#tbat .rope{position:relative;flex:1;height:14px;border-radius:9px;background:linear-gradient(90deg,#3ad1ff,#2a7bff);box-shadow:inset 0 0 6px rgba(0,0,0,.5)}
+#tbat .rope i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#ffb02e,#ffd966);transition:width .8s cubic-bezier(.2,.9,.3,1.2)}
+#tbat .rope s{position:absolute;top:50%;transform:translate(-50%,-50%);text-decoration:none;font-size:15px;transition:left .8s cubic-bezier(.2,.9,.3,1.2);filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
+#tbat .f3{font-size:12px;opacity:.75;white-space:nowrap}
+#tbat.hot .rope{box-shadow:0 0 10px rgba(255,80,60,.9),inset 0 0 6px rgba(0,0,0,.5);animation:tick 1s ease-in-out infinite}
+#tbat.flip{animation:qin .7s cubic-bezier(.2,.9,.3,1.3)}
+#tbat .pl{position:absolute;top:-14px;left:0;font:800 12px var(--body);font-style:normal;color:#7dffb0;animation:plup 2s ease-out forwards}
+@keyframes plup{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 #teams .tm.hint{opacity:.85;animation:tick 2.4s ease-in-out infinite}#teams .tm i{font-style:normal;opacity:.6;font-size:.85em;margin-left:3px}#teams small{opacity:.7;font-size:11px}
 #qAsk{position:relative;font:700 clamp(11px,1.6vh,17px)/1.15 var(--body);color:#ffd77a}
 #qAsk.open{color:#7dffb0;animation:askGlow 1s ease-in-out infinite}
@@ -331,7 +341,7 @@ input[type=range]{flex:1}
   <div id="sup" aria-hidden="true"></div>
   <div id="toast" hidden></div>
   <iframe id="mix" src="float.html" title="" tabindex="-1" aria-hidden="true"></iframe>
-  <div id="rank"><h4><span id="rkH">🏆 Leaderboard</span> <small id="rkS">Clasificación</small><span id="teams" hidden></span><em><span id="rkT"></span> <span id="rkN"></span></em></h4><div id="podium"></div><div id="rows"></div><div id="gThx" hidden></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
+  <div id="rank"><h4><span id="rkH">🏆 Leaderboard</span> <small id="rkS">Clasificación</small><span id="teams" hidden></span><span id="tbat" hidden></span><em><span id="rkT"></span> <span id="rkN"></span></em></h4><div id="podium"></div><div id="rows"></div><div id="gThx" hidden></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
   <div id="feed" aria-hidden="true"></div>
   <div id="pad" aria-hidden="true"><div class="prow"><div id="pAns"><span id="pWho"></span><span id="pVal" class="ph">Answer</span><span class="x" id="pX">✕</span></div><div class="pk" id="pBulb">💡</div><div class="pk" id="pEnt">ENTER</div></div>
     <div class="pgrid"><div class="pk" data-k="1">1</div><div class="pk" data-k="2">2</div><div class="pk" data-k="3">3</div><div class="pk" data-k="4">4</div><div class="pk" data-k="5">5</div><div class="pk" data-k="6">6</div><div class="pk" data-k="7">7</div><div class="pk" data-k="8">8</div><div class="pk" data-k="9">9</div><div class="pk" data-k="0">0</div></div></div>
@@ -445,6 +455,7 @@ input[type=range]{flex:1}
 </div>
 <script src="voice/ryan/lines.js"></script>
 <script src="voice/ryan/numbers.js"></script>
+<script src="voice/ryan/teams.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1022,11 +1033,11 @@ function vzName(p){var s=String(p&&(p.nick||p.id)||"").normalize("NFC").replace(
 function vzFill(t,v){return t.replace(/\{(\w)\}/g,function(m,k){return v&&v[k]!=null?String(v[k]):""})}
 var VZF={mucho:[.8,1,600],normal:[.35,.85,2200],poco:[.1,.45,4500]};
 /* prio 1 small talk (may be skipped), 2 normal, 3 important (may cut small talk short) */
-var VZNUM={revnum:1,countnum:1,streaknum:1,fastnum:1,champnum:1,cd:1,qread:1,trapnum:1,secleft:1};
+var VZNUM={tvs:1,tchase:1,tjoin:1,tpush:1,tfirst:1,revnum:1,countnum:1,streaknum:1,fastnum:1,champnum:1,cd:1,qread:1,trapnum:1,secleft:1};
 var VZPLAIN={trapnum:1,secleft:1};
 var VZDAILY={qread:1,secleft:1,revnum:1,countnum:1,cd:1,first:1,first0:1,fast:1,rev:1,next:1,t5:1,t10:1,open:1,count:1,half:1,none:1,wrong:1,hint:1};
 /* special moments: at least this many questions apart */
-var VZGAP={trapnum:3,hype:0,quiet:0,newp:6,fast:4,revmany:5,revfew:5,streakend:4,bosswin:2,welcome:3,close:99};
+var VZGAP={tvs:4,tchase:4,tpush:6,tfirst:3,trapnum:3,hype:0,quiet:0,newp:6,fast:4,revmany:5,revfew:5,streakend:4,bosswin:2,welcome:3,close:99};
 function vz(cat,v,prio){var mode=cfg.voz;
   if(VZGAP[cat]&&VZ.rnd[cat]!==undefined&&G.n-VZ.rnd[cat]<VZGAP[cat])return;
   if(VZDAILY[cat]){var lr=VZ.rnd[cat];if(lr!==undefined&&G.n-lr<=1&&Math.random()<.65)return;if(lr!==undefined&&G.n-lr<=2&&Math.random()<.3)return}if(!mode||mode==="off"||TALK||PAUSED||document.hidden||!(VLx()[cat]||(VZNUM[cat]&&vzRyan()&&window.VRN)))return;var f=VZF[mode]||VZF.normal,t=now();
@@ -1045,11 +1056,11 @@ function qReadFiles(t){var N=window.VRN;if(!N||!N.nw||!N.op)return null;var m=St
   return f.some(function(x){return !x})?null:{files:f,say:m[0].replace(" = ?","?")}}
 function vzSeq(cat,v,prio){var N=window.VRN,files=[];
   if(cat==="cd"){var ks=Object.keys(N.cd),k=ks[(Math.random()*ks.length)|0];files.push(N.cd[k])}
-  else if(cat==="qread"){files=v.files;var T=[["",""]],i=0}
+  else if(v&&v.files){files=v.files;var T=[["",""]],i=0}
   else{var T=N.t[cat];if(!T)return;var li=VZ.lastI["t:"+cat],i=(Math.random()*T.length)|0;if(T.length>1&&i===li)i=(i+1)%T.length;VZ.lastI["t:"+cat]=i;
     var n=(VZPLAIN[cat]?N.nw:N.n)[String(v&&v.num)];if(!n)return;if(T[i][0])files.push(N.p[T[i][0]]);files.push(n);if(T[i][1])files.push(N.p[T[i][1]])}
   var ms=250;files.forEach(function(f){ms+=f[1]});VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;vzMark(cat);VZ.pend=null;
-  if(window.__vzLog)window.__vzLog.push(cat+": "+(cat==="cd"?"3-2-1":cat==="qread"?v.say:(T[i][0]+" "+v.num+" "+T[i][1]).trim()));duck(ms+300);
+  if(window.__vzLog)window.__vzLog.push(cat+": "+(cat==="cd"?"3-2-1":v&&v.files?v.say:(T[i][0]+" "+v.num+" "+T[i][1]).trim()));duck(ms+300);
   var rv=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100)),paths=files.map(function(f){return "voice/ryan/"+f[0]});
   if(APP&&BusApp.clips){try{BusApp.clips(paths.join("|"),rv)}catch(e){}}
   else{var q=paths.slice(),go=function(){var x=q.shift();if(!x)return;try{var au=new Audio(x);au.volume=rv;au.onended=go;au.play().catch(function(){})}catch(e){}};go()}}
@@ -1095,11 +1106,39 @@ var TEAM={},TEAMLEAD="";
 function flagOf(cc){return String.fromCodePoint.apply(null,cc.split("").map(function(c){return 0x1F1E6+c.charCodeAt(0)-65}))}
 function teamCmt(e){if(cfg.teams===false)return;var m=String(e.text||"").match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);if(!m)return;
   var cc=Array.from(m[0]).map(function(c){return String.fromCharCode(c.codePointAt(0)-0x1F1E6+65)}).join(""),id=String(e.user||e.nick||"?");
-  if(TEAM[id]===cc)return;TEAM[id]=cc;person(e);paintTeams();var tj=now();if(tj-(VZ.tjAt||0)>5000){VZ.tjAt=tj;toast(flagOf(cc)+" <b>"+esc(String(e.nick||"").slice(0,18))+"</b> → Team "+((CN[cc]||[cc,cc])[1]),2200)}}
+  if(TEAM[id]===cc)return;var newC=!Object.keys(TEAM).some(function(k){return TEAM[k]===cc});TEAM[id]=cc;person(e);paintTeams();if(newC&&Object.keys(TEAM).length>1&&now()-(VZ.tjoinAt||0)>25000){VZ.tjoinAt=now();teamSay("tjoin",cc)}var tj=now();if(tj-(VZ.tjAt||0)>5000){VZ.tjAt=tj;toast(flagOf(cc)+" <b>"+esc(String(e.nick||"").slice(0,18))+"</b> → Team "+((CN[cc]||[cc,cc])[1]),2200)}}
 function teamScores(){var T={};P.forEach(function(p){var cc=TEAM[p.id];if(!cc)return;var t=T[cc]||(T[cc]={cc:cc,pts:0,n:0});t.pts+=p.pts;t.n++});
   return Object.keys(T).map(function(k){return T[k]}).sort(function(a,b){return b.pts-a.pts||b.n-a.n})}
-function paintTeams(){var el=$("teams");if(!el)return;var T=teamScores();if(cfg.teams===false){el.hidden=true;$("rkS").hidden=false;$("rkN").hidden=false;return}el.hidden=false;
+function paintTeams(){var el=$("teams");if(!el)return;var T=teamScores();var bat=paintBattle(T);$("rkH").hidden=bat;if(bat){el.hidden=true;$("rkS").hidden=true;$("rkN").hidden=true;return}$("rkH").hidden=false;if(cfg.teams===false){el.hidden=true;$("rkS").hidden=false;$("rkN").hidden=false;return}el.hidden=false;
   el.innerHTML=T.slice(0,3).map(function(t,i){return '<span class="tm'+(i===0&&t.pts>0?" top":"")+'">'+flagOf(t.cc)+' <b>'+t.pts+'</b></span>'}).join("")+(T.length<2?'<span class="tm hint">🌎 +🇲🇽🇪🇸🇦🇷</span>':'');$("rkS").hidden=true;$("rkN").hidden=true}
+/* ⚔️ the battle bar: the two leading countries pull a rope; close race glows, a lead change flashes, gains float up */
+var TB={lead:"",pts:{},gain:{},flipTo:0};
+function paintBattle(T){var el=$("tbat");if(!el)return false;if(cfg.teams===false||T.length<2){el.hidden=true;return false}
+  var a=T[0],b=T[1],tot=a.pts+b.pts,pa=tot?Math.round(a.pts*100/tot):50,hot=tot>0&&a.pts-b.pts<=Math.max(4,a.pts*.1),flip=TB.lead&&TB.lead!==a.cc&&a.pts>b.pts,tn=now();if(flip)TB.flipTo=tn+800;
+  T.forEach(function(t){var d=t.pts-(TB.pts[t.cc]===undefined?t.pts:TB.pts[t.cc]);if(d>0)TB.gain[t.cc]={d:d,until:tn+2000,at:tn}});
+  var plus=function(t){var g=TB.gain[t.cc];return g&&g.until>tn?'<em class="pl" style="animation-delay:-'+(tn-g.at)+'ms">+'+g.d+'</em>':""};
+  el.hidden=false;el.className=(hot?"hot":"")+(TB.flipTo>tn?" flip":"");
+  el.innerHTML='<span class="f f1">'+plus(a)+flagOf(a.cc)+'<b>'+a.pts+'</b></span><div class="rope"><i style="width:'+pa+'%"></i><s style="left:'+pa+'%">'+(hot?"🔥":"⚔️")+'</s></div><span class="f f2">'+plus(b)+'<b>'+b.pts+'</b>'+flagOf(b.cc)+'</span>'+(T[2]?'<span class="f3">'+flagOf(T[2].cc)+T[2].pts+'</span>':'');
+  if(flip){sfx("boss",.5);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+  if(a.pts>b.pts)TB.lead=a.cc;T.forEach(function(t){TB.pts[t.cc]=t.pts});return true}
+/* Ryan's battle lines: country names joined with phrases ("Mexico" "versus" "Spain" "Only" 12 "points apart!") */
+function cF(cc){return window.VRC&&VRC.c[cc]}function pF(t){return window.VRC&&VRC.p[t]}
+function cName(cc){return (CN[cc]||[cc])[0]}
+function teamSay(kind,a,b,n){if(!vzRyan()||!window.VRC)return false;var f=[],say="";
+  if(kind==="tvs"){if(!cF(a)||!cF(b))return false;var w=window.VRN&&VRN.nw[String(n)],small=n>0&&n<=Math.max(20,(teamScores()[0]||{pts:0}).pts*.2);
+    if(w&&small){f=[cF(a),pF("versus"),cF(b),pF("Only"),w,pF("points apart!")];say=cName(a)+" versus "+cName(b)+", only "+n+" points apart!"}
+    else if(w&&n>0){f=[cF(a),pF("leads by"),w,pF("points!")];say=cName(a)+" leads by "+n+" points!"}
+    else{f=[cF(a),pF("versus"),cF(b)];say=cName(a)+" versus "+cName(b)}}
+  else if(kind==="tchase"){if(!cF(a))return false;f=[cF(a),pF("is catching up!")];say=cName(a)+" is catching up!"}
+  else if(kind==="tjoin"){if(!cF(a))return false;f=[cF(a),pF("joins the battle!")];say=cName(a)+" joins the battle!"}
+  else if(kind==="tpush"){if(!cF(a))return false;f=Math.random()<.5?[pF("Come on"),cF(a),pF("comment your answers!")]:[pF("Go"),cF(a),pF("go go!")];say="Come on "+cName(a)+"!"}
+  else if(kind==="tfirst"){if(!cF(a))return false;f=[cF(a),pF("answered first!")];say=cName(a)+" answered first!"}
+  if(f.some(function(x){return !x}))return false;vz(kind,{files:f,say:say},kind==="tfirst"?3:2);return true}
+/* at the reveal: what the battle does (one line at most) */
+function teamVoice(){var T=teamScores();if(T.length<2||!T[0].pts)return false;var a=T[0],b=T[1],gap=a.pts-b.pts;
+  var prevGap=VZ.tgap;VZ.tgap=gap;
+  if(prevGap!==undefined&&gap<prevGap&&gap<=Math.max(5,a.pts*.15)&&gap>0&&Math.random()<.6&&teamSay("tchase",b.cc))return true;
+  if(G.n%5===0&&teamSay("tvs",a.cc,b.cc,gap))return true;return false}
 /* at the reveal: a new leading country is announced (by name with Ryan) */
 function teamCheck(){var T=teamScores();if(T.length<2||!T[0].pts||T[0].pts===T[1].pts)return false;var cc=T[0].cc;if(cc===TEAMLEAD)return false;var had=TEAMLEAD;TEAMLEAD=cc;if(!had)return false;
   toast(flagOf(cc)+" <b>"+((CN[cc]||[cc])[0])+"</b> takes the lead! · ¡"+((CN[cc]||[cc,cc])[1])+" toma la delantera!",3000);
@@ -1117,7 +1156,7 @@ function startRound(){BQ.length=0;$("skip").classList.remove("wait");
   G.n++;R.v0=ST.v;R.boss=isBoss(G.n);R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
   R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=false;
   $("round").textContent=R.boss?"👑 BOSS ×2":"Round "+G.n+" · Ronda "+G.n;$("round").classList.toggle("boss",R.boss);
-  var qr=vzRyan()&&!R.boss&&Math.random()<.55?qReadFiles(R.q.t):null;if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
+  var qr=vzRyan()&&!R.boss&&Math.random()<.55?qReadFiles(R.q.t):null;if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&b<=3?" · 👑 "+b:"");
   var c=$("qcard");c.classList.remove("solved","unsolved","pop");c.classList.toggle("trick",R.q.lv===4);c.classList.toggle("boss",R.boss);
   $("qLab").textContent=R.boss?"👑 Boss question · ×2 points":R.q.lab?R.q.lab:R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":R.q.lv===6?"🔷 Find the missing number · Encuentra el número":"Solve it · Resuélvelo";
@@ -1166,7 +1205,7 @@ function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")r
   if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)(function(){var pc=vzPick("count","countnum",{k:hk},hk,.6);vz(pc[0],pc[1],hk>=20?2:1)})()}}
 /* the first right answer: the question stays open a few more seconds for the others */
 function catchStart(){R.st="catch";R.catchAt=now();
-  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
+  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0&&TEAM[h0.p.id]&&teamScores().length>=2&&Math.random()<.35&&teamSay("tfirst",TEAM[h0.p.id])){}else if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
   $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>";$("qAsk").classList.add("open");sfx("ding",.8)}
 function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent;$("qStat").innerHTML="👥 "+R.who.size+" · <b>❌ "+R.bad+"</b> · <i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
 
@@ -1197,7 +1236,7 @@ function reveal(){stRound();R.st="reveal";
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
   hits.slice(8).forEach(function(h,j){BQ.push([h,res[j+8]])})}
 /* what the announcer says at the end of a question: one thing, the most interesting first */
-function vzReveal(hits,tc,top,lead0){var r=ranked(),L=r[0];VZ.lead=L&&L.pts>0?L.id:"";if(teamCheck())return;
+function vzReveal(hits,tc,top,lead0){var r=ranked(),L=r[0];VZ.lead=L&&L.pts>0?L.id:"";if(teamCheck())return;if(hits.length&&teamVoice())return;
   var trap=tc>=4&&tc>=R.bad*.4&&G.n-(VZ.trapN||-9)>=3;if(trap)VZ.trapN=G.n;
   var pl=R.who?R.who.size:0,brk=VZ.stk&&!hits.some(function(h){return h.p.id===VZ.stk});
   VZ.stk="";hits.forEach(function(h){if(h.p.run>=4)VZ.stk=h.p.id});
