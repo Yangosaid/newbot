@@ -50,6 +50,13 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #qTxt{position:relative;font:800 48px/1.12 var(--display);margin:.8vh 0;white-space:pre-line;text-shadow:0 3px 12px rgba(0,0,0,.5);direction:ltr}
 #qTxt .q{color:var(--gold);text-shadow:0 0 18px rgba(255,201,60,.8);display:inline-block;animation:qm 1.4s ease-in-out infinite}
 @keyframes qm{50%{transform:scale(1.18) rotate(-6deg)}}
+.vote{display:flex;flex-direction:column;gap:.9vh;font-size:.5em;text-align:left}
+.vo{position:relative;display:flex;align-items:center;gap:.5em;padding:.35em .6em;border-radius:14px;background:rgba(255,255,255,.08);overflow:hidden}
+.vo b{font-size:1.3em;color:var(--gold);min-width:1em;text-align:center}.vo span{flex:1;font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vo i{font-style:normal;font-size:.9em}
+.vo em{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,201,60,.45),rgba(255,201,60,.15));transition:width .3s}.vo b,.vo span,.vo i{position:relative}
+#teams{display:inline-flex;gap:4px;align-items:center;margin-left:6px;font:700 12px var(--body);letter-spacing:0;text-transform:none;vertical-align:middle}
+#teams[hidden]{display:none}#teams .tm{padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.1);white-space:nowrap}#teams .tm.top{background:rgba(255,201,60,.25);box-shadow:0 0 10px rgba(255,201,60,.4)}
+#teams .tm i{font-style:normal;opacity:.6;font-size:.85em;margin-left:3px}#teams small{opacity:.7;font-size:11px}
 #qAsk{position:relative;font:700 clamp(11px,1.6vh,17px)/1.15 var(--body);color:#ffd77a}
 #qAsk.open{color:#7dffb0;animation:askGlow 1s ease-in-out infinite}
 @keyframes askGlow{50%{text-shadow:0 0 14px rgba(80,255,160,.9)}}
@@ -323,7 +330,7 @@ input[type=range]{flex:1}
   <div id="sup" aria-hidden="true"></div>
   <div id="toast" hidden></div>
   <iframe id="mix" src="float.html" title="" tabindex="-1" aria-hidden="true"></iframe>
-  <div id="rank"><h4><span id="rkH">🏆 Leaderboard</span> <small id="rkS">Clasificación</small><em><span id="rkT"></span> <span id="rkN"></span></em></h4><div id="podium"></div><div id="rows"></div><div id="gThx" hidden></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
+  <div id="rank"><h4><span id="rkH">🏆 Leaderboard</span> <small id="rkS">Clasificación</small><span id="teams" hidden></span><em><span id="rkT"></span> <span id="rkN"></span></em></h4><div id="podium"></div><div id="rows"></div><div id="gThx" hidden></div><div id="rankEmpty">First right answer shows up here · El primero en acertar sale aquí</div></div>
   <div id="feed" aria-hidden="true"></div>
   <div id="pad" aria-hidden="true"><div class="prow"><div id="pAns"><span id="pWho"></span><span id="pVal" class="ph">Answer</span><span class="x" id="pX">✕</span></div><div class="pk" id="pBulb">💡</div><div class="pk" id="pEnt">ENTER</div></div>
     <div class="pgrid"><div class="pk" data-k="1">1</div><div class="pk" data-k="2">2</div><div class="pk" data-k="3">3</div><div class="pk" data-k="4">4</div><div class="pk" data-k="5">5</div><div class="pk" data-k="6">6</div><div class="pk" data-k="7">7</div><div class="pk" data-k="8">8</div><div class="pk" data-k="9">9</div><div class="pk" data-k="0">0</div></div></div>
@@ -355,6 +362,8 @@ input[type=range]{flex:1}
         <div class="ln"><label for="oTour">🏆 A tournament every</label><select id="oTour"><option value="10">10 minutes (recommended)</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="0">Off: one long leaderboard</option></select></div>
         <div id="grpSupOpts"><div class="ln"><label for="oBrk">🙏 Support break after each tournament</label><select id="oBrk"><option value="5">5 minutes</option><option value="3">3 minutes</option><option value="2">2 minutes</option><option value="1">1 minute</option><option value="0">None (only the champion, 15 s)</option></select></div>
         <label class="ln"><input type="checkbox" id="oSup"><span>🙏 A small support line under the question (off by default; never a card between questions)</span></label></div>
+        <label class="ln"><input type="checkbox" id="oVote"><span>🗳️ Every 8 questions the chat votes the next one (comment 1 · 2 · 3)</span></label>
+        <label class="ln"><input type="checkbox" id="oTeams"><span>🌎 Country battle: a flag in a comment joins that country's team</span></label>
         <label class="ln"><input type="checkbox" id="oGcard"><span>🎁 Gift card after the champion (symbols only, every language understands it; nothing in the game depends on gifts)</span></label>
         <label class="ln"><input type="checkbox" id="oGthx"><span>💖 Experiment: the leaderboard turns into a thank-you (photo, gift, name) for a few seconds when someone sends a gift</span></label>
         <div class="ln"><label for="oGoal">🎯 Goal of the live on the card</label><select id="oGoal"><option value="10">10 🪙</option><option value="30">30 🪙</option><option value="100">100 🪙</option><option value="300">300 🪙</option><option value="1000">1000 🪙</option></select></div>
@@ -813,7 +822,7 @@ function plan(){var d=cfg.diff;if(d==="easyp")return Math.random()<.55?"easyc":"
   return pick(W[(G.n-1)%W.length])}
 /* time per question: by difficulty (Auto) or the fixed time chosen in the settings */
 function qTime(q){return +cfg.time>0?+cfg.time:({1:25,2:35,3:45,4:35,5:50,6:50,7:30,8:30})[q.lv]||35}
-function newQ(){var lvl=plan(),q=null,c,strict=cfg.diff==="easyp";for(var i=0;i<60;i++){c=pick(MAKERS[lvl])();if(!c)continue;if(strict&&i<50&&weakKind(c))continue;q=c;if(q.a>=0&&q.a<10000&&q.a===Math.round(q.a)&&!seen.has(q.k))break}if(!q)q=MAKERS.easy[0]();seen.add(q.k);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a)}saveSeen();return q}
+function newQ(){var lvl=R.forceKind&&MAKERS[R.forceKind]?R.forceKind:plan(),q=null,c,strict=cfg.diff==="easyp";for(var i=0;i<60;i++){c=pick(MAKERS[lvl])();if(!c)continue;if(strict&&i<50&&weakKind(c))continue;q=c;if(q.a>=0&&q.a<10000&&q.a===Math.round(q.a)&&!seen.has(q.k))break}if(!q)q=MAKERS.easy[0]();seen.add(q.k);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a)}saveSeen();return q}
 
 /* ---------- reading answers from comments ---------- */
 var DIG={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9,"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};
@@ -921,6 +930,15 @@ var VL={
   close:["¡Qué igualado está arriba!","¡Muy reñido! ¡Cada respuesta cuenta!","¡Todo puede pasar, está muy igualado!"],
   welcome:["¡Bienvenidos al directo! ¡Escribe la respuesta para jugar!","¡Hola y bienvenidos! ¡Todos pueden jugar!","¡Bienvenido! ¡Escribe tu respuesta en los comentarios!"],
   follow:["¡Gracias por seguirme!","¡Gracias por el follow!","¡Bienvenido a la familia, gracias por seguir!"],
+  vote:["¡Hora de votar! ¡Comenta uno, dos o tres!","¡Tú eliges la siguiente pregunta! ¡Uno, dos o tres!"],
+  v_fun:["¡Gana la divertida!"],
+  v_trick:["¡Gana la trampa! ¡Cuidado!"],
+  v_easyc:["¡Gana el reto!"],
+  v_logic:["¡Gana la lógica!"],
+  v_mid:["¡Gana la media!"],
+  v_look:["¡Gana mira y cuenta!"],
+  teamlead:["¡{c} toma la delantera!","¡{c} va primero!","¡{c} lidera la batalla de países!"],
+  teams:["¡Comenta la bandera de tu país y juega por tu equipo!","¡Batalla de países! ¡Escribe tu bandera!","¿Qué país es el más listo? ¡Comenta tu bandera!"],
   half:["¡Vamos por la mitad! ¡Escribe tu respuesta!","¡Venga, chat, tú puedes!","¡Ya pasó la mitad del tiempo!","¡No solo mires, juega!","¡Prueba suerte, es gratis!","¡Cada respuesta cuenta!","¡Piensa rápido!","¡Escribe en los comentarios, todos pueden jugar!"],
   sup:["Gracias por estar aquí","¡Gracias por acompañarnos!","¡Qué bien que estéis aquí!","¡Gracias a todos!"]
 };
@@ -965,6 +983,15 @@ var VL_EN={
   close:["It's a close race at the top!","The top spots are so close! Every answer counts!","Neck and neck at the top! Final minute!","Anything can happen! It's super close!"],
   welcome:["Welcome to the live! Comment the answer to play!","Hello and welcome! Everyone can play, just comment!","New friends in the live! Welcome!","Welcome! Type your answer in the comments to join the game!","Hey, welcome! Grab some points, just comment the answer!"],
   follow:["Thanks for the follow!","Thank you for following!","Welcome to the family! Thanks for the follow!","Thanks for following, you're awesome!"],
+  vote:["Time to vote! Pick the next question! Comment one, two or three!","You choose the next question! Comment one, two or three!","Vote now! One, two or three!","Chat, it's your turn! Vote for the next question!"],
+  v_fun:["Fun puzzle wins the vote!","You chose a fun one!"],
+  v_trick:["Trick question wins the vote! Be careful!","You chose a trick! Brave!"],
+  v_easyc:["Challenge wins the vote!","You chose a challenge!"],
+  v_logic:["Logic wins the vote!","You chose logic!"],
+  v_mid:["Medium question wins the vote!","You chose medium!"],
+  v_look:["Look and count wins the vote!","You chose look and count!"],
+  teamlead:["Team {c} takes the lead!","{c} is on top now!","{c} leads the country battle!"],
+  teams:["Comment your country flag and play for your team!","Country battle! Type your flag in the comments!","Which country is the smartest? Comment your flag!"],
   half:["What are you waiting for? Comment now!","Half way! I see some thinking faces!","No answer yet? Give it a shot!","Half the time left, let's go!","Chat, I need your answers!","Halfway there! Type your answer!","Come on chat, you can do this!","Half the time is gone! Who's next?","Don't just watch, play along!","Take a guess, it's free!","Every answer counts, jump in!","Think fast, half the time left!","Comment your answer, everyone can play!","I believe in you, chat!","Your brain knows the answer!","Quick, there's still time!","Who will surprise me this time?"],
   sup:["Thanks for hanging out with us!","Love having you all here!","You guys are the best!","Thanks for playing with us!","Welcome to everyone who just joined! Comment your answer to play!","New here? Just type the answer in the comments!","Everyone can play, just comment the number!","Thanks for being here","Thanks for joining us!","So good to have you here!","Thanks everyone!"],
   op:["No way!","Amazing!","Oh yes!","Here we go!","Unbelievable!","Woo!","What a moment!","Hold on!","Oh wow!","Let's gooo!","Oh my!","Attention!","Wow!","Incredible!","Let's go!","Whoa!","Look at that!","Come on!","Well, well!","Oh boy!","Heads up!","So good!","Fantastic!","Yes!","Spectacular!","It's getting good!"]
@@ -1032,6 +1059,39 @@ setInterval(function(){var p=VZ.pend;if(!p)return;var t=now();if(t-p.at>3000){VZ
 /* the name-or-not variant of a bag: "first" with a readable name, else "first0" */
 function vzN(cat,p,v,prio){var n=vzName(p);v=v||{};if(vzRyan()){vz(cat,v,prio);return}if(n){v.n=n;vz(cat,v,prio)}else if(VLx()[cat+"0"])vz(cat+"0",v,prio)}
 
+/* ---------- 🗳️ the chat votes the next question (every 8 questions, 10 s, comment 1 · 2 · 3) ---------- */
+var VOPT=[["fun","🎉","Fun","Divertida"],["trick","😈","Trick","Trampa"],["easyc","✨","Challenge","Reto"],["logic","🧩","Logic","Lógica"],["mid","🤔","Medium","Media"],["look","👀","Look","Mira"]];
+function voteDue(){return cfg.vote!==false&&G.n>0&&G.n%8===0&&R.votedAt!==G.n}
+function startVote(){R.votedAt=G.n;R.st="vote";R.prev=null;var o=VOPT.slice().sort(function(){return Math.random()-.5}).slice(0,3);
+  R.vote={o:o,c:[0,0,0],who:{},end:now()+10000};$("reveal").hidden=true;$("brk").hidden=true;$("qHint").hidden=true;$("qStat").textContent="";
+  var c=$("qcard");c.classList.remove("solved","unsolved","pop","trick","boss");$("lvl").textContent="🗳️ Vote · Vota";
+  $("qLab").textContent="🗳️ Choose the next question · Elige la siguiente";$("qAsk").innerHTML="✍️ Comment <b>1</b>, <b>2</b> or <b>3</b> · <b>Comenta 1, 2 o 3</b>";
+  $("qTxt").style.fontSize="58px";paintVote();sfx("levelup",.6);vz("vote",null,3)}
+function paintVote(){var V=R.vote,tot=V.c[0]+V.c[1]+V.c[2];
+  $("qTxt").innerHTML='<div class="vote">'+V.o.map(function(o,i){var pc=tot?Math.round(V.c[i]*100/tot):0;
+    return '<div class="vo"><b>'+(i+1)+'</b><span>'+o[1]+' '+o[2]+' · '+o[3]+'</span><i>'+V.c[i]+'</i><em style="width:'+pc+'%"></em></div>'}).join("")+'</div>'}
+function voteCmt(e){var V=R.vote;if(!V)return;var m=String(e.text||"").trim().replace(/[١٢٣]/g,function(d){return "١٢٣".indexOf(d)+1+""}).match(/^([123])\b/);if(!m)return;
+  var id=String(e.user||e.nick||"?"),k=+m[1]-1,was=V.who[id];if(was===k)return;if(was!==undefined)V.c[was]--;V.who[id]=k;V.c[k]++;person(e);paintVote()}
+function endVote(){var V=R.vote,b=0;for(var i=1;i<3;i++)if(V.c[i]>V.c[b]||(V.c[i]===V.c[b]&&Math.random()<.5&&V.c[i]>0))b=i;
+  var tot=V.c[0]+V.c[1]+V.c[2];if(!tot)b=(Math.random()*3)|0;var o=V.o[b];R.forceKind=o[0];
+  stEv("vote",{o:V.o.map(function(x){return x[0]}),c:V.c.slice(),win:o[0]});
+  toast("🗳️ "+o[1]+" <b>"+o[2]+"</b> · "+o[3]+(tot?" · "+V.c[b]+"/"+tot:""),2500);vz("v_"+o[0],null,3);R.vote=null;R.st="idle";setTimeout(startRound,1600)}
+
+/* ---------- 🌎 country battle: a flag in a comment joins that country's team; the team scores the points of its players ---------- */
+var CN={MX:["Mexico","México"],ES:["Spain","España"],AR:["Argentina","Argentina"],CO:["Colombia","Colombia"],PE:["Peru","Perú"],CL:["Chile","Chile"],VE:["Venezuela","Venezuela"],EC:["Ecuador","Ecuador"],GT:["Guatemala","Guatemala"],CU:["Cuba","Cuba"],BO:["Bolivia","Bolivia"],DO:["Dominican Republic","República Dominicana"],HN:["Honduras","Honduras"],PY:["Paraguay","Paraguay"],SV:["El Salvador","El Salvador"],NI:["Nicaragua","Nicaragua"],CR:["Costa Rica","Costa Rica"],PA:["Panama","Panamá"],UY:["Uruguay","Uruguay"],PR:["Puerto Rico","Puerto Rico"],US:["USA","Estados Unidos"],BR:["Brazil","Brasil"],MA:["Morocco","Marruecos"],DZ:["Algeria","Argelia"],TN:["Tunisia","Túnez"],EG:["Egypt","Egipto"],SA:["Saudi Arabia","Arabia Saudí"],FR:["France","Francia"],IT:["Italy","Italia"],DE:["Germany","Alemania"],GB:["the UK","Reino Unido"],CA:["Canada","Canadá"],PH:["the Philippines","Filipinas"],IN:["India","India"]};
+var TEAM={},TEAMLEAD="";
+function flagOf(cc){return String.fromCodePoint.apply(null,cc.split("").map(function(c){return 0x1F1E6+c.charCodeAt(0)-65}))}
+function teamCmt(e){if(cfg.teams===false)return;var m=String(e.text||"").match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);if(!m)return;
+  var cc=Array.from(m[0]).map(function(c){return String.fromCharCode(c.codePointAt(0)-0x1F1E6+65)}).join(""),id=String(e.user||e.nick||"?");
+  if(TEAM[id]===cc)return;var first=!TEAM[id];TEAM[id]=cc;person(e);paintTeams();if(first&&Object.keys(TEAM).length===1)toast(flagOf(cc)+" Team "+((CN[cc]||[cc])[0])+" joins! · ¡Se une!",2500)}
+function teamScores(){var T={};P.forEach(function(p){var cc=TEAM[p.id];if(!cc)return;var t=T[cc]||(T[cc]={cc:cc,pts:0,n:0});t.pts+=p.pts;t.n++});
+  return Object.keys(T).map(function(k){return T[k]}).sort(function(a,b){return b.pts-a.pts||b.n-a.n})}
+function paintTeams(){var el=$("teams");if(!el)return;var T=teamScores();if(cfg.teams===false||T.length<1){el.hidden=true;$("rkS").hidden=false;return}el.hidden=false;
+  el.innerHTML=T.slice(0,3).map(function(t,i){return '<span class="tm'+(i===0&&t.pts>0?" top":"")+'">'+flagOf(t.cc)+' <b>'+t.pts+'</b></span>'}).join("");$("rkS").hidden=true}
+/* at the reveal: a new leading country is announced (by name with Ryan) */
+function teamCheck(){var T=teamScores();if(T.length<2||!T[0].pts||T[0].pts===T[1].pts)return false;var cc=T[0].cc;if(cc===TEAMLEAD)return false;var had=TEAMLEAD;TEAMLEAD=cc;if(!had)return false;
+  toast(flagOf(cc)+" <b>"+((CN[cc]||[cc])[0])+"</b> takes the lead! · ¡"+((CN[cc]||[cc,cc])[1])+" toma la delantera!",3000);
+  if(vzRyan()&&window.VRF&&window.VRT&&VRT[cc])vz("tl_"+cc,null,2);else vz("teamlead",{c:(CN[cc]||[cc,cc])[vzEn()?0:1]},2);return true}
 /* ---------- a round: ask → catch (someone got it, still open for the others) → reveal (3 s) → next ---------- */
 var R={st:"idle",q:null,hits:[],got:new Set(),wrong:{},wc:{},who:new Set(),lastWinner:""};
 var LV=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica","🔷 Figures · Figuras","👀 Look · Mira","🎉 Fun · Divertido"];
@@ -1041,10 +1101,10 @@ function isBoss(n){return cfg.diff==="mix"||cfg.diff==="e3m1"?n%12===0:n%10===0}
 function bossIn(){var w=cfg.diff==="mix"||cfg.diff==="e3m1"?12:10;return w-G.n%w}
 function startRound(){BQ.length=0;$("skip").classList.remove("wait");
   if(R.q)R.prev={a:R.q.a,round:G.n,until:now()+8000,got:R.got};$("brk").hidden=true;
-  G.n++;R.v0=ST.v;R.boss=isBoss(G.n);R.q=newQ();R.dur=qTime(R.q)+(R.boss?10:0);
+  G.n++;R.v0=ST.v;R.boss=isBoss(G.n);R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
   R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=false;
   $("round").textContent=R.boss?"👑 BOSS ×2":"Round "+G.n+" · Ronda "+G.n;$("round").classList.toggle("boss",R.boss);
-  if(R.boss)vz("boss",null,3);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
+  if(R.boss)vz("boss",null,3);else if(G.n>1&&cfg.teams!==false&&G.n%7===3)vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&b<=3?" · 👑 "+b:"");
   var c=$("qcard");c.classList.remove("solved","unsolved","pop");c.classList.toggle("trick",R.q.lv===4);c.classList.toggle("boss",R.boss);
   $("qLab").textContent=R.boss?"👑 Boss question · ×2 points":R.q.lab?R.q.lab:R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":R.q.lv===6?"🔷 Find the missing number · Encuentra el número":"Solve it · Resuélvelo";
@@ -1060,7 +1120,7 @@ function paintQ(){var el=$("qTxt"),t=R.q.t;
   var fs=Math.min(W*0.95/(len*0.52),H*0.66/(lines.length*1.12),150);el.style.fontSize=Math.max(18,fs)+"px";
   el.innerHTML=esc(t).replace(/\?/g,'<span class="q">?</span>');fitQ()}
 /* shrink the puzzle until the whole card fits (label, puzzle, counters, hint and the "write your answer" line) */
-function fitQ(){var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||40,n=0,cs=getComputedStyle(c),avail=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+function fitQ(){if(R.st==="vote"){$("qTxt").style.fontSize="58px";return}var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||40,n=0,cs=getComputedStyle(c),avail=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   var used=function(){var h=0;["qLab","qTxt","qStat","qHint","qAsk"].forEach(function(id){var e=$(id);if(e.hidden)return;var st=getComputedStyle(e);h+=e.offsetHeight+parseFloat(st.marginTop)+parseFloat(st.marginBottom)});return h};
   var tooWide=function(){return el.scrollWidth>c.clientWidth*0.96};
   while((used()>avail||tooWide())&&fs>12&&n++<40){fs*=0.94;el.style.fontSize=fs+"px"}}
@@ -1076,7 +1136,7 @@ function drawChips(){chipQ=false;var f=$("feed");
     c.innerHTML=avh(x[0])+'<span class="nm">'+nm(x[0])+'</span><b>'+x[1]+'</b>'+(x[2]==="ok"?" ✅":x[2]==="late"?" ⏳":" ❌");f.insertBefore(c,f.firstChild)});
   while(f.children.length>8)f.removeChild(f.lastChild)}
 
-function answer(e){if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askAt-3000){R.stale=(R.stale||0)+1;return}var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e),ok=n===R.q.a;ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
+function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askAt-3000){R.stale=(R.stale||0)+1;return}var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e),ok=n===R.q.a;ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
   /* during the announcement a right answer from someone new still scores (the live reaches viewers late) */
   if(R.st==="reveal"){
     if(ok&&!R.got.has(p.id)){R.got.add(p.id);var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.boss?2:1),G.n)]);rankSoon();saveSoon()}
@@ -1124,7 +1184,7 @@ function reveal(){stRound();R.st="reveal";
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
   hits.slice(8).forEach(function(h,j){BQ.push([h,res[j+8]])})}
 /* what the announcer says at the end of a question: one thing, the most interesting first */
-function vzReveal(hits,tc,top,lead0){var r=ranked(),L=r[0];VZ.lead=L&&L.pts>0?L.id:"";
+function vzReveal(hits,tc,top,lead0){var r=ranked(),L=r[0];VZ.lead=L&&L.pts>0?L.id:"";if(teamCheck())return;
   var trap=tc>=4&&tc>=R.bad*.4&&G.n-(VZ.trapN||-9)>=3;if(trap)VZ.trapN=G.n;
   var pl=R.who?R.who.size:0,brk=VZ.stk&&!hits.some(function(h){return h.p.id===VZ.stk});
   VZ.stk="";hits.forEach(function(h){if(h.p.run>=4)VZ.stk=h.p.id});
@@ -1168,7 +1228,8 @@ function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
     if(sec===3&&R.st==="ask"&&!R.v3&&vzRyan()&&window.VRN&&Math.random()<.35){R.v3=true;vz("cd",null,2)}
     if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1)}
     if(left<=0)reveal()}
-  else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&Date.now()>=TOUR.end)endTour();else if(cfg.safe&&cfg.hostLed)hold();else startRound()}
+  else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&Date.now()>=TOUR.end)endTour();else if(cfg.safe&&cfg.hostLed)hold();else if(voteDue())startVote();else startRound()}
+  else if(R.st==="vote"){var vl=Math.max(0,R.vote.end-t);$("timer").textContent=Math.ceil(vl/1000);$("tfill").style.transform="scaleX("+(vl/10000)+")";if(vl<=0)endVote()}
   else if(R.st==="sup"&&t>=R.next)startRound()}
 
 /* ▶ creator-led: after the answer the game waits for the host, who comments it and presses ▶ for the next question */
@@ -1255,7 +1316,7 @@ function giftCardUpd(tm){var k=Math.floor(Date.now()/3000)%3,L=GC_L[k],el=$("gcL
 /* during the game: the support card fills the question box for 5 s after every 3rd question */
 function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bSup").hidden=false;R.ph="";
   $("bSup").innerHTML=supCard('<div class="nx">✨ ¡Gracias! · <bdi>شكراً لكم</bdi> · Thank you</div>');$("brk").hidden=false;$("timer").textContent="🙏";vz("sup",null,1)}
-function startTour(){stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}$("skip").classList.remove("wait");TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;R.st="idle";
+function startTour(){stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}$("skip").classList.remove("wait");TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;TEAMLEAD="";R.st="idle";
   $("brk").hidden=true;applyTheme();paintRank();saveRank();startRound();
   toast("🏆 Tournament "+TOUR.no+" · Torneo "+TOUR.no+" · <bdi><b>البطولة "+TOUR.no+"</b></bdi>");sfx("levelup",.8);vz("tour",{k:TOUR.no},2)}
 
@@ -1288,7 +1349,7 @@ setInterval(function(){if(!PAD.busy&&PQ.length)padNext()},500);
 /* ---------- the ranking: points first, then right answers; 🔥 shows a run of right answers in a row ---------- */
 var LASTPOS={};
 function rankN(){var top=$("rows").getBoundingClientRect().top,bot=$("rank").getBoundingClientRect().bottom,row=Math.max(22,innerHeight*0.027)+innerHeight*0.004;return Math.max(0,Math.min(7,Math.floor((bot-top-4)/row)))}
-function paintRank(){var brk=R.st==="break"&&FINAL,all=brk?FINAL:ranked(),t=now(),pos={};
+function paintRank(){try{paintTeams()}catch(e){}var brk=R.st==="break"&&FINAL,all=brk?FINAL:ranked(),t=now(),pos={};
   $("rkH").textContent=!tourMs()?"🏆 Leaderboard":(brk?"🏁":"🏆")+" Tournament "+TOUR.no;$("rkS").textContent=!tourMs()?"Clasificación":brk?"Final · النتيجة":"Torneo · بطولة";
   all.forEach(function(p,i){pos[p.id]=i});$("rankEmpty").hidden=!!all.length;$("rkN").textContent=all.length?all.length+" 👤":"";
   var moved=function(p){if(brk)return false;var o=LASTPOS[p.id];return (o===undefined||o>pos[p.id])&&p.up&&t-p.up<4000};
@@ -1338,7 +1399,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="gift"&&cfg.safe){mon.g+=Math.max(1,e.count|0);monSoon();return}
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(VZ.gAt===undefined)VZ.gAt={};var gk=String(e.user||e.nick||"");if(VZ.gAt[gk]===undefined||now()-VZ.gAt[gk]>20000){VZ.gAt[gk]=now();vzN("gift",{nick:e.nick,id:e.user},null,2)}if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});showHint(String(e.nick||e.user||""));monSoon();return}
   if(e.type==="like"){mon.l+=Math.max(1,e.count|0);if(R.st==="break")R.likes+=Math.max(1,e.count|0);if(!cfg.safe)toMix({bus:e});monSoon();return}
-  if(e.type==="chat"){mon.c++;AT="—";try{answer(e)}finally{cmLog(e)}if(YT&&!cfg.safe)toMix({bus:e});monSoon();return}}
+  if(e.type==="chat"){mon.c++;AT="—";try{teamCmt(e)}catch(x){}try{answer(e)}finally{cmLog(e)}if(YT&&!cfg.safe)toMix({bus:e});monSoon();return}}
 
 /* ---------- 📊 statistics of the live: every 30 s (viewers, active people, comments, taps, gifts, joins…) and every
    question (type, how many played, how many got it right, viewers before and after). Kept on the phone for 14 days and
@@ -1422,7 +1483,7 @@ document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED
 var PAUSED_AT=0;setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000){PAUSED=true;PAUSED_AT=Date.now();$("pause").hidden=false}},5000);
 
 /* ---------- settings ---------- */
-function fill(){$("oSafe").checked=!!cfg.safe;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oGthx").checked=!!cfg.gthx;$("oGoal").value=String(cfg.goal||30)}
+function fill(){$("oSafe").checked=!!cfg.safe;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx;$("oGoal").value=String(cfg.goal||30)}
 $("oTour").onchange=function(){cfg.tour=+this.value;save();if(tourMs()){TOUR.end=Date.now()+tourMs();TOUR.warned=false}paintRank();supI=0;supNext()};
 $("oBrk").onchange=function(){cfg.brk=+this.value;save()};$("oSup").onchange=function(){cfg.sup=this.checked;save();supNext()};$("oGthx").onchange=function(){cfg.gthx=this.checked;save();if(!cfg.gthx)thxEnd()};$("oGoal").onchange=function(){cfg.goal=+this.value;save()};$("oGcard").onchange=function(){cfg.gcard=this.checked;save();R.ph=""};
 $("oDiff").onchange=function(){cfg.diff=this.value;save()};$("oTime").onchange=function(){cfg.time=+this.value;save()};$("oWait").onchange=function(){cfg.wait=+this.value;save()};
@@ -1436,7 +1497,7 @@ window.__busMusic=function(st,name){if(st==="ready"){MYMUS=name||"MP3";cfg.myMus
 $("talk").onclick=function(){TALK=!TALK;this.classList.toggle("on",TALK);
   if(TALK){DUCK=+cfg.duck||0.4;music(MUS);if(APP&&BusApp.hush)try{BusApp.hush()}catch(e){}else try{speechSynthesis.cancel()}catch(e){}VZ.pend=null;talkT=setTimeout(function(){if(TALK)$("talk").click()},120000)}
   else{clearTimeout(talkT);DUCK=1;music(MUS)}};
-$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save()};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
+$("oVote").onchange=function(){cfg.vote=this.checked;save()};$("oTeams").onchange=function(){cfg.teams=this.checked;save();paintTeams()};$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save()};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
 $("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy=0;VZ.cur=0;vzN("first",{nick:vzEn()?"Lucy":"Lucía"},{},3);cfg.voz=m};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
