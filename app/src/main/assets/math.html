@@ -50,7 +50,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #qTxt{position:relative;font:800 48px/1.12 var(--display);margin:.8vh 0;white-space:pre-line;text-shadow:0 3px 12px rgba(0,0,0,.5);direction:ltr}
 #qTxt .q{color:var(--gold);text-shadow:0 0 18px rgba(255,201,60,.8);display:inline-block;animation:qm 1.4s ease-in-out infinite}
 @keyframes qm{50%{transform:scale(1.18) rotate(-6deg)}}
-.vote{display:flex;flex-direction:column;gap:.9vh;font-size:.5em;text-align:left}
+.vote{display:flex;flex-direction:column;gap:.6vh;font-size:.5em;text-align:left}
 .vo{position:relative;display:flex;align-items:center;gap:.5em;padding:.35em .6em;border-radius:14px;background:rgba(255,255,255,.08);overflow:hidden}
 .vo b{font-size:1.3em;color:var(--gold);min-width:1em;text-align:center}.vo span{flex:1;font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vo i{font-style:normal;font-size:.9em}
 .vo em{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,201,60,.45),rgba(255,201,60,.15));transition:width .3s}.vo b,.vo span,.vo i{position:relative}
@@ -147,7 +147,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 
 /* the card that shows supporters first, then the people tapping (float.html, embedded) */
 /* 🛡️ TikTok-safe: the likes card and the support line are gone, so the question box takes their place (16.4% → 54.2%) */
-#stage.safe #qcard{height:37.8%}#stage.safe #tbar{top:54.6%}
+/* layout tuned for TikTok-safe: question 31% (enough for the auto-sized text), leaderboard ~24% (podium + the next places) */
+#stage.safe #qcard{height:31%}#stage.safe #tbar{top:47.8%}#stage.safe #rank{top:49.2%}
 #mix{position:absolute;top:48.7%;left:3%;width:94%;height:6.9%;border:0;background:transparent;pointer-events:none;color-scheme:normal}
 
 #rank{position:absolute;top:56%;left:3%;right:3%;bottom:calc(16% + 62px + 3.2vh + 6px);overflow:hidden;display:flex;flex-direction:column;gap:.5vh;padding:.8vh 2.5% 0;box-sizing:border-box;border-radius:18px;
@@ -1066,7 +1067,7 @@ function startVote(){R.votedAt=G.n;R.st="vote";R.prev=null;var o=VOPT.slice().so
   R.vote={o:o,c:[0,0,0],who:{},end:now()+10000};$("reveal").hidden=true;$("brk").hidden=true;$("qHint").hidden=true;$("qStat").textContent="";
   var c=$("qcard");c.classList.remove("solved","unsolved","pop","trick","boss");$("lvl").textContent="🗳️ Vote · Vota";
   $("qLab").textContent="🗳️ Choose the next question · Elige la siguiente";$("qAsk").innerHTML="✍️ Comment <b>1</b>, <b>2</b> or <b>3</b> · <b>Comenta 1, 2 o 3</b>";
-  $("qTxt").style.fontSize="58px";paintVote();sfx("levelup",.6);vz("vote",null,3)}
+  $("qTxt").style.fontSize="48px";paintVote();sfx("levelup",.6);vz("vote",null,3)}
 function paintVote(){var V=R.vote,tot=V.c[0]+V.c[1]+V.c[2];
   $("qTxt").innerHTML='<div class="vote">'+V.o.map(function(o,i){var pc=tot?Math.round(V.c[i]*100/tot):0;
     return '<div class="vo"><b>'+(i+1)+'</b><span>'+o[1]+' '+o[2]+' · '+o[3]+'</span><i>'+V.c[i]+'</i><em style="width:'+pc+'%"></em></div>'}).join("")+'</div>'}
@@ -1086,8 +1087,8 @@ function teamCmt(e){if(cfg.teams===false)return;var m=String(e.text||"").match(/
   if(TEAM[id]===cc)return;var first=!TEAM[id];TEAM[id]=cc;person(e);paintTeams();if(first&&Object.keys(TEAM).length===1)toast(flagOf(cc)+" Team "+((CN[cc]||[cc])[0])+" joins! · ¡Se une!",2500)}
 function teamScores(){var T={};P.forEach(function(p){var cc=TEAM[p.id];if(!cc)return;var t=T[cc]||(T[cc]={cc:cc,pts:0,n:0});t.pts+=p.pts;t.n++});
   return Object.keys(T).map(function(k){return T[k]}).sort(function(a,b){return b.pts-a.pts||b.n-a.n})}
-function paintTeams(){var el=$("teams");if(!el)return;var T=teamScores();if(cfg.teams===false||T.length<1){el.hidden=true;$("rkS").hidden=false;return}el.hidden=false;
-  el.innerHTML=T.slice(0,3).map(function(t,i){return '<span class="tm'+(i===0&&t.pts>0?" top":"")+'">'+flagOf(t.cc)+' <b>'+t.pts+'</b></span>'}).join("");$("rkS").hidden=true}
+function paintTeams(){var el=$("teams");if(!el)return;var T=teamScores();if(cfg.teams===false||T.length<1){el.hidden=true;$("rkS").hidden=false;$("rkN").hidden=false;return}el.hidden=false;
+  el.innerHTML=T.slice(0,3).map(function(t,i){return '<span class="tm'+(i===0&&t.pts>0?" top":"")+'">'+flagOf(t.cc)+' <b>'+t.pts+'</b></span>'}).join("");$("rkS").hidden=true;$("rkN").hidden=true}
 /* at the reveal: a new leading country is announced (by name with Ryan) */
 function teamCheck(){var T=teamScores();if(T.length<2||!T[0].pts||T[0].pts===T[1].pts)return false;var cc=T[0].cc;if(cc===TEAMLEAD)return false;var had=TEAMLEAD;TEAMLEAD=cc;if(!had)return false;
   toast(flagOf(cc)+" <b>"+((CN[cc]||[cc])[0])+"</b> takes the lead! · ¡"+((CN[cc]||[cc,cc])[1])+" toma la delantera!",3000);
@@ -1120,7 +1121,7 @@ function paintQ(){var el=$("qTxt"),t=R.q.t;
   var fs=Math.min(W*0.95/(len*0.52),H*0.66/(lines.length*1.12),150);el.style.fontSize=Math.max(18,fs)+"px";
   el.innerHTML=esc(t).replace(/\?/g,'<span class="q">?</span>');fitQ()}
 /* shrink the puzzle until the whole card fits (label, puzzle, counters, hint and the "write your answer" line) */
-function fitQ(){if(R.st==="vote"){$("qTxt").style.fontSize="58px";return}var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||40,n=0,cs=getComputedStyle(c),avail=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+function fitQ(){if(R.st==="vote"){$("qTxt").style.fontSize="48px";return}var c=$("qcard"),el=$("qTxt"),fs=parseFloat(el.style.fontSize)||40,n=0,cs=getComputedStyle(c),avail=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   var used=function(){var h=0;["qLab","qTxt","qStat","qHint","qAsk"].forEach(function(id){var e=$(id);if(e.hidden)return;var st=getComputedStyle(e);h+=e.offsetHeight+parseFloat(st.marginTop)+parseFloat(st.marginBottom)});return h};
   var tooWide=function(){return el.scrollWidth>c.clientWidth*0.96};
   while((used()>avail||tooWide())&&fs>12&&n++<40){fs*=0.94;el.style.fontSize=fs+"px"}}
