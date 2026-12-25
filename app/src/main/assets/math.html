@@ -911,6 +911,15 @@ var VL={
   gift:["¡Gracias por el regalo, {n}!","¡Muchísimas gracias, {n}!","¡Qué detalle, {n}! Gracias","¡Gracias, {n}! ¡Eres grande!","¡{n}, mil gracias!","¡Gracias de corazón, {n}!","¡Un aplauso para {n}! Gracias"],
   gift0:["¡Gracias por el regalo!","¡Muchísimas gracias!","¡Qué detalle! Gracias"],
   fun:["¡Una divertida! ¿Quién la saca?","¡Hora de un acertijo divertido!","¡Vamos a jugar un poco!","¡Esta es divertida!"],
+  bosswin:["¡Jefe derrotado! ¡Puntos dobles para los ganadores!","¡Le ganasteis al jefe! ¡Increíble!","¡El jefe ha caído!"],
+  bosslose:["¡Esta vez gana el jefe! ¡Nadie lo sacó!","¡El jefe era demasiado fuerte!","¡Nadie pudo con el jefe!"],
+  revmany:["¡Fácil! ¡Casi todos la sacaron!","¡Casi todo el chat acertó!","¡Esta era para todos!"],
+  revfew:["¡Muy pocos la sacaron!","¡Era difícil! ¡Solo unos pocos!","¡Respeto para los pocos que acertaron!"],
+  newp:["¡Bienvenido a la clasificación, nuevo jugador!","¡Un jugador nuevo suma sus primeros puntos!","¡Nombre nuevo en la tabla!"],
+  streakend:["¡Se acabó la racha!","¡Racha rota! ¡Todo vuelve a estar abierto!"],
+  close:["¡Qué igualado está arriba!","¡Muy reñido! ¡Cada respuesta cuenta!","¡Todo puede pasar, está muy igualado!"],
+  welcome:["¡Bienvenidos al directo! ¡Escribe la respuesta para jugar!","¡Hola y bienvenidos! ¡Todos pueden jugar!","¡Bienvenido! ¡Escribe tu respuesta en los comentarios!"],
+  follow:["¡Gracias por seguirme!","¡Gracias por el follow!","¡Bienvenido a la familia, gracias por seguir!"],
   half:["¡Vamos por la mitad! ¡Escribe tu respuesta!","¡Venga, chat, tú puedes!","¡Ya pasó la mitad del tiempo!","¡No solo mires, juega!","¡Prueba suerte, es gratis!","¡Cada respuesta cuenta!","¡Piensa rápido!","¡Escribe en los comentarios, todos pueden jugar!"],
   sup:["Gracias por estar aquí","¡Gracias por acompañarnos!","¡Qué bien que estéis aquí!","¡Gracias a todos!"]
 };
@@ -922,11 +931,11 @@ var VL_EN={
   first0:["First right answer is in! Who's next?","Boom, somebody got it!","One genius found it! Can you?","We have a right answer!","Someone got it!","First correct answer! Who else?","Nice! We have our first","Correct! You still have time"],
   fast:["{s} seconds?! {n}, that's insane!","{n} answered in {s} seconds, unreal!","Wow, {s} seconds flat, {n}!","{n} didn't even need to think! {s} seconds!","Faster than light! {n} in {s} seconds!","In {s} seconds! So quick, {n}!","{n} solves it in {s} seconds!","{s} seconds! {n} flies","Only {s} seconds! Unbelievable, {n}","{n}, {s} seconds! You're a calculator!"],
   count:["{k} smart people already! Join them!","Wow, {k} correct answers! This chat is smart!","{k} right! Don't be the last one!","We're at {k}! Can we beat that?","{k} correct! The chat is waking up!","{k} geniuses! Where's everyone else?","Look at that, {k} already!","{k} people got it already!","{k} right answers!","{k} brains at work!","{k} so far! Are you in?","{k} correct and counting!","{k} people have it now!","{k} geniuses in the live!","Look, {k} already!","{k} are in!","It's filling up: {k} right!","{k} and counting!","{k} players scoring!"],
-  open:["It's not too late, type your answer!","Still open! Jump in!","Everyone can still score here!","Come on, give it a try!","Don't be shy, type it in!","Even a guess can win points!","Your answer could still count!","You still have time!","You can still answer!","Type your answer, it's closing!","Don't miss the points!","Seconds left, type now!","Hurry, it still counts!","There's room for more!","You can do it too!","Points still up for grabs!","Don't let it slip away!"],
-  t10:["Ten seconds! Type it now!","Ten seconds on the clock!","Hurry up, ten seconds to go!","Ten seconds, don't give up!","Only ten seconds! Who's brave enough?","Ten seconds, trust your brain!","Ten seconds!","Ten seconds left!","Ten seconds and nobody has it!","Ten seconds, think fast!","Come on, ten seconds!","Last push, ten seconds!"],
-  t5:["Five, four, three…","Quick quick quick!","Last chance!","Don't stop now!","It's now or never, chat!","Hurry, the clock is ticking!","Final seconds!","Type, type, type!","Five seconds!","Time's running out!","Last seconds!","Hurry, hurry!","Tick, tock, tick, tock!","Quick!","Almost over!","Nearly there!","Now or never!","Fast, fast!","It's ending!","Come on, come on!","Time flies!","Type it now!","Countdown!","Go, go, go!"],
-  hint:["Here's a hint","Check the hint","Hint on screen!","A little help for you","A hint for the brave","Look at the hint"],
-  wrong:["Lots of wrong answers! Slow down and think!","Ooh, so many misses! Look again!","Hmm, not quite… try once more!","Careful! It's not what it looks like!","Close, but no! Keep trying!","Think about it one more time!","Lots of misses… think it through!","So close…","Careful, this one is tricky!","Hmm… not that easy, right?","Nobody yet! Take a second","Watch out! Check your math"],
+  open:["You can still get points!","Plenty of time, jump in!","Every right answer scores!","Come on, join the winners!","It's not too late, type your answer!","Still open! Jump in!","Everyone can still score here!","Come on, give it a try!","Don't be shy, type it in!","Even a guess can win points!","Your answer could still count!","You still have time!","You can still answer!","Type your answer, it's closing!","Don't miss the points!","Seconds left, type now!","Hurry, it still counts!","There's room for more!","You can do it too!","Points still up for grabs!","Don't let it slip away!"],
+  t10:["Ten seconds! Last call!","Ten seconds! Don't miss out!","Just ten seconds left, type it!","Ten seconds! Type it now!","Ten seconds on the clock!","Hurry up, ten seconds to go!","Ten seconds, don't give up!","Only ten seconds! Who's brave enough?","Ten seconds, trust your brain!","Ten seconds!","Ten seconds left!","Ten seconds and nobody has it!","Ten seconds, think fast!","Come on, ten seconds!","Last push, ten seconds!"],
+  t5:["Hurry up, hurry up!","Almost out of time!","Last few seconds, go!","Time's almost up!","Five, four, three…","Quick quick quick!","Last chance!","Don't stop now!","It's now or never, chat!","Hurry, the clock is ticking!","Final seconds!","Type, type, type!","Five seconds!","Time's running out!","Last seconds!","Hurry, hurry!","Tick, tock, tick, tock!","Quick!","Almost over!","Nearly there!","Now or never!","Fast, fast!","It's ending!","Come on, come on!","Time flies!","Type it now!","Countdown!","Go, go, go!"],
+  hint:["Need help? Check the hint!","Here's a little clue!","Here's a hint","Check the hint","Hint on screen!","A little help for you","A hint for the brave","Look at the hint"],
+  wrong:["Not that one! Look again!","Many wrong answers, take your time!","Ooh, close but not quite!","Lots of wrong answers! Slow down and think!","Ooh, so many misses! Look again!","Hmm, not quite… try once more!","Careful! It's not what it looks like!","Close, but no! Keep trying!","Think about it one more time!","Lots of misses… think it through!","So close…","Careful, this one is tricky!","Hmm… not that easy, right?","Nobody yet! Take a second","Watch out! Check your math"],
   rev:["{a}! Huge congrats to the {k} who got it!","The answer is {a}! {k} brilliant minds!","It was {a}! {k} people nailed it!","{a}! {k} players just scored points!","Boom, {a}! Respect to the {k}!","{a} is correct! Give it up for the {k}!","And the answer was {a}! {k} winners this round!","{a}! Well played, all {k} of you!","The answer was {a}! {k} got it","It was {a}! Congrats to the {k}","Correct: {a}! {k} people knew it","{a}! Well done, {k} right","It was {a}! {k} legends!","Answer: {a}! {k} winners","{a} was the one! {k} got it","There you go: {a}! {k} right","Exactly, {a}! Nice job, {k}","{a}! Big applause for the {k}","It was {a}! What a level, {k} right!"],
   rev1:["It was {a}! Only {n} cracked it! What a player!","{a}! {n} was the only genius this time!","Just one winner: {n}! The answer was {a}","It was {a}! Only {n} knew it","{a}! Only {n} got it","It was {a}! {n}, the only one","Only {n}! The answer was {a}"],
   none:["Wow, nobody! The answer was {a}! Next one's yours!","Ouch! It was {a}! Revenge on the next question!","Tricky one! It was {a}! You'll get the next one!","Zero winners! It was {a}! Shake it off!","Nobody saw it coming! It was {a}!","That one fooled everybody! It was {a}!","Nobody got it! It was {a}","Oops! The answer was {a}","Tough one, right? It was {a}","That was a hard one! The answer: {a}","Not a single one! It was {a}","It got away! It was {a}","Oh no! The right one was {a}","It beat everyone! It was {a}","This one beat the crowd! It was {a}","Next time! It was {a}"],
@@ -934,7 +943,7 @@ var VL_EN={
   lead:["{n} grabs first place!","Watch out everyone, {n} is now leading!","{n} is the new boss of the leaderboard!","Top spot goes to {n}!","{n} just overtook everyone!","There's a new king of the hill: {n}!","{n} takes the lead!","New leader! {n} is on top","{n} climbs to first place!","New number one: {n}!","{n} jumps ahead!","{n} takes control!"],
   streak:["{n}, {k} in a row! Can anyone stop this?","{k} straight for {n}! Incredible!","{n} is on fire with {k} in a row!","Unstoppable! {n} hits {k} in a row!","{n} has {k} in a row!","{n} is on a streak: {k} for {k}!","{k} in a row! {n} is unstoppable","A streak of {k} for {n}!","On fire! {n} with {k} straight"],
   boss:["Boss question time! Double points on the line!","It's boss time! Show me what you've got!","The boss is here! Double points, big chance!","Boss question! This is where champions are made!","Double points! Don't miss this one!","Boss question! Double points!","Attention! Boss question, worth double!","Here comes the boss! Double points","Boss question! Who dares?","Double points! This is the boss question"],
-  next:["Here's the next one!","Brains on!","Ready, set, go!","Next challenge coming up!","Let's see who's fastest this time!","Fresh question, fresh points!","Can you get this one?","Keep it going!","Watch closely!","This one's spicy!","Another chance to score!","Let's heat it up!","Everybody can play, just comment!","Show me your brain power!","New round, new winner?","Okay, focus!","Here we go again!","You've got this!","Next question!","Get ready!","Here's another one!","Let's see who gets this one","New question!","Let's keep going!","One more!","Ready?","Here it comes!","This one's for you!","Time to think!","Calculators ready!","You'll like this one!","Another round!","Let's go!","Who will be the fastest?","Focus!"],
+  next:["Okay, chat, here's a good one!","Let's see what you've got!","Points are waiting for you!","Who wants the next points?","Eyes on the screen!","Let's make this one count!","Think quick on this one!","I wonder who gets this first!","Here's the next one!","Brains on!","Ready, set, go!","Next challenge coming up!","Let's see who's fastest this time!","Fresh question, fresh points!","Can you get this one?","Keep it going!","Watch closely!","This one's spicy!","Another chance to score!","Let's heat it up!","Everybody can play, just comment!","Show me your brain power!","New round, new winner?","Okay, focus!","Here we go again!","You've got this!","Next question!","Get ready!","Here's another one!","Let's see who gets this one","New question!","Let's keep going!","One more!","Ready?","Here it comes!","This one's for you!","Time to think!","Calculators ready!","You'll like this one!","Another round!","Let's go!","Who will be the fastest?","Focus!"],
   trick:["This one is sneaky, be careful!","Don't fall for the trap!","Read it twice!","It's not as easy as it looks!","Tricky one incoming!","Careful, the obvious answer is wrong!","Careful, this one has a trap","Watch out! Trick question","Think twice","Looks easy… but is it?"],
   logic:["Time for a logic puzzle!","Can you see the pattern?","Use your logic on this one!","Find the secret rule!","This is a logic one","Find the rule!","Look for the pattern","Logic question, think hard"],
   look:["Look really carefully!","Count every single one!","Trust your eyes!","Zoom in with your brain!","Look closely at the picture!","Count carefully","Use your eyes on this one","Eyes wide open!"],
@@ -946,7 +955,16 @@ var VL_EN={
   gift:["Wow, thank you so much, {n}!","{n}, you're amazing! Thank you!","Thank you {n}! That means a lot!","Big love to {n}! Thank you!","{n}, thank you for the support!","Thank you for the gift, {n}!","Thank you so much, {n}!","So kind, {n}! Thanks","Thanks, {n}! You're awesome!","{n}, a thousand thanks!","Thank you from the heart, {n}!","A round of applause for {n}! Thank you"],
   gift0:["Thanks for the gift!","Thank you so much!","So kind! Thanks"],
   fun:["Fun one! Let's see who gets it!","This one is a fun puzzle!","Time for something fun!","Let's play a little game!","Here's a fun one for you!","Ready for a fun challenge?"],
-  half:["Halfway there! Type your answer!","Come on chat, you can do this!","Half the time is gone! Who's next?","Don't just watch, play along!","Take a guess, it's free!","Every answer counts, jump in!","Think fast, half the time left!","Comment your answer, everyone can play!","I believe in you, chat!","Your brain knows the answer!","Quick, there's still time!","Who will surprise me this time?"],
+  bosswin:["Boss defeated! Double points for the winners!","You beat the boss! Amazing!","The boss is down! What a team!","Boss question crushed! Incredible!","Double points collected! Well done!"],
+  bosslose:["The boss wins this time! Nobody got it!","Oh no! The boss was too strong!","The boss survived! Next time!","Nobody beat the boss! Wow!"],
+  revmany:["Easy one! Almost everyone got it!","Wow, nearly the whole chat got it!","Too easy for you guys!","Everybody knew that one!","The whole chat is smart tonight!"],
+  revfew:["Only a few got that one!","That was a hard one! Just a few winners!","Not many got it! Respect to the few!","Tough question! Only the best got it!"],
+  newp:["Welcome to the leaderboard, new player!","A new player scores their first points!","New name on the board! Welcome!","Someone new just joined the game! Nice!","First points for a new player! Let's go!"],
+  streakend:["The streak is over!","Oh no, the streak is broken!","The streak ends here! Anyone can catch up now!","Streak broken! The race is open again!"],
+  close:["It's a close race at the top!","The top spots are so close! Every answer counts!","Neck and neck at the top! Final minute!","Anything can happen! It's super close!"],
+  welcome:["Welcome to the live! Comment the answer to play!","Hello and welcome! Everyone can play, just comment!","New friends in the live! Welcome!","Welcome! Type your answer in the comments to join the game!","Hey, welcome! Grab some points, just comment the answer!"],
+  follow:["Thanks for the follow!","Thank you for following!","Welcome to the family! Thanks for the follow!","Thanks for following, you're awesome!"],
+  half:["What are you waiting for? Comment now!","Half way! I see some thinking faces!","No answer yet? Give it a shot!","Half the time left, let's go!","Chat, I need your answers!","Halfway there! Type your answer!","Come on chat, you can do this!","Half the time is gone! Who's next?","Don't just watch, play along!","Take a guess, it's free!","Every answer counts, jump in!","Think fast, half the time left!","Comment your answer, everyone can play!","I believe in you, chat!","Your brain knows the answer!","Quick, there's still time!","Who will surprise me this time?"],
   sup:["Thanks for hanging out with us!","Love having you all here!","You guys are the best!","Thanks for playing with us!","Welcome to everyone who just joined! Comment your answer to play!","New here? Just type the answer in the comments!","Everyone can play, just comment the number!","Thanks for being here","Thanks for joining us!","So good to have you here!","Thanks everyone!"],
   op:["No way!","Amazing!","Oh yes!","Here we go!","Unbelievable!","Woo!","What a moment!","Hold on!","Oh wow!","Let's gooo!","Oh my!","Attention!","Wow!","Incredible!","Let's go!","Whoa!","Look at that!","Come on!","Well, well!","Oh boy!","Heads up!","So good!","Fantastic!","Yes!","Spectacular!","It's getting good!"]
 };
@@ -954,13 +972,14 @@ function vzEn(){return /^en/i.test(cfg.vozReg||"")}
 function vzRyan(){return cfg.vozReg==="en-ryan"&&!!window.VRF}
 function VLx(){return vzRyan()?window.VLR:vzEn()?VL_EN:VL}
 var VZOP={first:1,fast:1,count:1,lead:1,streak:1,rev:1,rev1:1,champ:1,gift:1};
-var VZ={busy:0,cur:0,pend:null,bags:{},lastI:{},hist:{},recent:[],gap:0,ttsOk:true};
+var VZ={busy:0,cur:0,pend:null,bags:{},lastI:{},hist:{},recent:[],gap:0,ttsOk:true,rnd:{}};
+try{VZ.recent=JSON.parse(localStorage.getItem("vzRecent")||"[]").slice(-150)}catch(e){VZ.recent=[]}
 function vzBag(cat){var L=VLx()[cat],bk=(vzRyan()?"r:":vzEn()?"en:":"")+cat,b=VZ.bags[bk];
   if(!b||!b.length){b=VZ.bags[bk]=[];for(var i=0;i<L.length;i++)b.push(i);
     for(i=b.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=b[i];b[i]=b[j];b[j]=t}
 }
   /* never one of the last few lines of this moment, even across a new bag (up to half the bag) */
-  var h=VZ.hist[bk]||(VZ.hist[bk]=[]),keep=Math.min(6,Math.floor(L.length/2));
+  var h=VZ.hist[bk]||(VZ.hist[bk]=[]),keep=Math.max(1,Math.floor(L.length*.75));
   if(h.indexOf(b[b.length-1])>=0)for(var q=b.length-2;q>=0;q--)if(h.indexOf(b[q])<0){var z=b[q];b[q]=b[b.length-1];b[b.length-1]=z;break}
   var k=b.pop();VZ.lastI[bk]=k;h.push(k);while(h.length>keep)h.shift();return L[k]}
 /* a name the Spanish voice can read: letters only, two words, short; "" when nothing readable is left */
@@ -970,20 +989,27 @@ function vzName(p){var s=String(p&&(p.nick||p.id)||"").normalize("NFC").replace(
 function vzFill(t,v){return t.replace(/\{(\w)\}/g,function(m,k){return v&&v[k]!=null?String(v[k]):""})}
 var VZF={mucho:[.8,1,600],normal:[.35,.85,2200],poco:[.1,.45,4500]};
 /* prio 1 small talk (may be skipped), 2 normal, 3 important (may cut small talk short) */
-function vz(cat,v,prio){var mode=cfg.voz;if(!mode||mode==="off"||TALK||PAUSED||document.hidden||!VLx()[cat])return;var f=VZF[mode]||VZF.normal,t=now();
+var VZDAILY={first:1,first0:1,fast:1,rev:1,next:1,t5:1,t10:1,open:1,count:1,half:1,none:1,wrong:1,hint:1};
+/* special moments: at least this many questions apart */
+var VZGAP={newp:6,fast:4,revmany:5,revfew:5,streakend:4,bosswin:2,welcome:3,close:99};
+function vz(cat,v,prio){var mode=cfg.voz;
+  if(VZGAP[cat]&&VZ.rnd[cat]!==undefined&&G.n-VZ.rnd[cat]<VZGAP[cat])return;
+  if(VZDAILY[cat]){var lr=VZ.rnd[cat];if(lr!==undefined&&G.n-lr<=1&&Math.random()<.65)return;if(lr!==undefined&&G.n-lr<=2&&Math.random()<.3)return}if(!mode||mode==="off"||TALK||PAUSED||document.hidden||!VLx()[cat])return;var f=VZF[mode]||VZF.normal,t=now();
   if(prio<3&&Math.random()>(prio===1?f[0]:f[1]))return;
   if(prio===1&&VZ.lastCat===cat)return;
   if(t<VZ.busy+(prio>=3?0:f[2])&&!(prio>=3&&VZ.cur<=1)){if(prio>=2&&(!VZ.pend||prio>=VZ.pend.prio))VZ.pend={cat:cat,v:v,prio:prio,at:t};return}
   vzSay(cat,v,prio)}
+/* remember in which question each kind of moment was last said (see VZDAILY) */
+function vzMark(cat){VZ.rnd[cat]=G.n}
 function vzSay(cat,v,prio){var line="";
   /* the exact sentence said in the last 40 lines is not said again: take the next line of the bag */
-  for(var tr=0;tr<4;tr++){line=vzFill(vzBag(cat),v).replace(/\b1 segundos\b/g,"un segundo").replace(/\b1 seconds\b/g,"1 second").replace(/\s+([!?,.])/g,"$1").replace(/\s{2,}/g," ").trim();if(VZ.recent.indexOf(line)<0)break}
-  if(!line)return;VZ.recent.push(line);if(VZ.recent.length>40)VZ.recent.shift();
+  for(var tr=0;tr<8;tr++){line=vzFill(vzBag(cat),v).replace(/\b1 segundos\b/g,"un segundo").replace(/\b1 seconds\b/g,"1 second").replace(/\s+([!?,.])/g,"$1").replace(/\s{2,}/g," ").trim();if(VZ.recent.indexOf(line)<0)break}
+  if(!line)return;VZ.recent.push(line);if(VZ.recent.length>150)VZ.recent.shift();try{localStorage.setItem("vzRecent",JSON.stringify(VZ.recent.slice(-150)))}catch(e){}
   if(!vzRyan()&&VZOP[cat]&&Math.random()<.3&&!/^(¡(Wow|Uf|Vamos|Venga|Toma|Ojo)|Wow|Whoa|Boom|Oh|Look|Come)/.test(line))line=vzBag("op")+" "+line;
-  if(vzRyan()){var rf=window.VRF[line];if(!rf)return;var rms=rf[1]+250;VZ.busy=now()+rms;VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;
+  if(vzRyan()){var rf=window.VRF[line];if(!rf)return;var rms=rf[1]+250;VZ.busy=now()+rms;VZ.cur=prio;VZ.lastCat=cat;vzMark(cat);VZ.pend=null;VZ.said=line;
     if(window.__vzLog)window.__vzLog.push(cat+": "+line);duck(rms+300);var rv=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
     if(APP&&BusApp.clip){try{BusApp.clip("voice/ryan/"+rf[0],rv)}catch(e){}}else{try{var au=new Audio("voice/ryan/"+rf[0]);au.volume=rv;au.play().catch(function(){})}catch(e){}}return}
-  var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;
+  var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;vzMark(cat);VZ.pend=null;VZ.said=line;
   if(window.__vzLog)window.__vzLog.push(cat+": "+line);
   duck(ms+300);var vol=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
   if(APP){try{if(BusApp.announce)BusApp.announce(line,cfg.vozReg||"es-ES",pitch,rate,vol);else if(BusApp.say)BusApp.say(line,"es")}catch(e){}return}
@@ -1054,7 +1080,7 @@ function answer(e){if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askA
   if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)vz("count",{k:hk},hk>=20?2:1)}}
 /* the first right answer: the question stays open a few more seconds for the others */
 function catchStart(){R.st="catch";R.catchAt=now();
-  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0)vzN(sec0<4&&vzName(h0.p)?"fast":"first",h0.p,{s:Math.max(1,Math.round(sec0))},3);var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
+  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0)vzN(sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",h0.p,{s:Math.max(1,Math.round(sec0))},3);var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
   $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>";$("qAsk").classList.add("open");sfx("ding",.8)}
 function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent;$("qStat").innerHTML="👥 "+R.who.size+" · <b>❌ "+R.bad+"</b> · <i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
 
@@ -1087,12 +1113,19 @@ function reveal(){stRound();R.st="reveal";
 /* what the announcer says at the end of a question: one thing, the most interesting first */
 function vzReveal(hits,tc,top,lead0){var r=ranked(),L=r[0];VZ.lead=L&&L.pts>0?L.id:"";
   var trap=tc>=4&&tc>=R.bad*.4&&G.n-(VZ.trapN||-9)>=3;if(trap)VZ.trapN=G.n;
-  if(!hits.length){if(trap)vz("trap",{x:top},2);else vz("none",{a:R.q.a},2);return}
+  var pl=R.who?R.who.size:0,brk=VZ.stk&&!hits.some(function(h){return h.p.id===VZ.stk});
+  VZ.stk="";hits.forEach(function(h){if(h.p.run>=4)VZ.stk=h.p.id});
+  if(!hits.length){if(R.boss)vz("bosslose",null,2);else if(trap)vz("trap",{x:top},2);else vz("none",{a:R.q.a},2);return}
+  if(R.boss&&hits.length>=3&&Math.random()<.7){vz("bosswin",null,2);return}
   var st=hits.filter(function(h){return !h.late&&h.p.run>=3}).sort(function(a,b){return b.p.run-a.p.run})[0];
   if(L&&lead0&&L.id!==lead0&&vzName(L)&&R.got.has(L.id)){vzN("lead",L,null,2);return}
   if(st&&(st.p.run===3||st.p.run%5===0)&&vzName(st.p)){vzN("streak",st.p,{k:st.p.run},2);return}
   if(trap&&Math.random()<.5){vz("trap",{x:top},2);return}
   if(hits.length===1&&vzName(hits[0].p)){vzN("rev1",hits[0].p,{a:R.q.a},2);return}
+  if(brk&&Math.random()<.6){vz("streakend",null,2);return}
+  if(hits.some(function(h){return h.p.ok===1})&&Math.random()<.3){vz("newp",null,2);return}
+  if(pl>=10&&hits.length>=pl*.8&&Math.random()<.5){vz("revmany",null,2);return}
+  if(pl>=8&&hits.length<=pl*.2&&Math.random()<.5){vz("revfew",null,2);return}
   vz("rev",{a:R.q.a,k:hits.length},2)}
 /* the others (and the late ones) are shown after the bubbles, 12 at a time on a clean wall (photo, name, points), page after
    page until everyone has been on screen; the announcement lasts as long as that needs, at most 20 s */
@@ -1134,7 +1167,7 @@ function mmss(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+"
 function toast(h,ms){var el=$("toast");el.innerHTML=h;el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},ms||3800)}
 function paintClock(){if(!tourMs()){$("rkT").textContent="";return}var left=TOUR.end-Date.now(),txt="⏱ "+mmss(left);
   if($("rkT").textContent!==txt){$("rkT").textContent=txt;$("rkT").classList.toggle("low",left<60000)}
-  if(left<60000&&left>0&&!TOUR.warned){TOUR.warned=true;vz("last",null,2);toast("⏳ Last minute! · ¡Último minuto! · <bdi><b>الدقيقة الأخيرة!</b></bdi>");sfx("boss",.6)}}
+  if(left<60000&&left>0&&!TOUR.warned){TOUR.warned=true;var rk=ranked();vz(rk[1]&&rk[0].pts>0&&rk[1].pts>=rk[0].pts*.85?"close":"last",null,2);toast("⏳ Last minute! · ¡Último minuto! · <bdi><b>الدقيقة الأخيرة!</b></bdi>");sfx("boss",.6)}}
 function endTour(){
   FINAL=ranked().slice(0,40).map(function(p){return {id:p.id,nick:p.nick,av:p.av,pts:p.pts,ok:p.ok}});
   R.st="break";R.q=null;R.prev=null;R.brk0=now();R.next=now()+(cfg.safe?20000:Math.max(15000,(+cfg.brk||0)*60000));R.likes=0;R.ph="";R.bk="";
@@ -1283,7 +1316,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,300)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,200));warnShow(String(e.text||""));return}
   if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
   else if(e.type==="gift"){suppAdd(e);if(cfg.gthx)thxGift(e);W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
-  else if(e.type==="join"){W.j++;return}else if(e.type==="follow"){W.f++;stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
+  else if(e.type==="join"){W.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   else if(e.type==="share"){W.sh++;stEv("share",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   if(e.type==="golive"){onGoLive(e);return}
   if(e.type==="status"){setStatus(e.ok,e.text);stEv("status",{ok:!!e.ok,text:String(e.text||"").slice(0,80)});return}
