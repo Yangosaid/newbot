@@ -32,6 +32,23 @@ jobs:
             -storepass "$BUS_KEYSTORE_PASS" -keypass "$BUS_KEYSTORE_PASS" -alias bus -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Bus Battle"
         env:
           BUS_KEYSTORE_PASS: bus-local-signing
+      - name: Natural voice files (release "voice", made once)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view voice --json assets --jq '.assets[].name' 2>/dev/null | grep -qx ryan.zip; then echo "voice already published"; exit 0; fi
+          # Piper "Ryan" (en_US, high), packed for sherpa-onnx by its authors; open source
+          curl -fsSL -o v.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ryan-high.tar.bz2
+          tar xjf v.tar.bz2
+          d=vits-piper-en_US-ryan-high
+          mv "$d/en_US-ryan-high.onnx" "$d/model.onnx"
+          (cd "$d" && zip -qr ../ryan.zip model.onnx tokens.txt espeak-ng-data)
+          ls -la ryan.zip
+          gh release view voice >/dev/null 2>&1 || gh release create voice --target "$GITHUB_SHA" --prerelease --title "Announcer voice files" \
+            --notes "Downloaded once by Math Battle when the 'Ryan' voice is chosen. Piper voice en_US-ryan-high (open source), packed for sherpa-onnx."
+          gh release upload voice ryan.zip --clobber
+          rm -rf v.tar.bz2 "$d" ryan.zip
       - name: Build
         run: gradle --no-daemon assembleRelease
         env:

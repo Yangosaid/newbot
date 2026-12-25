@@ -365,7 +365,8 @@ input[type=range]{flex:1}
         <p class="note">The music dips by itself while the Spanish announcer talks and comes back up after. 🎙️ (bottom left, next to ⏭): tap it before you talk to the audience, the music dips and the announcer stays quiet; tap again when you're done (or it comes back by itself after 2 minutes).</p>
         <div class="ln"><label for="oVol">🔊 Effects</label><input type="range" id="oVol" min="0" max="100" step="5"></div>
         <div class="ln"><label for="oVoz">🗣️ Spanish announcer</label><select id="oVoz"><option value="mucho">Talkative</option><option value="normal">Normal</option><option value="poco">Only the important moments</option><option value="off">Off</option></select></div>
-        <div class="ln"><label for="oVozReg">Accent</label><select id="oVozReg"><option value="es-ES">🇪🇸 Spain</option><option value="es-US">🌎 Latin America</option><option value="en-US">🇺🇸 English (US)</option><option value="en-GB">🇬🇧 English (UK)</option></select><button class="btn" id="bVoz">▶ Test</button></div>
+        <div class="ln"><label for="oVozReg">Accent</label><select id="oVozReg"><option value="es-ES">🇪🇸 Spain</option><option value="es-US">🌎 Latin America</option><option value="en-US">🇺🇸 English (US)</option><option value="en-GB">🇬🇧 English (UK)</option><option value="en-ryan">🎙️ Ryan · natural English</option></select><button class="btn" id="bVoz">▶ Test</button></div>
+        <div class="ln" id="vzRow" style="display:none"><span id="vzSt" style="flex:1;font-size:13px;opacity:.85"></span><button class="btn" id="bVzGet">⬇️ Download</button></div>
         <div class="ln"><label for="oVozVol">🗣️ Voice volume</label><input type="range" id="oVozVol" min="0" max="100" step="5"></div>
         <p class="note">The phone's own voice comments the game in Spanish: the first right answer (with the name), how many got it, the last seconds, the result, a new leader, streaks, the boss question, the tournament and its champion, and thanks for gifts. Every moment has many different lines and none repeats until all the others have been said. The music dips while it talks. For the best voice: Android settings → Text-to-speech → Google, and download the Spanish voice.</p>
         <label class="ln"><input type="checkbox" id="oPause"><span>⏸ Pause by itself if you don't touch the screen for 15 minutes (TikTok wants a person on the live)</span></label>
@@ -883,41 +884,43 @@ var VL={
   nochamp:["Torneo terminado. ¡En el próximo, a por todas!","¡Fin del torneo! El siguiente empieza pronto"],
   gift:["¡Gracias por el regalo, {n}!","¡Muchísimas gracias, {n}!","¡Qué detalle, {n}! Gracias","¡Gracias, {n}! ¡Eres grande!","¡{n}, mil gracias!","¡Gracias de corazón, {n}!","¡Un aplauso para {n}! Gracias"],
   gift0:["¡Gracias por el regalo!","¡Muchísimas gracias!","¡Qué detalle! Gracias"],
+  half:["¡Vamos por la mitad! ¡Escribe tu respuesta!","¡Venga, chat, tú puedes!","¡Ya pasó la mitad del tiempo!","¡No solo mires, juega!","¡Prueba suerte, es gratis!","¡Cada respuesta cuenta!","¡Piensa rápido!","¡Escribe en los comentarios, todos pueden jugar!"],
   sup:["Gracias por estar aquí","¡Gracias por acompañarnos!","¡Qué bien que estéis aquí!","¡Gracias a todos!"]
 };
 /* openers put in front of some lines (their own bag too), so even a line said before sounds new */
 VL.op=["¡Madre mía!","¡Atención!","¡Wow!","¡Increíble!","¡Vamos!","¡Uf!","¡Mira tú!","¡Venga!","¡Bueno, bueno!","¡Ay, ay, ay!","¡Atentos!","¡Qué bueno!","¡Fantástico!","¡Ole!","¡Espectacular!","¡Esto se pone bueno!"];
 /* 🇺🇸🇬🇧 the same moments in English (Accent → English): same keys, same rules against repeating */
 var VL_EN={
-  first:["{n} got it!","First right answer: {n}!","Lightning fast, {n}!","{n} nails it!","Bravo, {n}! Who's next?","What speed, {n}!","{n} beats everyone!","Correct, {n}! There's still time for the rest","That's it, {n}!","{n}, a real number genius!","We have our first: {n}!","{n} never misses!","What a brain, {n}!","{n} is on fire!","Well done, {n}! On to the next one!","I knew it! {n} is always ready","First to the finish: {n}!","Boom! {n} gets it","Impressive, {n}!","{n} came to win!"],
-  first0:["We have a right answer!","Someone got it!","First correct answer! Who else?","Nice! We have our first","Correct! You still have time"],
-  fast:["In {s} seconds! So quick, {n}!","{n} solves it in {s} seconds!","{s} seconds! {n} flies","Only {s} seconds! Unbelievable, {n}","{n}, {s} seconds! You're a calculator!"],
-  count:["{k} people got it already!","{k} right answers!","{k} brains at work!","{k} so far! Are you in?","{k} correct and counting!","{k} people have it now!","{k} geniuses in the live!","Look, {k} already!","{k} are in!","It's filling up: {k} right!","{k} and counting!","{k} players scoring!"],
-  open:["You still have time!","You can still answer!","Type your answer, it's closing!","Don't miss the points!","Seconds left, type now!","Hurry, it still counts!","There's room for more!","You can do it too!","Points still up for grabs!","Don't let it slip away!"],
-  t10:["Ten seconds!","Ten seconds left!","Ten seconds and nobody has it!","Ten seconds, think fast!","Come on, ten seconds!","Last push, ten seconds!"],
-  t5:["Five seconds!","Time's running out!","Last seconds!","Hurry, hurry!","Tick, tock, tick, tock!","Quick!","Almost over!","Nearly there!","Now or never!","Fast, fast!","It's ending!","Come on, come on!","Time flies!","Type it now!","Countdown!","Go, go, go!"],
+  first:["Yes! {n} cracked it!","{n} with the first right answer, let's go!","Look at {n} go!","{n} is too quick for everyone!","Big brain alert! {n} got it!","{n}, you absolute legend!","And {n} takes it first!","Speed and brains, {n} has both!","{n} said: too easy!","Nobody can stop {n} tonight!","Right on target, {n}!","{n} came here to win, that's clear!","{n} got it!","First right answer: {n}!","Lightning fast, {n}!","{n} nails it!","Bravo, {n}! Who's next?","What speed, {n}!","{n} beats everyone!","Correct, {n}! There's still time for the rest","That's it, {n}!","{n}, a real number genius!","We have our first: {n}!","{n} never misses!","What a brain, {n}!","{n} is on fire!","Well done, {n}! On to the next one!","I knew it! {n} is always ready","First to the finish: {n}!","Boom! {n} gets it","Impressive, {n}!","{n} came to win!"],
+  first0:["First right answer is in! Who's next?","Boom, somebody got it!","One genius found it! Can you?","We have a right answer!","Someone got it!","First correct answer! Who else?","Nice! We have our first","Correct! You still have time"],
+  fast:["{s} seconds?! {n}, that's insane!","{n} answered in {s} seconds, unreal!","Wow, {s} seconds flat, {n}!","{n} didn't even need to think! {s} seconds!","Faster than light! {n} in {s} seconds!","In {s} seconds! So quick, {n}!","{n} solves it in {s} seconds!","{s} seconds! {n} flies","Only {s} seconds! Unbelievable, {n}","{n}, {s} seconds! You're a calculator!"],
+  count:["{k} smart people already! Join them!","Wow, {k} correct answers! This chat is smart!","{k} right! Don't be the last one!","We're at {k}! Can we beat that?","{k} correct! The chat is waking up!","{k} geniuses! Where's everyone else?","Look at that, {k} already!","{k} people got it already!","{k} right answers!","{k} brains at work!","{k} so far! Are you in?","{k} correct and counting!","{k} people have it now!","{k} geniuses in the live!","Look, {k} already!","{k} are in!","It's filling up: {k} right!","{k} and counting!","{k} players scoring!"],
+  open:["It's not too late, type your answer!","Still open! Jump in!","Everyone can still score here!","Come on, give it a try!","Don't be shy, type it in!","Even a guess can win points!","Your answer could still count!","You still have time!","You can still answer!","Type your answer, it's closing!","Don't miss the points!","Seconds left, type now!","Hurry, it still counts!","There's room for more!","You can do it too!","Points still up for grabs!","Don't let it slip away!"],
+  t10:["Ten seconds! Type it now!","Ten seconds on the clock!","Hurry up, ten seconds to go!","Ten seconds, don't give up!","Only ten seconds! Who's brave enough?","Ten seconds, trust your brain!","Ten seconds!","Ten seconds left!","Ten seconds and nobody has it!","Ten seconds, think fast!","Come on, ten seconds!","Last push, ten seconds!"],
+  t5:["Five, four, three…","Quick quick quick!","Last chance!","Don't stop now!","It's now or never, chat!","Hurry, the clock is ticking!","Final seconds!","Type, type, type!","Five seconds!","Time's running out!","Last seconds!","Hurry, hurry!","Tick, tock, tick, tock!","Quick!","Almost over!","Nearly there!","Now or never!","Fast, fast!","It's ending!","Come on, come on!","Time flies!","Type it now!","Countdown!","Go, go, go!"],
   hint:["Here's a hint","Check the hint","Hint on screen!","A little help for you","A hint for the brave","Look at the hint"],
-  wrong:["Lots of misses… think it through!","So close…","Careful, this one is tricky!","Hmm… not that easy, right?","Nobody yet! Take a second","Watch out! Check your math"],
-  rev:["The answer was {a}! {k} got it","It was {a}! Congrats to the {k}","Correct: {a}! {k} people knew it","{a}! Well done, {k} right","It was {a}! {k} legends!","Answer: {a}! {k} winners","{a} was the one! {k} got it","There you go: {a}! {k} right","Exactly, {a}! Nice job, {k}","{a}! Big applause for the {k}","It was {a}! What a level, {k} right!"],
-  rev1:["It was {a}! Only {n} knew it","{a}! Only {n} got it","It was {a}! {n}, the only one","Only {n}! The answer was {a}"],
-  none:["Nobody got it! It was {a}","Oops! The answer was {a}","Tough one, right? It was {a}","That was a hard one! The answer: {a}","Not a single one! It was {a}","It got away! It was {a}","Oh no! The right one was {a}","It beat everyone! It was {a}","This one beat the crowd! It was {a}","Next time! It was {a}"],
+  wrong:["Lots of wrong answers! Slow down and think!","Ooh, so many misses! Look again!","Hmm, not quite… try once more!","Careful! It's not what it looks like!","Close, but no! Keep trying!","Think about it one more time!","Lots of misses… think it through!","So close…","Careful, this one is tricky!","Hmm… not that easy, right?","Nobody yet! Take a second","Watch out! Check your math"],
+  rev:["{a}! Huge congrats to the {k} who got it!","The answer is {a}! {k} brilliant minds!","It was {a}! {k} people nailed it!","{a}! {k} players just scored points!","Boom, {a}! Respect to the {k}!","{a} is correct! Give it up for the {k}!","And the answer was {a}! {k} winners this round!","{a}! Well played, all {k} of you!","The answer was {a}! {k} got it","It was {a}! Congrats to the {k}","Correct: {a}! {k} people knew it","{a}! Well done, {k} right","It was {a}! {k} legends!","Answer: {a}! {k} winners","{a} was the one! {k} got it","There you go: {a}! {k} right","Exactly, {a}! Nice job, {k}","{a}! Big applause for the {k}","It was {a}! What a level, {k} right!"],
+  rev1:["It was {a}! Only {n} cracked it! What a player!","{a}! {n} was the only genius this time!","Just one winner: {n}! The answer was {a}","It was {a}! Only {n} knew it","{a}! Only {n} got it","It was {a}! {n}, the only one","Only {n}! The answer was {a}"],
+  none:["Wow, nobody! The answer was {a}! Next one's yours!","Ouch! It was {a}! Revenge on the next question!","Tricky one! It was {a}! You'll get the next one!","Zero winners! It was {a}! Shake it off!","Nobody saw it coming! It was {a}!","That one fooled everybody! It was {a}!","Nobody got it! It was {a}","Oops! The answer was {a}","Tough one, right? It was {a}","That was a hard one! The answer: {a}","Not a single one! It was {a}","It got away! It was {a}","Oh no! The right one was {a}","It beat everyone! It was {a}","This one beat the crowd! It was {a}","Next time! It was {a}"],
   trap:["Lots of you fell for {x}!","Careful! {x} was the trap","{x} was wrong! Watch out for traps","The {x} trap worked!"],
-  lead:["{n} takes the lead!","New leader! {n} is on top","{n} climbs to first place!","New number one: {n}!","{n} jumps ahead!","{n} takes control!"],
-  streak:["{n} has {k} in a row!","{n} is on a streak: {k} for {k}!","{k} in a row! {n} is unstoppable","A streak of {k} for {n}!","On fire! {n} with {k} straight"],
-  boss:["Boss question! Double points!","Attention! Boss question, worth double!","Here comes the boss! Double points","Boss question! Who dares?","Double points! This is the boss question"],
-  next:["Next question!","Get ready!","Here's another one!","Let's see who gets this one","New question!","Let's keep going!","One more!","Ready?","Here it comes!","This one's for you!","Time to think!","Calculators ready!","You'll like this one!","Another round!","Let's go!","Who will be the fastest?","Focus!"],
-  trick:["Careful, this one has a trap","Watch out! Trick question","Think twice","Looks easy… but is it?"],
-  logic:["This is a logic one","Find the rule!","Look for the pattern","Logic question, think hard"],
-  look:["Look closely at the picture!","Count carefully","Use your eyes on this one","Eyes wide open!"],
-  fig:["Look at the figure","Which number is missing?","Find the rule in the figure","This is a figure puzzle"],
-  tour:["Tournament {k} starts now! Good luck everyone!","Tournament {k}! Everyone starts from zero","Here we go, tournament {k}! Who will be champion?","New tournament! Number {k}! Go for the star"],
-  last:["Last minute of the tournament!","One minute left! Anything can happen","Last minute! Go for the star!","One minute to the end of the tournament!"],
-  champ:["{n} is the tournament champion with {p} points!","Congratulations, {n}! Champion with {p} points","We have a champion! {n}, with {p} points!","{n} wins the tournament! A star for six hours!","Applause for {n}! Tournament champion!"],
-  nochamp:["Tournament over. Go all in next time!","End of the tournament! The next one starts soon"],
-  gift:["Thank you for the gift, {n}!","Thank you so much, {n}!","So kind, {n}! Thanks","Thanks, {n}! You're awesome!","{n}, a thousand thanks!","Thank you from the heart, {n}!","A round of applause for {n}! Thank you"],
+  lead:["{n} grabs first place!","Watch out everyone, {n} is now leading!","{n} is the new boss of the leaderboard!","Top spot goes to {n}!","{n} just overtook everyone!","There's a new king of the hill: {n}!","{n} takes the lead!","New leader! {n} is on top","{n} climbs to first place!","New number one: {n}!","{n} jumps ahead!","{n} takes control!"],
+  streak:["{n}, {k} in a row! Can anyone stop this?","{k} straight for {n}! Incredible!","{n} is on fire with {k} in a row!","Unstoppable! {n} hits {k} in a row!","{n} has {k} in a row!","{n} is on a streak: {k} for {k}!","{k} in a row! {n} is unstoppable","A streak of {k} for {n}!","On fire! {n} with {k} straight"],
+  boss:["Boss question time! Double points on the line!","It's boss time! Show me what you've got!","The boss is here! Double points, big chance!","Boss question! This is where champions are made!","Double points! Don't miss this one!","Boss question! Double points!","Attention! Boss question, worth double!","Here comes the boss! Double points","Boss question! Who dares?","Double points! This is the boss question"],
+  next:["Here's the next one!","Brains on!","Ready, set, go!","Next challenge coming up!","Let's see who's fastest this time!","Fresh question, fresh points!","Can you get this one?","Keep it going!","Watch closely!","This one's spicy!","Another chance to score!","Let's heat it up!","Everybody can play, just comment!","Show me your brain power!","New round, new winner?","Okay, focus!","Here we go again!","You've got this!","Next question!","Get ready!","Here's another one!","Let's see who gets this one","New question!","Let's keep going!","One more!","Ready?","Here it comes!","This one's for you!","Time to think!","Calculators ready!","You'll like this one!","Another round!","Let's go!","Who will be the fastest?","Focus!"],
+  trick:["This one is sneaky, be careful!","Don't fall for the trap!","Read it twice!","It's not as easy as it looks!","Tricky one incoming!","Careful, the obvious answer is wrong!","Careful, this one has a trap","Watch out! Trick question","Think twice","Looks easy… but is it?"],
+  logic:["Time for a logic puzzle!","Can you see the pattern?","Use your logic on this one!","Find the secret rule!","This is a logic one","Find the rule!","Look for the pattern","Logic question, think hard"],
+  look:["Look really carefully!","Count every single one!","Trust your eyes!","Zoom in with your brain!","Look closely at the picture!","Count carefully","Use your eyes on this one","Eyes wide open!"],
+  fig:["Look at the shape carefully!","What's the hidden rule?","Figure it out!","There's a pattern in this one!","Look at the figure","Which number is missing?","Find the rule in the figure","This is a figure puzzle"],
+  tour:["Tournament {k} begins! Fresh start for everyone!","Let's go, tournament {k}! Who wants the crown?","New tournament, number {k}! Anyone can win this one!","Tournament {k} starts now! Good luck everyone!","Tournament {k}! Everyone starts from zero","Here we go, tournament {k}! Who will be champion?","New tournament! Number {k}! Go for the star"],
+  last:["Final minute! Anything can still happen!","Last minute! Every answer counts now!","One minute left! Push for the top!","Last minute! Who's taking the star?","Last minute of the tournament!","One minute left! Anything can happen","Last minute! Go for the star!","One minute to the end of the tournament!"],
+  champ:["{n} is our champion with {p} points! Amazing!","The winner is {n} with {p} points! Well deserved!","{n} takes the crown with {p} points!","Champion! {n}, with {p} points! Incredible game!","{n} is the tournament champion with {p} points!","Congratulations, {n}! Champion with {p} points","We have a champion! {n}, with {p} points!","{n} wins the tournament! A star for six hours!","Applause for {n}! Tournament champion!"],
+  nochamp:["Tournament done! Next one starts soon, get ready!","That's the end of this tournament! New one coming!","Tournament over. Go all in next time!","End of the tournament! The next one starts soon"],
+  gift:["Wow, thank you so much, {n}!","{n}, you're amazing! Thank you!","Thank you {n}! That means a lot!","Big love to {n}! Thank you!","{n}, thank you for the support!","Thank you for the gift, {n}!","Thank you so much, {n}!","So kind, {n}! Thanks","Thanks, {n}! You're awesome!","{n}, a thousand thanks!","Thank you from the heart, {n}!","A round of applause for {n}! Thank you"],
   gift0:["Thanks for the gift!","Thank you so much!","So kind! Thanks"],
-  sup:["Thanks for being here","Thanks for joining us!","So good to have you here!","Thanks everyone!"],
-  op:["Oh my!","Attention!","Wow!","Incredible!","Let's go!","Whoa!","Look at that!","Come on!","Well, well!","Oh boy!","Heads up!","So good!","Fantastic!","Yes!","Spectacular!","It's getting good!"]
+  half:["Halfway there! Type your answer!","Come on chat, you can do this!","Half the time is gone! Who's next?","Don't just watch, play along!","Take a guess, it's free!","Every answer counts, jump in!","Think fast, half the time left!","Comment your answer, everyone can play!","I believe in you, chat!","Your brain knows the answer!","Quick, there's still time!","Who will surprise me this time?"],
+  sup:["Thanks for hanging out with us!","Love having you all here!","You guys are the best!","Thanks for playing with us!","Welcome to everyone who just joined! Comment your answer to play!","New here? Just type the answer in the comments!","Everyone can play, just comment the number!","Thanks for being here","Thanks for joining us!","So good to have you here!","Thanks everyone!"],
+  op:["No way!","Amazing!","Oh yes!","Here we go!","Unbelievable!","Woo!","What a moment!","Hold on!","Oh wow!","Let's gooo!","Oh my!","Attention!","Wow!","Incredible!","Let's go!","Whoa!","Look at that!","Come on!","Well, well!","Oh boy!","Heads up!","So good!","Fantastic!","Yes!","Spectacular!","It's getting good!"]
 };
 function vzEn(){return /^en/i.test(cfg.vozReg||"")}
 function VLx(){return vzEn()?VL_EN:VL}
@@ -948,11 +951,11 @@ function vzSay(cat,v,prio){var line="";
   for(var tr=0;tr<4;tr++){line=vzFill(vzBag(cat),v).replace(/\b1 segundos\b/g,"un segundo").replace(/\b1 seconds\b/g,"1 second").replace(/\s+([!?,.])/g,"$1").replace(/\s{2,}/g," ").trim();if(VZ.recent.indexOf(line)<0)break}
   if(!line)return;VZ.recent.push(line);if(VZ.recent.length>40)VZ.recent.shift();
   if(VZOP[cat]&&Math.random()<.3&&!/^(¡(Wow|Uf|Vamos|Venga|Toma|Ojo)|Wow|Whoa|Boom|Oh|Look|Come)/.test(line))line=vzBag("op")+" "+line;
-  var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;
+  var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate)+(cfg.vozReg==="en-ryan"?600:0);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;
   if(window.__vzLog)window.__vzLog.push(cat+": "+line);
   duck(ms+300);var vol=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
   if(APP){try{if(BusApp.announce)BusApp.announce(line,cfg.vozReg||"es-ES",pitch,rate,vol);else if(BusApp.say)BusApp.say(line,"es")}catch(e){}return}
-  try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();var u=new SpeechSynthesisUtterance(line);u.lang=cfg.vozReg||"es-ES";u.rate=rate;u.pitch=pitch;u.volume=vol;
+  try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();var u=new SpeechSynthesisUtterance(line);u.lang=(cfg.vozReg==="en-ryan"?"en-US":cfg.vozReg)||"es-ES";u.rate=rate;u.pitch=pitch;u.volume=vol;
     var vs=ss.getVoices().filter(function(x){return x.lang.slice(0,2).toLowerCase()===u.lang.slice(0,2).toLowerCase()}),best=vs.filter(function(x){return x.lang.replace("_","-")===u.lang})[0]||vs[0];if(best)u.voice=best;ss.speak(u)}catch(e){}}
 setInterval(function(){var p=VZ.pend;if(!p)return;var t=now();if(t-p.at>3000){VZ.pend=null;return}if(t>=VZ.busy+250)vzSay(p.cat,p.v,p.prio)},150);
 /* the name-or-not variant of a bag: "first" with a readable name, else "first0" */
@@ -968,7 +971,7 @@ function bossIn(){var w=cfg.diff==="mix"||cfg.diff==="e3m1"?12:10;return w-G.n%w
 function startRound(){BQ.length=0;$("skip").classList.remove("wait");
   if(R.q)R.prev={a:R.q.a,round:G.n,until:now()+8000,got:R.got};$("brk").hidden=true;
   G.n++;R.v0=ST.v;R.boss=isBoss(G.n);R.q=newQ();R.dur=qTime(R.q)+(R.boss?10:0);
-  R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=false;
+  R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=false;
   $("round").textContent=R.boss?"👑 BOSS ×2":"Round "+G.n+" · Ronda "+G.n;$("round").classList.toggle("boss",R.boss);
   if(R.boss)vz("boss",null,3);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":"next",null,1);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&b<=3?" · 👑 "+b:"");
@@ -1082,6 +1085,7 @@ function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
     $("timer").textContent=sec;$("timer").classList.toggle("low",left<(R.st==="ask"?10000:5000));
     $("tfill").style.transform="scaleX("+(left/span)+")";$("tfill").style.backgroundPosition=(100-left/span*100)+"% 0";
     if(sec<=5&&sec>0&&sec!==R.sec){R.sec=sec;sfx("tick",.55,sec===1?1.5:1)}   /* the last 5 seconds tick */
+    if((R.st==="ask"||R.st==="catch")&&!R.vh&&R.dur>=25&&sec===Math.round(R.dur/2)&&sec>12){R.vh=true;vz("half",null,R.st==="ask"?2:1)}
     if(R.st==="ask"&&sec===10&&!R.v10&&R.dur>=20){R.v10=true;vz("t10",null,R.hits.length?1:2)}
     if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1)}
     if(left<=0)reveal()}
@@ -1129,6 +1133,18 @@ function paintBreak(){var t=now(),el=t-R.brk0,left=R.next-t,ph=(+cfg.brk>0&&el%6
       +'<div class="nx">🏆 Próximo torneo · <bdi>البطولة القادمة</bdi> · Next <bdi dir="ltr">'+tm+'</bdi></div>')}}
 /* 🎁 the gift card after the champion: the champion, a glowing rose, one line that changes language every 3 s, the goal
    of this live (coins) and the names of today's supporters. Gifts never change the questions, the points or the ranking */
+/* 🎙️ Ryan, the natural English voice (open-source Piper, runs on the phone): downloaded once (≈115 MB), then loaded */
+var RYAN={st:""};
+function ryanSt(st){RYAN.st=st;var t="",b=false;
+  if(st==="ready")t="✅ Ryan is ready";else if(st==="installed")t="Ryan is installed · loading…";else if(st==="loading")t="⏳ Loading Ryan…";
+  else if(st==="unzip")t="📦 Unpacking…";else if(/^get:/.test(st))t="⬇️ Downloading Ryan… "+st.slice(4)+"%";
+  else if(/^error/.test(st)){t="⚠️ "+st.slice(6,66)+" · try again (Wi-Fi)";b=true}
+  else if(st==="unsupported")t="This version can't use Ryan: the phone's English voice is used";
+  else{t="Ryan needs a one-time download (≈115 MB, Wi-Fi recommended). Until then the phone's English voice is used.";b=true}
+  var e=$("vzSt");if(e)e.textContent=t;var g=$("bVzGet");if(g)g.style.display=b?"":"none"}
+function ryanUi(){var on=cfg.vozReg==="en-ryan",row=$("vzRow");if(row)row.style.display=on?"flex":"none";if(!on)return;
+  if(!APP||!BusApp.voiceState){ryanSt("unsupported");return}
+  var st=String(BusApp.voiceState());ryanSt(st);if(st==="installed")BusApp.voicePrepare()}
 /* ⚠️ TikTok sent a notice to the room (it came just before several lives ended): shown big to the host for 20 s */
 function warnShow(t){toast("⚠️ TikTok: "+esc(t.slice(0,90)||"aviso / notice"),20000);sfx("fail",.8);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 /* 💖 thank-you card: for a few seconds the leaderboard shows the photo of who sent a gift, the gift and "thank you" in
@@ -1244,6 +1260,7 @@ var mon={g:0,l:0,c:0};
 function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="viewers"){if(e.count>0)ST.v=+e.count;if(e.total>0)ST.vt=+e.total;return}
   if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
+  if(e.type==="voice"){ryanSt(String(e.st||""));return}
   if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,300)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,200));warnShow(String(e.text||""));return}
   if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
   else if(e.type==="gift"){suppAdd(e);if(cfg.gthx)thxGift(e);W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
@@ -1353,7 +1370,7 @@ window.__busMusic=function(st,name){if(st==="ready"){MYMUS=name||"MP3";cfg.myMus
 $("talk").onclick=function(){TALK=!TALK;this.classList.toggle("on",TALK);
   if(TALK){DUCK=+cfg.duck||0.4;music(MUS);if(APP&&BusApp.hush)try{BusApp.hush()}catch(e){}else try{speechSynthesis.cancel()}catch(e){}VZ.pend=null;talkT=setTimeout(function(){if(TALK)$("talk").click()},120000)}
   else{clearTimeout(talkT);DUCK=1;music(MUS)}};
-$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save()};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
+$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save();ryanUi()};$("bVzGet").onclick=function(){if(APP&&BusApp.voicePrepare){BusApp.voicePrepare();ryanSt("get:0")}};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
 $("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy=0;VZ.cur=0;vzN("first",{nick:vzEn()?"Lucy":"Lucía"},{},3);cfg.voz=m};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
@@ -1436,7 +1453,7 @@ window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
 window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
-fill();wake();applyTheme();supNext();paintRank();startRound();
+fill();ryanUi();wake();applyTheme();supNext();paintRank();startRound();
 })();
 
 /* YouTube edition: every symbol that means "tap" becomes "comment" (💬) */

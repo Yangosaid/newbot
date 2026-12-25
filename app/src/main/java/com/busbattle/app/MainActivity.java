@@ -425,6 +425,16 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public String getUser() { return prefs.getString("user", ""); }
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+        /** 🎙️ the natural voice: none · installed · get:NN · unzip · loading · ready · error:… · unsupported */
+        @JavascriptInterface public String voiceState() { return Neural.state(MainActivity.this); }
+        /** downloads it once (≈115 MB) if needed, then loads it; each step arrives as {"type":"voice","st":…} */
+        @JavascriptInterface public void voicePrepare() {
+            Neural.prepare(MainActivity.this, st -> {
+                try { js("window.__bus&&window.__bus(" + safe(new JSONObject().put("type", "voice").put("st", st).toString()) + ")"); }
+                catch (Exception ignored) {}
+            });
+        }
+        @JavascriptInterface public void voiceRemove() { Neural.remove(MainActivity.this); }
         /** True while another app (Spotify, YouTube Music…) is playing music, so the hall never starts sounds that would pause it. */
         @JavascriptInterface public boolean otherMusic() {
             try { android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); return am != null && am.isMusicActive(); } catch (Exception e) { return false; }

@@ -5,8 +5,8 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google(); mavenCentral()
-        // only the live-streaming library (RootEncoder) comes from JitPack
-        maven { url 'https://jitpack.io'; content { includeGroupByRegex 'com\\.github\\.pedroSG94.*' } }
+        // only the live-streaming library (RootEncoder) and the speech engine (sherpa-onnx) come from JitPack
+        maven { url 'https://jitpack.io'; content { includeGroupByRegex 'com\\.github\\.pedroSG94.*'; includeGroup 'com.github.k2-fsa' } }
     }
 }
 rootProject.name = "BusBattle"

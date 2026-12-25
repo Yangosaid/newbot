@@ -36,6 +36,7 @@ android {
             dimension 'platform'
             applicationIdSuffix '.math'
             resValue 'string', 'app_name', 'Math Battle LIVE'
+            ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }   // the speech engine: phones only
         }
         // the gift printer on its own: every gift is printed, a sign shows what each gift prints
         printer {
@@ -48,6 +49,7 @@ android {
             dimension 'platform'
             applicationIdSuffix '.mathyt'
             resValue 'string', 'app_name', 'Math Battle Chat'
+            ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
         }
     }
 
@@ -72,6 +74,14 @@ android {
         }
     }
 
+    // the natural announcer voice (Piper via sherpa-onnx) only in the maths editions
+    sourceSets {
+        math.java.srcDirs += 'src/voice/java'
+        mathyt.java.srcDirs += 'src/voice/java'
+    }
+    // keep the engine's native libraries compressed inside the APK (smaller download)
+    packagingOptions { jniLibs { useLegacyPackaging true } }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
@@ -83,4 +93,7 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.8.0'
     // going live from the phone: screen + sound encoded and sent by RTMP (YouTube ingest)
     implementation 'com.github.pedroSG94.RootEncoder:library:2.5.0'
+    // offline neural text-to-speech for the maths announcer (open source, Apache-2.0)
+    mathImplementation 'com.github.k2-fsa:sherpa-onnx:v1.12.40'
+    mathytImplementation 'com.github.k2-fsa:sherpa-onnx:v1.12.40'
 }
