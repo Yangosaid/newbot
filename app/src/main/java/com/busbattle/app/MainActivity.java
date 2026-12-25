@@ -72,7 +72,9 @@ public class MainActivity extends Activity {
     private Sfx sfx;
     private android.media.MediaPlayer clipMp;
     /** no audio focus is asked, so Spotify keeps playing (the page lowers its own music meanwhile) */
-    private void playClip(String path, float vol) {
+    private final java.util.ArrayDeque<String> clipQ = new java.util.ArrayDeque<>();
+    private void playClip(String path, float vol) { clipQ.clear(); playClip(path, vol, true); }
+    private void playClip(String path, final float vol, boolean ignored) {
         if (clipMp != null) { try { clipMp.stop(); clipMp.release(); } catch (Exception ignored) {} clipMp = null; }
         if (!path.matches("voice/[a-z0-9_]+/[a-z0-9_]+\\.mp3")) return;
         try (android.content.res.AssetFileDescriptor fd = getAssets().openFd(path)) {
@@ -82,7 +84,11 @@ public class MainActivity extends Activity {
             mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
             float v = Math.max(0f, Math.min(1f, vol));
             mp.setVolume(v, v);
-            mp.setOnCompletionListener(m -> { m.release(); if (clipMp == m) clipMp = null; });
+            mp.setOnCompletionListener(m -> {
+                m.release(); if (clipMp == m) clipMp = null;
+                String next = clipQ.poll();
+                if (next != null) playClip(next, vol, true);
+            });
             mp.prepare();
             mp.start();
             clipMp = mp;
@@ -453,6 +459,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
         /** 🎙️ plays one of the announcer's recorded lines (assets/voice/…mp3), cutting the one before */
         @JavascriptInterface public void clip(final String path, final double vol) { ui.post(() -> playClip(String.valueOf(path), (float) vol)); }
+        /** several recorded pieces one after the other ("The answer is" + "twelve!"), separated by "|" */
+        @JavascriptInterface public void clips(final String paths, final double vol) {
+            ui.post(() -> { clipQ.clear(); for (String x : String.valueOf(paths).split("\\|")) if (!x.isEmpty()) clipQ.add(x);
+                String first = clipQ.poll(); if (first != null) playClip(first, (float) vol, true); });
+        }
         /** the last crash of the game (if any), once */
         @JavascriptInterface public String lastCrash() {
             java.io.File f = new java.io.File(getFilesDir(), "last_crash.txt");
