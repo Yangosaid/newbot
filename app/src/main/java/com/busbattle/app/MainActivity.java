@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
     /** no audio focus is asked, so Spotify keeps playing (the page lowers its own music meanwhile) */
     private final java.util.ArrayDeque<String> clipQ = new java.util.ArrayDeque<>();
     private void playClip(String path, float vol) { clipQ.clear(); playClip(path, vol, true); }
-    private void playClip(String path, final float vol, boolean ignored) {
+    private void playClip(String path, final float vol, boolean queued) {
         if (clipMp != null) { try { clipMp.stop(); clipMp.release(); } catch (Exception ignored) {} clipMp = null; }
         if (!path.matches("voice/[a-z0-9_]+/[a-z0-9_]+\\.mp3")) return;
         try (android.content.res.AssetFileDescriptor fd = getAssets().openFd(path)) {
