@@ -365,8 +365,7 @@ input[type=range]{flex:1}
         <p class="note">The music dips by itself while the Spanish announcer talks and comes back up after. 🎙️ (bottom left, next to ⏭): tap it before you talk to the audience, the music dips and the announcer stays quiet; tap again when you're done (or it comes back by itself after 2 minutes).</p>
         <div class="ln"><label for="oVol">🔊 Effects</label><input type="range" id="oVol" min="0" max="100" step="5"></div>
         <div class="ln"><label for="oVoz">🗣️ Spanish announcer</label><select id="oVoz"><option value="mucho">Talkative</option><option value="normal">Normal</option><option value="poco">Only the important moments</option><option value="off">Off</option></select></div>
-        <div class="ln"><label for="oVozReg">Accent</label><select id="oVozReg"><option value="es-ES">🇪🇸 Spain</option><option value="es-US">🌎 Latin America</option><option value="en-US">🇺🇸 English (US)</option><option value="en-GB">🇬🇧 English (UK)</option><option value="en-ryan">🎙️ Ryan · natural English</option></select><button class="btn" id="bVoz">▶ Test</button></div>
-        <div class="ln" id="vzRow" style="display:none"><span id="vzSt" style="flex:1;font-size:13px;opacity:.85"></span><button class="btn" id="bVzGet">⬇️ Download</button></div>
+        <div class="ln"><label for="oVozReg">Accent</label><select id="oVozReg"><option value="es-ES">🇪🇸 Spain</option><option value="es-US">🌎 Latin America</option><option value="en-US">🇺🇸 English (US)</option><option value="en-GB">🇬🇧 English (UK)</option><option value="en-ryan">🎙️ Ryan · natural English (recorded)</option></select><button class="btn" id="bVoz">▶ Test</button></div>
         <div class="ln"><label for="oVozVol">🗣️ Voice volume</label><input type="range" id="oVozVol" min="0" max="100" step="5"></div>
         <p class="note">The phone's own voice comments the game in Spanish: the first right answer (with the name), how many got it, the last seconds, the result, a new leader, streaks, the boss question, the tournament and its champion, and thanks for gifts. Every moment has many different lines and none repeats until all the others have been said. The music dips while it talks. For the best voice: Android settings → Text-to-speech → Google, and download the Spanish voice.</p>
         <label class="ln"><input type="checkbox" id="oPause"><span>⏸ Pause by itself if you don't touch the screen for 15 minutes (TikTok wants a person on the live)</span></label>
@@ -434,6 +433,7 @@ input[type=range]{flex:1}
     </div>
   </div>
 </div>
+<script src="voice/ryan/lines.js"></script>
 <script>
 (function(){
 "use strict";
@@ -951,10 +951,11 @@ var VL_EN={
   op:["No way!","Amazing!","Oh yes!","Here we go!","Unbelievable!","Woo!","What a moment!","Hold on!","Oh wow!","Let's gooo!","Oh my!","Attention!","Wow!","Incredible!","Let's go!","Whoa!","Look at that!","Come on!","Well, well!","Oh boy!","Heads up!","So good!","Fantastic!","Yes!","Spectacular!","It's getting good!"]
 };
 function vzEn(){return /^en/i.test(cfg.vozReg||"")}
-function VLx(){return vzEn()?VL_EN:VL}
+function vzRyan(){return cfg.vozReg==="en-ryan"&&!!window.VRF}
+function VLx(){return vzRyan()?window.VLR:vzEn()?VL_EN:VL}
 var VZOP={first:1,fast:1,count:1,lead:1,streak:1,rev:1,rev1:1,champ:1,gift:1};
 var VZ={busy:0,cur:0,pend:null,bags:{},lastI:{},hist:{},recent:[],gap:0,ttsOk:true};
-function vzBag(cat){var L=VLx()[cat],bk=(vzEn()?"en:":"")+cat,b=VZ.bags[bk];
+function vzBag(cat){var L=VLx()[cat],bk=(vzRyan()?"r:":vzEn()?"en:":"")+cat,b=VZ.bags[bk];
   if(!b||!b.length){b=VZ.bags[bk]=[];for(var i=0;i<L.length;i++)b.push(i);
     for(i=b.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=b[i];b[i]=b[j];b[j]=t}
 }
@@ -978,8 +979,11 @@ function vzSay(cat,v,prio){var line="";
   /* the exact sentence said in the last 40 lines is not said again: take the next line of the bag */
   for(var tr=0;tr<4;tr++){line=vzFill(vzBag(cat),v).replace(/\b1 segundos\b/g,"un segundo").replace(/\b1 seconds\b/g,"1 second").replace(/\s+([!?,.])/g,"$1").replace(/\s{2,}/g," ").trim();if(VZ.recent.indexOf(line)<0)break}
   if(!line)return;VZ.recent.push(line);if(VZ.recent.length>40)VZ.recent.shift();
-  if(VZOP[cat]&&Math.random()<.3&&!/^(¡(Wow|Uf|Vamos|Venga|Toma|Ojo)|Wow|Whoa|Boom|Oh|Look|Come)/.test(line))line=vzBag("op")+" "+line;
-  var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate)+(cfg.vozReg==="en-ryan"?600:0);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;
+  if(!vzRyan()&&VZOP[cat]&&Math.random()<.3&&!/^(¡(Wow|Uf|Vamos|Venga|Toma|Ojo)|Wow|Whoa|Boom|Oh|Look|Come)/.test(line))line=vzBag("op")+" "+line;
+  if(vzRyan()){var rf=window.VRF[line];if(!rf)return;var rms=rf[1]+250;VZ.busy=now()+rms;VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;
+    if(window.__vzLog)window.__vzLog.push(cat+": "+line);duck(rms+300);var rv=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
+    if(APP&&BusApp.clip){try{BusApp.clip("voice/ryan/"+rf[0],rv)}catch(e){}}else{try{var au=new Audio("voice/ryan/"+rf[0]);au.volume=rv;au.play().catch(function(){})}catch(e){}}return}
+  var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;
   if(window.__vzLog)window.__vzLog.push(cat+": "+line);
   duck(ms+300);var vol=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
   if(APP){try{if(BusApp.announce)BusApp.announce(line,cfg.vozReg||"es-ES",pitch,rate,vol);else if(BusApp.say)BusApp.say(line,"es")}catch(e){}return}
@@ -987,7 +991,7 @@ function vzSay(cat,v,prio){var line="";
     var vs=ss.getVoices().filter(function(x){return x.lang.slice(0,2).toLowerCase()===u.lang.slice(0,2).toLowerCase()}),best=vs.filter(function(x){return x.lang.replace("_","-")===u.lang})[0]||vs[0];if(best)u.voice=best;ss.speak(u)}catch(e){}}
 setInterval(function(){var p=VZ.pend;if(!p)return;var t=now();if(t-p.at>3000){VZ.pend=null;return}if(t>=VZ.busy+250)vzSay(p.cat,p.v,p.prio)},150);
 /* the name-or-not variant of a bag: "first" with a readable name, else "first0" */
-function vzN(cat,p,v,prio){var n=vzName(p);v=v||{};if(n){v.n=n;vz(cat,v,prio)}else if(VLx()[cat+"0"])vz(cat+"0",v,prio)}
+function vzN(cat,p,v,prio){var n=vzName(p);v=v||{};if(vzRyan()){vz(cat,v,prio);return}if(n){v.n=n;vz(cat,v,prio)}else if(VLx()[cat+"0"])vz(cat+"0",v,prio)}
 
 /* ---------- a round: ask → catch (someone got it, still open for the others) → reveal (3 s) → next ---------- */
 var R={st:"idle",q:null,hits:[],got:new Set(),wrong:{},wc:{},who:new Set(),lastWinner:""};
@@ -1161,19 +1165,6 @@ function paintBreak(){var t=now(),el=t-R.brk0,left=R.next-t,ph=(+cfg.brk>0&&el%6
       +'<div class="nx">🏆 Próximo torneo · <bdi>البطولة القادمة</bdi> · Next <bdi dir="ltr">'+tm+'</bdi></div>')}}
 /* 🎁 the gift card after the champion: the champion, a glowing rose, one line that changes language every 3 s, the goal
    of this live (coins) and the names of today's supporters. Gifts never change the questions, the points or the ranking */
-/* 🎙️ Ryan, the natural English voice (open-source Piper, runs on the phone): downloaded once (≈115 MB), then loaded */
-var RYAN={st:""};
-function ryanSt(st){RYAN.st=st;var t="",b=false;
-  if(st==="ready")t="✅ Ryan is ready";else if(st==="installed")t="Ryan is installed · loading…";else if(st==="loading")t="⏳ Loading Ryan…";
-  else if(st==="unzip")t="📦 Unpacking…";else if(/^get:/.test(st))t="⬇️ Downloading Ryan… "+st.slice(4)+"%";
-  else if(/^error/.test(st)){t="⚠️ "+st.slice(6,66)+" · try again (Wi-Fi)";b=true}
-  else if(st==="crashed"){t="⚠️ Ryan closed last time on this phone. The phone's voice is used. Try again?";b=true}
-  else if(st==="unsupported")t="This version can't use Ryan: the phone's English voice is used";
-  else{t="Ryan needs a one-time download (≈115 MB, Wi-Fi recommended). Until then the phone's English voice is used.";b=true}
-  var e=$("vzSt");if(e)e.textContent=t;var g=$("bVzGet");if(g)g.style.display=b?"":"none"}
-function ryanUi(){var on=cfg.vozReg==="en-ryan",row=$("vzRow");if(row)row.style.display=on?"flex":"none";if(!on)return;
-  if(!APP||!BusApp.voiceState){ryanSt("unsupported");return}
-  var st=String(BusApp.voiceState());ryanSt(st);if(st==="installed")BusApp.voicePrepare()}
 /* ⚠️ TikTok sent a notice to the room (it came just before several lives ended): shown big to the host for 20 s */
 function warnShow(t){toast("⚠️ TikTok: "+esc(t.slice(0,90)||"aviso / notice"),20000);sfx("fail",.8);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 /* 💖 thank-you card: for a few seconds the leaderboard shows the photo of who sent a gift, the gift and "thank you" in
@@ -1289,7 +1280,6 @@ var mon={g:0,l:0,c:0};
 function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="viewers"){if(e.count>0)ST.v=+e.count;if(e.total>0)ST.vt=+e.total;return}
   if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
-  if(e.type==="voice"){ryanSt(String(e.st||""));return}
   if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,300)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,200));warnShow(String(e.text||""));return}
   if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
   else if(e.type==="gift"){suppAdd(e);if(cfg.gthx)thxGift(e);W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
@@ -1399,7 +1389,7 @@ window.__busMusic=function(st,name){if(st==="ready"){MYMUS=name||"MP3";cfg.myMus
 $("talk").onclick=function(){TALK=!TALK;this.classList.toggle("on",TALK);
   if(TALK){DUCK=+cfg.duck||0.4;music(MUS);if(APP&&BusApp.hush)try{BusApp.hush()}catch(e){}else try{speechSynthesis.cancel()}catch(e){}VZ.pend=null;talkT=setTimeout(function(){if(TALK)$("talk").click()},120000)}
   else{clearTimeout(talkT);DUCK=1;music(MUS)}};
-$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save();ryanUi()};$("bVzGet").onclick=function(){if(APP&&BusApp.voicePrepare){var st=String(BusApp.voiceState());BusApp.voicePrepare();ryanSt(st==="crashed"?"loading":"get:0")}};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
+$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save()};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
 $("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy=0;VZ.cur=0;vzN("first",{nick:vzEn()?"Lucy":"Lucía"},{},3);cfg.voz=m};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
@@ -1482,7 +1472,7 @@ window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
 window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
-fill();ryanUi();try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
+fill();try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
 })();
 
 /* YouTube edition: every symbol that means "tap" becomes "comment" (💬) */

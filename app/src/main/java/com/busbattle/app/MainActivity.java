@@ -70,6 +70,24 @@ public class MainActivity extends Activity {
     /* the sound of the host's "busy" video, played natively WITHOUT asking for audio focus, so Spotify keeps playing alongside */
     private android.media.MediaPlayer busyPlayer;
     private Sfx sfx;
+    private android.media.MediaPlayer clipMp;
+    /** no audio focus is asked, so Spotify keeps playing (the page lowers its own music meanwhile) */
+    private void playClip(String path, float vol) {
+        if (clipMp != null) { try { clipMp.stop(); clipMp.release(); } catch (Exception ignored) {} clipMp = null; }
+        if (!path.matches("voice/[a-z0-9_]+/[a-z0-9_]+\\.mp3")) return;
+        try (android.content.res.AssetFileDescriptor fd = getAssets().openFd(path)) {
+            final android.media.MediaPlayer mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            float v = Math.max(0f, Math.min(1f, vol));
+            mp.setVolume(v, v);
+            mp.setOnCompletionListener(m -> { m.release(); if (clipMp == m) clipMp = null; });
+            mp.prepare();
+            mp.start();
+            clipMp = mp;
+        } catch (Exception e) { log("voice clip: " + e.getMessage()); }
+    }
     private Sfx sfx() { if (sfx == null) sfx = new Sfx(this); return sfx; }
     private Music bgm;
     private String bgmName = "";
@@ -433,15 +451,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public String getUser() { return prefs.getString("user", ""); }
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
-        /** 🎙️ the natural voice: none · installed · get:NN · unzip · loading · ready · error:… · unsupported */
-        @JavascriptInterface public String voiceState() { return Neural.state(MainActivity.this); }
-        /** downloads it once (≈115 MB) if needed, then loads it; each step arrives as {"type":"voice","st":…} */
-        @JavascriptInterface public void voicePrepare() {
-            Neural.prepare(MainActivity.this, st -> {
-                try { js("window.__bus&&window.__bus(" + safe(new JSONObject().put("type", "voice").put("st", st).toString()) + ")"); }
-                catch (Exception ignored) {}
-            });
-        }
+        /** 🎙️ plays one of the announcer's recorded lines (assets/voice/…mp3), cutting the one before */
+        @JavascriptInterface public void clip(final String path, final double vol) { ui.post(() -> playClip(String.valueOf(path), (float) vol)); }
         /** the last crash of the game (if any), once */
         @JavascriptInterface public String lastCrash() {
             java.io.File f = new java.io.File(getFilesDir(), "last_crash.txt");
@@ -454,7 +465,6 @@ public class MainActivity extends Activity {
                 return n > 0 ? new String(b, 0, n, "UTF-8") : "";
             } catch (Exception e) { return ""; }
         }
-        @JavascriptInterface public void voiceRemove() { Neural.remove(MainActivity.this); }
         /** True while another app (Spotify, YouTube Music…) is playing music, so the hall never starts sounds that would pause it. */
         @JavascriptInterface public boolean otherMusic() {
             try { android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); return am != null && am.isMusicActive(); } catch (Exception e) { return false; }

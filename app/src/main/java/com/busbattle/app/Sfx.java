@@ -66,15 +66,11 @@ final class Sfx {
     /** The announcer: lang "es-ES" (Spain) or "es-US" (Latin America); vol 0–1. Interrupts what it was saying. */
     synchronized void announce(String text, String lang, float p, float r, float vol) {
         pitch = p; rate = r; volume = Math.max(0f, Math.min(1f, vol));
-        if ("en-ryan".equals(lang)) {
-            if (Neural.ready()) { stopTalking(); Neural.speak(text, r, volume); return; }
-            lang = "en-US";   // the natural voice isn't loaded (yet): the phone's English voice meanwhile
-        }
+        if ("en-ryan".equals(lang)) lang = "en-US";   // a line Ryan has no recording of: the phone's English voice
         sayRaw(text, lang);
     }
 
     synchronized void stopTalking() { try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }
-    synchronized void stopAll() { stopTalking(); Neural.stop(); }
 
     synchronized void say(String text, String lang) {
         pitch = 1.15f; rate = 1.05f; volume = 1f;
