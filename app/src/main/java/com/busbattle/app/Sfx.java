@@ -94,8 +94,8 @@ final class Sfx {
 
     private void speak(String text, String lang) {
         try {
-            Locale l = "ar".equals(lang) ? new Locale("ar") : "en".equals(lang) ? Locale.US
-                    : "es-US".equals(lang) ? new Locale("es", "US") : new Locale("es", "ES");
+            Locale l = "ar".equals(lang) ? new Locale("ar") : "en".equals(lang) || "en-US".equals(lang) ? Locale.US
+                    : "en-GB".equals(lang) ? Locale.UK : "es-US".equals(lang) ? new Locale("es", "US") : new Locale("es", "ES");
             if (!String.valueOf(lang).equals(voiceFor)) {
                 voiceFor = String.valueOf(lang);
                 if (tts.isLanguageAvailable(l) >= TextToSpeech.LANG_AVAILABLE) tts.setLanguage(l);

@@ -385,6 +385,7 @@ public final class TikTokLive implements LiveSource {
             if (id != 0 && seenIds.put(id, Boolean.TRUE) != null) continue;
             try {
                 if ("WebcastGiftMessage".equals(method)) onGift(body);
+                else if ("WebcastPerceptionMessage".equals(method)) onWarning(body);
                 else if ("WebcastChatMessage".equals(method)) onChat(body);
                 else if ("WebcastLikeMessage".equals(method)) onLike(body);
                 else if ("WebcastMemberMessage".equals(method)) onMember(body);
@@ -399,6 +400,34 @@ public final class TikTokLive implements LiveSource {
                 else if (unknown.add(method)) log("Tipo de mensaje no usado: " + method + " (" + body.length + " B)");
             } catch (Exception e) { log(method + " no leído: " + e.getMessage()); }
         }
+    }
+
+    /** A notice TikTok sends to the room (seen just before several lives ended): its readable text is shown to the
+        host and kept in the stats, so we finally know what it says. */
+    private void onWarning(byte[] body) {
+        StringBuilder all = new StringBuilder();
+        java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
+        collectText(body, seen, 0);
+        for (String t : seen) { if (all.length() > 0) all.append(" · "); all.append(t); }
+        String text = cut(all.toString(), 600);
+        log("⚠️ Aviso de TikTok: " + (text.isEmpty() ? "(sin texto legible, " + body.length + " B)" : text));
+        try { out.onEvent(new JSONObject().put("type", "warn").put("text", text).toString()); } catch (Exception ignored) {}
+    }
+
+    /** Readable strings inside a protobuf message, looking into nested messages too. */
+    private static void collectText(byte[] b, java.util.Set<String> out, int depth) {
+        if (depth > 6 || out.size() > 40) return;
+        try {
+            Proto.Reader r = new Proto.Reader(b);
+            while (r.next()) {
+                if (r.wire != 2) { r.skip(); continue; }
+                byte[] v = r.bytes();
+                String s = new String(v, StandardCharsets.UTF_8);
+                boolean text = s.length() >= 3 && !s.contains("\uFFFD") && s.codePoints().allMatch(c -> c >= 32 || c == 10);
+                if (text && s.matches("(?s).*\\p{L}.*") && !s.startsWith("http") && !s.matches("[0-9a-f\\-]{16,}")) out.add(s.trim());
+                else collectText(v, out, depth + 1);
+            }
+        } catch (Exception ignored) {}
     }
 
     // ---------------------------------------------------------------- gifts and comments
