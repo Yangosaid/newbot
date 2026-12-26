@@ -445,7 +445,7 @@ var SIGN=(function(){var c=document.createElement("canvas");c.width=1024;c.heigh
     x.fillText(txt,512,b?112:150);
     if(b){var p=Math.min(1,b.taps/TAPN);x.fillStyle="rgba(255,255,255,.15)";x.fillRect(120,200,784,34);x.fillStyle="#ffc400";x.fillRect(120,200,784*p,34);x.font="800 30px ui-monospace,monospace";x.fillStyle="#fff";x.fillText(String(b.nick||"").slice(0,14)+"  "+b.taps+"/"+TAPN,512,264)}
     tex.needsUpdate=true}
-  function tick(t){var s=t/1000;g.visible=!!cfg.taps;g.rotation.y=Math.sin(s*.9)*.3;g.rotation.x=-.32+Math.sin(s*1.3)*.05;kick*=.9;g.position.set(SIGN.base[0],SIGN.base[1]+Math.sin(s*1.7)*.03+kick*.1,SIGN.base[2]);g.scale.setScalar(SIGN.sc*(1+kick*.08));g.rotation.x+=SIGN.rx}
+  function tick(t){var s=t/1000;g.visible=!!cfg.taps;g.rotation.y=0;g.rotation.x=-.32;kick*=.88;g.position.set(SIGN.base[0],SIGN.base[1],SIGN.base[2]);g.scale.setScalar(SIGN.sc*(1+kick*.05));g.rotation.x+=SIGN.rx}
   return {g:g,draw:draw,tick:tick,hit:function(){kick=1},base:[0,.1,2.45],sc:.58,rx:-.3}})();
 setTimeout(paintTap,0);
 function waiting(){if(GQ.length)return true;for(var k in users)if(users[k].taps>=TAPN)return true;return false}
