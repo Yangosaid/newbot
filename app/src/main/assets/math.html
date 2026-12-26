@@ -214,6 +214,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .r .pts{color:var(--gold);min-width:3em;text-align:right}
 .r .mv{color:#7dffb0;font-size:.8em}
 .r.up{border-color:rgba(255,201,60,.7);box-shadow:0 0 12px rgba(255,201,60,.4)}
+#qCall{position:absolute;inset:0;z-index:20;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(circle at 50% 40%,#1f6f8b,#0b2a3c 75%);animation:qin .5s cubic-bezier(.2,.9,.3,1.3)}#qCall[hidden]{display:none}#qCall .cg{font-size:clamp(40px,6vh,64px);animation:tick 1.6s ease-in-out infinite}#qCall b{font:800 clamp(26px,4vh,40px) var(--display,var(--body));color:#fff}#qCall span{font:700 clamp(16px,2.4vh,24px) var(--body);color:#ffd966}#qCall small{font:600 clamp(13px,1.8vh,18px) var(--body);opacity:.75;color:#fff}#qCall em{position:absolute;top:10px;right:14px;font:800 20px var(--body);font-style:normal;color:#9fe}
 #rankEmpty .call{display:flex;flex-direction:column;align-items:center;gap:4px}#rankEmpty .cg{font-size:clamp(28px,4vh,44px);animation:tick 2s ease-in-out infinite}#rankEmpty .call b{font:800 clamp(20px,3vh,30px) var(--display,var(--body));color:#fff}#rankEmpty .call span{font-size:clamp(14px,2vh,20px);color:#ffd966}#rankEmpty .call small{opacity:.7}#rankEmpty .cj{margin-top:6px;font-size:clamp(20px,2.8vh,28px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#rankEmpty .cj i{font:700 12px var(--body);font-style:normal;color:#9fe;vertical-align:super}
 #rankEmpty{font:600 clamp(13px,1.8vh,19px) var(--body);color:var(--ink-dim);margin:auto;text-align:center}
 
@@ -332,7 +333,7 @@ input[type=range]{flex:1}
 <div id="stage">
   <div id="bgNums"></div>
   <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="timer">40</span></div>
-  <div id="qcard">
+  <div id="qcard"><div id="qCall" hidden><div class="cg">🌎</div><b>Write your country!</b><span>¡Escribe tu país! · <bdi>اكتب اسم بلدك!</bdi></span><small>Mexico · España · مصر · 🇦🇷</small><em id="qCallN">5</em></div>
     <div id="qLab">Solve it · Resuélvelo</div>
     <div id="qTxt"></div>
     <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b></div>
@@ -1162,7 +1163,10 @@ function paintCall(){var el=$("rankEmpty");if(!el)return;if(cfg.teams===false){e
   var C={};Object.keys(TEAM).forEach(function(k){C[TEAM[k]]=(C[TEAM[k]]||0)+1});var L=Object.keys(C).sort(function(a,b){return C[b]-C[a]}).slice(0,10);
   el.innerHTML='<div class="call"><div class="cg">🌎</div><b>Write your country!</b><span>¡Escribe tu país! · <bdi>اكتب اسم بلدك!</bdi></span>'+(L.length?'<div class="cj">'+L.map(function(c){return flagOf(c)+"<i>"+C[c]+"</i>"}).join(" ")+'</div>':'<small>Mexico · España · مصر · 🇦🇷</small>')+'</div>'}
 /* before every tournament: Ryan/phone voice and a banner ask everyone for their country */
-function teamCall(){if(cfg.teams===false)return;toast("🌎 <b>Write your country!</b> · ¡Escribe tu país! · <bdi>اكتب اسم بلدك!</bdi>",7000);sfx("horn",.5);vz("teamcall",null,3);paintCall()}
+function teamCall(){if(cfg.teams===false)return;var el=$("qCall");if(!el)return;sfx("horn",.5);vz("teamcall",null,3);paintCall();
+  /* the question box shows the call for 5 s; the question's clock waits */
+  el.hidden=false;var t0=now(),hold=5000;if(R.st==="ask"||R.st==="catch"){R.end+=hold;R.t0+=hold}
+  var n=$("qCallN");(function step(){var left=Math.ceil((hold-(now()-t0))/1000);if(left<=0){el.hidden=true;return}n.textContent=left;setTimeout(step,200)})()}
 function paintTeams(){var el=$("teams");if(!el)return;try{if(!$("rankEmpty").hidden)paintCall()}catch(e){}var T=teamScores();var bat=paintBattle(T);$("rkH").hidden=bat;if(bat){el.hidden=true;$("rkS").hidden=true;$("rkN").hidden=true;return}$("rkH").hidden=false;if(cfg.teams===false){el.hidden=true;$("rkS").hidden=false;$("rkN").hidden=false;return}el.hidden=false;
   el.innerHTML=T.slice(0,3).map(function(t,i){return '<span class="tm'+(i===0&&t.pts>0?" top":"")+'">'+flagOf(t.cc)+' <b>'+t.pts+'</b></span>'}).join("")+(T.length<2?'<span class="tm hint">🌎 +🇲🇽🇪🇸🇦🇷</span>':'');$("rkS").hidden=true;$("rkN").hidden=true}
 /* ⚔️ the battle bar: the two leading countries pull a rope; close race glows, a lead change flashes, gains float up */
