@@ -1,0 +1,19 @@
+{
+  "name": "newbot-tools",
+  "private": true,
+  "description": "Asset pipeline for the WebView games: model optimisation, CC0 assets, checks",
+  "scripts": {
+    "check": "node check-env.mjs",
+    "models": "node optimize-models.mjs",
+    "hdri": "node fetch-polyhaven.mjs",
+    "test:physics": "node test-physics.mjs",
+    "test": "node check-env.mjs && node test-physics.mjs"
+  },
+  "devDependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@gltf-transform/cli": "^4.1.0",
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.1.0"
+  }
+}
