@@ -589,13 +589,14 @@ public final class TikTokLive implements LiveSource {
         static Who parse(byte[] b) {
             Who w = new Who();
             String id = "", display = "", thumb = "", medium = "", large = "";
+            java.util.List<String> all = new java.util.ArrayList<>(), allM = new java.util.ArrayList<>(), allT = new java.util.ArrayList<>();
             Proto.Reader r = new Proto.Reader(b);
             while (r.next()) {
                 if (r.field == 1 && r.wire == 0) id = Long.toUnsignedString(r.varint());
                 else if (r.field == 3 && r.wire == 2) w.nick = r.string();
-                else if (r.field == 9 && r.wire == 2) thumb = firstUrl(r.bytes());
-                else if (r.field == 10 && r.wire == 2) medium = firstUrl(r.bytes());
-                else if (r.field == 11 && r.wire == 2) large = firstUrl(r.bytes());
+                else if (r.field == 9 && r.wire == 2) { byte[] x = r.bytes(); thumb = firstUrl(x); allT.addAll(urls(x)); }
+                else if (r.field == 10 && r.wire == 2) { byte[] x = r.bytes(); medium = firstUrl(x); allM.addAll(urls(x)); }
+                else if (r.field == 11 && r.wire == 2) { byte[] x = r.bytes(); large = firstUrl(x); all.addAll(urls(x)); }
                 else if (r.field == 38 && r.wire == 2) display = r.string();
                 else r.skip();
             }
@@ -604,9 +605,19 @@ public final class TikTokLive implements LiveSource {
             String a = !thumb.isEmpty() ? thumb : medium;
             w.avatar = a.startsWith("http://") || a.startsWith("https://") ? a : "";
             /* the big picture (720 px) for games that show the photo large, e.g. the cube solver */
-            String h = !large.isEmpty() ? large : medium;
-            w.avatarHD = h.startsWith("http://") || h.startsWith("https://") ? h : "";
+            /* every link of every size, biggest first; the app tries them in order and keeps the first big picture */
+            all.addAll(allM); all.addAll(allT);
+            StringBuilder hd = new StringBuilder();
+            for (String u : all) if ((u.startsWith("https://") || u.startsWith("http://")) && hd.indexOf(u) < 0) { if (hd.length() > 0) hd.append(' '); hd.append(u); }
+            w.avatarHD = hd.toString();
             return w;
+        }
+
+        static java.util.List<String> urls(byte[] image) {
+            java.util.List<String> l = new java.util.ArrayList<>();
+            Proto.Reader r = new Proto.Reader(image);
+            while (r.next()) { if (r.field == 1 && r.wire == 2) l.add(r.string()); else r.skip(); }
+            return l;
         }
 
         static String firstUrl(byte[] image) {

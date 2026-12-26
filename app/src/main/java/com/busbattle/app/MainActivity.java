@@ -622,31 +622,79 @@ public class MainActivity extends Activity {
          * Fetches a profile picture natively and hands it to the page as a data: URL. WebGL can only use pictures
          * that are not cross-origin, and TikTok / YouTube avatar servers do not all allow that.
          */
-        @JavascriptInterface public void image(final String url, final String id) {
-            if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return;
+        @JavascriptInterface public void image(final String url0, final String id) {
+            if (url0 == null || !(url0.startsWith("https://") || url0.startsWith("http://") || url0.matches("tiktok-profile:[A-Za-z0-9._]{1,40}"))) return;
             new Thread(() -> {
+                String url = url0;
+                /* the 1080 px photo from the person's public profile page (only for people who get a cube) */
+                if (url.startsWith("tiktok-profile:")) url = profilePhoto(url.substring(15));
+                /* several links may come (space separated, biggest first): keep the first picture of 400 px or more, else the biggest */
                 String data = "";
-                try {
-                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-                    c.setConnectTimeout(8000);
-                    c.setReadTimeout(8000);
-                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/129 Mobile Safari/537.36");
-                    if (c.getResponseCode() == 200) {
-                        String type = c.getContentType();
-                        type = type != null && type.startsWith("image/") ? type.split(";")[0] : "image/jpeg";
-                        try (java.io.InputStream in = c.getInputStream()) {
-                            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
-                            byte[] b = new byte[16384];
-                            int n;
-                            while ((n = in.read(b)) > 0 && o.size() < 3_000_000) o.write(b, 0, n);
-                            data = "data:" + type + ";base64," + android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP);
+                int bestSide = 0;
+                for (String one : url.trim().split("\\s+")) {
+                    if (!(one.startsWith("https://") || one.startsWith("http://"))) continue;
+                    try {
+                        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(one).openConnection();
+                        c.setConnectTimeout(8000);
+                        c.setReadTimeout(8000);
+                        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/129 Mobile Safari/537.36");
+                        if (c.getResponseCode() == 200) {
+                            String type = c.getContentType();
+                            type = type != null && type.startsWith("image/") ? type.split(";")[0] : "image/jpeg";
+                            try (java.io.InputStream in = c.getInputStream()) {
+                                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                                byte[] b = new byte[16384];
+                                int n;
+                                while ((n = in.read(b)) > 0 && o.size() < 6_000_000) o.write(b, 0, n);
+                                byte[] bytes = o.toByteArray();
+                                android.graphics.BitmapFactory.Options op = new android.graphics.BitmapFactory.Options();
+                                op.inJustDecodeBounds = true;
+                                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length, op);
+                                int side = Math.min(op.outWidth, op.outHeight);
+                                if (side <= 0) side = 1;
+                                if (side > bestSide) {
+                                    bestSide = side;
+                                    data = "data:" + type + ";base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP);
+                                }
+                            }
                         }
-                    }
-                    c.disconnect();
-                } catch (Exception ignored) {}
+                        c.disconnect();
+                    } catch (Exception ignored) {}
+                    if (bestSide >= 400) break;
+                }
                 final String code = "window.__busImg&&window.__busImg(" + JSONObject.quote(id) + "," + JSONObject.quote(data) + ")";
                 ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); });
             }, "avatar").start();
+        }
+
+        private final java.util.Map<String, String> photoCache = new java.util.concurrent.ConcurrentHashMap<>();
+        private String profilePhoto(String name) {
+            String hit = photoCache.get(name);
+            if (hit != null) return hit;
+            String out = "";
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://www.tiktok.com/@" + name).openConnection();
+                c.setConnectTimeout(6000);
+                c.setReadTimeout(6000);
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/129 Mobile Safari/537.36");
+                c.setRequestProperty("Accept", "text/html");
+                if (c.getResponseCode() == 200) {
+                    StringBuilder sb = new StringBuilder();
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(), "UTF-8"))) {
+                        char[] b = new char[16384]; int n;
+                        while ((n = r.read(b)) > 0 && sb.length() < 3_000_000) sb.append(b, 0, n);
+                    }
+                    StringBuilder l = new StringBuilder();
+                    for (String k : new String[]{"avatarLarger", "avatarMedium"}) {
+                        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + k + "\":\"([^\"]+)\"").matcher(sb);
+                        if (m.find()) { String u = m.group(1).replace("\\u002F", "/").replace("\\/", "/").replace("\\u0026", "&"); if (u.startsWith("https://")) { if (l.length() > 0) l.append(' '); l.append(u); } }
+                    }
+                    out = l.toString();
+                }
+                c.disconnect();
+            } catch (Exception ignored) {}
+            if (!out.isEmpty()) photoCache.put(name, out);
+            return out;
         }
 
         @JavascriptInterface public boolean tiktokSession() { return !prefs.getString("tts", "").isEmpty(); }
