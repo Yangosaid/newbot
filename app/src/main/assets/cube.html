@@ -114,6 +114,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var APP=typeof BusApp!=="undefined";
+/* inside the app the page is a file:// page, which can't fetch() files or use its own pictures in WebGL: the app serves them from https://assets.busbattle/<path> (MainActivity) */
+var ASSET=APP&&location.protocol==="file:"?"https://assets.busbattle/":"";
 var cfg={taps:true,idle:true,vol:80,music:true};try{Object.assign(cfg,JSON.parse(localStorage.getItem("cube1")||"{}"))}catch(e){}
 function saveCfg(){try{localStorage.setItem("cube1",JSON.stringify(cfg))}catch(e){}}
 var now=function(){return performance.now()};
@@ -137,7 +139,7 @@ function beep(f,d,g){var a=ac();if(!a||vol()<=0)return;var t=a.currentTime,o=a.c
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.08*(g||1)*vol(),t+.005);v.gain.setValueAtTime(.08*(g||1)*vol(),t+d);v.gain.linearRampToValueAtTime(0,t+d+.02);o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+d+.05)}
 /* recorded effects (assets/sfx) */
 var SFXB={};function sfxPlay(n,g){var a=ac();if(!a||vol()<=0)return;var go=function(b){var s=a.createBufferSource(),v=a.createGain();s.buffer=b;v.gain.value=(g||1)*vol();s.connect(v);v.connect(a.destination);s.start()};
-  if(SFXB[n]&&SFXB[n].duration)return go(SFXB[n]);if(SFXB[n])return;SFXB[n]=1;fetch("sfx/"+n+".wav").then(function(r){return r.arrayBuffer()}).then(function(b){return a.decodeAudioData(b)}).then(function(b){SFXB[n]=b;go(b)}).catch(function(){})}
+  if(SFXB[n]&&SFXB[n].duration)return go(SFXB[n]);if(SFXB[n])return;SFXB[n]=1;fetch(ASSET+"sfx/"+n+".wav").then(function(r){return r.arrayBuffer()}).then(function(b){return a.decodeAudioData(b)}).then(function(b){SFXB[n]=b;go(b)}).catch(function(){})}
 /* air moving past the lens when the cube comes to the camera */
 function whoosh(){var a=ac();if(!a||vol()<=0)return;var t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=NOISE;f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2400,t+.35);
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.35*vol(),t+.12);v.gain.exponentialRampToValueAtTime(.001,t+.45);s.connect(f);f.connect(v);v.connect(a.destination);s.start(t);s.stop(t+.5)}
@@ -172,7 +174,7 @@ var HDRK=.32;function parseHDR(buf){var b=new Uint8Array(buf),p=0,line=function(
     else{for(var x2=0;x2<W;x2++)for(var c2=0;c2<4;c2++)sc[x2*4+c2]=b[p++]}
     for(var i=0;i<W;i++){var e=sc[i*4+3],f=e?Math.pow(2,e-136)*HDRK:0,o=(y*W+i)*4;out[o]=sc[i*4]*f;out[o+1]=sc[i*4+1]*f;out[o+2]=sc[i*4+2]*f;out[o+3]=1}}
   var t=new THREE.DataTexture(out,W,H,THREE.RGBAFormat,THREE.FloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.LinearSRGBColorSpace;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
-fetch("textures/poly_haven_studio/poly_haven_studio_1k.hdr").then(function(r){return r.arrayBuffer()}).then(function(buf){var t=parseHDR(buf),env=pm.fromEquirectangular(t).texture;t.dispose();scene.environment=env;scene.environmentIntensity=.85}).catch(function(e){console.warn("hdr",e)});
+fetch(ASSET+"textures/poly_haven_studio/poly_haven_studio_1k.hdr").then(function(r){return r.arrayBuffer()}).then(function(buf){var t=parseHDR(buf),env=pm.fromEquirectangular(t).texture;t.dispose();scene.environment=env;scene.environmentIntensity=.85}).catch(function(e){console.warn("hdr",e)});
 var key=new THREE.DirectionalLight(0xfff1dc,1.75);key.position.set(-2.2,5,2.6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.mapSize.set(2048,2048);key.shadow.camera.near=1;key.shadow.camera.far=12;key.shadow.radius=6;key.shadow.bias=-.0005;scene.add(key);
 var fill=new THREE.DirectionalLight(0xbcd4ff,.55);fill.position.set(3,2.5,3);scene.add(fill);
 scene.add(new THREE.AmbientLight(0xffffff,.12));
@@ -185,7 +187,7 @@ var woodTex=canvasTex(1024,1024,function(x,W,H){var g=x.createLinearGradient(0,0
 /* competition tables are covered with a dark cloth: a fine woven texture */
 var clothTex=canvasTex(512,512,function(x,W){x.fillStyle="#1a2338";x.fillRect(0,0,W,W);for(var y=0;y<W;y+=2){x.fillStyle="rgba(255,255,255,"+(.015+Math.random()*.02)+")";x.fillRect(0,y,W,1)}for(var xx=0;xx<W;xx+=2){x.fillStyle="rgba(0,0,0,"+(.03+Math.random()*.03)+")";x.fillRect(xx,0,1,W)}},6);
 /* the desk: scanned dark wood (Poly Haven, CC0) with normal and roughness maps */
-var TL=new THREE.TextureLoader(),wood=function(n,srgb){var t=TL.load("textures/dark_wood/dark_wood_"+n+"_512.jpg");t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,2.5);t.anisotropy=R3.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+var TL=new THREE.TextureLoader(),wood=function(n,srgb){var t=TL.load(ASSET+"textures/dark_wood/dark_wood_"+n+"_512.jpg");t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,2.5);t.anisotropy=R3.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
 var deskMat=new THREE.MeshStandardMaterial({map:wood("diff",true),normalMap:wood("nor_gl"),roughnessMap:wood("rough"),roughness:.9,metalness:0});
 var table=new THREE.Mesh(new THREE.PlaneGeometry(26,13),deskMat);
 /* the speed-stacks mat */
@@ -213,7 +215,7 @@ timer.position.set(0,.01,1.65);timer.scale.setScalar(TS);scene.add(timer);
 function toWall(){}
 /* 🖐 captured motion: finger curves recorded with MediaPipe from a real speedcubing video, played on top of the grip so the
    fingers keep making the small uneven movements of a real hand; each hand starts at its own random point */
-var MOCAP=null,MOFF={L:Math.random()*1e5,R:Math.random()*1e5},MZ=new Array(15).fill(0);fetch("mocap/grip.json").then(function(r){return r.json()}).then(function(j){MOCAP=j}).catch(function(){});
+var MOCAP=null,MOFF={L:Math.random()*1e5,R:Math.random()*1e5},MZ=new Array(15).fill(0);fetch(ASSET+"mocap/grip.json").then(function(r){return r.json()}).then(function(j){MOCAP=j}).catch(function(){});
 function mocapAt(sd){var h=sd==="R"?"R":"L";if(!MOCAP||!MOCAP[h].length)return MZ;var A=MOCAP[h],x=((now()+MOFF[h])/1000*MOCAP.fps)%A.length,i=Math.floor(x),fr=x-i,a=A[i],b=A[(i+1)%A.length],o=[],g=RUN?.45:.3;
   for(var k=0;k<15;k++)o[k]=(a[k]+(b[k]-a[k])*fr)*g;return o}
 /* 🧱 behind the stands: three tiers of cubes of every size, the way a cuber's desk fills up (built once everything is defined) */
@@ -249,7 +251,7 @@ function layoutStands(){sortQ();var want=GQ.slice(0,STANDS.length).filter(functi
 setInterval(layoutStands,700);
 var _nb=scene.children.length,ROOMROLL=.18;
 (function(){scene.background=new THREE.Color(0x30302c);var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=im.width;c.height=im.height;var x=c.getContext("2d"),dx=Math.round(ROOMROLL*im.width);
-    x.drawImage(im,dx,0);x.drawImage(im,dx-im.width,0);var t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;scene.background=t;scene.backgroundBlurriness=.025;scene.backgroundIntensity=.85};im.src="textures/poly_haven_studio/room_2k.jpg";
+    x.drawImage(im,dx,0);x.drawImage(im,dx-im.width,0);var t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;scene.background=t;scene.backgroundBlurriness=.025;scene.backgroundIntensity=.85};im.crossOrigin="anonymous";im.src=ASSET+"textures/poly_haven_studio/room_2k.jpg";
   /* the desk's front edge */
   var edge=new THREE.Mesh(new THREE.BoxGeometry(26,.45,13),deskMat);edge.position.set(0,-.24,-2.6);scene.add(edge)})();
 function setupDOF(){}
@@ -373,7 +375,7 @@ var skinBump=canvasTex(512,512,function(x,W){x.fillStyle="#808080";x.fillRect(0,
 var skinMat=new THREE.MeshPhysicalMaterial({bumpMap:skinBump,bumpScale:.6,color:0xd29b7c,roughness:.55,sheen:.6,sheenColor:new THREE.Color(0xffc4a4),sheenRoughness:.45,clearcoat:.06});
 var sleeveMat=new THREE.MeshStandardMaterial({color:0x1d1f26,roughness:.92});
 var HANDS={},HC={x:.6,y:-.1,z:.05,F:[-.45,.25,-1],P:[-1,0,0],sc:12,f:[1.35,.3,.2],th:[.3,.3,.2],sp:0};
-function loadHand(side){new THREE.GLTFLoader().load("models/hand_"+(side==="L"?"left":"right")+".glb",function(g){var h=g.scene,rig=handRig(h),B={};h.traverse(function(o){if(o.isBone)B[o.name]=o;if(o.isMesh){o.material=skinMat;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+function loadHand(side){new THREE.GLTFLoader().load(ASSET+"models/hand_"+(side==="L"?"left":"right")+".glb",function(g){var h=g.scene,rig=handRig(h),B={};h.traverse(function(o){if(o.isBone)B[o.name]=o;if(o.isMesh){o.material=skinMat;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
     var wr=new THREE.Vector3();B.wrist.getWorldPosition(wr);
     var arm=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.16,24,1,true),skinMat);arm.position.set(wr.x,.07+.08,wr.z);arm.castShadow=true;h.add(arm);
     var sl=new THREE.Mesh(new THREE.CylinderGeometry(.042,.05,.4,28),sleeveMat);sl.position.set(wr.x,.07+.13+.2,wr.z);sl.castShadow=true;h.add(sl);
@@ -421,11 +423,11 @@ var PADT={thumb:[-.52,0,.3],index:[-.3,0,-.22],middle:[-.07,0,-.32],ring:[.17,0,
 var GRIP={thumb:[.42,-.38,1,1],index:[.32,.62,-1,1],middle:[.28,.02,-1,1],ring:[.34,-.48,-1,1],pinky:[.5,-.72,-1,.8]};
 /* showing the solved cube to the camera: the thumbs go under it, so the photo face stays clear */
 var GRIPS={thumb:[.7,-1.05,1,1]},SHC={dy:-.2,dz:.05,fy:.35},SHW=0,BOX={M:null,inv:new THREE.Matrix4(),h:1};
-function loadArms(){var TLh=new THREE.TextureLoader(),an=R3.capabilities.getMaxAnisotropy(),tx=function(u,srgb){var t=TLh.load(u);t.flipY=false;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;return t};
+function loadArms(){var TLh=new THREE.TextureLoader(),an=R3.capabilities.getMaxAnisotropy(),tx=function(u,srgb){var t=TLh.load(ASSET+u);t.flipY=false;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;return t};
   var sd=tx("textures/human/skin_detail_n.jpg");sd.wrapS=sd.wrapT=THREE.RepeatWrapping;sd.repeat.set(77,77);/* pores and fine furrows, one 4 cm tile repeated (tools/human/skin_detail.py) */
   var skin=new THREE.MeshPhysicalMaterial({map:tx("textures/human/skin.jpg",1),normalMap:sd,normalScale:new THREE.Vector2(.38,.38),color:new THREE.Color(.92,.82,.71),roughness:.5,sheen:.42,sheenColor:new THREE.Color(0xffbfa0),sheenRoughness:.42,clearcoat:.05,clearcoatRoughness:.55});
   var sleeve=new THREE.MeshStandardMaterial({map:tx("textures/human/sleeve_diffuse.jpg",1),normalMap:tx("textures/human/sleeve_normal.jpg"),aoMap:tx("textures/human/sleeve_ao.jpg"),color:0x3b3f49,roughness:.93});
-  new THREE.GLTFLoader().load("models/arms.glb",function(g){var r=g.scene;r.traverse(function(o){if(o.isMesh){o.material=/sleeve/.test(o.name)?sleeve:skin;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+  new THREE.GLTFLoader().load(ASSET+"models/arms.glb",function(g){var r=g.scene;r.traverse(function(o){if(o.isMesh){o.material=/sleeve/.test(o.name)?sleeve:skin;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
     r.rotation.y=Math.PI;r.scale.setScalar(ARMK);scene.add(r);r.updateMatrixWorld(true);
     var mr=mpfbRig(r,"r"),ml=mpfbRig(r,"l"),a=mr.upper.getWorldPosition(new THREE.Vector3()),b=ml.upper.getWorldPosition(new THREE.Vector3());
     r.position.add(SHO.clone().sub(a.add(b).multiplyScalar(.5)));r.updateMatrixWorld(true);
