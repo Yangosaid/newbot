@@ -682,7 +682,6 @@ function die(x,y,n){var s=64,p={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],
   p.forEach(function(q){b+='<circle cx="'+(x+q[0]*s/4)+'" cy="'+(y+q[1]*s/4)+'" r="6.5" class="pip"/>'});return b}
 function poly(cx,cy,n,r){var pts=[];for(var i=0;i<n;i++){var a=-Math.PI/2+i*2*Math.PI/n+(n===4?Math.PI/4:0);pts.push((cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1))}return '<polygon points="'+pts.join(" ")+'"/>'}
 MAKERS.fig=[
-  function(){return figQ(2,R2,199,triRow,"tri")},
   function(){return figQ(3,R3,199,sqRow,"sq")},
   function(){return figQ(3,R3.filter(function(r,i){return i!==5}),99,dmRow,"dm")},
   /* number pyramid: every brick is the sum of the two below it */
@@ -760,11 +759,16 @@ MAKERS.trick.push(
   function(){var a=ri(10,30);return Q(a+" − "+a+" + "+a+" = ?",a,4)},
   function(){var a=ri(3,20);return Q(a+" − "+a+" ÷ "+a+" = ?",a-1,4)},
   function(){var a=ri(3,30);return Q("("+a+" × 0) + ("+a+" ÷ "+a+") = ?",1,4,"t01"+a)},
-  function(){var a=ri(2,9);return Q("0 ÷ "+a+" + "+a+" = ?",a,4)});
-MAKERS.logic.push(
-  function(){return mapQ(function(){return ri(2,12)},function(n){return n*(n-1)})},
-  function(){var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ",ix=[];while(ix.length<4){var i=ri(0,25);if(ix.indexOf(i)<0)ix.push(i)}ix.sort(function(a,b){return a-b});
-    return Q(ix.map(function(i,j){return A[i]+" = "+(j<3?i+1:"?")}).join("\n"),ix[3]+1,5)});
+  function(){var a=ri(2,9);return Q("0 ÷ "+a+" + "+a+" = ?",a,4)},
+  /* the ones that made the chat argue live (½ and × 0): about half the chat right */
+  function(){var a=ri(3,15);return Q(a+" ÷ ½ + "+a+" = ?",a*3,4)},
+  function(){var a=ri(2,9)*2;return Q("½ of "+a+" + "+a+" = ?",a/2+a,4,"ho"+a)},
+  function(){var a=ri(2,9);return Q(a+" + "+a+" + "+a+" × 0 = ?",2*a,4)},
+  function(){var a=ri(2,6);return Q("2 + 2 × "+a+" = ?",2+2*a,4,"22x"+a)},
+  function(){var a=ri(10,50);return Q(a+" × 1 + "+a+" × 0 = ?",a,4)},
+  function(){var a=ri(2,9);return Q("("+a+" − "+a+") × 100 + 1 = ?",1,4,"z100"+a)},
+  function(){var a=pick([10,20,30,40]);return Q(a+" ÷ ½ ÷ 2 = ?",a,4,"hh"+a)});
+
 /* 🙂✨ "Easy + a little challenge", tuned on 271 questions of 6 lives (viewers kept per question):
    two operations (10 − 4 + 7) +3.8%, plain + and − +3.0%, ÷ and × +2.5%, the missing number +2.4%;
    sequences (−1.5…−2.2%, 25-29% wrong), fruit equations (−2.3%), counting emoji (−4.9%) and 3+ operations (−5.4%)
@@ -805,14 +809,13 @@ MAKERS.fun=[
   function(){var A=[["🕷️",8],["🐜",6],["🐶",4],["🐦",2]],x=pick(A),y=pick(A.filter(function(z){return z!==x}));return FQ(x[0]+" + "+y[0]+" = ? 🦵",x[1]+y[1],"🦵 How many legs? · ¿Cuántas patas?")},
   function(){var n=ri(2,6);return FQ("🖐️".repeat(n)+" = ?",n*5,"✋ How many fingers? · ¿Cuántos dedos?")},
   function(){var F="⚀⚁⚂⚃⚄⚅",a=ri(1,6),b=ri(1,6),c=ri(1,6);return FQ("🎲 "+F[a-1]+" "+F[b-1]+" "+F[c-1],a+b+c,"🎲 Add the dice · Suma los dados")},
-  function(){var F="⚀⚁⚂⚃⚄⚅",a=ri(1,6);return FQ("🎲 "+F[a-1]+" ⟷ ?",7-a,"🎲 Opposite face? · ¿Cara opuesta? (⚀⟷⚅)")},
   function(){var n=pick([4,5,6,8,10]),t=[];for(var i=1;i<=Math.min(n,4);i++)t.push(i);return FQ(t.join(" + ")+(n>4?" + … + "+n:"")+" = ?",n*(n+1)/2,"🔢 Add them all · Súmalos todos")},
   function(){var n=ri(2,4);return FQ("📅 "+n+" × 🗓️7 = ?",7*n,"📅 Days in "+n+" weeks · Días en "+n+" semanas")},
   function(){var n=ri(1,3);return FQ("⏳ "+n+" × 24h = ?",24*n,"⏳ Hours in "+n+" day"+(n>1?"s":"")+" · Horas")},
   function(){var x=pick([["½ h",30],["¼ h",15],["1 h",60],["1½ h",90],["¾ h",45],["2 h",120]]);return FQ("⏱️ "+x[0]+" = ? min",x[1],"⏱️ Minutes · Minutos")},
   function(){var n=ri(1,9);return FQ("🥚 12 + "+n+" = ?",12+n,"🥚 A dozen and "+n+" · Una docena y "+n,"doz"+n)},
   function(){var a=ri(1,9),b=ri(1,9);while(b===a)b=ri(1,9);return FQ(a+""+b+" ➜ 🔄 ➜ ?",b*10+a,"🔄 Reverse the number · Dale la vuelta")},
-  function(){var d=[ri(1,9),ri(0,9),ri(1,9)];while(d[1]===d[0]||d[1]===d[2]||d[0]===d[2]){d=[ri(1,9),ri(0,9),ri(1,9)]}var m=d.slice().sort(function(x,y){return y-x}).join("");return FQ(d.join("  ")+" ➜ ?",+m,"🔢 Biggest number · El número más grande")},
+  function(){var d=[ri(1,9),ri(0,9),ri(1,9)];while(d[1]===d[0]||d[1]===d[2]||d[0]===d[2]){d=[ri(1,9),ri(0,9),ri(1,9)]}var m=d.slice().sort(function(x,y){return y-x}).join("");return FQ(d.join("  ")+" ➜ ?",+m,"🔢 Biggest number with these digits · El mayor número con estas cifras")},
   function(){var a=ri(2,9),m=ri(2,3),b=ri(1,9);return FQ(a+" ➜ ×"+m+" ➜ +"+b+" ➜ ?",a*m+b,"➡️ Follow the arrows · Sigue las flechas")},
   function(){var a=ri(10,30)*2,b=ri(1,9);return FQ(a+" ➜ ÷2 ➜ −"+b+" ➜ ?",a/2-b,"➡️ Follow the arrows · Sigue las flechas")},
   function(){var k=ri(2,9);return FQ("🪄 🤔n ➜ ×2 ➜ +"+2*k+" ➜ ÷2 ➜ −n ➜ ?",k,"🪄 Magic trick: any number! · ¡Cualquier número!","magic"+k)},
@@ -820,7 +823,14 @@ MAKERS.fun=[
   function(){var n=ri(2,9);return FQ("🍕 "+n+" × 8 = ?",n*8,"🍕 "+n+" pizzas, 8 slices each · porciones")},
   function(){var a=pick([11,12,15,20,25]),b=a===11?ri(2,9):ri(2,4);return FQ(a+" × "+b+" = ?",a*b,"⚡ Quick trick · Truco rápido","qt"+a+b)},
   function(){var a=ri(2,9);return FQ(a+""+a+" ÷ 11 = ?",a,"⚡ Quick trick · Truco rápido","q11"+a)},
-  function(){var n=ri(3,9);return FQ("🧦".repeat(n)+" = ? 👫",Math.floor(n/2),"🧦 How many pairs? · ¿Cuántos pares?")}
+  function(){var n=ri(3,9);return FQ("🧦".repeat(n)+" = ? 👫",Math.floor(n/2),"🧦 How many pairs? · ¿Cuántos pares?")},
+  function(){var b=ri(1,3),c=ri(1,3);return FQ("🚲".repeat(b)+" + "+"🚗".repeat(c)+" = ? 🛞",b*2+c*4,"🛞 How many wheels? · ¿Cuántas ruedas?")},
+  function(){var t=ri(1,3),q=ri(1,2);return FQ("🔺".repeat(t)+" + "+"🟦".repeat(q)+" = ? 📐",t*3+q*4,"📐 How many corners? · ¿Cuántas esquinas?")},
+  function(){var a=ri(1,12),b=ri(1,12);while((a+b)%12===0)b=ri(1,12);var C="🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛";return FQ(Array.from(C)[a-1]+" + "+b+"h = ?",(a+b-1)%12+1,"🕐 What time? · ¿Qué hora será?","clk"+a+b)},
+  function(){var n=ri(2,5);return FQ("🗓️ "+n+" years = ? months",12*n,"🗓️ Months in "+n+" years · Meses en "+n+" años")},
+  function(){var n=ri(2,9);return FQ("🧑".repeat(Math.min(n,5))+(n>5?" … "+n:"")+" = ? 👀",2*n,"👀 Eyes of "+n+" people · Ojos de "+n+" personas","eyes"+n)},
+  function(){var h=ri(2,9);return FQ("🐙 × "+h+" = ? 🦑",8*h,"🐙 Octopus arms · Brazos de pulpo","oct"+h)},
+  function(){var a=ri(2,9)*10;return FQ("💯 − "+a+" = ?",100-a,"💯 To one hundred · Hasta cien")}
 ];
 function plan(){var d=cfg.diff;if(d==="easyp")return Math.random()<.55?"easyc":"easy";if(d==="e3m1")return G.n%4===0?"mid":"easy";if(d==="easy")return "easy";if(d==="mid")return "mid";if(d==="hard")return "hard";
   if(d==="trick")return pick(["trick","trick","trick","mid","logic","hard"]);
