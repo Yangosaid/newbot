@@ -1,0 +1,16 @@
+{
+  "name": "cfop-human",
+  "private": true,
+  "description": "Builds app/src/main/assets/lib/cfop.js: a CFOP solver whose output looks like a human speedcuber",
+  "scripts": {
+    "build": "esbuild cfop-human.js --bundle --format=iife --global-name=CFOPMOD --minify --legal-comments=inline --outfile=../out/cfop.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "cubejs": "1.3.2",
+    "rubiks-cube-solver": "1.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

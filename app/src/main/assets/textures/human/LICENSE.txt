@@ -1,0 +1,5 @@
+Arms (models/arms.glb) and these textures were generated with MPFB 2 (MakeHuman Plugin For Blender)
+using the "makehuman_system_assets" pack: skin young_caucasian_male, clothes male_casualsuit01.
+MakeHuman / MPFB assets and generated output: CC0 1.0 (public domain).
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+Build script: tools/human/build_arms.py
