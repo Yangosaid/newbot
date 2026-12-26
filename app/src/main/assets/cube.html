@@ -151,7 +151,7 @@ var HDRK=.32;function parseHDR(buf){var b=new Uint8Array(buf),p=0,line=function(
     else{for(var x2=0;x2<W;x2++)for(var c2=0;c2<4;c2++)sc[x2*4+c2]=b[p++]}
     for(var i=0;i<W;i++){var e=sc[i*4+3],f=e?Math.pow(2,e-136)*HDRK:0,o=(y*W+i)*4;out[o]=sc[i*4]*f;out[o+1]=sc[i*4+1]*f;out[o+2]=sc[i*4+2]*f;out[o+3]=1}}
   var t=new THREE.DataTexture(out,W,H,THREE.RGBAFormat,THREE.FloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.LinearSRGBColorSpace;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
-fetch("textures/studio_small_09/studio_small_09_1k.hdr").then(function(r){return r.arrayBuffer()}).then(function(buf){var t=parseHDR(buf),env=pm.fromEquirectangular(t).texture;t.dispose();scene.environment=env;scene.environmentIntensity=.85}).catch(function(e){console.warn("hdr",e)});
+fetch("textures/poly_haven_studio/poly_haven_studio_1k.hdr").then(function(r){return r.arrayBuffer()}).then(function(buf){var t=parseHDR(buf),env=pm.fromEquirectangular(t).texture;t.dispose();scene.environment=env;scene.environmentIntensity=.85}).catch(function(e){console.warn("hdr",e)});
 var key=new THREE.DirectionalLight(0xfff1dc,1.75);key.position.set(-2.2,5,2.6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.mapSize.set(2048,2048);key.shadow.camera.near=1;key.shadow.camera.far=12;key.shadow.radius=6;key.shadow.bias=-.0005;scene.add(key);
 var fill=new THREE.DirectionalLight(0xbcd4ff,.55);fill.position.set(3,2.5,3);scene.add(fill);
 scene.add(new THREE.AmbientLight(0xffffff,.12));
@@ -163,11 +163,12 @@ var woodTex=canvasTex(1024,1024,function(x,W,H){var g=x.createLinearGradient(0,0
   for(i=0;i<5;i++){var kx=Math.random()*W,ky=Math.random()*H;var rg=x.createRadialGradient(kx,ky,1,kx,ky,26);rg.addColorStop(0,"rgba(35,18,6,.7)");rg.addColorStop(1,"rgba(35,18,6,0)");x.fillStyle=rg;x.beginPath();x.ellipse(kx,ky,30,12,0,0,7);x.fill()}},2);
 /* competition tables are covered with a dark cloth: a fine woven texture */
 var clothTex=canvasTex(512,512,function(x,W){x.fillStyle="#1a2338";x.fillRect(0,0,W,W);for(var y=0;y<W;y+=2){x.fillStyle="rgba(255,255,255,"+(.015+Math.random()*.02)+")";x.fillRect(0,y,W,1)}for(var xx=0;xx<W;xx+=2){x.fillStyle="rgba(0,0,0,"+(.03+Math.random()*.03)+")";x.fillRect(xx,0,1,W)}},6);
-/* the real cloth: a scanned linen (Poly Haven, CC0) with its normal and roughness maps, darkened to the tables' navy */
-var TL=new THREE.TextureLoader(),linen=function(n,srgb){var t=TL.load("textures/rough_linen/rough_linen_"+n+"_512.jpg");t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(14,7);t.anisotropy=R3.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
-var table=new THREE.Mesh(new THREE.PlaneGeometry(26,13),new THREE.MeshStandardMaterial({map:linen("diff",true),normalMap:linen("nor_gl"),normalScale:new THREE.Vector2(.9,.9),roughnessMap:linen("rough"),color:0x3a4868,roughness:1,metalness:0}));table.rotation.x=-Math.PI/2;table.position.z=-2.6;table.receiveShadow=true;scene.add(table);
+/* the desk: scanned dark wood (Poly Haven, CC0) with normal and roughness maps */
+var TL=new THREE.TextureLoader(),wood=function(n,srgb){var t=TL.load("textures/dark_wood/dark_wood_"+n+"_512.jpg");t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,2.5);t.anisotropy=R3.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+var deskMat=new THREE.MeshStandardMaterial({map:wood("diff",true),normalMap:wood("nor_gl"),roughnessMap:wood("rough"),roughness:.9,metalness:0});
+var table=new THREE.Mesh(new THREE.PlaneGeometry(26,13),deskMat);
 /* the speed-stacks mat */
-var matTex=canvasTex(512,512,function(x,W,H){x.fillStyle="#1d4bb0";x.fillRect(0,0,W,H);for(var i=0;i<14000;i++){x.fillStyle="rgba(255,255,255,"+Math.random()*.035+")";x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=5;x.strokeRect(16,16,W-32,H-32)});
+var matTex=canvasTex(1024,1024,function(x,W,H){x.fillStyle="#2b2e33";x.fillRect(0,0,W,H);x.strokeStyle="rgba(255,255,255,.07)";x.lineWidth=2;for(var hy=0;hy<H+60;hy+=52)for(var hx=0;hx<W+60;hx+=60){var cx=hx+((hy/52)%2?30:0);x.beginPath();for(var a=0;a<6;a++){var an=a*Math.PI/3+Math.PI/6;x.lineTo(cx+Math.cos(an)*28,hy+Math.sin(an)*28)}x.closePath();x.stroke()}x.fillStyle="rgba(0,0,0,0)";x.fillRect(0,0,W,H);for(var i=0;i<14000;i++){x.fillStyle="rgba(255,255,255,"+Math.random()*.035+")";x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}x.strokeStyle="rgba(255,255,255,.18)";x.lineWidth=8;x.strokeRect(20,20,W-40,H-40)});
 function rrShape(w,h,r){var s=new THREE.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);return s}
 var mat=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(3.1,2.0,.18),{depth:.012,bevelEnabled:false}),new THREE.MeshStandardMaterial({map:matTex,roughness:.85}));mat.rotation.x=-Math.PI/2;mat.position.set(0,.001,.55);mat.receiveShadow=true;
 (function(){var u=mat.geometry.attributes.uv;for(var i=0;i<u.count;i++)u.setXY(i,(u.getX(i)+1.55)/3.1,(u.getY(i)+1)/2)})();scene.add(mat);
@@ -183,46 +184,27 @@ var timer=new THREE.Group();(function(){var gm=new THREE.MeshStandardMaterial({c
   var bez=new THREE.Mesh(new THREE.BoxGeometry(.58,.03,.24),gm);bez.rotation.x=.32;bez.position.set(0,.135,.16);timer.add(bez)})();
 timer.position.set(0,.01,1.3);timer.scale.setScalar(.82);scene.add(timer);
 
-/* 🏟️ the competition stage: a cloth-covered table, the blue mat, a dark backdrop with a pool of light, a banner in the six sticker
-   colours and stage lights far behind (all blurred by the lens, so the cube stays the only sharp thing) */
+/* 🏠 a real room: the 360° photo of an office with desks, computers and daylight windows (Poly Haven, CC0), blurred like a phone
+   camera focused on the cube. ROOMROLL turns the photo so the windows and desks sit behind the mat */
 function toWall(){}
-var _nb=scene.children.length;
-(function(){var BG=0x0b1020;scene.background=new THREE.Color(BG);scene.fog=new THREE.Fog(BG,18,60);
-  var wallTex=canvasTex(1024,1024,function(x,W){var g=x.createRadialGradient(W/2,W*.52,20,W/2,W*.52,W*.62);g.addColorStop(0,"#2a3b6b");g.addColorStop(.45,"#141d38");g.addColorStop(1,"#080c18");x.fillStyle=g;x.fillRect(0,0,W,W);
-    for(var i=0;i<20000;i++){x.fillStyle="rgba(255,255,255,"+Math.random()*.025+")";x.fillRect(Math.random()*W,Math.random()*W,1.5,1.5)}});
-  var back=new THREE.Mesh(new THREE.PlaneGeometry(44,40),new THREE.MeshBasicMaterial({map:wallTex}));back.position.set(0,8,-10);scene.add(back);
-  /* the banner: six colours, one block each, with a thin white gap, the way the cube's own face looks */
-  var cols=[0xf4f4f4,0xffd500,0xc41e3a,0xff5800,0x0051ba,0x009e60];cols.forEach(function(c,i){var b=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.1),new THREE.MeshBasicMaterial({color:c}));b.position.set((i-2.5)*2.5,5.2,-9.9);scene.add(b)});
-  /* stage lights: a row of warm bulbs, they turn into round bokeh */
-  for(var k=0;k<14;k++){var bl=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:k%2?0xffe2a8:0xbfd4ff}));bl.position.set((k-6.5)*2.1,9.4+Math.sin(k)*.2,-9.6);scene.add(bl)}
-  /* side flats, so the edges of the frame fall off into the dark */
-  var side=new THREE.MeshStandardMaterial({color:0x0a0e1a,roughness:1});[-1,1].forEach(function(sg){var f=new THREE.Mesh(new THREE.PlaneGeometry(30,40),side);f.rotation.y=-sg*Math.PI/2;f.position.set(sg*15,8,4);scene.add(f)});
-  /* table edge and cloth skirt, falling to the floor */
-  var cloth=new THREE.MeshStandardMaterial({map:clothTex,roughness:.95});var edge=new THREE.Mesh(new THREE.BoxGeometry(26,.5,13),cloth);edge.position.set(0,-.26,-2.6);edge.receiveShadow=true;scene.add(edge);
-  var skirt=new THREE.Mesh(new THREE.PlaneGeometry(26,12),new THREE.MeshStandardMaterial({color:0x101828,roughness:1}));skirt.position.set(0,-6.5,3.9);scene.add(skirt);
-  /* a spot from above-front for the cube, two soft rims from behind */
-  var spot=new THREE.SpotLight(0xfff4e0,55,26,.42,.55,1.3);spot.position.set(.6,9,5.5);spot.target.position.set(0,.8,0);spot.castShadow=false;scene.add(spot);scene.add(spot.target);
-  var rimL=new THREE.PointLight(0x6f9bff,10,9,1.6);rimL.position.set(-3.2,3.2,-2.4);scene.add(rimL);var rimR=new THREE.PointLight(0xffb36b,8,9,1.6);rimR.position.set(3.2,3,-2.4);scene.add(rimR)})();
-/* everything of the room goes on layer 1: drawn small and blurred behind the sharp desk, cube and hands (a phone camera's background) */
-scene.children.slice(_nb).forEach(function(o){if(o.isLight)o.layers.enableAll();else o.traverse(function(c){c.layers.set(1)})});[key,fill].forEach(function(l){l.layers.enableAll()});scene.children.forEach(function(o){if(o.isAmbientLight)o.layers.enableAll()});
-var rtA=null,rtB,blurM,blurS,blurC,bgCol=new THREE.Color(0x120d0a),dofN=0;
-function setupDOF(W,H){var pr=R3.getPixelRatio(),w=Math.max(64,W*pr/3|0),h=Math.max(64,H*pr/3|0);if(rtA){rtA.setSize(w,h);rtB.setSize(w,h);return}var o={type:THREE.HalfFloatType};rtA=new THREE.WebGLRenderTarget(w,h,o);rtB=new THREE.WebGLRenderTarget(w,h,o);
-  blurM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:"varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}",
-    fragmentShader:"uniform sampler2D t;uniform vec2 d;varying vec2 vU;void main(){vec4 c=texture2D(t,vU)*.227;c+=(texture2D(t,vU+d*1.38)+texture2D(t,vU-d*1.38))*.316;c+=(texture2D(t,vU+d*3.23)+texture2D(t,vU-d*3.23))*.07;gl_FragColor=c;}",depthTest:false,depthWrite:false});
-  blurS=new THREE.Scene();var qd=new THREE.Mesh(new THREE.PlaneGeometry(2,2),blurM);qd.frustumCulled=false;blurS.add(qd);blurC=new THREE.OrthographicCamera(-1,1,1,-1,0,1)}
-function renderDOF(){if(!rtA){R3.render(scene,cam);return}
-  if(dofN++%2===0){cam.layers.set(1);scene.background=bgCol;R3.setRenderTarget(rtA);R3.render(scene,cam);var px=1/rtA.width,py=1/rtA.height;
-    for(var i=0;i<2;i++){blurM.uniforms.t.value=rtA.texture;blurM.uniforms.d.value.set(px*(1.5+i*1.5),0);R3.setRenderTarget(rtB);R3.render(blurS,blurC);blurM.uniforms.t.value=rtB.texture;blurM.uniforms.d.value.set(0,py*(1.5+i*1.5));R3.setRenderTarget(rtA);R3.render(blurS,blurC)}}
-  R3.setRenderTarget(null);cam.layers.set(0);scene.background=rtA.texture;R3.shadowMap.needsUpdate=true;R3.render(scene,cam)}
+var _nb=scene.children.length,ROOMROLL=.18;
+(function(){scene.background=new THREE.Color(0x30302c);var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=im.width;c.height=im.height;var x=c.getContext("2d"),dx=Math.round(ROOMROLL*im.width);
+    x.drawImage(im,dx,0);x.drawImage(im,dx-im.width,0);var t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;scene.background=t;scene.backgroundBlurriness=.025;scene.backgroundIntensity=.85};im.src="textures/poly_haven_studio/room_2k.jpg";
+  /* the desk's front edge */
+  var edge=new THREE.Mesh(new THREE.BoxGeometry(26,.45,13),deskMat);edge.position.set(0,-.24,-2.6);scene.add(edge)})();
+function setupDOF(){}
+function renderDOF(){R3.shadowMap.needsUpdate=true;R3.render(scene,cam)}
 R3.shadowMap.autoUpdate=false;
 
 /* ───────────────────────── the cube ───────────────────────── */
 /* a rounded cubie body: a box whose corners are pushed onto spheres */
 function rbox(w,r,seg){var g=new THREE.BoxGeometry(w,w,w,seg,seg,seg),p=g.attributes.position,nn=g.attributes.normal,h=w/2-r,v=new THREE.Vector3(),c=new THREE.Vector3();
   for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(Math.max(-h,Math.min(h,v.x)),Math.max(-h,Math.min(h,v.y)),Math.max(-h,Math.min(h,v.z)));v.sub(c);if(v.lengthSq()<1e-12)v.set(0,0,1);v.normalize();nn.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(r).add(c);p.setXYZ(i,v.x,v.y,v.z)}g.computeBoundingSphere();return g}
-var COL={px:0xb71234,nx:0xff5800,py:0xf4f4f4,ny:0xffd500,pz:0x009b48,nz:0x0046ad};
-var bodyMat=new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.42,clearcoat:.25,clearcoatRoughness:.4}),stMat={};
-Object.keys(COL).forEach(function(k){stMat[k]=new THREE.MeshPhysicalMaterial({color:COL[k],roughness:.3,clearcoat:.7,clearcoatRoughness:.12})});
+var COL={px:0xf0142a,nx:0xff7a00,py:0xf6f6f2,ny:0xffe100,pz:0x13c94a,nz:0x1764ff};
+/* frosted plastic: a fine grain in the roughness, like the matte finish of stickerless cubes */
+var frost=canvasTex(256,256,function(x,W){var d=x.createImageData(W,W);for(var i=0;i<d.data.length;i+=4){var v=150+Math.random()*60;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)},1);frost.colorSpace=THREE.NoColorSpace;
+var bodyMat=new THREE.MeshStandardMaterial({color:0x141416,roughness:.7}),stMat={};
+Object.keys(COL).forEach(function(k){stMat[k]=new THREE.MeshPhysicalMaterial({color:COL[k],roughness:.62,roughnessMap:frost,clearcoat:.18,clearcoatRoughness:.55,sheen:.15,sheenRoughness:.6})});
 /* the sender's photo, square, a touch of contrast so it reads on the stickers */
 var PHC=new WeakMap();
 /* a square, sharp copy of the photo at 1024 px: big pictures are drawn straight, small ones are enlarged in steps and sharpened */
@@ -239,13 +221,13 @@ function photoTex(img,name){return canvasTex(1024,1024,function(x,W){if(img){x.i
 var cubeRoot=new THREE.Group();cubeRoot.position.set(0,1.02,.25);scene.add(cubeRoot);
 var CUBE=null;
 function Cube(N,pTex){var s=(1.02+.07*(N-3))/N,o=(N-1)/2,self=this;this.N=N;this.s=s;this.o=o;this.g=new THREE.Group();this.cubies=[];
-  var bg=rbox(s*.985,s*.12,4),sg=new THREE.ShapeGeometry(rrShape(s*.84,s*.84,s*.14),3);
+  var bg=rbox(s*.95,s*.1,3),sg=new THREE.ExtrudeGeometry(rrShape(s*.9,s*.9,s*.17),{depth:s*.025,bevelEnabled:true,bevelThickness:s*.022,bevelSize:s*.022,bevelSegments:3,curveSegments:5});
   var pMat=pTex?new THREE.MeshStandardMaterial({map:pTex,emissiveMap:pTex,emissive:0xffffff,emissiveIntensity:.32,roughness:.55,envMapIntensity:.15,toneMapped:false,color:0xb8b8b8}):null;this.pMat=pMat;
   var faces=[["px",1,0,0],["nx",-1,0,0],["py",0,1,0],["ny",0,-1,0],["pz",0,0,1],["nz",0,0,-1]];
   for(var i=0;i<N;i++)for(var j=0;j<N;j++)for(var k=0;k<N;k++){if(i&&j&&k&&i<N-1&&j<N-1&&k<N-1)continue;var c=new THREE.Group(),b=new THREE.Mesh(bg,bodyMat);b.castShadow=true;c.add(b);
     faces.forEach(function(f){var on=(f[1]===1&&i===N-1)||(f[1]===-1&&i===0)||(f[2]===1&&j===N-1)||(f[2]===-1&&j===0)||(f[3]===1&&k===N-1)||(f[3]===-1&&k===0);if(!on)return;
       var geo=sg,m=stMat[f[0]];if(f[0]==="pz"&&pMat){geo=sg.clone();var u=geo.attributes.uv,p=geo.attributes.position;for(var q=0;q<u.count;q++)u.setXY(q,(i+.5+p.getX(q)/s)/N,(j+.5+p.getY(q)/s)/N);m=pMat}
-      var st=new THREE.Mesh(geo,m);st.position.set(f[1]*s*.4935,f[2]*s*.4935,f[3]*s*.4935);if(f[1])st.rotation.y=f[1]*Math.PI/2;else if(f[2])st.rotation.x=-f[2]*Math.PI/2;else if(f[3]<0)st.rotation.y=Math.PI;
+      var st=new THREE.Mesh(geo,m);st.position.set(f[1]*s*.497,f[2]*s*.497,f[3]*s*.497);if(f[1])st.rotation.y=f[1]*Math.PI/2;else if(f[2])st.rotation.x=-f[2]*Math.PI/2;else if(f[3]<0)st.rotation.y=Math.PI;
       st.position.addScaledVector(new THREE.Vector3(f[1],f[2],f[3]),s*.002);c.add(st)});
     c.position.set((i-o)*s,(j-o)*s,(k-o)*s);this.g.add(c);this.cubies.push(c)}
   this.pivot=new THREE.Group();this.g.add(this.pivot);cubeRoot.add(this.g)}
