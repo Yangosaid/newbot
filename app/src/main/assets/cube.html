@@ -17,6 +17,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 #size{font:900 22px/1 system-ui;letter-spacing:.5px}
 #best{font:700 14px/1 system-ui;color:#ffd54a}
 #ao{font:700 10px/1.25 ui-monospace,monospace;color:rgba(255,255,255,.6);white-space:nowrap}#ao:empty{display:none}#ao b{display:block}#ao b{color:#fff}
+#tapc{position:absolute;left:calc(50% - 24px);bottom:3.2%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(10,10,12,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(0,0,0,.45);font:800 13px/1 system-ui;color:#fff;white-space:nowrap;transition:opacity .4s}
+#tapc.off{opacity:0}#tapt{transition:opacity .35s}#tapt.f{opacity:0}#tapp:empty{display:none}#tapp{font:800 11px ui-monospace,monospace;color:#ffd54a;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}
+#tapc.hit{animation:tp .25s}@keyframes tp{50%{transform:translateX(-50%) scale(1.08)}}
 #alg{position:absolute;bottom:10.5%;left:0;right:0;text-align:center;font:800 13px/1.2 ui-monospace,"Roboto Mono",monospace;color:rgba(255,255,255,.45);text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;opacity:0;transition:opacity .3s}#alg.on{opacity:1}#alg span{margin:0 3px}#alg span.c{color:#fff;font-size:15px}
 #res .st{display:block;margin-top:2px;font:700 11px ui-monospace,monospace;color:rgba(255,255,255,.7);letter-spacing:.03em}
 #live{font:900 26px/1 ui-monospace,"Roboto Mono",monospace;color:#ff5252;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
@@ -74,6 +77,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <div id="hud">
   <div id="top"><span id="size">3×3</span><span id="best">★ —</span><span id="ao"></span><span id="live">0.00</span></div>
   <div id="alg"></div>
+  <div id="tapc"><span id="tapt">👆 TAP TAP · 15 taps = your cube</span><span id="tapp"></span></div>
   <div id="who"></div>
   <div id="board"></div><div id="board2"></div>
   <div id="queue"></div>
@@ -357,7 +361,7 @@ function addGift(u,e){var c=Math.max(1,e.coins|0)*Math.max(1,e.count|0),j=GQ.fil
   if(j){j.coins+=c;j.gift=e.gift||j.gift}else{GQ.push({u:u,coins:c,gift:e.gift||"",at:now()});}ensurePhoto(u,function(){ensureHD(u)});sortQ();paintQueue();kick()}
 function sortQ(){GQ.sort(function(a,b){return (b.tap?0:1)-(a.tap?0:1)||b.coins-a.coins||a.at-b.at})}
 function nextJob(){sortQ();var j=GQ.shift();if(j)return j;
-  if(cfg.taps){var best=null;Object.keys(users).forEach(function(k){var u=users[k];if(u.taps>=15&&(!best||u.taps>best.taps))best=u});if(best){var t=best.taps;best.taps=0;return {u:best,tap:true,taps:t,coins:0}}}
+  if(cfg.taps){var best=null;Object.keys(users).forEach(function(k){var u=users[k];if(u.taps>=TAPN&&(!best||u.taps>best.taps))best=u});if(best){var t=best.taps;best.taps=0;return {u:best,tap:true,taps:t,coins:0}}}
   var C=Object.keys(MEQ).filter(function(k){return now()-MEQ[k]<180000});if(C.length){var lo=Math.min.apply(null,C.map(function(k){return CNT[k]||0}));C=C.filter(function(k){return (CNT[k]||0)===lo});var id=C[ri(0,C.length-1)];delete MEQ[id];var u=users[id];if(u)return {u:u,me:true,coins:0,tap:true,taps:0}}
   return null}
 var MEQ={};
@@ -423,14 +427,18 @@ setInterval(kick,1500);
 
 /* ───────────────────────── events from the live ───────────────────────── */
 function paintNext(){var L=GQ.slice(0,4).map(function(j){return {u:j.u,i:"🎁"}});
-  if(L.length<4&&cfg.taps){Object.keys(users).map(function(k){return users[k]}).filter(function(u){return u.taps>=15}).sort(function(a,b){return b.taps-a.taps}).slice(0,4-L.length).forEach(function(u){L.push({u:u,i:"👆"})})}
+  if(L.length<4&&cfg.taps){Object.keys(users).map(function(k){return users[k]}).filter(function(u){return u.taps>=TAPN}).sort(function(a,b){return b.taps-a.taps}).slice(0,4-L.length).forEach(function(u){L.push({u:u,i:"👆"})})}
   if(L.length<4){Object.keys(MEQ).slice(0,4-L.length).forEach(function(id){if(users[id])L.push({u:users[id],i:"💬"})})}
   var h=L.map(function(x){return '<div class="n">'+avHTML(x.u)+'<i>'+x.i+'</i></div>'}).join("");if($("next").innerHTML!==h)$("next").innerHTML=h}
-function waiting(){if(GQ.length)return true;for(var k in users)if(users[k].taps>=15)return true;return false}
+/* the tap request: rotating languages, and who is closest to a cube by tapping */
+var TAPN=15,TAPL=["👆 TAP TAP · "+TAPN+" taps = your cube","👆 ¡TOCA! · "+TAPN+" toques = tu cubo","👆 اضغط "+TAPN+" مرة = مكعبك"],tapI=0;
+setInterval(function(){var c=$("tapc");if(!c)return;c.classList.toggle("off",!cfg.taps);var t=$("tapt");t.classList.add("f");paintTap();setTimeout(function(){tapI=(tapI+1)%TAPL.length;t.textContent=TAPL[tapI];t.classList.remove("f")},350)},4000);
+function paintTap(){var b=null;for(var k in users){var u=users[k];if(u.taps>0&&u.taps<TAPN&&(!b||u.taps>b.taps))b=u}$("tapp").textContent=b?String(b.nick||"").slice(0,12)+" "+b.taps+"/"+TAPN:""}
+function waiting(){if(GQ.length)return true;for(var k in users)if(users[k].taps>=TAPN)return true;return false}
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
   if(e.type==="gift"){var gu=userOf(e);addGift(gu,e);return}
-  if(e.type==="like"){var u=userOf(e);u.taps+=Math.max(1,e.count|0);if(u.taps>=15)ensurePhoto(u);return}
+  if(e.type==="like"){var u=userOf(e);u.taps+=Math.max(1,e.count|0);paintTap();var tc=$("tapc");tc.classList.remove("hit");void tc.offsetWidth;tc.classList.add("hit");if(u.taps>=TAPN)ensurePhoto(u);return}
   if(e.type==="chat"){var cu=userOf(e);if(String(e.text||"").trim()){if(!MEQ[cu.id])ensurePhoto(cu);MEQ[cu.id]=now()}return}
   if(e.type==="join"){userOf(e);return}}
 function setStatus(ok,t){var el=$("st");el.className=ok?"ok":"bad";el.textContent=t||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
