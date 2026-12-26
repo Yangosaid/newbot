@@ -584,17 +584,18 @@ public final class TikTokLive implements LiveSource {
     }
 
     static final class Who {
-        String user = "", nick = "", avatar = "";
+        String user = "", nick = "", avatar = "", avatarHD = "";
 
         static Who parse(byte[] b) {
             Who w = new Who();
-            String id = "", display = "", thumb = "", medium = "";
+            String id = "", display = "", thumb = "", medium = "", large = "";
             Proto.Reader r = new Proto.Reader(b);
             while (r.next()) {
                 if (r.field == 1 && r.wire == 0) id = Long.toUnsignedString(r.varint());
                 else if (r.field == 3 && r.wire == 2) w.nick = r.string();
                 else if (r.field == 9 && r.wire == 2) thumb = firstUrl(r.bytes());
                 else if (r.field == 10 && r.wire == 2) medium = firstUrl(r.bytes());
+                else if (r.field == 11 && r.wire == 2) large = firstUrl(r.bytes());
                 else if (r.field == 38 && r.wire == 2) display = r.string();
                 else r.skip();
             }
@@ -602,6 +603,9 @@ public final class TikTokLive implements LiveSource {
             if (w.nick.isEmpty()) w.nick = display;
             String a = !thumb.isEmpty() ? thumb : medium;
             w.avatar = a.startsWith("http://") || a.startsWith("https://") ? a : "";
+            /* the big picture (720 px) for games that show the photo large, e.g. the cube solver */
+            String h = !large.isEmpty() ? large : medium;
+            w.avatarHD = h.startsWith("http://") || h.startsWith("https://") ? h : "";
             return w;
         }
 
@@ -612,7 +616,7 @@ public final class TikTokLive implements LiveSource {
         }
 
         JSONObject json() throws Exception {
-            return new JSONObject().put("user", user).put("nick", nick).put("avatar", avatar);
+            return new JSONObject().put("user", user).put("nick", nick).put("avatar", avatar).put("avatarHD", avatarHD);
         }
     }
 
