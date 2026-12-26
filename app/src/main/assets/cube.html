@@ -202,10 +202,23 @@ Cube.prototype.dispose=function(){cubeRoot.remove(this.g);this.g.traverse(functi
 /* one turn: the layer joins the pivot, turns, and every cubie is snapped back onto the grid */
 var AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
 function turn(C,mv,ms,snd){return new Promise(function(done){var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});
-  var t0=now(),ang=mv.d*Math.PI/2*(mv.h?2:1);if(snd)click(snd,ms<70);var sd=mv.a==="x"?(mv.l>=C.N/2?"R":"L"):mv.a==="y"?(mv.d>0?"R":"L"):(mv.l>=C.N/2?"L":"R");if(HANDS[sd])HANDS[sd].fl=1;
-  anims.push(function(t){var k=Math.min(1,(t-t0)/ms),e=k<1?1-Math.pow(1-k,3):1;C.pivot.setRotationFromAxisAngle(AX[mv.a],ang*e);
+  var t0=now(),ang=mv.d*Math.PI/2*(mv.h?2:1);if(snd)click(snd,ms<70);var drv=handFor(C,mv),H=drv&&HANDS[drv.sd];if(H){H.fl=drv.fl;H.rot={ax:drv.ax,a:0}}
+  anims.push(function(t){var k=Math.min(1,(t-t0)/ms),e=k<1?1-Math.pow(1-k,3):1;C.pivot.setRotationFromAxisAngle(AX[mv.a],ang*e);if(H&&H.rot){H.rot.a=ang*e*drv.share;placeHands()}
     if(k>=1){C.pivot.updateMatrixWorld();L.forEach(function(c){C.g.attach(c);c.position.set(Math.round(c.position.x/C.s*2)/2*C.s,Math.round(c.position.y/C.s*2)/2*C.s,Math.round(c.position.z/C.s*2)/2*C.s);
-        var m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e2=m.elements;for(var q=0;q<16;q++)e2[q]=Math.round(e2[q]);c.quaternion.setFromRotationMatrix(m)});C.pivot.rotation.set(0,0,0);done();return true}})})}
+        var m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e2=m.elements;for(var q=0;q<16;q++)e2[q]=Math.round(e2[q]);c.quaternion.setFromRotationMatrix(m)});C.pivot.rotation.set(0,0,0);if(H)handBack(H,drv.back);done();return true}})})}
+/* which hand turns this layer, judged from where the layer faces on screen:
+   right face → right wrist turns with it; left face → left wrist; top → an index finger flicks it;
+   front → thumb push; back and bottom → ring finger pull. The hand goes back (regrip) right after */
+function handFor(C,mv){var mid=(C.N-1)/2,sg=mv.l>mid?1:mv.l<mid?-1:0,axW=AX[mv.a].clone().applyQuaternion(cubeRoot.quaternion),nW=axW.clone().multiplyScalar(sg||1);
+  var dbl=mv.h?.5:1;
+  if(sg&&nW.x>.55)return {sd:"R",ax:axW,share:.55*dbl,fl:.25,back:110};
+  if(sg&&nW.x<-.55)return {sd:"L",ax:axW,share:.55*dbl,fl:.25,back:110};
+  /* top: the hand whose index pushes the layer the way it turns (tangent at the front edge points left or right) */
+  var tang=new THREE.Vector3().crossVectors(axW.clone().multiplyScalar(mv.d),new THREE.Vector3(0,0,1));
+  if(sg&&nW.y>.55)return {sd:tang.x<0?"R":"L",ax:axW,share:.14*dbl,fl:1,back:90};
+  if(sg&&nW.z>.55)return {sd:tang.y>0?"R":"L",ax:axW,share:.16*dbl,fl:.6,back:90};
+  return {sd:(mv.d>0)===(axW.x>=0)?"R":"L",ax:axW,share:.12*dbl,fl:.8,back:90}}
+function handBack(H,ms){var r=H.rot;if(!r)return;var a0=r.a,t0=now();anims.push(function(t){if(H.rot!==r)return true;var k=Math.min(1,(t-t0)/ms);r.a=a0*(1-k*k*(3-2*k));placeHands();if(k>=1){H.rot=null;placeHands();return true}})}
 /* a scramble that never turns the same axis twice in a row; big cubes turn inner layers too */
 function scramble(N,len){var M=[],la=null,AXS=["x","y","z"];while(M.length<len){var a=AXS[ri(0,2)];if(a===la)continue;la=a;var l=N<=3?(Math.random()<.5?0:N-1):ri(0,N-1);if(N===3&&Math.random()<.08)l=1;M.push({a:a,l:l,d:Math.random()<.5?1:-1,h:Math.random()<.18})}return M}
 var anims=[],tw=[];
@@ -240,8 +253,9 @@ function placeHands(){var S=CUBE?(1.02+.07*(CUBE.N-3))/1.02:1;["L","R"].forEach(
   var F=new THREE.Vector3(sx*HC.F[0],HC.F[1],HC.F[2]).normalize(),P=new THREE.Vector3(sx*HC.P[0],HC.P[1],HC.P[2]);P.addScaledVector(F,-P.dot(F)).normalize();
   var m0=new THREE.Matrix4().makeBasis(f0,n0,new THREE.Vector3().crossVectors(f0,n0)),m1=new THREE.Matrix4().makeBasis(F,P,new THREE.Vector3().crossVectors(F,P));
   var q=new THREE.Quaternion().setFromRotationMatrix(m1.multiply(m0.transpose()));
-  if(H.fl){q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sx*H.fl*.1))}g.quaternion.copy(q);g.updateMatrixWorld(true);
-  var f=HC.f,k=(H.fl||0)*1.1;handPose(H.rig,{index:[f[0]-k*.5,f[1]-k*.4,f[2]],middle:[f[0]+.1,f[1]+.05,f[2]],ring:[f[0]+.2,f[1]+.1,f[2]],pinky:[f[0]+.3,f[1]+.15,f[2]],thumb:HC.th,spread:HC.sp,sign:sd==="R"?1:-1})})}
+  if(H.fl){q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sx*H.fl*.1))}if(H.rot&&H.rot.a){/* a wrist turn: the hand rolls around the forearm, in the layer's direction */var fa=F.clone().negate(),sgn=Math.sign(H.rot.ax.dot(fa))||sx,rq=new THREE.Quaternion().setFromAxisAngle(fa,H.rot.a*sgn),pv=g.position.clone().addScaledVector(fa,.07*g.scale.x);
+    g.position.sub(pv).applyQuaternion(rq).add(pv);q.premultiply(rq)}g.quaternion.copy(q);g.updateMatrixWorld(true);
+  var f=HC.f,k=(H.fl||0)*1.1;handPose(H.rig,{index:[f[0]-k*.9,f[1]-k*.25,f[2]-k*.15],middle:[f[0]+.1-k*.25,f[1]+.05,f[2]],ring:[f[0]+.2,f[1]+.1,f[2]],pinky:[f[0]+.3,f[1]+.15,f[2]],thumb:HC.th,spread:HC.sp,sign:sd==="R"?1:-1})})}
 loadHand("L");loadHand("R");
 
 /* ───────────────────────── who is next: gifts by value, then tappers ───────────────────────── */
