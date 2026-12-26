@@ -43,6 +43,12 @@ android {
             applicationIdSuffix '.printer'
             resValue 'string', 'app_name', 'Gift Printer LIVE'
         }
+        // the cube solver: every gift puts the sender's photo on a cube that gets mixed and solved on the timer
+        cube {
+            dimension 'platform'
+            applicationIdSuffix '.cube'
+            resValue 'string', 'app_name', 'Cube Solver LIVE'
+        }
         // the maths quiz on its own for YouTube lives: reads the live chat and can go live from the phone itself
         mathyt {
             dimension 'platform'

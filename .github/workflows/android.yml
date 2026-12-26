@@ -44,6 +44,7 @@ jobs:
           cp app/build/outputs/apk/math/release/app-math-release.apk math-battle.apk
           cp app/build/outputs/apk/printer/release/app-printer-release.apk gift-printer.apk
           cp app/build/outputs/apk/mathyt/release/app-mathyt-release.apk math-battle-chat.apk
+          cp app/build/outputs/apk/cube/release/app-cube-release.apk cube-solver.apk
           cp downloader/build/outputs/apk/release/downloader-arm64-v8a-release.apk vidsaver-arm64.apk
           cp downloader/build/outputs/apk/release/downloader-armeabi-v7a-release.apk vidsaver-armv7.apk
           ls -la *.apk
@@ -80,6 +81,8 @@ jobs:
             "The maths quiz on its own for TikTok lives: viewers answer in the comments. Installs next to Bus Battle." math-battle.apk
           publish printer "Gift Printer LIVE (build ${GITHUB_RUN_NUMBER})" \
             "The gift printer on its own for TikTok lives: every gift is printed on paper, a sign shows what each gift prints. Installs next to Bus Battle." gift-printer.apk
+          publish cube "Cube Solver LIVE (build ${GITHUB_RUN_NUMBER})" \
+            "Cube solver for TikTok lives: each gift puts the sender's photo on a cube that is mixed and solved on a timer, highest gift first, then the top tappers. Installs next to the other apps." cube-solver.apk
           publish mathyt "Math Battle Chat (build ${GITHUB_RUN_NUMBER})" \
             "The maths quiz for YouTube lives: viewers answer in the live chat, and the app can go live from the phone with your stream key. Not made or endorsed by YouTube." math-battle-chat.apk
           publish vox-psoe "Bus Battle Chat (build ${GITHUB_RUN_NUMBER})" \

@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     /** The stand-alone maths quiz app: opens straight on the quiz and shows no other games. */
     static final boolean MATH = "math".equals(BuildConfig.FLAVOR) || "mathyt".equals(BuildConfig.FLAVOR);
     static final boolean PRINTER = "printer".equals(BuildConfig.FLAVOR);
+    static final boolean CUBE = "cube".equals(BuildConfig.FLAVOR);
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean pageReady;
     private volatile String lastHost;
@@ -190,7 +191,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl("file:///android_asset/" + (MATH ? "math.html" : PRINTER ? "print.html" : "index.html"));
+        web.loadUrl("file:///android_asset/" + (MATH ? "math.html" : PRINTER ? "print.html" : CUBE ? "cube.html" : "index.html"));
 
         watchNetwork();
         if (!prefs.getString("user", "").isEmpty()) startLive();
