@@ -90,6 +90,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
   <div class="ln"><button class="btn" id="oReset">↺ Borrar récords</button></div>
 </div>
 <script src="lib/three-bundle.js"></script>
+<script src="lib/hands.js"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
@@ -196,7 +197,7 @@ Cube.prototype.dispose=function(){cubeRoot.remove(this.g);this.g.traverse(functi
 /* one turn: the layer joins the pivot, turns, and every cubie is snapped back onto the grid */
 var AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
 function turn(C,mv,ms,snd){return new Promise(function(done){var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});
-  var t0=now(),ang=mv.d*Math.PI/2*(mv.h?2:1);if(snd)click(snd,ms<70);
+  var t0=now(),ang=mv.d*Math.PI/2*(mv.h?2:1);if(snd)click(snd,ms<70);var sd=mv.a==="x"?(mv.l>=C.N/2?"R":"L"):mv.a==="y"?(mv.d>0?"R":"L"):(mv.l>=C.N/2?"L":"R");if(HANDS[sd])HANDS[sd].fl=1;
   anims.push(function(t){var k=Math.min(1,(t-t0)/ms),e=k<1?1-Math.pow(1-k,3):1;C.pivot.setRotationFromAxisAngle(AX[mv.a],ang*e);
     if(k>=1){C.pivot.updateMatrixWorld();L.forEach(function(c){C.g.attach(c);c.position.set(Math.round(c.position.x/C.s*2)/2*C.s,Math.round(c.position.y/C.s*2)/2*C.s,Math.round(c.position.z/C.s*2)/2*C.s);
         var m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e2=m.elements;for(var q=0;q<16;q++)e2[q]=Math.round(e2[q]);c.quaternion.setFromRotationMatrix(m)});C.pivot.rotation.set(0,0,0);done();return true}})})}
@@ -211,6 +212,29 @@ var HOLD=new THREE.Quaternion().setFromEuler(new THREE.Euler(.42,-.62,0,"XYZ")),
 cubeRoot.quaternion.copy(HOLD);
 function rotRoot(q2,ms){var q1=cubeRoot.quaternion.clone();return tween(ms,function(e){cubeRoot.quaternion.copy(q1).slerp(q2,e)})}
 function regrip(){var r=[[0,1,0],[0,-1,0],[1,0,0]][ri(0,2)],q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(r[0],r[1],r[2]),Math.PI/2).multiply(cubeRoot.quaternion);return rotRoot(q,260+Math.random()*120)}
+
+/* ───────────────────────── the hands holding the cube (MIT-licensed WebXR hand models, posed here) ───────────────────────── */
+var skinMat=new THREE.MeshPhysicalMaterial({color:0xd29b7c,roughness:.55,sheen:.6,sheenColor:new THREE.Color(0xffc4a4),sheenRoughness:.45,clearcoat:.06});
+var sleeveMat=new THREE.MeshStandardMaterial({color:0x1d1f26,roughness:.92});
+var HANDS={},HC={x:.6,y:-.1,z:.05,F:[0,.25,-1],P:[-1,0,0],sc:12,f:[1.35,.3,.2],th:[.3,.3,.2],sp:0};
+function loadHand(side){new THREE.GLTFLoader().load("models/hand_"+(side==="L"?"left":"right")+".glb",function(g){var h=g.scene,rig=handRig(h),B={};h.traverse(function(o){if(o.isBone)B[o.name]=o;if(o.isMesh){o.material=skinMat;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+    var wr=new THREE.Vector3();B.wrist.getWorldPosition(wr);
+    var arm=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.16,24,1,true),skinMat);arm.position.set(wr.x,.07+.08,wr.z);arm.castShadow=true;h.add(arm);
+    var sl=new THREE.Mesh(new THREE.CylinderGeometry(.042,.05,.4,28),sleeveMat);sl.position.set(wr.x,.07+.13+.2,wr.z);sl.castShadow=true;h.add(sl);
+    var cuff=new THREE.Mesh(new THREE.TorusGeometry(.04,.008,10,28),sleeveMat);cuff.rotation.x=Math.PI/2;cuff.position.set(wr.x,.2,wr.z);h.add(cuff);
+    var pc=new THREE.Vector3().addVectors(rig.ch.middle[1].p,B.wrist.position).multiplyScalar(.5);h.position.copy(pc).negate();
+    var grp=new THREE.Group();grp.add(h);scene.add(grp);HANDS[side]={g:grp,h:h,rig:rig,side:side,kick:0};placeHands()})}
+function placeHands(){var S=CUBE?(1.02+.07*(CUBE.N-3))/1.02:1;["L","R"].forEach(function(sd){var H=HANDS[sd];if(!H)return;var sx=sd==="R"?1:-1,g=H.g;
+  g.scale.setScalar(HC.sc*(.92+.08*S));g.position.set(cubeRoot.position.x+sx*HC.x*S,cubeRoot.position.y+HC.y*S,cubeRoot.position.z+HC.z*S);
+  /* turn the hand so its fingers point where HC.F says and its palm faces HC.P (given for the right hand, mirrored for the left) */
+  var r=H.rig,f0=new THREE.Vector3().subVectors(r.ch.middle[4].p,r.ch.middle[1].p).normalize(),n0=new THREE.Vector3().crossVectors(r.across,f0).normalize();
+  if(n0.dot(new THREE.Vector3().subVectors(r.ch.thumb[3].p,r.ch.middle[1].p))>0)n0.negate();
+  var F=new THREE.Vector3(sx*HC.F[0],HC.F[1],HC.F[2]).normalize(),P=new THREE.Vector3(sx*HC.P[0],HC.P[1],HC.P[2]);P.addScaledVector(F,-P.dot(F)).normalize();
+  var m0=new THREE.Matrix4().makeBasis(f0,n0,new THREE.Vector3().crossVectors(f0,n0)),m1=new THREE.Matrix4().makeBasis(F,P,new THREE.Vector3().crossVectors(F,P));
+  var q=new THREE.Quaternion().setFromRotationMatrix(m1.multiply(m0.transpose()));
+  if(H.fl){q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sx*H.fl*.1))}g.quaternion.copy(q);g.updateMatrixWorld(true);
+  var f=HC.f,k=(H.fl||0)*1.1;handPose(H.rig,{index:[f[0]-k*.5,f[1]-k*.4,f[2]],middle:[f[0]+.1,f[1]+.05,f[2]],ring:[f[0]+.2,f[1]+.1,f[2]],pinky:[f[0]+.3,f[1]+.15,f[2]],thumb:HC.th,spread:HC.sp,sign:sd==="R"?1:-1})})}
+loadHand("L");loadHand("R");
 
 /* ───────────────────────── who is next: gifts by value, then tappers ───────────────────────── */
 var users={},GQ=[],busy=false,REC={};try{REC=JSON.parse(localStorage.getItem("cube_rec")||"{}")}catch(e){}
@@ -236,28 +260,29 @@ function record(N,u,t){var L=REC[N]||(REC[N]=[]),at=Date.now(),old=L.filter(func
 /* ───────────────────────── one solve, from the sender's photo to the time ───────────────────────── */
 var T0=0,RUN=false,LAST=0,idleAt=now();
 function liveTxt(ms){return (ms/1000).toFixed(ms<60000?3:2)}
+function SPD(){return 1+Math.min(2.2,GQ.length*.35)}   /* gifts waiting: everything runs faster, up to ×3.2 */
 async function solve(job){var N=job.tap?2:sizeOf(job.coins),u=job.u;await new Promise(function(r){ensurePhoto(u,r)});
   var pt=photoTex(u.img,u.nick),old=CUBE;
   /* the old cube leaves, the new one comes in solved with the photo, then gets mixed */
-  if(old){await tween(280,function(e){old.g.scale.setScalar(1-e*.9);old.g.position.y=-e*.3});old.dispose()}
-  CUBE=new Cube(N,pt);cubeRoot.quaternion.copy(SHOW);CUBE.g.scale.setScalar(.1);paintBoard(N);
+  if(old){await tween(240/SPD(),function(e){old.g.scale.setScalar(1-e*.9);old.g.position.y=-e*.3});old.dispose()}
+  CUBE=new Cube(N,pt);placeHands();cubeRoot.quaternion.copy(SHOW);CUBE.g.scale.setScalar(.1);paintBoard(N);
   $("who").innerHTML=esc(u.nick)+'<small>'+(job.tap?"👆 "+job.taps:(job.gift?esc(job.gift)+" · ":"")+"💎 "+job.coins)+'</small>';$("who").style.opacity=1;$("live").className="";$("live").textContent="0.00";drawLCD("0.000");
-  await tween(380,function(e){CUBE.g.scale.setScalar(.1+.9*e)});await wait(650);
-  await rotRoot(HOLD,420);
-  var M=scramble(N,{2:14,3:36,4:56,5:74,6:92}[N]);for(var i=0;i<M.length;i++)await turn(CUBE,M[i],N>4?34:42,i%2?.35:0);
+  await tween(300/SPD(),function(e){CUBE.g.scale.setScalar(.1+.9*e)});await wait(450/SPD());
+  await rotRoot(HOLD,360/SPD());
+  var M=scramble(N,{2:14,3:36,4:56,5:74,6:92}[N]);for(var i=0;i<M.length;i++)await turn(CUBE,M[i],(N>4?26:32)/Math.min(1.6,SPD()),i%2?.35:0);
   /* inspection, then hands on the pads: the timer goes */
-  await wait(500);await regrip();await wait(450+Math.random()*400);beep(1800,.06);
+  await wait(300/SPD());if(SPD()<1.5)await regrip();await wait((300+Math.random()*300)/SPD());beep(1800,.06);
   T0=now();RUN=true;
-  var S=M.slice().reverse().map(function(m){return {a:m.a,l:m.l,d:-m.d,h:m.h}}),tps={2:8.5,3:8,4:7,5:6.6,6:6.2}[N]*(.85+Math.random()*.3),k=0;
+  var S=M.slice().reverse().map(function(m){return {a:m.a,l:m.l,d:-m.d,h:m.h}}),tps={2:11,3:10.5,4:9.5,5:9,6:8.5}[N]*(.85+Math.random()*.3)*SPD(),k=0;
   while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1);await turn(CUBE,mv,ms,1)}
-    if(k<S.length){if(Math.random()<.22)await regrip();await wait(120+Math.random()*(N>=4?520:380))}}
+    if(k<S.length){if(Math.random()<.18/SPD())await regrip();await wait((80+Math.random()*(N>=4?320:240))/SPD())}}
   var t=now()-T0;RUN=false;LAST=t;beep(1200,.12);$("live").textContent=fmt(t);$("live").className="done";drawLCD(liveTxt(t),true);
   var r=record(N,u,t);paintBoard(N,r.at);
   /* the photo turns to the camera */
-  await rotRoot(SHOW,700);
+  await rotRoot(SHOW,600/Math.min(1.5,SPD()));
   $("res").innerHTML=avHTML(u)+'<div><b>'+fmt(t)+'</b><span>'+esc(u.nick)+'</span><small>'+(r.best?"🏆 NEW RECORD · ¡NUEVO RÉCORD!":"#"+r.place+" · "+N+"×"+N)+'</small></div>';$("res").classList.add("on");
   if(r.best){cheer();$("flash").classList.add("on");setTimeout(function(){$("flash").classList.remove("on")},140)}
-  await wait(N>=5?4200:3400);$("res").classList.remove("on");idleAt=now()}
+  await wait((N>=5?3400:2800)/SPD());$("res").classList.remove("on");idleAt=now()}
 /* practice when nobody is waiting: the cube keeps moving on screen, no name */
 async function practice(){var u={id:"_",nick:"",img:null};var N=3,old=CUBE;if(old){await tween(280,function(e){old.g.scale.setScalar(1-e*.9)});old.dispose()}
   CUBE=new Cube(N,null);cubeRoot.quaternion.copy(HOLD);$("who").style.opacity=0;paintBoard(N);$("live").className="";
@@ -295,9 +320,9 @@ function resize(){var W=cv.clientWidth,H=cv.clientHeight;R3.setSize(W,H,false);c
 window.addEventListener("resize",resize);
 var LOOK=new THREE.Vector3(0,.9,.4),tick0=now();
 function frame(){requestAnimationFrame(frame);var t=now();for(var i=anims.length-1;i>=0;i--){if(anims[i](t))anims.splice(i,1)}
-  var s=t/1000;cam.position.set(Math.sin(s*.37)*.03,3.05+Math.sin(s*.53)*.02,5.5+Math.sin(s*.29)*.025);cam.lookAt(LOOK);
+  var s=t/1000;cam.position.set(Math.sin(s*.37)*.03,3.05+Math.sin(s*.53)*.02,5.5+Math.sin(s*.29)*.025);cam.lookAt(LOOK);if(window.__camOv){cam.position.fromArray(__camOv[0]);cam.lookAt(new THREE.Vector3().fromArray(__camOv[1]))}
   if(!RUN&&CUBE&&!busy){cubeRoot.rotation.y+=.002}
-  cubeRoot.position.y=1.02+Math.sin(s*1.3)*.008;
+  cubeRoot.position.y=1.02+Math.sin(s*1.3)*.008;var dt=Math.min(.05,(t-(window.__lt||t))/1000);window.__lt=t;var mvH=false;["L","R"].forEach(function(k){var H=HANDS[k];if(H&&H.fl>0){H.fl=Math.max(0,H.fl-dt*9);mvH=true}});if(mvH)placeHands();
   if(RUN){var el=t-T0;$("live").textContent=(el/1000).toFixed(2);if(t-tick0>40){drawLCD(liveTxt(el),true);tick0=t}}
   R3.render(scene,cam)}
 resize();paintBoard(3);CUBE=new Cube(3,null);
