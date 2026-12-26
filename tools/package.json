@@ -7,7 +7,9 @@
     "models": "node optimize-models.mjs",
     "hdri": "node fetch-polyhaven.mjs",
     "test:physics": "node test-physics.mjs",
-    "test": "node check-env.mjs && node test-physics.mjs"
+    "test": "node check-env.mjs && node test-physics.mjs",
+    "blender:install": "bash install-blender.sh",
+    "blender:test": "blender -b --python blender-smoke.py"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
