@@ -143,6 +143,15 @@ R3.setPixelRatio(Math.min(window.devicePixelRatio||1,2.6));R3.outputColorSpace=T
 R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
 var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.05,200);
 var pm=new THREE.PMREMGenerator(R3);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+/* 💡 real light: a photo studio captured as HDR (Poly Haven, CC0). Read with a small RGBE (.hdr) parser, then used for all lighting
+   and reflections; the built-in RoomEnvironment above is only the fallback until it has loaded */
+var HDRK=.32;function parseHDR(buf){var b=new Uint8Array(buf),p=0,line=function(){var s="";while(p<b.length&&b[p]!==10)s+=String.fromCharCode(b[p++]);p++;return s},l,W=0,H=0;
+  while((l=line())!==""&&p<b.length){}var dim=line().match(/-Y (\d+) \+X (\d+)/);H=+dim[1];W=+dim[2];var out=new Float32Array(W*H*4),sc=new Uint8Array(W*4);
+  for(var y=0;y<H;y++){if(b[p]===2&&b[p+1]===2){p+=4;for(var c=0;c<4;c++){var x=0;while(x<W){var n=b[p++];if(n>128){n-=128;var v=b[p++];while(n--)sc[(x++)*4+c]=v}else while(n--)sc[(x++)*4+c]=b[p++]}}}
+    else{for(var x2=0;x2<W;x2++)for(var c2=0;c2<4;c2++)sc[x2*4+c2]=b[p++]}
+    for(var i=0;i<W;i++){var e=sc[i*4+3],f=e?Math.pow(2,e-136)*HDRK:0,o=(y*W+i)*4;out[o]=sc[i*4]*f;out[o+1]=sc[i*4+1]*f;out[o+2]=sc[i*4+2]*f;out[o+3]=1}}
+  var t=new THREE.DataTexture(out,W,H,THREE.RGBAFormat,THREE.FloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.LinearSRGBColorSpace;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
+fetch("textures/studio_small_09/studio_small_09_1k.hdr").then(function(r){return r.arrayBuffer()}).then(function(buf){var t=parseHDR(buf),env=pm.fromEquirectangular(t).texture;t.dispose();scene.environment=env;scene.environmentIntensity=.85}).catch(function(e){console.warn("hdr",e)});
 var key=new THREE.DirectionalLight(0xfff1dc,1.75);key.position.set(-2.2,5,2.6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.mapSize.set(2048,2048);key.shadow.camera.near=1;key.shadow.camera.far=12;key.shadow.radius=6;key.shadow.bias=-.0005;scene.add(key);
 var fill=new THREE.DirectionalLight(0xbcd4ff,.55);fill.position.set(3,2.5,3);scene.add(fill);
 scene.add(new THREE.AmbientLight(0xffffff,.12));
@@ -154,7 +163,9 @@ var woodTex=canvasTex(1024,1024,function(x,W,H){var g=x.createLinearGradient(0,0
   for(i=0;i<5;i++){var kx=Math.random()*W,ky=Math.random()*H;var rg=x.createRadialGradient(kx,ky,1,kx,ky,26);rg.addColorStop(0,"rgba(35,18,6,.7)");rg.addColorStop(1,"rgba(35,18,6,0)");x.fillStyle=rg;x.beginPath();x.ellipse(kx,ky,30,12,0,0,7);x.fill()}},2);
 /* competition tables are covered with a dark cloth: a fine woven texture */
 var clothTex=canvasTex(512,512,function(x,W){x.fillStyle="#1a2338";x.fillRect(0,0,W,W);for(var y=0;y<W;y+=2){x.fillStyle="rgba(255,255,255,"+(.015+Math.random()*.02)+")";x.fillRect(0,y,W,1)}for(var xx=0;xx<W;xx+=2){x.fillStyle="rgba(0,0,0,"+(.03+Math.random()*.03)+")";x.fillRect(xx,0,1,W)}},6);
-var table=new THREE.Mesh(new THREE.PlaneGeometry(26,13),new THREE.MeshStandardMaterial({map:clothTex,roughness:.95,metalness:0}));table.rotation.x=-Math.PI/2;table.position.z=-2.6;table.receiveShadow=true;scene.add(table);
+/* the real cloth: a scanned linen (Poly Haven, CC0) with its normal and roughness maps, darkened to the tables' navy */
+var TL=new THREE.TextureLoader(),linen=function(n,srgb){var t=TL.load("textures/rough_linen/rough_linen_"+n+"_512.jpg");t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(14,7);t.anisotropy=R3.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+var table=new THREE.Mesh(new THREE.PlaneGeometry(26,13),new THREE.MeshStandardMaterial({map:linen("diff",true),normalMap:linen("nor_gl"),normalScale:new THREE.Vector2(.9,.9),roughnessMap:linen("rough"),color:0x3a4868,roughness:1,metalness:0}));table.rotation.x=-Math.PI/2;table.position.z=-2.6;table.receiveShadow=true;scene.add(table);
 /* the speed-stacks mat */
 var matTex=canvasTex(512,512,function(x,W,H){x.fillStyle="#1d4bb0";x.fillRect(0,0,W,H);for(var i=0;i<14000;i++){x.fillStyle="rgba(255,255,255,"+Math.random()*.035+")";x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=5;x.strokeRect(16,16,W-32,H-32)});
 function rrShape(w,h,r){var s=new THREE.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);return s}
