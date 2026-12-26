@@ -326,6 +326,32 @@ var TOKL={R:["x",2,-1],L:["x",0,1],U:["y",2,-1],D:["y",0,1],F:["z",2,-1],B:["z",
 function tokMoves(t){var c=t[0],sx=t.slice(1),h=sx==="2",iv=sx==="'",out=[];
   if("xyz".indexOf(c)>=0){for(var l=0;l<3;l++)out.push({a:c,l:l,d:iv?1:-1,h:h,whole:true});return out}
   var U=c.toUpperCase(),b=TOKL[U];if(!b)return out;var d=iv?-b[2]:b[2];out.push({a:b[0],l:b[1],d:d,h:h});if(c!==U)out.push({a:b[0],l:1,d:d,h:h,inner:true});return out}
+/* a layer move seen after the whole cube was turned about axis a (d quarter turns): the same pieces, now on another axis/layer */
+function rotMv(mv,a,d,N){if(mv.a===a)return mv;var e=new THREE.Vector3();e[mv.a]=1;e.applyAxisAngle(AX[a],d*Math.PI/2);var c=Math.abs(e.x)>.5?"x":Math.abs(e.y)>.5?"y":"z",sg=Math.round(e[c]);return {a:c,l:sg>0?mv.l:N-1-mv.l,d:mv.d*sg,h:mv.h}}
+function stk(c){return c.children.filter(function(o){return o.userData&&o.userData.k})}
+/* does the photo centre end turned the same way as the rest of the cube after these layer moves? (only two pieces are simulated) */
+function centreStraight(C,moves){var pc=null,co=null;C.cubies.forEach(function(c){var k=stk(c);if(k.length===1&&k[0].userData.k==="pz")pc=c;if(k.length===3&&!co)co=c});if(!pc||!co||!C.pMat)return true;
+  var P=[pc,co].map(function(c){return {p:c.position.clone().divideScalar(C.s).round(),q:c.quaternion.clone()}}),R=new THREE.Quaternion();
+  moves.forEach(function(mv){R.setFromAxisAngle(AX[mv.a],mv.d*Math.PI/2*(mv.h?2:1));P.forEach(function(o){if(Math.round(o.p[mv.a]+1)===mv.l){o.p.applyQuaternion(R).round();o.q.premultiply(R)}})});
+  return Math.abs(P[0].q.dot(P[1].q))>.999}
+function relabel(s){var m={};for(var i=0;i<6;i++)m[s[i*9+4]]="URFDLB"[i];return s.replace(/./g,function(ch){return m[ch]||ch})}
+var PRE=["y","y'","y2","x","x y","x y'","x y2","x'","x' y","x' y'","x' y2","x2","x2 y","x2 y'","x2 y2","z","z y","z y'","z y2","z'","z' y","z' y'","z' y2"];
+/* 🧠 plan a 3×3 solve: CFOP from the real state; of the 24 ways to hold the cube, the first one whose solution leaves the photo centre straight is kept */
+async function planSolve(C){var fc=faceletsOf(C),ts=now(),nf=function(){if(now()-ts<8)return null;return new Promise(function(r){setTimeout(function(){ts=now();r()},0)})};if(!fc||fc.indexOf("?")>=0)return null;var best=null,any=null,t0=now(),order=[""].concat(PRE.slice().sort(function(){return Math.random()-.5}));
+  var tryOne=function(pre,pm){try{var cc=CFOP.Cube.fromString(fc),seq=(pre+" "+(pm||"")).trim();if(seq)cc.move(seq);var sl=CFOP.solve(relabel(cc.asString()),{tps:13});if(!sl.stats.solved)return;
+      var all=(pre?pre.split(" ").map(function(t){return {t:t,phase:"inspect",ms:300,pause:150,rot:true}}):[]).concat(pm?[{t:pm,phase:"cross",ms:90,pause:0}]:[]).concat(sl.moves),lm=[];all.forEach(function(m){tokMoves(m.t).forEach(function(x){lm.push(x)})});
+      var pl={moves:all,stats:sl.stats,n:sl.stats.turns+(pm?1:0)};if(centreStraight(C,lm)){if(!best||pl.n<best.n)best=pl}else if(!any||pl.n<any.n)any=pl}catch(err){}};
+  /* in slices of ~8 ms (no stutter): after the first good one, four more, and the shortest wins */
+  for(var i=0,ex=0;i<order.length;i++){tryOne(order[i]);if(best&&++ex>4)break;var y=nf();if(y)await y}
+  /* about 2% of cubes: no way of holding it brings the photo centre back straight; one extra turn at the start changes the whole solution */
+  var PM=["U","U'","U2","D","D'","D2","R","R'","L","L'"];for(i=0;i<60&&!best;i++){tryOne(order[i%order.length],PM[i%PM.length]);var y2=nf();if(y2)await y2}
+  return best||any}
+/* after the solve: the whole-cube turns that bring it back the way it started (photo to the front) */
+var ROTS=[["x",1],["x",-1],["x",2],["y",1],["y",-1],["y",2],["z",1],["z",-1],["z",2]];
+function unrotation(C){var co=null;C.cubies.forEach(function(c){if(!co&&stk(c).length===3)co=c});if(!co||Math.abs(co.quaternion.w)>.999)return [];var I=co.quaternion.clone().invert(),Q=new THREE.Quaternion(),T=new THREE.Quaternion(),qa=function(r,o){return o.setFromAxisAngle(AX[r[0]],r[1]*Math.PI/2)};
+  for(var i=0;i<ROTS.length;i++)if(Math.abs(qa(ROTS[i],Q).dot(I))>.999)return [ROTS[i]];
+  for(i=0;i<ROTS.length;i++)for(var j=0;j<ROTS.length;j++){if(ROTS[i][0]===ROTS[j][0])continue;qa(ROTS[j],T).multiply(qa(ROTS[i],Q));if(Math.abs(T.dot(I))>.999)return [ROTS[i],ROTS[j]]}return []}
+function wholeTurn(r,ms){var N=CUBE.N;return Promise.all(Array.from({length:N},function(_,l){return turn(CUBE,{a:r[0],l:l,d:r[1]===2?1:r[1],h:r[1]===2,whole:true},ms,0)}))}
 function scramble(N,len){var M=[],la=null,AXS=["x","y","z"];while(M.length<len){var a=AXS[ri(0,2)];if(a===la)continue;la=a;var l=N<=3?(Math.random()<.5?0:N-1):ri(0,N-1);if(N===3&&Math.random()<.08)l=1;M.push({a:a,l:l,d:Math.random()<.5?1:-1,h:Math.random()<.18})}return M}
 var anims=[],tw=[];
 function tween(ms,fn){return new Promise(function(done){var t0=now();anims.push(function(t){var k=Math.min(1,(t-t0)/ms);fn(k<1?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1);if(k>=1){done();return true}})})}
@@ -335,7 +361,7 @@ function wait(ms){return new Promise(function(r){var t0=now();anims.push(functio
 var HOLD=new THREE.Quaternion().setFromEuler(new THREE.Euler(.38,-.3,0,"XYZ")),SHOW=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.38,0,0,"XYZ"));
 cubeRoot.quaternion.copy(HOLD);
 function rotRoot(q2,ms){var q1=cubeRoot.quaternion.clone();return tween(ms,function(e){cubeRoot.quaternion.copy(q1).slerp(q2,e)})}
-function regrip(){if(!CUBE)return wait(1);var a=["y","y","x"][ri(0,2)],d=Math.random()<.5?1:-1,N=CUBE.N,ms=240+Math.random()*120;return Promise.all(Array.from({length:N},function(_,l){return turn(CUBE,{a:a,l:l,d:d,h:false,whole:true},ms,0)}))}
+function regrip(){if(!CUBE)return wait(1);var a=["y","y","x"][ri(0,2)],d=Math.random()<.5?1:-1,N=CUBE.N,ms=240+Math.random()*120;return Promise.all(Array.from({length:N},function(_,l){return turn(CUBE,{a:a,l:l,d:d,h:false,whole:true},ms,0)})).then(function(){return {a:a,d:d}})}
 
 /* ───────────────────────── the hands holding the cube (MIT-licensed WebXR hand models, posed here) ───────────────────────── */
 var skinBump=canvasTex(512,512,function(x,W){x.fillStyle="#808080";x.fillRect(0,0,W,W);for(var i=0;i<60000;i++){var v=110+Math.random()*40|0;x.fillStyle="rgb("+v+","+v+","+v+")";x.fillRect(Math.random()*W,Math.random()*W,1.3,1.3)}
@@ -352,11 +378,11 @@ function loadHand(side){new THREE.GLTFLoader().load("models/hand_"+(side==="L"?"
     var grp=new THREE.Group();grp.add(h);scene.add(grp);HANDS[side]={g:grp,h:h,rig:rig,side:side,kick:0};placeHands()})}
 var HO=0,HOL=null,HOR=null,CY=1.02,HP=0,PAD={F:[-.2,-.15,-1],P:[0,-1,0]};
 function placeHands(){var S=CUBE?(1.02+.07*(CUBE.N-3))/1.02:1;["L","R"].forEach(function(sd){var H=HANDS[sd];if(!H)return;var sx=sd==="R"?1:-1,g=H.g;
-  H._rq=null;H.ikw=(1-HP)*(1-Math.min(1,(sd==="R"?(HOR!=null?HOR:HO):(HOL!=null?HOL:HO))*1.6));g.scale.setScalar(HC.sc*(H.m?1:(.92+.08*S)));var ho=sd==="R"?(HOR!=null?HOR:HO):(HOL!=null?HOL:HO),Qc=H.m?cubeRoot.quaternion:new THREE.Quaternion();var lo=new THREE.Vector3(sx*HC.x*S,HC.y*S,HC.z*S).applyQuaternion(Qc);g.position.set(cubeRoot.position.x+lo.x+sx*ho*.7,CY+lo.y-ho*2.6,cubeRoot.position.z+lo.z+ho*.9);
+  H._rq=null;H.ikw=(1-HP)*(1-Math.min(1,(sd==="R"?(HOR!=null?HOR:HO):(HOL!=null?HOL:HO))*1.6));g.scale.setScalar(HC.sc*(H.m?1:(.92+.08*S)));var ho=sd==="R"?(HOR!=null?HOR:HO):(HOL!=null?HOL:HO),Qc=H.m?cubeRoot.quaternion:new THREE.Quaternion();var sh=H.m&&SHW?SHC:null,lo=new THREE.Vector3(sx*HC.x*S,(HC.y+(sh?sh.dy:0))*S,(HC.z+(sh?sh.dz:0))*S).applyQuaternion(Qc);g.position.set(cubeRoot.position.x+lo.x+sx*ho*.7,CY+lo.y-ho*2.6,cubeRoot.position.z+lo.z+ho*.9);
   /* turn the hand so its fingers point where HC.F says and its palm faces HC.P (given for the right hand, mirrored for the left) */
   var r=H.rig,f0=new THREE.Vector3().subVectors(r.ch.middle[4].p,r.ch.middle[1].p).normalize(),n0=new THREE.Vector3().crossVectors(r.across,f0).normalize();
   if(n0.dot(new THREE.Vector3().subVectors(r.ch.thumb[3].p,r.ch.middle[1].p))>0)n0.negate();if(r.n0){f0=r.f0.clone();n0=r.n0.clone()}
-  var F=new THREE.Vector3(sx*HC.F[0],HC.F[1],HC.F[2]).normalize().applyQuaternion(Qc),P=new THREE.Vector3(sx*HC.P[0],HC.P[1],HC.P[2]).applyQuaternion(Qc);P.addScaledVector(F,-P.dot(F)).normalize();
+  var F=new THREE.Vector3(sx*HC.F[0],HC.F[1]+(sh?sh.fy:0),HC.F[2]).normalize().applyQuaternion(Qc),P=new THREE.Vector3(sx*HC.P[0],HC.P[1],HC.P[2]).applyQuaternion(Qc);P.addScaledVector(F,-P.dot(F)).normalize();
   var m0=new THREE.Matrix4().makeBasis(f0,n0,new THREE.Vector3().crossVectors(f0,n0)),m1=new THREE.Matrix4().makeBasis(F,P,new THREE.Vector3().crossVectors(F,P));
   var q=new THREE.Quaternion().setFromRotationMatrix(m1.multiply(m0.transpose()));
   if(HP>0){/* palm flat on the pad in front: fingers pointing back, a little inward */
@@ -376,7 +402,7 @@ function poseHand(H,A){if(!H.m){handPose(H.rig,A);return}var g=H.g,m=H.m,sx=H.si
   var W=g.position.clone().sub(H.rig.pc.clone().multiplyScalar(ARMK).applyQuaternion(g.quaternion));
   var S=m.upper.getWorldPosition(new THREE.Vector3());armIK(m,W,S.clone().add(new THREE.Vector3(sx*3.2,-3.6,.4)),g.quaternion);
   /* the grip: fingertips on the cube (thumb on the front face, the four fingers behind), solved by finger IK and blended with the gesture pose */
-  var w=H.ikw==null?1:H.ikw;if(w<.02||!CUBE)return;var h=CUBE.s*CUBE.N/2,r=.0085*ARMK;cubeRoot.updateMatrixWorld();BOX.M=cubeRoot.matrixWorld;BOX.inv.copy(BOX.M).invert();BOX.h=h+r*.8;if(!H.ikp)H.ikp={};H.ikerr=0;
+  var w=H.ikw==null?1:H.ikw;if(w<.02||!CUBE)return;var h=CUBE.s*CUBE.N/2,r=.0085*ARMK;cubeRoot.updateMatrixWorld();BOX.M=cubeRoot.matrixWorld;BOX.inv.copy(BOX.M).invert();BOX.h=h+r*.8;if(!H.ikp)H.ikp={};H.ikerr=0;if(H._shw!==SHW){H._shw=SHW;delete H.ikp.thumb}/* new grip: the thumb starts its search from the open hand, not from where it was */
   Object.keys(GRIP).forEach(function(f){var c=SHW&&GRIPS[f]||GRIP[f],v=new THREE.Vector3(sx*c[0]*h,c[1]*h,c[2]*h),o=r*c[3];if(Math.abs(c[0])>.99)v.x+=sx*Math.sign(c[0])*o;else if(Math.abs(c[1])>.99)v.y+=Math.sign(c[1])*o;else v.z+=Math.sign(c[2])*o;
     if(f==="index"&&H.fl){v.x+=sx*.55*h*H.fl;v.y+=.12*h*H.fl}
     cubeRoot.localToWorld(v);if(H._rq)v.sub(H._pv).applyQuaternion(H._rq).add(H._pv);
@@ -385,7 +411,7 @@ function poseHand(H,A){if(!H.m){handPose(H.rig,A);return}var g=H.g,m=H.m,sx=H.si
 /* contact points, in half-cube units: x toward the hand's side, y up, z front(+1)/back(-1); last = how far the pad sits off the surface */
 var GRIP={thumb:[.42,-.38,1,1],index:[.32,.62,-1,1],middle:[.28,.02,-1,1],ring:[.34,-.48,-1,1],pinky:[.5,-.72,-1,.8]};
 /* showing the solved cube to the camera: the thumbs go under it, so the photo face stays clear */
-var GRIPS={thumb:[.5,-1,.45,1]},SHW=0,BOX={M:null,inv:new THREE.Matrix4(),h:1};
+var GRIPS={thumb:[.7,-1.05,1,1]},SHC={dy:-.2,dz:.05,fy:.35},SHW=0,BOX={M:null,inv:new THREE.Matrix4(),h:1};
 function loadArms(){var TLh=new THREE.TextureLoader(),an=R3.capabilities.getMaxAnisotropy(),tx=function(u,srgb){var t=TLh.load(u);t.flipY=false;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;return t};
   var skin=new THREE.MeshPhysicalMaterial({map:tx("textures/human/skin.jpg",1),roughness:.5,sheen:.55,sheenColor:new THREE.Color(0xffbfa0),sheenRoughness:.42,clearcoat:.05,clearcoatRoughness:.55});
   var sleeve=new THREE.MeshStandardMaterial({map:tx("textures/human/sleeve_diffuse.jpg",1),normalMap:tx("textures/human/sleeve_normal.jpg"),aoMap:tx("textures/human/sleeve_ao.jpg"),color:0x3b3f49,roughness:.93});
@@ -394,7 +420,7 @@ function loadArms(){var TLh=new THREE.TextureLoader(),an=R3.capabilities.getMaxA
     var mr=mpfbRig(r,"r"),ml=mpfbRig(r,"l"),a=mr.upper.getWorldPosition(new THREE.Vector3()),b=ml.upper.getWorldPosition(new THREE.Vector3());
     r.position.add(SHO.clone().sub(a.add(b).multiplyScalar(.5)));r.updateMatrixWorld(true);
     HC.sc=ARMK;Object.assign(HC,{x:1.35,y:-.3,z:.1,F:[-.45,.1,-1],P:[1,0,0],f:[.75,.95,.55],th:[.2,.25,.2],sp:.06});[["R",mr],["L",ml]].forEach(function(p){HANDS[p[0]]={g:new THREE.Object3D(),rig:fakeRig(p[1]),m:p[1],side:p[0],kick:0}});window.ARMS=r;placeHands()},undefined,function(){loadHand("L");loadHand("R")})}
-loadArms();
+loadArms();setTimeout(function(){try{var c=new CFOP.Cube();c.move(CFOP.scramble(20));CFOP.solve(c.asString())}catch(e){}},3500);
 
 /* ───────────────────────── who is next: gifts by value, then tappers ───────────────────────── */
 var users={},GQ=[],busy=false,REC={};try{REC=JSON.parse(localStorage.getItem("cube_rec")||"{}")}catch(e){}
@@ -454,6 +480,7 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
   if(!job.cube||job.cube.pMat&&!u.img)cubeForJob(job);var N=job.N||(job.tap?2:sizeOf(job.coins)),M=job.M;
   var st=STANDS.filter(function(x){return x.job===job})[0];if(st){st.job=null;st.label("","")}
   var c=job.cube,home=new THREE.Vector3(0,1.02,.25);if(CUBE&&CUBE!==c&&CUBE!==DONE)CUBE.dispose();CUBE=c;UI.who(u,job,N);drawLCD("0.000");paintBoard(N);
+  var planP=N===3&&window.CFOP&&st&&c.g.parent===st.hold?planSolve(c):null;/* thought out while the cube is fetched */
   if(st&&c.g.parent===st.hold){/* the right hand reaches back to the stand, picks the cube up, brings it to the mat */
     var wp=new THREE.Vector3(),wq=new THREE.Quaternion();c.g.getWorldPosition(wp);st.hold.getWorldQuaternion(wq);var sc0=c.g.scale.x;st.hold.remove(c.g);c.g.scale.setScalar(sc0);c.g.position.set(0,0,0);c.g.quaternion.identity();cubeRoot.add(c.g);
     cubeRoot.position.copy(wp);cubeRoot.quaternion.copy(wq);CY=wp.y;HOL=1;HOR=1;HO=1;placeHands();
@@ -466,17 +493,19 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
     await tween(380/SPD(),function(e){HO=1-e;placeHands()});await tween(380/SPD(),function(e){CY=c.s*N*.5+.02+(1.02-c.s*N*.5-.02)*e;placeHands()});await rotRoot(HOLD,360/SPD());
     var vis=Math.min(6,M.length);for(var i=0;i<M.length-vis;i++)turnNow(c,M[i]);await wait(60);for(;i<M.length;i++)await turn(c,M[i],40,i%2?.35:0)}
   var S0=M.slice().reverse().map(function(m){return {a:m.a,l:m.l,d:-m.d,h:m.h}});
+  /* 3×3: inspection first (turning the cube so the cross is on the bottom), before the timer, as in competitions */
+  var plan=N===3&&window.CFOP?await (planP||planSolve(CUBE)):null,sp=SPD()/1.35,spT=Math.min(1.35,sp);/* with people waiting the pauses shrink, but the hands never pass ~17 turns a second */
+  while(plan&&plan.moves.length&&plan.moves[0].phase==="inspect"&&plan.moves[0].rot){var im=plan.moves.shift();await wait((im.pause||100)*.6/sp);await Promise.all(tokMoves(im.t).map(function(mv){return turn(CUBE,mv,320/spT,0,true)}))}
   /* set it down, hands on the pads (the timer turns green), then lifting the hands starts it */
   var low=CUBE.s*N*.5+.02;await tween(300/SPD(),function(e){CY=1.02-(1.02-low)*e;placeHands()});
   await tween(260/SPD(),function(e){HP=e;placeHands()});thump();drawLCD("0.000",true);await wait((300+Math.random()*250)/SPD());beep(1800,.06);
   T0=now();RUN=true;await tween(170,function(e){HP=1-e;placeHands()});await tween(190,function(e){CY=low+(1.02-low)*e;placeHands()});
-  var S=S0,tps={2:11,3:10.5,4:9.5,5:9,6:8.5}[N]*(.85+Math.random()*.3)*SPD(),k=0,sol=null;
-  if(N===3&&window.CFOP){try{var fc=faceletsOf(CUBE);if(fc&&fc.indexOf("?")<0)sol=CFOP.solve(fc,{tps:13})}catch(err){sol=null}}
-  if(sol&&sol.stats.solved){S=sol.moves.filter(function(m){return !m.rot});var sp=SPD()/1.35,spT=Math.min(1.35,sp);/* with people waiting the pauses shrink, but the hands never pass ~17 turns a second */
-    for(var q=0;q<sol.moves.length;q++){var m=sol.moves[q],mvs=tokMoves(m.t);if(m.pause)await wait(m.pause*.7/sp);UI.bar(q/sol.moves.length);CUBE.phase=m.phase;
+  var S=S0,tps={2:11,3:10.5,4:9.5,5:9,6:8.5}[N]*(.85+Math.random()*.3)*SPD(),k=0;
+  if(plan){S=plan.moves.filter(function(m){return !m.rot});
+    for(var q=0;q<plan.moves.length;q++){var m=plan.moves[q],mvs=tokMoves(m.t);if(m.pause)await wait(m.pause*.7/sp);UI.bar(q/plan.moves.length);CUBE.phase=m.phase;
       await Promise.all(mvs.map(function(mv,i){return turn(CUBE,mv,m.ms/spT,i===0&&!mv.whole?1:0,i>0)}))}k=S.length}
   while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1);UI.bar(k/S.length);await turn(CUBE,mv,ms,1)}
-    if(k<S.length){if(Math.random()<.18/SPD())await regrip();await wait((80+Math.random()*(N>=4?320:240))/SPD())}}
+    if(k<S.length){if(Math.random()<.18/SPD()){var rg=await regrip();if(rg)for(var q2=k;q2<S.length;q2++)S[q2]=rotMv(S[q2],rg.a,rg.d,N)}await wait((80+Math.random()*(N>=4?320:240))/SPD())}}
   /* down on the mat, photo to the camera, both hands slap the pads: stop */
   var q1=cubeRoot.quaternion.clone();await tween(200,function(e){CY=1.02-(1.02-low)*e;cubeRoot.quaternion.copy(q1).slerp(SHOW,e);placeHands()});await tween(130,function(e){HP=e;placeHands()});
   var t=now()-T0;RUN=false;SHW=1;LAST=t;thump(1.4);sfxPlay("hit",.35);beep(1200,.12);drawLCD(liveTxt(t),true);
@@ -484,6 +513,7 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
   /* a breath, then it is brought right up to the camera: the photo fills the screen */
   if(r.best){cheer();sfxPlay("crowd",.5);$("flash").classList.add("on");setTimeout(function(){$("flash").classList.remove("on")},140)}
   await wait(200/SPD());await tween(200/SPD(),function(e){HP=1-e;placeHands()});await tween(300/SPD(),function(e){CY=low+(1.02-low)*e;placeHands()});
+  var ur=unrotation(CUBE);for(var ui=0;ui<ur.length;ui++)await wholeTurn(ur[ui],(ur[ui][1]===2?380:280)/Math.min(1.6,SPD()/1.35));
   whoosh();var cw=new THREE.Vector3();cubeRoot.getWorldPosition(cw);CAMT.copy(cw);await tween(420,function(e){CAMK=e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2});
   await wait(Math.max(1100,1800/SPD()));await tween(380,function(e){CAMK=1-(e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2)});CAMK=0;
   /* onto the left stand, with the name and the time on its plate; the one that was there goes away */
