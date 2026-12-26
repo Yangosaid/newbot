@@ -230,11 +230,56 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .aw .star{position:absolute;left:50%;bottom:72%;transform:translateX(-50%);line-height:1;font-style:normal;z-index:3;pointer-events:none;filter:drop-shadow(0 0 3px rgba(255,200,40,.95));font-size:1.5vh}
 .pd .aw .star{font-size:2.3vh;bottom:80%}.bb .aw .star{font-size:3.2vh;bottom:82%}.r .aw .star{bottom:38%;left:85%;font-size:1.3vh}.fc .aw .star{bottom:40%;left:85%;font-size:1.2vh}
 #pWho .aw .star{bottom:40%;left:85%;font-size:1.2vh}#bChamp .aw .star{font-size:3.6vh;bottom:84%}
+/* 🎓 the level badge under the photo (levels carry over from one live to the next); only where the photo is big enough */
+.aw .lv{display:none;position:absolute;left:50%;top:100%;transform:translate(-50%,-72%);z-index:3;font:800 1.2vh/1 var(--display);font-style:normal;padding:.22vh .55vh;border-radius:99px;color:#0d1220;background:var(--lc);border:1px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none}
+.pd .aw .lv,.bb .aw .lv,#bChamp .aw .lv{display:block}.pd .aw .lv{font-size:1.25vh}.bb .aw .lv{font-size:1.5vh}#bChamp .aw .lv{font-size:1.9vh}
+.lt1{--lc:#c3cede}.lt2{--lc:#7ad3ff}.lt3{--lc:#7dffb0}.lt4{--lc:#ffc93c}.lt5{--lc:#ff9a62}.lt6{--lc:#e2a8ff}
+.lv.lt6,.lvp.lt6{background:linear-gradient(90deg,#c18cff,#ff7ab0)}
+.lvp{display:inline-block;font:800 .8em/1 var(--display);font-style:normal;padding:.14em .36em;border-radius:99px;color:#0d1220;background:var(--lc);margin-right:.32em;vertical-align:.06em}
+.bb .lvup{font:800 clamp(10px,1.45vh,16px)/1 var(--display);color:#0d1220;background:linear-gradient(90deg,#ffe066,#7dffb0);padding:2px 8px;border-radius:99px;box-shadow:0 0 12px rgba(125,255,176,.85);white-space:nowrap;animation:lvPop .5s cubic-bezier(.3,1.6,.5,1) .35s both}
+@keyframes lvPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+/* 🎓 the best levels among today's players (in the break) */
+#bHall{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:.55vh;width:100%;height:100%}
+#bHall h2{margin:0 0 .2vh;white-space:nowrap;font:800 clamp(14px,2.2vh,24px)/1.1 var(--display);color:var(--gold);letter-spacing:.03em;text-align:center}
+#bHall h2 b,#bHall .ft b{font-family:"Cairo",var(--body)}
+#bHall .hr{display:flex;align-items:center;gap:.8vh;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.42vh .9vh;font:800 clamp(12px,1.8vh,19px)/1 var(--display);text-align:left}
+#bHall .hr:first-of-type{background:rgba(255,201,60,.16);border-color:rgba(255,201,60,.5)}
+#bHall .md{width:2vh;text-align:center;color:#ffe08a;flex:none}
+#bHall .av{width:3vh;height:3vh;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:.85em;flex:none}
+#bHall .av img{width:100%;height:100%;object-fit:cover}#bHall .aw .star{display:none}
+#bHall .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bHall .tt{font-size:.8em;color:#d7e3ff;white-space:nowrap;flex:none}
+#bHall .lvp{margin:0;font-size:.9em;padding:.2em .45em;flex:none}
+#bHall .ft{font:700 clamp(10px,1.35vh,14px)/1.25 var(--body);color:#cfe0ff;text-align:center;margin-top:.2vh}
+/* 🏁 the final question of every tournament: ×3 */
+#qcard.final{border-color:#ff5e9a;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 36px rgba(255,94,154,.65);background:linear-gradient(160deg,rgba(96,14,64,.95),rgba(34,22,78,.95))}
+#top #round.final,#top #round.boss{flex:none}
+#round.final{color:#fff;background:linear-gradient(90deg,#ff5e9a,#a46bff);border-color:#ffc2dc;animation:tick 1.1s ease-in-out infinite}
 #rWin .wall{position:absolute;inset:.4vh 0 2.6vh;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.5vh .6vh;animation:qin .35s ease}
 #rWin .wc{display:flex;align-items:center;gap:5px;min-width:0;padding:0 6px 0 3px;border-radius:99px;background:rgba(0,0,0,.32);border:1px solid rgba(125,255,176,.45);font:800 clamp(11px,1.55vh,16px)/1 var(--display)}
 #rWin .wc .av{width:2.7vh;height:2.7vh;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:.8em;flex:none}#rWin .wc .av img{width:100%;height:100%;object-fit:cover}
 #rWin .wc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rWin .wc b{color:#7dffb0}
 #rWin .wc .aw .star{bottom:40%;left:85%;font-size:1.2vh}
+/* a bigger crowd gets denser pages, so everyone right appears: 20 and 30 a page with names, 48 and 70 photos only */
+#rWin .wall.d20{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4vh .5vh}#rWin .wall.d20 .wc{font-size:clamp(9px,1.3vh,13px);gap:3px;padding:0 4px 0 2px}#rWin .wall.d20 .wc .av{width:2.2vh;height:2.2vh}
+#rWin .wall.d30{grid-template-columns:repeat(5,minmax(0,1fr));gap:.3vh .4vh}#rWin .wall.d30 .wc{font-size:clamp(8px,1.15vh,12px);gap:2px;padding:0 3px 0 1px}#rWin .wall.d30 .wc .av{width:1.9vh;height:1.9vh}#rWin .wall.d30 .wc b{display:none}
+#rWin .wall.d48{grid-template-columns:repeat(8,minmax(0,1fr));gap:.3vh}#rWin .wall.d70{grid-template-columns:repeat(10,minmax(0,1fr));gap:.25vh}
+#rWin .wall.d48 .wc,#rWin .wall.d70 .wc{justify-content:center;padding:0;background:none;border:0}
+#rWin .wall.d48 .wc .nm,#rWin .wall.d48 .wc b,#rWin .wall.d70 .wc .nm,#rWin .wall.d70 .wc b,#rWin .wall.d48 .star,#rWin .wall.d70 .star{display:none}
+#rWin .wall.d30,#rWin .wall.d48,#rWin .wall.d70{animation-duration:.12s}
+#rWin .wall.d48 .wc .av{width:3.2vh;height:3.2vh;box-shadow:0 0 0 2px #7dffb0}#rWin .wall.d70 .wc .av{width:2.6vh;height:2.6vh;box-shadow:0 0 0 1.5px #7dffb0}
+/* 💖 the top supporter (recognition only: gifts never change the quiz) */
+#top #round,#top #timer{flex:none}#top #lvl{min-width:2.2em}#top #supP{min-width:3.6em;color:#ffd1e3;border-color:rgba(255,94,154,.6);background:rgba(255,61,139,.16);font-size:clamp(12px,1.8vh,18px)}#supP b{color:#fff}
+#supP.flash{animation:supFl .8s ease 4}@keyframes supFl{50%{background:rgba(255,61,139,.6);box-shadow:0 0 16px rgba(255,61,139,.9)}}
+#bGift .sp{display:flex;align-items:flex-end;justify-content:center;gap:3vw;width:94%}
+#bGift .sx{flex:1;max-width:32%;display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}
+#bGift .sx .av{width:4.1vh;height:4.1vh;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:3px solid #ff7ab0;box-shadow:0 0 16px rgba(255,61,139,.8);font:800 2.6vh/1 var(--display)}
+#bGift .sx.s1 .av{width:5.3vh;height:5.3vh;border-color:var(--gold);box-shadow:0 0 22px rgba(255,201,60,.9)}#bGift .sx .av img{width:100%;height:100%;object-fit:cover}
+#bGift .sx i{position:absolute;top:-1.3vh;font-style:normal;font-size:2.1vh;z-index:2}
+#bGift .sx b{font:800 clamp(10px,1.45vh,16px)/1.05 var(--display);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:.3vh}
+#bGift .sx em{font:800 clamp(10px,1.35vh,15px)/1 var(--display);font-style:normal;color:#ffd1e3}
+#bGift.has .gro{display:none}#bGift.has .gln b{font-size:clamp(14px,2.2vh,23px)}#bGift.has .gln span{font-size:clamp(12px,1.8vh,19px)}#bGift.has .gtop{display:flex;flex-direction:column;align-items:center;gap:1.5vh;width:100%;max-width:100%;white-space:normal;overflow:visible}#bGift .gsh{font:800 clamp(11px,1.5vh,16px)/1.1 var(--display);color:#ffd1e3;letter-spacing:.02em;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}#bGift .gsh bdi{font-family:"Cairo",var(--body)}
+.bb .lvup.lst{background:linear-gradient(90deg,#7ad3ff,#c18cff)}
 #rWin .wn{position:absolute;left:0;right:0;bottom:0;font:800 clamp(11px,1.5vh,16px)/2.4vh var(--display);color:#cfe}
 .bb.sm .av{width:min(9vw,4.6vh);height:min(9vw,4.6vh);border-width:2px;font-size:2.6vh;box-shadow:none}.bb.sm .av:after{display:none}.bb.sm .in{animation:none}.bb.sm{animation-duration:2.4s}.bb.sm .nm{font-size:clamp(10px,1.35vh,14px);max-width:24vw}.bb.sm .pt{font-size:clamp(10px,1.4vh,15px)}
 /* 🙏 support line (Arabic, English, Spanish, one at a time) */
@@ -332,12 +377,12 @@ input[type=range]{flex:1}
 <body>
 <div id="stage">
   <div id="bgNums"></div>
-  <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="timer">40</span></div>
+  <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="supP" hidden></span><span class="pill" id="timer">40</span></div>
   <div id="qcard"><div id="qCall" hidden><div class="cg">🌎</div><b>Write your country!</b><span>¡Escribe tu país! · <bdi>اكتب اسم بلدك!</bdi></span><small>Mexico · España · مصر · 🇦🇷</small><em id="qCallN">5</em></div>
     <div id="qLab">Solve it · Resuélvelo</div>
     <div id="qTxt"></div>
     <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b></div>
-    <div id="brk" hidden><div id="bChamp"></div><div id="bSup" hidden></div><div id="bGift" hidden></div></div><div id="reveal" hidden><div id="rAns"><span>✅ Answer · Respuesta</span><b id="rA"></b></div><div id="rWin"></div><div id="rTrap" hidden></div><div id="rNone" hidden>❌ Nobody got it this time<small>Nadie acertó esta vez</small></div></div>
+    <div id="brk" hidden><div id="bChamp"></div><div id="bHall" hidden></div><div id="bSup" hidden></div><div id="bGift" hidden></div></div><div id="reveal" hidden><div id="rAns"><span>✅ Answer · Respuesta</span><b id="rA"></b></div><div id="rWin"></div><div id="rTrap" hidden></div><div id="rNone" hidden>❌ Nobody got it this time<small>Nadie acertó esta vez</small></div></div>
   </div>
   <div id="tbar"><div id="tfill"></div></div>
   <div id="sup" aria-hidden="true"></div>
@@ -892,9 +937,40 @@ if(!TOUR.end)TOUR.end=Date.now()+tourMs();
 var STARS={};try{STARS=JSON.parse(localStorage.getItem("math_stars")||"{}")||{}}catch(e){}
 function starOf(p){var s=STARS[p.id];return s&&s.u>Date.now()?s.n||1:0}
 function saveStars(){var t=Date.now();for(var k in STARS)if(!(STARS[k].u>t))delete STARS[k];try{localStorage.setItem("math_stars",JSON.stringify(STARS))}catch(e){}}
-function avh(p){var s=starOf(p);return '<span class="aw"><span class="av">'+face(p)+'</span>'+(s?'<i class="star">'+(s>1?"🌟":"⭐")+'</i>':'')+'</span>'}
+/* 🎓 levels: every right answer a viewer ever gave in this game is kept on the phone (id → [right answers, nick, day, …]),
+   so a viewer who comes back to the next live keeps climbing. Level 2 at 3 right answers, 5 at 42, 10 at 195, 20 at 807 */
+var XP={};try{XP=JSON.parse(localStorage.getItem("math_xp")||"{}")||{}}catch(e){}
+var XP0={};   /* what each player had before this live: tells a new player from one who comes back */
+/* 📺 lives: a new live starts after 45 min without a single right answer; each viewer keeps a count of the lives
+   in a row they answered in (id → [right answers, nick, day, last live, lives in a row]) */
+var LIVE={n:0,t:0};try{LIVE=JSON.parse(localStorage.getItem("math_live")||"null")||LIVE}catch(e){}
+function liveTouch(){var t=Date.now();if(t-(LIVE.t||0)>45*60000)LIVE.n=(LIVE.n||0)+1;LIVE.t=t;later("live",20000,function(){try{localStorage.setItem("math_live",JSON.stringify(LIVE))}catch(e){}})}
+var STKM=[3,5,7,10,15,20,30,50,75,100];
+var LVT=[[1,"✏️","Rookie","Novato"],[5,"📐","Thinker","Pensador"],[10,"🧮","Calculator","Calculadora"],[15,"🧠","Brain","Cerebro"],[25,"🎓","Professor","Profesor"],[40,"💎","Legend","Leyenda"]];
+function xpOf(id){var x=XP[id];return x?x[0]:0}
+function lvNeed(L){return L<=1?1:Math.round(3*Math.pow(L-1,1.9))}
+function lvOf(x){if(!(x>=1))return 0;var L=1;while(lvNeed(L+1)<=x)L++;return L}
+function tierOf(L){var t=0;for(var i=0;i<LVT.length;i++)if(L>=LVT[i][0])t=i;return t}
+function lvBadge(p){var L=lvOf(xpOf(p.id));return L?'<i class="lv lt'+(tierOf(L)+1)+'">'+L+'</i>':""}
+function lvPill(p){var L=lvOf(xpOf(p.id));return L?'<b class="lvp lt'+(tierOf(L)+1)+'">'+L+'</b>':""}
+function xpAdd(p){var x=XP[p.id];if(!x)x=XP[p.id]=[0,"",0,0,0];if(XP0[p.id]===undefined)XP0[p.id]=x[0];liveTouch();var st=0;
+  if(x[3]!==LIVE.n){x[4]=x[3]===LIVE.n-1&&x[4]>0?x[4]+1:1;x[3]=LIVE.n;st=x[4]}
+  var l0=lvOf(x[0]);x[0]++;x[1]=String(p.nick||"").slice(0,30);x[2]=Math.floor(Date.now()/864e5);later("xp",15000,saveXP);var l1=lvOf(x[0]);return {up:l1>l0?l1:0,st:st}}
+function saveXP(){var k=Object.keys(XP);if(k.length>8000){k.sort(function(a,b){return (XP[a][0]-XP[b][0])||(XP[a][2]-XP[b][2])});k.slice(0,k.length-6000).forEach(function(id){delete XP[id]})}try{localStorage.setItem("math_xp",JSON.stringify(XP))}catch(e){}}
+/* the best levels among the people who played in this live (shown in the break) */
+function hallList(){var a=[];P.forEach(function(p){if(xpOf(p.id)>=3)a.push(p)});return a.sort(function(x,y){return xpOf(y.id)-xpOf(x.id)}).slice(0,5)}
+function hallOK(){var n=0,it=P.values(),x;while(!(x=it.next()).done)if(xpOf(x.value.id)>=3&&++n>=3)return true;return false}
+function hallBuild(){var L=hallList();$("bHall").innerHTML='<h2>🎓 Top levels · Mejores niveles</h2>'+L.map(function(p,i){var l=lvOf(xpOf(p.id)),t=LVT[tierOf(l)],k=(XP[p.id]||[])[4]||0;return '<div class="hr"><span class="md">'+(i+1)+'</span>'+avh(p)+'<span class="nm">'+nm(p)+'</span><span class="tt">'+(k>=2?"📺×"+k+" · ":"")+t[1]+" "+t[2]+'</span><b class="lvp lt'+(tierOf(l)+1)+'">Lv '+l+'</b></div>'}).join("")
+  +'<div class="ft">✅ Right answers raise your level · Los aciertos suben tu nivel · 📺 lives in a row<br><bdi><b>كل إجابة صحيحة ترفع مستواك · 📺 بثوث متتالية</b></bdi></div>'}
+/* 🎓 a new rank (level 5, 10, 15, 25, 40) gets a toast, a sound and now and then a word from the announcer */
+function lvToast(hits,res){var u=null,n=0,sk=null;res.forEach(function(c,i){if(c.up&&LVT.some(function(t){return t[0]>1&&t[0]===c.up})){n++;if(!u||c.up>u[1])u=[hits[i].p,c.up]}if(c.st&&STKM.indexOf(c.st)>=0&&(!sk||c.st>sk[1]))sk=[hits[i].p,c.st]});
+  if(!u&&sk){setTimeout(function(){toast("📺 <b>"+nm(sk[0])+"</b> · "+sk[1]+" lives in a row! · ¡"+sk[1]+" directos seguidos! · <bdi><b>"+sk[1]+" بثوث متتالية</b></bdi>",3000);sfx("levelup",.6);if(G.n-(VZ.lsN===undefined?-9:VZ.lsN)>=6){VZ.lsN=G.n;vz("lstreak",null,1)}},1100);return}
+  if(!u)return;
+  setTimeout(function(){var t=LVT[tierOf(u[1])];toast(t[1]+" <b>"+nm(u[0])+"</b> · Level "+u[1]+" "+t[2]+" · Nivel "+u[1]+" · <bdi><b>المستوى "+u[1]+"</b></bdi>"+(n>1?" · +"+(n-1):""),3000);sfx("levelup",.75);if(G.n-(VZ.lvN===undefined?-9:VZ.lvN)>=4){VZ.lvN=G.n;vz("lvup",null,1)}},1100)}
+function avh(p){var s=starOf(p);return '<span class="aw"><span class="av">'+face(p)+'</span>'+(s?'<i class="star">'+(s>1?"🌟":"⭐")+'</i>':'')+lvBadge(p)+'</span>'}
 function ranked(){return Array.from(P.values()).filter(function(p){return p.pts>0}).sort(function(a,b){return b.pts-a.pts||b.ok-a.ok})}
-function saveRank(){try{localStorage.setItem("math_rank",JSON.stringify({t:Date.now(),tour:{no:TOUR.no,end:TOUR.end},p:ranked().slice(0,2000)}))}catch(e){}}
+function saveRank(){try{localStorage.setItem("math_rank",JSON.stringify({t:Date.now(),tour:{no:TOUR.no,end:TOUR.end},p:ranked().slice(0,2000).map(function(p,i){return i<100?p:{id:p.id,nick:p.nick,av:"",pts:p.pts,ok:p.ok,run:p.run,last:p.last,ever:p.ever}})}))}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.hidden){saveRank();saveXP()}});
 function person(e){var id=String(e.user||e.nick||"?"),p=P.get(id);if(!p){p={id:id,nick:"",av:"",pts:0,ok:0,run:0,last:0};P.set(id,p)}
   if(e.nick)p.nick=String(e.nick);if(e.avatar)p.av=String(e.avatar);return p}
 function nm(p){return esc(p.nick||p.id)}
@@ -909,7 +985,7 @@ function statSoon(){later("stat",120,paintStat)}
 /* one right answer: its points, plus the run of right answers in a row (🔥 from the 3rd in a row: +1 each) */
 function credit(p,g,round){var fresh=!p.ever;p.ever=1;
   if(p.last!==round){p.run=p.last===round-1?(p.run||0)+1:1;p.last=round}
-  var fire=p.run>=3?1:0;p.pts+=g+fire;p.ok++;p.up=now();return {g:g+fire,fire:fire,fresh:fresh}}
+  var fire=p.run>=3?1:0;p.pts+=g+fire;p.ok++;p.up=now();var xr=xpAdd(p);return {g:g+fire,fire:fire,fresh:fresh,up:xr.up,st:xr.st,back:fresh&&(XP0[p.id]||0)>=5,nw:fresh&&!XP0[p.id]}}
 function runOf(p){return p.last>=G.n-1&&p.run>=2?p.run:0}
 
 /* ---------- 🗣️ the Spanish announcer: the phone's own voice reacts to the game (first right answer, time running out,
@@ -932,6 +1008,10 @@ var VL={
   trap:["¡Muchos cayeron en la trampa del {x}!","¡Ojo! {x} era la trampa","¡{x} no era! Cuidado con las trampas","¡La trampa del {x} ha funcionado!"],
   lead:["¡{n} pasa a liderar!","¡Cambio de líder! Ahora manda {n}","¡{n} sube al primer puesto!","¡Nuevo número uno: {n}!","¡{n} se pone en cabeza!","¡{n} toma el mando!"],
   streak:["¡{n} lleva {k} seguidas!","¡{n} está en racha: {k} de {k}!","¡{k} seguidas! {n} está imparable","¡Racha de {k} para {n}!","¡Fuego! {n} suma {k} seguidas"],
+  final:["¡Pregunta final! ¡Puntos triples!","¡Última pregunta del torneo, vale el triple!","¡Puntos triples! ¡El podio todavía puede cambiar!","¡Pregunta final! ¡Todo puede cambiar!"],
+  lvup:["¡Subida de nivel!","¡Nuevo nivel desbloqueado!","¡Alguien acaba de subir de nivel!"],
+  suptop:["¡Tenemos un nuevo apoyo número uno! ¡Gracias!","¡Nuevo número uno en apoyos! ¡Muchas gracias!","¡Cambio arriba en los apoyos! ¡Gracias!"],
+  lstreak:["¡Bienvenido de nuevo! ¡Tu racha sigue creciendo!","¡Siempre volvéis! ¡Qué racha!","¡Directo tras directo! ¡Gracias por volver!"],
   boss:["¡Pregunta jefe! ¡Puntos dobles!","¡Atención! Pregunta jefe, ¡vale el doble!","¡Llega el jefe! Doble de puntos","¡Pregunta jefe! ¿Quién se atreve?","¡Puntos dobles! Esta es la pregunta jefe"],
   next:["¡Siguiente pregunta!","¡Atentos!","¡Vamos con otra!","A ver quién saca esta","¡Nueva pregunta!","¡Seguimos!","¡Otra más!","¡Preparados!","¡Allá va!","¡Esta es para ti!","¡A pensar!","¡Calculadoras listas!","¡Esta os va a gustar!","¡Otra ronda!","¡Vamos allá!","¿Quién será el más rápido?","¡Concentración!"],
   trick:["Ojo, que esta tiene trampa","¡Cuidado! Pregunta trampa","Piénsalo dos veces","Esta parece fácil… pero no lo es"],
@@ -997,6 +1077,10 @@ var VL_EN={
   trap:["Lots of you fell for {x}!","Careful! {x} was the trap","{x} was wrong! Watch out for traps","The {x} trap worked!"],
   lead:["{n} grabs first place!","Watch out everyone, {n} is now leading!","{n} is the new boss of the leaderboard!","Top spot goes to {n}!","{n} just overtook everyone!","There's a new king of the hill: {n}!","{n} takes the lead!","New leader! {n} is on top","{n} climbs to first place!","New number one: {n}!","{n} jumps ahead!","{n} takes control!"],
   streak:["{n}, {k} in a row! Can anyone stop this?","{k} straight for {n}! Incredible!","{n} is on fire with {k} in a row!","Unstoppable! {n} hits {k} in a row!","{n} has {k} in a row!","{n} is on a streak: {k} for {k}!","{k} in a row! {n} is unstoppable","A streak of {k} for {n}!","On fire! {n} with {k} straight"],
+  final:["Final question! Triple points!","Last question of the tournament, worth triple!","Triple points! The podium can still change!","Final question! Anything can happen now!","This is it, the final question! Triple points!"],
+  lvup:["Level up!","New level unlocked!","Somebody just leveled up!","Level up! Keep those answers coming!"],
+  suptop:["We have a new top supporter! Thank you!","New number one supporter! Thank you so much!","A new top supporter takes the crown! Thank you!"],
+  lstreak:["Welcome back! Your streak keeps growing!","You keep coming back! What a streak!","Live after live! Thanks for coming back!"],
   boss:["Boss question time! Double points on the line!","It's boss time! Show me what you've got!","The boss is here! Double points, big chance!","Boss question! This is where champions are made!","Double points! Don't miss this one!","Boss question! Double points!","Attention! Boss question, worth double!","Here comes the boss! Double points","Boss question! Who dares?","Double points! This is the boss question"],
   next:["Okay, chat, here's a good one!","Let's see what you've got!","Points are waiting for you!","Who wants the next points?","Eyes on the screen!","Let's make this one count!","Think quick on this one!","I wonder who gets this first!","Here's the next one!","Brains on!","Ready, set, go!","Next challenge coming up!","Let's see who's fastest this time!","Fresh question, fresh points!","Can you get this one?","Keep it going!","Watch closely!","This one's spicy!","Another chance to score!","Let's heat it up!","Everybody can play, just comment!","Show me your brain power!","New round, new winner?","Okay, focus!","Here we go again!","You've got this!","Next question!","Get ready!","Here's another one!","Let's see who gets this one","New question!","Let's keep going!","One more!","Ready?","Here it comes!","This one's for you!","Time to think!","Calculators ready!","You'll like this one!","Another round!","Let's go!","Who will be the fastest?","Focus!"],
   trick:["This one is sneaky, be careful!","Don't fall for the trap!","Read it twice!","It's not as easy as it looks!","Tricky one incoming!","Careful, the obvious answer is wrong!","Careful, this one has a trap","Watch out! Trick question","Think twice","Looks easy… but is it?"],
@@ -1219,23 +1303,26 @@ function teamCheck(){var T=teamScores();if(T.length<2||!T[0].pts||T[0].pts===T[1
 var R={st:"idle",q:null,hits:[],got:new Set(),wrong:{},wc:{},who:new Set(),lastWinner:""};
 var LV=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica","🔷 Figures · Figuras","👀 Look · Mira","🎉 Fun · Divertido"];
 var ASK="✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b>";
+var OPENASK="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>";
 var FLAGASK="🌎 Add your country: <b>15 Mexico · 15 🇲🇽</b> · Añade tu país · <bdi>أضف بلدك</bdi>";
 /* 👑 boss question: the last of each wave in Mix (every 10th otherwise), double points and its own music */
 function isBoss(n){return cfg.diff==="mix"||cfg.diff==="e3m1"?n%12===0:n%10===0}
+/* 🏁 the last question before the tournament clock runs out is worth ×3 (anyone can still reach the podium) */
+function isFinalQ(){if(!tourMs())return false;var left=TOUR.end-Date.now(),d=(+cfg.time>0?+cfg.time:40)+10;return left>0&&left<(d+4)*1000}
 function bossIn(){var w=cfg.diff==="mix"||cfg.diff==="e3m1"?12:10;return w-G.n%w}
 function startRound(){BQ.length=0;$("skip").classList.remove("wait");
   if(R.q)R.prev={a:R.q.a,round:G.n,until:now()+8000,got:R.got};$("brk").hidden=true;
-  G.n++;R.v0=ST.v;R.boss=isBoss(G.n);R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
+  G.n++;R.v0=ST.v;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);if(R.final){TOUR.warned=true;if(!R.forceKind&&/^(easyp|e3m1|mix|easy)$/.test(cfg.diff))R.forceKind=pick(["mid","mid","easyc","trick"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss||R.final?10:0);
   R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
-  $("round").textContent=R.boss?"👑 BOSS ×2":"Round "+G.n+" · Ronda "+G.n;$("round").classList.toggle("boss",R.boss);
-  var qr=!R.boss&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
-  var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&b<=3?" · 👑 "+b:"");
-  var c=$("qcard");c.classList.remove("solved","unsolved","pop");c.classList.toggle("trick",R.q.lv===4);c.classList.toggle("boss",R.boss);
-  $("qLab").textContent=R.boss?"👑 Boss question · ×2 points":R.q.lab?R.q.lab:R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":R.q.lv===6?"🔷 Find the missing number · Encuentra el número":"Solve it · Resuélvelo";
+  $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("final",!!R.final);
+  var qr=!R.boss&&!R.final&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.final)vz("final",null,3);else if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
+  var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&!R.final&&b<=3?" · 👑 "+b:"");
+  var c=$("qcard");c.classList.remove("solved","unsolved","pop");c.classList.toggle("trick",R.q.lv===4);c.classList.toggle("boss",R.boss);c.classList.toggle("final",!!R.final);
+  $("qLab").textContent=R.final?"🏁 Final question · ×3 points · Pregunta final":R.boss?"👑 Boss question · ×2 points":R.q.lab?R.q.lab:R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":R.q.lv===6?"🔷 Find the missing number · Encuentra el número":"Solve it · Resuélvelo";
   $("qStat").className="";$("qStat").textContent="";$("qHint").hidden=true;$("pBulb").classList.remove("lit");$("feed").innerHTML="";CHIPS.length=0;padClear();
   paintQ();$("qAsk").innerHTML=ASK;$("qAsk").dataset.fa="false";$("qAsk").classList.remove("open");$("reveal").hidden=true;
   void c.offsetWidth;c.classList.add("pop");
-  music(R.boss?"boss":"think");sfx(R.boss?"boss":"whoosh",R.boss?.9:.5)}
+  music(R.boss||R.final?"boss":"think");sfx(R.final?"horn":R.boss?"boss":"whoosh",R.boss||R.final?.9:.5);if(R.final)toast("🏁 Final question · ×3 points · ¡Pregunta final! · <bdi><b>السؤال الأخير ×3</b></bdi>",3600)}
 function paintQ(){var el=$("qTxt"),t=R.q.t;
   if(R.q.h&&/class="fig"/.test(R.q.h)){el.style.fontSize=Math.max(12,$("qcard").clientHeight*0.7/(/sqrow/.test(R.q.h)?5.3:4.2))+"px";el.innerHTML=R.q.h;fitQ();return}
   if(R.q.h){var W0=$("qcard").clientWidth,H0=$("qcard").clientHeight,rows=(R.q.h.match(/<tr>/g)||[]).length||4,cols=rows?((R.q.h.split("</tr>")[0].match(/<td>/g)||[]).length||4):4;
@@ -1263,7 +1350,7 @@ function drawChips(){chipQ=false;var f=$("feed");
 function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askAt-3000){R.stale=(R.stale||0)+1;return}var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e),ok=n===R.q.a;ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
   /* during the announcement a right answer from someone new still scores (the live reaches viewers late) */
   if(R.st==="reveal"){
-    if(ok&&!R.got.has(p.id)){R.got.add(p.id);var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.boss?2:1),G.n)]);rankSoon();saveSoon()}
+    if(ok&&!R.got.has(p.id)){R.got.add(p.id);var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.final?3:R.boss?2:1),G.n)]);rankSoon();saveSoon()}
     chip(p,n,ok?"ok":"bad");return}
   if(R.st!=="ask"&&R.st!=="catch"){chip(p,n,"late");return}
   /* …and the right answer to the previous question, just after the new one started */
@@ -1277,11 +1364,12 @@ function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")r
   if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)(function(){var pc=vzPick("count","countnum",{k:hk},hk,.6);vz(pc[0],pc[1],hk>=20?2:1)})()}}
 /* the first right answer: the question stays open a few more seconds for the others */
 function catchStart(){R.st="catch";R.catchAt=now();
-  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0&&TEAM[h0.p.id]&&teamScores().length>=2&&Math.random()<.35&&teamSay("tfirst",TEAM[h0.p.id])){}else if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=w<0?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
+  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0&&TEAM[h0.p.id]&&teamScores().length>=2&&Math.random()<.35&&teamSay("tfirst",TEAM[h0.p.id])){}else if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=w<0||R.final?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
   $("qAsk").innerHTML="⚡ Still open, answer now! · <b>¡Aún puedes responder!</b>";$("qAsk").classList.add("open");sfx("ding",.8)}
 function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent;$("qStat").innerHTML="👥 "+R.who.size+" · <b>❌ "+R.bad+"</b> · <i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
 
-/* 💡 the hint: by itself after a bit more than half the time, or straight away when someone sends a gift */
+/* 💡 the hint: by itself after a bit more than half the time (outside TikTok-safe mode also straight away when someone
+   sends a gift; on TikTok a gift must not change the game) */
 function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R.q.a),en,es;
   if(s.length>1){en=s.length+" digits, starts with "+s[0];es=s.length+" cifras, empieza por "+s[0]}
   else if(R.q.a%2){en="Odd number";es="Número impar"}else{en="Even number";es="Número par"}
@@ -1290,21 +1378,21 @@ function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R
 /* the announcement: 1st +10, 2nd +6, 3rd +4, then +2 (late guessers +1); ×2 on the boss question; the same winner
    twice in a row +2; 3 right answers in a row and more 🔥 +1. Everyone right floats up in a bubble for 3 s. */
 function reveal(){stRound();R.st="reveal";
-  var hits=R.hits.filter(function(h){return !h.late}).concat(R.hits.filter(function(h){return h.late})),mult=R.boss?2:1;
+  var hits=R.hits.filter(function(h){return !h.late}).concat(R.hits.filter(function(h){return h.late})),mult=R.final?3:R.boss?2:1;
   var res=hits.map(function(h,i){var g=(h.late?1:i<3?[10,6,4][i]:2)*mult,again=i===0&&!h.late&&R.lastWinner===h.p.id?2*mult:0;return credit(h.p,g+again,G.n)});
-  R.lastWinner=hits.length&&!hits[0].late?hits[0].p.id:"";
+  R.lastWinner=hits.length&&!hits[0].late?hits[0].p.id:"";lvToast(hits,res);
   var top=null,tc=0;for(var k in R.wc)if(R.wc[k]>tc){tc=R.wc[k];top=k}
   var qs=$("qTxt").querySelectorAll(".q"),ds=String(R.q.a);
   if(qs.length>1&&qs.length===ds.length)Array.prototype.forEach.call(qs,function(q,i){q.textContent=ds[i];q.classList.add("sol")});else if(qs.length){qs[0].textContent=ds;qs[0].classList.add("sol")}
   $("rWin").innerHTML="";$("rA").textContent=R.q.a;$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;
   $("rTrap").hidden=tc<2;if(tc>=2)$("rTrap").innerHTML="😈 "+tc+" said <b>"+esc(top)+"</b> ❌ · "+tc+" dijeron "+esc(top);
   $("reveal").hidden=false;$("qcard").classList.add(hits.length?"solved":"unsolved");$("qStat").className="res";
-  $("qStat").innerHTML=hits.length?"✅ "+hits.length+" · 🥇 "+nm(hits[0].p)+" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s +"+res[0].g:"❌ Nobody got it · Nadie acertó";
+  $("qStat").innerHTML=hits.length?"✅ "+hits.length+(R.who.size>=3?" · "+Math.min(100,Math.round(hits.length/R.who.size*100))+"%":"")+" · 🥇 "+nm(hits[0].p)+" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s +"+res[0].g:"❌ Nobody got it · Nadie acertó";
   $("qHint").hidden=true;fitQ();
-  sfx("hit",.7);if(hits.length){setTimeout(function(){sfx("tada",.9)},120);confetti();if(hits.length>=8||R.boss)setTimeout(function(){sfx("crowd",.55)},350)}else if(tc>=2)setTimeout(function(){sfx("aww",.6)},200);else sfx("fail",.6);
+  sfx("hit",.7);if(hits.length){setTimeout(function(){sfx("tada",.9)},120);confetti();if(hits.length>=8||R.boss||R.final)setTimeout(function(){sfx("crowd",.55)},350)}else if(tc>=2)setTimeout(function(){sfx("aww",.6)},200);else sfx("fail",.6);
   var lead0=VZ.lead;paintRank();saveRank();vzReveal(hits,tc,top,lead0);
   /* everyone right floats up: the first 8 big, the others smaller one after the other (up to 12 s for a big crowd) */
-  R.rv0=now();R.next=now()+(R.boss?4000:3000);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
+  R.rv0=now();R.next=now()+(R.boss||R.final?4000:3000);R.big=Math.min(8,hits.length);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
   hits.slice(8).forEach(function(h,j){BQ.push([h,res[j+8]])})}
 /* what the announcer says at the end of a question: one thing, the most interesting first */
@@ -1320,22 +1408,28 @@ function vzReveal(hits,tc,top,lead0){var r=ranked(),L=r[0];VZ.lead=L&&L.pts>0?L.
   if(trap&&Math.random()<.5){if(vzRyan()&&+top<=200&&+top>=0)vz("trapnum",{num:+top},2);else vz("trap",{x:top},2);return}
   if(hits.length===1&&vzName(hits[0].p)){vzN("rev1",hits[0].p,{a:R.q.a},2);return}
   if(brk&&Math.random()<.6){vz("streakend",null,2);return}
-  if(hits.some(function(h){return h.p.ok===1})&&Math.random()<.3){vz("newp",null,2);return}
+  if(hits.some(function(h){return h.p.ok===1&&xpOf(h.p.id)<=1})&&Math.random()<.3){vz("newp",null,2);return}
   if(pl>=10&&hits.length>=pl*.8&&Math.random()<.5){vz("revmany",null,2);return}
   if(pl>=8&&hits.length<=pl*.2&&Math.random()<.5){vz("revfew",null,2);return}
   var pk=vzPick("rev","revnum",{a:R.q.a,k:hits.length},R.q.a,.55);vz(pk[0],pk[1],2)}
 /* the others (and the late ones) are shown after the bubbles, 12 at a time on a clean wall (photo, name, points), page after
    page until everyone has been on screen; the announcement lasts as long as that needs, at most 20 s */
-var BQ=[],BN=0;
+/* everyone right is shown: after the 8 big bubbles, pages of names. A bigger crowd gets denser pages (12 → 20 → 30
+   names, then 48 → 70 photos a page) and a longer announcement (20 s, up to 32 s for thousands), so all appear */
+var BQ=[],BN=0,WD=[12,20,30,48,70];
 setInterval(function(){if(R.st!=="reveal"||!BQ.length)return;var t=now();if(t-R.rv0<2600||t<R.pageAt)return;
-  if(!R.pageT){var pages=Math.ceil(BQ.length/12);R.pageT=Math.max(700,Math.min(1400,16500/pages))}
-  var it=BQ.splice(0,12),done=BN;BN+=it.length;
-  $("rWin").innerHTML='<div class="wall">'+it.map(function(x){var p=x[0].p;return '<div class="wc">'+avh(p)+'<span class="nm">'+nm(p)+'</span><b>+'+x[1].g+'</b></div>'}).join("")+'</div><div class="wn">✅ '+(done+1)+'–'+BN+' / '+(R.hits.length-Math.min(8,R.hits.length)+0)+'</div>';
-  R.pageAt=t+R.pageT;R.next=Math.min(R.rv0+20000,Math.max(R.next,R.pageAt+400))},100);
+  var cap=R.rv0+Math.min(32000,Math.max(20000,20000+(R.hits.length-200)*8)),left=Math.max(700,cap-400-t),
+      pt=BQ.length<=12*16?Math.max(700,Math.min(1400,left/Math.ceil(BQ.length/12))):900,need=Math.ceil(BQ.length/Math.max(1,Math.floor(left/pt))),D=70;
+  for(var i=0;i<WD.length;i++)if(WD[i]>=need){D=WD[i];break}
+  if(need>70)pt=Math.max(550,Math.floor(left/Math.ceil(BQ.length/70)));
+  var it=BQ.splice(0,D),done=BN;BN+=it.length;
+  $("rWin").innerHTML='<div class="wall d'+D+'">'+it.map(function(x){var p=x[0].p;return '<div class="wc">'+avh(p)+'<span class="nm">'+nm(p)+'</span><b>+'+x[1].g+'</b></div>'}).join("")
+    +'</div><div class="wn">✅ '+(done+R.big+1)+'–'+(BN+R.big)+' / '+R.hits.length+(BQ.length?' · ⏭ '+Math.max(1,Math.round((cap-t)/1000))+'s':'')+'</div>';
+  R.pageAt=t+pt;R.next=Math.min(cap,Math.max(R.next,R.pageAt+400))},100);
 var MEDAL=["🥇 ","🥈 ","🥉 "];
 function bubble(h,c,ord){var box=$("rWin"),p=h.p,d=document.createElement("div"),sm=ord>=8,o=sm?0:ord;
   d.className="bb"+(ord===0?" first":"")+(sm?" sm":"");d.style.left=(ord===0?40:sm?[3,67,35,19,83,51][ord%6]+Math.random()*3:[6,74,22,58,12,66,30,82,2][(ord-1)%9]+Math.random()*5)+"%";d.style.animationDelay=(o*0.16)+"s";d.style.opacity="0";
-  d.innerHTML='<div class="in">'+avh(p)+'<div class="nm">'+(MEDAL[ord]||"✅ ")+nm(p)+(c.fresh?" 🆕":"")+'</div><div class="pt">+'+c.g+(p.run>=3?" 🔥"+p.run:"")+(LASTPOS[p.id]!==undefined?' <small>#'+(LASTPOS[p.id]+1)+'</small>':"")+'</div></div>';
+  d.innerHTML='<div class="in">'+avh(p)+'<div class="nm">'+(MEDAL[ord]||"✅ ")+nm(p)+(c.back?" 👋":c.nw?" 🆕":"")+'</div><div class="pt">+'+c.g+(p.run>=3?" 🔥"+p.run:"")+(LASTPOS[p.id]!==undefined?' <small>#'+(LASTPOS[p.id]+1)+'</small>':"")+'</div>'+(c.up>1?'<div class="lvup">⬆️ Level '+c.up+'</div>':'')+(c.st>=2?'<div class="lvup lst">📺×'+c.st+'</div>':'')+'</div>';
   box.appendChild(d);setTimeout(function(){d.remove()},(sm?2450:2300)+o*160);sfx("pop",sm?.3:.6,1+o*0.08);if(p.run===3&&c.fire)sfx("fire",.6)}
 
 function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
@@ -1354,9 +1448,11 @@ function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
     if(R.st==="ask"&&sec===10&&!R.v10&&R.dur>=20){R.v10=true;vz("t10",null,R.hits.length?1:2)}
     if(sec===3&&R.st==="ask"&&!R.v3&&Math.random()<.35){R.v3=true;vz("cd",null,2)}
     if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1)}
-    if(R.st==="ask"&&cfg.teams!==false){var fa=Math.floor((t-R.t0)/5000)%3===1,qa=$("qAsk");if(!qa.classList.contains("open")&&qa.dataset.fa!==String(fa)){qa.dataset.fa=String(fa);qa.innerHTML=fa?FLAGASK:ASK}}
+    /* the line under the question: how to answer (or "still open"), the country call, and every 15 s what is coming next */
+    if(R.st==="ask"||R.st==="catch"){var sl=Math.floor((t-R.t0)/5000)%3,qa=$("qAsk"),nx=sl===2?nextUp():"",op=R.st==="catch",k=nx?"n"+nx:op?"o":sl===1&&cfg.teams!==false?"f":"a";
+      if(qa.dataset.fa!==k){qa.dataset.fa=k;qa.innerHTML=nx||(op?OPENASK:k==="f"?FLAGASK:ASK);qa.classList.toggle("open",op&&!nx)}}
     if(left<=0)reveal()}
-  else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&Date.now()>=TOUR.end)endTour();else if(cfg.safe&&cfg.hostLed)hold();else if(voteDue())startVote();else startRound()}
+  else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&(Date.now()>=TOUR.end||R.final))endTour();else if(cfg.safe&&cfg.hostLed)hold();else if(voteDue())startVote();else startRound()}
   else if(R.st==="vote"){var vl=Math.max(0,R.vote.end-t);$("timer").textContent=Math.ceil(vl/1000);$("tfill").style.transform="scaleX("+(vl/10000)+")";if(vl<=0)endVote()}
   else if(R.st==="sup"&&t>=R.next)startRound()}
 
@@ -1367,6 +1463,12 @@ var THEMES=["1234567890+−×÷=?","◯△□◇123456789?","★✦+−×÷01234
 function applyTheme(){var k=TOUR.no%THEMES.length,st=$("stage");for(var i=1;i<THEMES.length;i++)st.classList.toggle("th"+i,i===k);
   Array.prototype.forEach.call($("bgNums").children,function(e){e.textContent=pick(THEMES[k].split(""))})}
 function mmss(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+/* ⏭ a reason to stay, in the line under the question every 15 s: the boss, the final ×3 or the champion's star */
+function nextUp(){var b=bossIn(),left=tourMs()?TOUR.end-Date.now():0,fin=left-((+cfg.time>0?+cfg.time:40)+14)*1000;
+  if(!R.boss&&!R.final&&b<=3)return "⏭ 👑 Boss ×2 "+(b===1?"next!":"in "+b+" questions")+" · <b>"+(b===1?"¡Pregunta jefe ahora!":"Pregunta jefe en "+b)+"</b>";
+  if(!R.final&&left>0&&fin<=240000)return "⏭ 🏁 Final question ×3 in "+mmss(Math.max(0,fin))+" · <b>Pregunta final ×3 en "+mmss(Math.max(0,fin))+"</b>";
+  if(!R.final&&left>0)return "⏭ ⭐ Champion's star in "+mmss(left)+" · <b>Estrella del campeón en "+mmss(left)+"</b>";
+  return ""}
 function toast(h,ms){var el=$("toast");el.innerHTML=h;el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},ms||3800)}
 function paintClock(){if(!tourMs()){$("rkT").textContent="";return}var left=TOUR.end-Date.now(),txt="⏱ "+mmss(left);
   if($("rkT").textContent!==txt){$("rkT").textContent=txt;$("rkT").classList.toggle("low",left<60000)}
@@ -1376,8 +1478,8 @@ function endTour(){
   R.st="break";R.q=null;R.prev=null;R.brk0=now();R.next=now()+(cfg.safe?20000:Math.max(15000,(+cfg.brk||0)*60000));R.likes=0;R.ph="";R.bk="";
   stEv("tour_end",{tour:TOUR.no,players:ranked().length,champ:FINAL[0]?FINAL[0].nick||FINAL[0].id:"",pts:FINAL[0]?FINAL[0].pts:0});
   var c=FINAL[0];if(c){var o=STARS[c.id],n=o&&o.u>Date.now()?(o.n||1)+1:1;STARS[c.id]={u:Date.now()+6*3600e3,n:n};saveStars()}
-  $("reveal").hidden=true;$("brk").hidden=false;$("qcard").classList.remove("trick","boss","solved","unsolved");$("qTxt").innerHTML="";$("qStat").textContent="";$("qAsk").innerHTML="";padClear();$("feed").innerHTML="";CHIPS.length=0;
-  $("round").textContent="☕ Break · Pausa";$("round").classList.remove("boss");$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
+  $("reveal").hidden=true;$("brk").hidden=false;$("qcard").classList.remove("trick","boss","final","solved","unsolved");$("qTxt").innerHTML="";$("qStat").textContent="";$("qAsk").innerHTML="";padClear();$("feed").innerHTML="";CHIPS.length=0;
+  $("round").textContent="☕ Break · Pausa";$("round").classList.remove("boss","final");$("supP").hidden=true;$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
   $("bChamp").innerHTML=c?'<h2>🏆 Champion · Campeón · <bdi><b>البطل</b></bdi></h2>'+avh(c)+'<div class="nm"><bdi>'+nm(c)+'</bdi></div><div class="pt">'+c.pts+' pts · ✔ '+c.ok+'</div><div class="pt">⭐ 6 h · 6 horas · <bdi><b>نجمة لمدة 6 ساعات</b></bdi></div>'
     :'<h2>🏁 Tournament '+TOUR.no+' · Torneo '+TOUR.no+'</h2><div class="pt">Nobody scored · Nadie puntuó · <b>لا أحد</b></div>';
   paintBreak();paintRank();saveRank();
@@ -1392,7 +1494,8 @@ function supCard(foot){return '<div class="sl" dir="ltr"><b>🙏 Apoya el direct
   +(cfg.safe?'':'<div class="gl">🎁 Cada regalo apoya el directo · <bdi>كل هدية تدعم البث</bdi> · Every gift supports the live</div>')+foot}
 function paintBreak(){var t=now(),el=t-R.brk0,left=R.next-t,ph=(+cfg.brk>0&&el%60000>=12000)?"s":"c";
   if(cfg.safe)ph="c";if(cfg.gcard&&FINAL&&FINAL[0])ph=el%60000<9000?"c":"g";
-  if(ph!==R.ph){R.ph=ph;R.bk="";$("bChamp").hidden=ph!=="c";$("bSup").hidden=ph!=="s";$("bGift").hidden=ph!=="g";if(ph==="g"){giftCardBuild();sfx("sparkle",.5)}}
+  var gc=cfg.gcard&&FINAL&&FINAL[0],hs=gc?8000:11000,he=gc||(+cfg.brk>0&&!cfg.safe)?hs+6500:60000,mm=el%60000;if(mm>=hs&&mm<he&&(R.ph==="h"||hallOK()))ph="h";
+  if(ph!==R.ph){R.ph=ph;R.bk="";$("bChamp").hidden=ph!=="c";$("bSup").hidden=ph!=="s";$("bGift").hidden=ph!=="g";$("bHall").hidden=ph!=="h";if(ph==="g"){giftCardBuild();sfx("sparkle",.5)}if(ph==="h"){hallBuild();sfx("levelup",.45)}}
   var tm=left>0?mmss(left):"▶";
   if(ph==="g")giftCardUpd(tm);if($("timer").textContent!==tm)$("timer").textContent=tm;
   $("tfill").style.transform="scaleX("+Math.max(0,left/(R.next-R.brk0))+")";
@@ -1414,7 +1517,7 @@ function thxGift(e){var n=Math.max(1,e.count|0),k=String(e.user||e.nick||"")+"|"
   THX.q.push({k:k,nick:String(e.nick||e.user||"").slice(0,26),id:String(e.user||e.nick||""),av:String(e.avatar||""),gift:String(e.gift||"🎁").slice(0,24),img:String(e.img||e.emoji||""),n:n,coins:(+e.coins||1)*n});
   if(!c)thxNext()}
 function thxDur(g){var d=4500+Math.min(5500,Math.log(1+g.coins)*900);if(THX.q.length>3)d=Math.min(d,3500);return d}
-function thxNext(){var g=THX.q.shift();THX.cur=g||null;if(!g){thxEnd();return}g.t0=now();g.end=g.t0+thxDur(g);thxPaint(false);sfx(g.coins>=100?"tada":"sparkle",.55)}
+function thxNext(){var g=THX.q.shift();THX.cur=g||null;if(!g){thxEnd();return}g.t0=now();g.end=g.t0+thxDur(g);thxPaint(false);sfx(g.coins>=100?"tada":"sparkle",.55);if(g.coins>=99){confetti();if(g.coins>=500)setTimeout(function(){sfx("crowd",.6)},300)}}
 function thxPaint(bump){var g=THX.cur,el=$("gThx");if(!g)return;
   var gi=/^https:/.test(g.img)?'<img class="gi" alt="" referrerpolicy="no-referrer" src="'+esc(g.img)+'">':'<span class="gi">'+(g.img&&g.img.length<=4?esc(g.img):"🎁")+'</span>';
   if(!bump||el.hidden){el.innerHTML='<div class="tx-av"><span class="av">'+face({id:g.id,nick:g.nick,av:g.av})+'</span><i>💖</i></div>'
@@ -1425,8 +1528,18 @@ function thxPaint(bump){var g=THX.cur,el=$("gThx");if(!g)return;
 function thxEnd(){THX.cur=null;THX.q.length=Math.min(THX.q.length,cfg.gthx?99:0);if(!THX.q.length){$("gThx").hidden=true;$("rank").classList.remove("thx")}else thxNext()}
 function thxTick(){var g=THX.cur;if(!g)return;var t=now();if(t>=g.end){thxNext();return}var b=$("thxBar");if(b)b.style.transform="scaleX("+Math.max(0,(g.end-t)/(g.end-g.t0))+")"}
 setInterval(thxTick,100);
-var SUPP={c:0,u:{}};
-function suppAdd(e){var n=Math.max(1,e.count|0),c=(+e.coins||1)*n,k=String(e.nick||e.user||"").slice(0,22);SUPP.c+=c;if(k)SUPP.u[k]=(SUPP.u[k]||0)+c}
+/* 💖 supporters of this live (kept through an app restart for 3 h): a race for the top spot, shown as thanks only.
+   On TikTok a gift must never change the quiz (points, hints, time), so it stays apart from the game */
+var SUPP={c:0,u:{},top:""};try{var so=JSON.parse(localStorage.getItem("math_supp")||"null");if(so&&Date.now()-so.t<3*3600e3){SUPP.c=so.c||0;SUPP.u=so.u||{};SUPP.top=so.top||""}}catch(e){}
+function suppSave(){try{localStorage.setItem("math_supp",JSON.stringify({t:Date.now(),c:SUPP.c,u:SUPP.u,top:SUPP.top}))}catch(e){}}
+function suppList(){return Object.keys(SUPP.u).map(function(k){return SUPP.u[k]}).sort(function(a,b){return b.c-a.c})}
+function suppAdd(e){var n=Math.max(1,e.count|0),c=(+e.coins||1)*n,id=String(e.user||e.nick||"");SUPP.c+=c;if(!id){later("supp",3000,suppSave);return}
+  var s=SUPP.u[id]||(SUPP.u[id]={id:id,n:"",av:"",c:0});s.c+=c;if(e.nick)s.n=String(e.nick).slice(0,26);if(e.avatar)s.av=String(e.avatar);
+  var t=suppList()[0];if(t&&t.id!==SUPP.top){var had=SUPP.top;SUPP.top=t.id;if(had)setTimeout(function(){suppCrown(t)},1800)}paintSup();later("supp",3000,suppSave)}
+function suppCrown(t){toast("👑💖 <b>"+esc(t.n||t.id)+"</b> · New top supporter! · ¡Nuevo apoyo nº1! · <bdi><b>داعم جديد في الصدارة</b></bdi>",3500);sfx("levelup",.7);
+  var el=$("supP");el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");if(now()-(VZ.supAt||0)>45000){VZ.supAt=now();vz("suptop",null,2)}}
+function paintSup(){var el=$("supP"),t=suppList()[0],r=$("round");el.hidden=!t||R.st==="break";if(el.hidden)return;el.innerHTML='👑 <b>'+t.c+'</b> <bdi>'+esc((t.n||t.id).slice(0,14))+'</bdi>';if(/ · Ronda \d+/.test(r.textContent))r.textContent=r.textContent.replace(/ · Ronda \d+/,"")}
+setTimeout(paintSup,0);
 function goalOf(){var g=+cfg.goal||30;while(SUPP.c>=g)g*=2;return g}
 var GC_L=[["en","ltr","Enjoyed the quiz? 💖","One 🌹 keeps it going"],["es","ltr","¿Te gustó el quiz? 💖","Una 🌹 lo mantiene en vivo"],["ar","rtl","استمتعت بالمسابقة؟ 💖","وردة 🌹 تُبقيها مستمرة"]];
 function giftCardBuild(){var c=FINAL&&FINAL[0];
@@ -1438,11 +1551,15 @@ function giftCardBuild(){var c=FINAL&&FINAL[0];
 function giftCardUpd(tm){var k=Math.floor(Date.now()/3000)%3,L=GC_L[k],el=$("gcL");
   if(el.dataset.k!==String(k)){el.dataset.k=k;el.dir=L[1];el.className="gln "+L[0];el.innerHTML='<b>'+L[2]+'</b><span>'+L[3]+'</span>';el.style.animation="none";void el.offsetWidth;el.style.animation=""}
   var g=goalOf();$("gcB").style.width=Math.min(100,Math.max(3,SUPP.c/g*100))+"%";$("gcN").innerHTML='🎯 <b>'+SUPP.c+'</b> / '+g+' 🪙';
-  var top=Object.keys(SUPP.u).sort(function(a,b){return SUPP.u[b]-SUPP.u[a]}).slice(0,3);
-  $("gcT").innerHTML=top.length?'💖 '+top.map(function(n,i){return ["🥇","🥈","🥉"][i]+' <bdi>'+esc(n)+'</bdi>'}).join("  "):'✨ Be the first · Sé el primero · <bdi>كن الأول</bdi>';
+  var top=suppList().slice(0,3),key=top.map(function(x){return x.id+":"+x.c}).join(),T=$("gcT");
+  if(T.dataset.k!==key){T.dataset.k=key;$("bGift").classList.toggle("has",!!top.length);
+    T.innerHTML=top.length?'<div class="gsh"></div><div class="sp">'+[1,0,2].map(function(i){var x=top[i];if(!x)return '<div class="sx"></div>';
+      return '<div class="sx s'+(i+1)+'"><i>'+["🥇","🥈","🥉"][i]+'</i><span class="av">'+face({id:x.id,nick:x.n,av:x.av})+'</span><b><bdi>'+esc(x.n||x.id)+'</bdi></b><em>'+x.c+' 🪙</em></div>'}).join("")+'</div>'
+      :'✨ Be the first · Sé el primero · <bdi>كن الأول</bdi>'}
+  var gh=T.querySelector(".gsh");if(gh&&gh.dataset.k!==String(k)){gh.dataset.k=k;gh.dir=L[1];gh.textContent=["💖 Top supporters of the live","💖 Los que más apoyan el directo","💖 أكثر الداعمين للبث"][k]}
   $("gcX").innerHTML='🏆 Next · Próximo · <bdi>التالي</bdi> <bdi dir="ltr">'+tm+'</bdi>'}
 /* during the game: the support card fills the question box for 5 s after every 3rd question */
-function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bSup").hidden=false;R.ph="";
+function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bHall").hidden=true;$("bSup").hidden=false;R.ph="";
   $("bSup").innerHTML=supCard('<div class="nx">✨ ¡Gracias! · <bdi>شكراً لكم</bdi> · Thank you</div>');$("brk").hidden=false;$("timer").textContent="🙏";vz("sup",null,1)}
 function startTour(){stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}$("skip").classList.remove("wait");TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;TEAMLEAD="";R.st="idle";
   $("brk").hidden=true;applyTheme();paintRank();saveRank();startRound();
@@ -1484,7 +1601,7 @@ function paintRank(){try{paintTeams()}catch(e){}var brk=R.st==="break"&&FINAL,al
   var fire=function(p){var r=runOf(p);return r?'<span class="fire">🔥'+r+'</span>':""};
   $("podium").innerHTML=all.slice(0,3).map(function(p,i){return '<div class="pd p'+(i+1)+(moved(p)?" up":"")+'">'+(i===0?'<span class="crown">👑</span>':'')+avh(p)+'<div class="nm">'+nm(p)+fire(p)+'</div><div class="base"><b>'+p.pts+'</b><i>✔ '+p.ok+'</i></div></div>'}).join("");
   var lead=all.length?all[0].pts:1,rest=all.slice(3,3+rankN());
-  $("rows").innerHTML=rest.map(function(p,j){var i=j+3,o=LASTPOS[p.id],up=moved(p);return '<div class="r'+(up?" up":"")+'"><span class="bar" style="width:'+Math.max(8,Math.round(p.pts/lead*100))+'%"></span><span class="md">'+(i+1)+'</span>'+avh(p)+'<span class="nm">'+nm(p)+'</span>'+(up&&o!==undefined?'<span class="mv">▲'+(o-i)+'</span>':'')+fire(p)+'<span class="ok">✔'+p.ok+'</span><span class="pts">'+p.pts+'</span></div>'}).join("");
+  $("rows").innerHTML=rest.map(function(p,j){var i=j+3,o=LASTPOS[p.id],up=moved(p);return '<div class="r'+(up?" up":"")+'"><span class="bar" style="width:'+Math.max(8,Math.round(p.pts/lead*100))+'%"></span><span class="md">'+(i+1)+'</span>'+avh(p)+'<span class="nm">'+lvPill(p)+nm(p)+'</span>'+(up&&o!==undefined?'<span class="mv">▲'+(o-i)+'</span>':'')+fire(p)+'<span class="ok">'+(!brk&&i<5&&all[2]&&all[2].pts-p.pts<60?'🥉↑'+(all[2].pts-p.pts+1):'✔'+p.ok)+'</span><span class="pts">'+p.pts+'</span></div>'}).join("");
   if(!brk)LASTPOS=pos}
 
 /* ---------- confetti ---------- */
@@ -1525,7 +1642,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="status"){setStatus(e.ok,e.text);stEv("status",{ok:!!e.ok,text:String(e.text||"").slice(0,80)});return}
   if(e.type==="remove"){if(e.user){P.delete(String(e.user));paintRank()}return}
   if(e.type==="gift"&&cfg.safe){mon.g+=Math.max(1,e.count|0);monSoon();return}
-  if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(VZ.gAt===undefined)VZ.gAt={};var gk=String(e.user||e.nick||"");if(VZ.gAt[gk]===undefined||now()-VZ.gAt[gk]>20000){VZ.gAt[gk]=now();vzN("gift",{nick:e.nick,id:e.user},null,2)}if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});showHint(String(e.nick||e.user||""));monSoon();return}
+  if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(VZ.gAt===undefined)VZ.gAt={};var gk=String(e.user||e.nick||"");if(VZ.gAt[gk]===undefined||now()-VZ.gAt[gk]>20000){VZ.gAt[gk]=now();vzN("gift",{nick:e.nick,id:e.user},null,2)}if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});if(!cfg.safe)showHint(String(e.nick||e.user||""));monSoon();return}
   if(e.type==="like"){mon.l+=Math.max(1,e.count|0);if(R.st==="break")R.likes+=Math.max(1,e.count|0);if(!cfg.safe)toMix({bus:e});monSoon();return}
   if(e.type==="chat"){mon.c++;AT="—";try{var tc=now();VZ.chatAt=tc;(VZ.cm||(VZ.cm=[])).push(tc);while(VZ.cm.length&&tc-VZ.cm[0]>5000)VZ.cm.shift();if(VZ.cm.length>=12&&tc-(VZ.hypeAt||0)>60000&&(R.st==="ask"||R.st==="catch")){VZ.hypeAt=tc;vz("hype",null,1)}}catch(x){}try{teamCmt(e)}catch(x){}try{answer(e)}finally{cmLog(e)}if(YT&&!cfg.safe)toMix({bus:e});monSoon();return}}
 
@@ -1553,7 +1670,7 @@ function logSave(){if(SES.rows.length<2&&!SES.rounds.length)return;if(LIDX.index
 function oldLives(){var out=[];LIDX.forEach(function(t){if(t===SES.start)return;try{var x=JSON.parse(localStorage.getItem("mlog_"+t)||"null");if(x)out.push(x)}catch(e){}});return out}
 function phase(){return PAUSED?"paused":R.st==="break"?"break":R.st==="sup"?"support":R.st==="reveal"?"reveal":"question"}
 function stEv(k,o){o=o||{};o.t=Date.now();o.k=k;SES.ev.push(o);if(SES.ev.length>3000)SES.ev.splice(0,300)}
-function catOf(q){return !q?"":R.boss?"boss":["","easy","medium","hard","trick","logic","figures","look","fun"][q.lv]||"?"}
+function catOf(q){return !q?"":R.final?"final":R.boss?"boss":["","easy","medium","hard","trick","logic","figures","look","fun"][q.lv]||"?"}
 function stRow(){var w=ST.win,ph="",m=0;for(var k in w.ph)if(w.ph[k]>m){m=w.ph[k];ph=k}
   SES.rows.push({t:Date.now(),v:ST.v,vt:ST.vt,act:w.who.size,c:w.c,a:w.a,ok:w.ok,l:w.l,g:w.g,coins:w.coins,j:w.j,f:w.f,sh:w.sh,ph:ph,phs:Object.keys(w.ph).join("+"),
     r:G.n,tour:TOUR.no,cat:catOf(R.q)});
@@ -1705,7 +1822,7 @@ function wake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").cat
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
 window.addEventListener("resize",function(){if(R.q)paintQ()});
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
-window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
+window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
 window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
