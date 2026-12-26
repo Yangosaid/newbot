@@ -113,6 +113,7 @@ function click(g,fast){var a=ac();if(!a||vol()<=0)return;var t=a.currentTime,s=a
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.55*G,t+.004);v.gain.exponentialRampToValueAtTime(.001,t+dur);
   v2.gain.setValueAtTime(0,t);v2.gain.linearRampToValueAtTime(.35*G,t+.006);v2.gain.exponentialRampToValueAtTime(.001,t+dur*1.4);
   s.connect(bp);bp.connect(v);v.connect(a.destination);s.connect(lo);lo.connect(v2);v2.connect(a.destination);s.start(t,Math.random()*.3,dur*1.6)}
+function thump(g){var a=ac();if(!a||vol()<=0)return;var t=a.currentTime,o=a.createOscillator(),v=a.createGain();o.type="sine";o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);v.gain.setValueAtTime(.35*(g||1)*vol(),t);v.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+.2);click(.6*(g||1))}
 function beep(f,d,g){var a=ac();if(!a||vol()<=0)return;var t=a.currentTime,o=a.createOscillator(),v=a.createGain();o.type="square";o.frequency.value=f;
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.08*(g||1)*vol(),t+.005);v.gain.setValueAtTime(.08*(g||1)*vol(),t+d);v.gain.linearRampToValueAtTime(0,t+d+.02);o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+d+.05)}
 function cheer(){var a=ac();if(!a||vol()<=0)return;var t=a.currentTime;for(var i=0;i<60;i++){var s=a.createBufferSource();s.buffer=NOISE;var bp=a.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1200+Math.random()*2500;bp.Q.value=2;var v=a.createGain(),st=t+Math.random()*1.6;
@@ -175,6 +176,7 @@ function faceTex(n){return canvasTex(128,128,function(x,W){x.fillStyle="#0c0c0c"
 /* 🏠 the room, in 3D: desk against the wall, shelves full of cubes with LED strips, a window on the left, a desk lamp,
    a plant, the floor far below; 1 unit ≈ 5.6 cm (a 3×3 is one unit), so the desk top is 13 units above the floor */
 function renderBg(){}
+var _nb=scene.children.length;
 (function(){scene.background=new THREE.Color(0x120d0a);scene.fog=new THREE.Fog(0x120d0a,16,60);
   var wallTex=canvasTex(512,512,function(x,W){x.fillStyle="#4a3a2f";x.fillRect(0,0,W,W);for(var i=0;i<9000;i++){x.fillStyle="rgba("+(Math.random()<.5?"0,0,0":"255,240,220")+","+Math.random()*.05+")";x.fillRect(Math.random()*W,Math.random()*W,2,2)}},4);
   var wallM=new THREE.MeshStandardMaterial({map:wallTex,roughness:.95});
@@ -211,6 +213,18 @@ function renderBg(){}
   var pot=new THREE.Mesh(new THREE.CylinderGeometry(1.1,.85,1.8,28),new THREE.MeshStandardMaterial({color:0xd9d2c5,roughness:.7}));pot.position.set(-8.5,.9,-6.5);pot.castShadow=true;scene.add(pot);
   var leafM=new THREE.MeshStandardMaterial({color:0x2f7d3a,roughness:.6,side:THREE.DoubleSide});for(var q=0;q<14;q++){var lf=new THREE.Mesh(new THREE.SphereGeometry(.9,10,6),leafM);lf.scale.set(.35,1.3,.12);var a=q/14*Math.PI*2;lf.position.set(-8.5+Math.cos(a)*.55,2.6+Math.random()*.8,-6.5+Math.sin(a)*.55);lf.rotation.set(Math.sin(a)*.6,a,Math.cos(a)*.6);lf.castShadow=true;scene.add(lf)}
 })();
+/* everything of the room goes on layer 1: drawn small and blurred behind the sharp desk, cube and hands (a phone camera's background) */
+scene.children.slice(_nb).forEach(function(o){if(o.isLight)o.layers.enableAll();else o.traverse(function(c){c.layers.set(1)})});[key,fill].forEach(function(l){l.layers.enableAll()});scene.children.forEach(function(o){if(o.isAmbientLight)o.layers.enableAll()});
+var rtA=null,rtB,blurM,blurS,blurC,bgCol=new THREE.Color(0x120d0a),dofN=0;
+function setupDOF(W,H){var pr=R3.getPixelRatio(),w=Math.max(64,W*pr/3|0),h=Math.max(64,H*pr/3|0);if(rtA){rtA.setSize(w,h);rtB.setSize(w,h);return}var o={type:THREE.HalfFloatType};rtA=new THREE.WebGLRenderTarget(w,h,o);rtB=new THREE.WebGLRenderTarget(w,h,o);
+  blurM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:"varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}",
+    fragmentShader:"uniform sampler2D t;uniform vec2 d;varying vec2 vU;void main(){vec4 c=texture2D(t,vU)*.227;c+=(texture2D(t,vU+d*1.38)+texture2D(t,vU-d*1.38))*.316;c+=(texture2D(t,vU+d*3.23)+texture2D(t,vU-d*3.23))*.07;gl_FragColor=c;}",depthTest:false,depthWrite:false});
+  blurS=new THREE.Scene();var qd=new THREE.Mesh(new THREE.PlaneGeometry(2,2),blurM);qd.frustumCulled=false;blurS.add(qd);blurC=new THREE.OrthographicCamera(-1,1,1,-1,0,1)}
+function renderDOF(){if(!rtA){R3.render(scene,cam);return}
+  if(dofN++%2===0){cam.layers.set(1);scene.background=bgCol;R3.setRenderTarget(rtA);R3.render(scene,cam);var px=1/rtA.width,py=1/rtA.height;
+    for(var i=0;i<2;i++){blurM.uniforms.t.value=rtA.texture;blurM.uniforms.d.value.set(px*(1.5+i*1.5),0);R3.setRenderTarget(rtB);R3.render(blurS,blurC);blurM.uniforms.t.value=rtB.texture;blurM.uniforms.d.value.set(0,py*(1.5+i*1.5));R3.setRenderTarget(rtA);R3.render(blurS,blurC)}}
+  R3.setRenderTarget(null);cam.layers.set(0);scene.background=rtA.texture;R3.shadowMap.needsUpdate=true;R3.render(scene,cam)}
+R3.shadowMap.autoUpdate=false;
 
 /* ───────────────────────── the cube ───────────────────────── */
 /* a rounded cubie body: a box whose corners are pushed onto spheres */
@@ -283,7 +297,7 @@ function loadHand(side){new THREE.GLTFLoader().load("models/hand_"+(side==="L"?"
     var cuff=new THREE.Mesh(new THREE.TorusGeometry(.04,.008,10,28),sleeveMat);cuff.rotation.x=Math.PI/2;cuff.position.set(wr.x,.2,wr.z);h.add(cuff);
     var pc=new THREE.Vector3().addVectors(rig.ch.middle[1].p,B.wrist.position).multiplyScalar(.5);h.position.copy(pc).negate();
     var grp=new THREE.Group();grp.add(h);scene.add(grp);HANDS[side]={g:grp,h:h,rig:rig,side:side,kick:0};placeHands()})}
-var HO=0,CY=1.02;
+var HO=0,CY=1.02,HP=0,PAD={F:[-.2,-.15,-1],P:[0,-1,0]};
 function placeHands(){var S=CUBE?(1.02+.07*(CUBE.N-3))/1.02:1;["L","R"].forEach(function(sd){var H=HANDS[sd];if(!H)return;var sx=sd==="R"?1:-1,g=H.g;
   g.scale.setScalar(HC.sc*(.92+.08*S));g.position.set(cubeRoot.position.x+sx*(HC.x*S+HO*.9),CY+HC.y*S-HO*.35,cubeRoot.position.z+HC.z*S+HO*1.1);
   /* turn the hand so its fingers point where HC.F says and its palm faces HC.P (given for the right hand, mirrored for the left) */
@@ -292,9 +306,14 @@ function placeHands(){var S=CUBE?(1.02+.07*(CUBE.N-3))/1.02:1;["L","R"].forEach(
   var F=new THREE.Vector3(sx*HC.F[0],HC.F[1],HC.F[2]).normalize(),P=new THREE.Vector3(sx*HC.P[0],HC.P[1],HC.P[2]);P.addScaledVector(F,-P.dot(F)).normalize();
   var m0=new THREE.Matrix4().makeBasis(f0,n0,new THREE.Vector3().crossVectors(f0,n0)),m1=new THREE.Matrix4().makeBasis(F,P,new THREE.Vector3().crossVectors(F,P));
   var q=new THREE.Quaternion().setFromRotationMatrix(m1.multiply(m0.transpose()));
+  if(HP>0){/* palm flat on the pad in front: fingers pointing back, a little inward */
+    var F2=new THREE.Vector3(sx*PAD.F[0],PAD.F[1],PAD.F[2]).normalize(),P2=new THREE.Vector3(PAD.P[0],PAD.P[1],PAD.P[2]);P2.addScaledVector(F2,-P2.dot(F2)).normalize();
+    var m2=new THREE.Matrix4().makeBasis(F2,P2,new THREE.Vector3().crossVectors(F2,P2)),q2=new THREE.Quaternion().setFromRotationMatrix(m2.multiply(new THREE.Matrix4().makeBasis(f0,n0,new THREE.Vector3().crossVectors(f0,n0)).transpose()));
+    var pp=new THREE.Vector3(timer.position.x+sx*.41,timer.position.y+.32,timer.position.z+.05);pp.x+=sx*HO*.9;pp.y-=HO*.2;pp.z+=HO*1.1;
+    var e=HP*HP*(3-2*HP);g.position.lerp(pp,e);q.slerp(q2,e);F.lerp(F2,e).normalize()}
   if(H.fl){q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sx*H.fl*.1))}if(H.rot&&H.rot.a){/* a wrist turn: the hand rolls around the forearm, in the layer's direction */var fa=F.clone().negate(),sgn=Math.sign(H.rot.ax.dot(fa))||sx,rq=new THREE.Quaternion().setFromAxisAngle(fa,H.rot.a*sgn),pv=g.position.clone().addScaledVector(fa,.07*g.scale.x);
     g.position.sub(pv).applyQuaternion(rq).add(pv);q.premultiply(rq)}g.quaternion.copy(q);g.updateMatrixWorld(true);
-  var f=HC.f,k=(H.fl||0)*1.1;handPose(H.rig,{index:[f[0]-k*.9,f[1]-k*.25,f[2]-k*.15],middle:[f[0]+.1-k*.25,f[1]+.05,f[2]],ring:[f[0]+.2,f[1]+.1,f[2]],pinky:[f[0]+.3,f[1]+.15,f[2]],thumb:HC.th,spread:HC.sp,sign:sd==="R"?1:-1})})}
+  var f=HP>0?HC.f.map(function(v,i){return v*(1-HP)+[.12,.12,.08][i]*HP}):HC.f,k=(H.fl||0)*1.1;handPose(H.rig,{index:[f[0]-k*.9,f[1]-k*.25,f[2]-k*.15],middle:[f[0]+.1-k*.25,f[1]+.05,f[2]],ring:[f[0]+.2,f[1]+.1,f[2]],pinky:[f[0]+.3,f[1]+.15,f[2]],thumb:HC.th,spread:HC.sp,sign:sd==="R"?1:-1})})}
 loadHand("L");loadHand("R");
 
 /* ───────────────────────── who is next: gifts by value, then tappers ───────────────────────── */
@@ -339,16 +358,19 @@ async function solve(job){var N=job.tap?2:sizeOf(job.coins),u=job.u;await new Pr
   await tween(380/SPD(),function(e){HO=1-e;placeHands()});await tween(380/SPD(),function(e){CY=CUBE.s*N*.5+.02+(1.02-CUBE.s*N*.5-.02)*e;placeHands()});
   await rotRoot(HOLD,360/SPD());
   var M=scramble(N,{2:14,3:36,4:56,5:74,6:92}[N]);for(var i=0;i<M.length;i++)await turn(CUBE,M[i],(N>4?26:32)/Math.min(1.6,SPD()),i%2?.35:0);
-  /* inspection, then hands on the pads: the timer goes */
-  await wait(300/SPD());if(SPD()<1.5)await regrip();await wait((300+Math.random()*300)/SPD());beep(1800,.06);
-  T0=now();RUN=true;
+  /* set it down, hands on the pads (the timer turns green), then lifting the hands starts it */
+  var low=CUBE.s*N*.5+.02;await tween(300/SPD(),function(e){CY=1.02-(1.02-low)*e;placeHands()});
+  await tween(260/SPD(),function(e){HP=e;placeHands()});thump();drawLCD("0.000",true);await wait((450+Math.random()*400)/SPD());beep(1800,.06);
+  T0=now();RUN=true;await tween(170,function(e){HP=1-e;placeHands()});await tween(190,function(e){CY=low+(1.02-low)*e;placeHands()});
   var S=M.slice().reverse().map(function(m){return {a:m.a,l:m.l,d:-m.d,h:m.h}}),tps={2:11,3:10.5,4:9.5,5:9,6:8.5}[N]*(.85+Math.random()*.3)*SPD(),k=0;
   while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1);await turn(CUBE,mv,ms,1)}
     if(k<S.length){if(Math.random()<.18/SPD())await regrip();await wait((80+Math.random()*(N>=4?320:240))/SPD())}}
-  var t=now()-T0;RUN=false;LAST=t;beep(1200,.12);$("live").textContent=fmt(t);$("live").className="done";drawLCD(liveTxt(t),true);
+  /* down on the mat, photo to the camera, both hands slap the pads: stop */
+  var q1=cubeRoot.quaternion.clone();await tween(200,function(e){CY=1.02-(1.02-low)*e;cubeRoot.quaternion.copy(q1).slerp(SHOW,e);placeHands()});await tween(130,function(e){HP=e;placeHands()});
+  var t=now()-T0;RUN=false;LAST=t;thump(1.4);beep(1200,.12);$("live").textContent=fmt(t);$("live").className="done";drawLCD(liveTxt(t),true);
   CUBE.u=u;CNT[u.id]=(CNT[u.id]||0)+1;var r=record(N,u,t);paintBoard(N,r.at);
-  /* the photo turns to the camera */
-  await rotRoot(SHOW,600/Math.min(1.5,SPD()));
+  /* a breath, then the cube is picked up again and held to the camera */
+  await wait(380/SPD());await tween(240/SPD(),function(e){HP=1-e;placeHands()});await tween(320/SPD(),function(e){CY=low+(1.02-low)*e;placeHands()});
   $("res").innerHTML=avHTML(u)+'<div><b>'+fmt(t)+'</b><span>'+esc(u.nick)+'</span><small>'+(r.best?"🏆 NEW RECORD · ¡NUEVO RÉCORD!":"#"+r.place+" · "+N+"×"+N)+'</small></div>';$("res").classList.add("on");
   if(r.best){cheer();$("flash").classList.add("on");setTimeout(function(){$("flash").classList.remove("on")},140)}
   await wait((N>=5?3400:2800)/SPD());$("res").classList.remove("on");
@@ -388,7 +410,7 @@ var TN=0;Array.prototype.forEach.call(document.querySelectorAll("[data-t]"),func
   if(t==="tap")onEvent({type:"like",user:id,nick:"Tester "+(n%7),count:40});else onEvent({type:"gift",user:id,nick:"Tester "+(n%7),coins:+t,count:1,gift:"Test"})}});
 
 /* ───────────────────────── frame loop: camera like a phone on a tripod, the timer, the turns ───────────────────────── */
-function resize(){var W=cv.clientWidth,H=cv.clientHeight;R3.setSize(W,H,false);cam.aspect=W/H;cam.fov=W/H<.7?40:30;cam.updateProjectionMatrix();renderBg()}
+function resize(){var W=cv.clientWidth,H=cv.clientHeight;R3.setSize(W,H,false);cam.aspect=W/H;cam.fov=W/H<.7?40:30;cam.updateProjectionMatrix();setupDOF(W,H)}
 window.addEventListener("resize",resize);
 var LOOK=new THREE.Vector3(0,1.3,-.6),tick0=now();
 function frame(){requestAnimationFrame(frame);var t=now();for(var i=anims.length-1;i>=0;i--){if(anims[i](t))anims.splice(i,1)}
@@ -396,7 +418,7 @@ function frame(){requestAnimationFrame(frame);var t=now();for(var i=anims.length
   if(!RUN&&CUBE&&!busy){cubeRoot.rotation.y+=.002}
   cubeRoot.position.y=CY+Math.sin(s*1.3)*.008*(1-HO);if(HO>0&&HO<1)placeHands();var dt=Math.min(.05,(t-(window.__lt||t))/1000);window.__lt=t;var mvH=false;["L","R"].forEach(function(k){var H=HANDS[k];if(H&&H.fl>0){H.fl=Math.max(0,H.fl-dt*9);mvH=true}});if(mvH)placeHands();
   if(RUN){var el=t-T0;$("live").textContent=(el/1000).toFixed(2);if(t-tick0>40){drawLCD(liveTxt(el),true);tick0=t}}
-  R3.render(scene,cam)}
+  renderDOF()}
 resize();paintBoard(3);CUBE=new Cube(3,null);
 requestAnimationFrame(frame);
 window.__cube={q:function(){return GQ.map(function(j){return j.u.nick+":"+j.coins})},rec:function(){return REC},busy:function(){return busy},run:function(){return RUN}};
