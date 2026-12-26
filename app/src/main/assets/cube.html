@@ -35,6 +35,19 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 #queue .q span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #queue .more{font:700 11px system-ui;opacity:.8;padding-right:4px}
 /* the result after a solve */
+ /* live comments, like the chat over the video: newest at the bottom, old ones fade away */
+#feed{position:absolute;left:10px;bottom:21%;width:64%;display:flex;flex-direction:column;gap:5px;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+#feed .m{display:flex;align-items:flex-start;gap:7px;max-width:100%;align-self:flex-start;padding:4px 10px 4px 4px;border-radius:14px;background:rgba(0,0,0,.38);backdrop-filter:blur(3px);font:600 13px/1.3 system-ui;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);animation:fin .35s ease-out;transition:opacity .6s}
+#feed .m .a{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:#555;display:flex;align-items:center;justify-content:center;font:800 12px system-ui}#feed .m .a img{width:100%;height:100%;object-fit:cover}
+#feed .m b{color:rgba(255,255,255,.68);font-weight:700;margin-right:5px}#feed .m span{overflow-wrap:anywhere}
+#feed .m.me{background:rgba(46,197,255,.32)}#feed .m.g{background:linear-gradient(90deg,rgba(255,196,0,.55),rgba(255,120,0,.35));font-weight:800}#feed .m.g b{color:#fff}
+#feed .m.out{opacity:0}
+@keyframes fin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+/* who is next, in order: always the biggest gift first */
+#next{position:absolute;right:10px;bottom:21%;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#next .n{position:relative;width:42px;height:42px;border-radius:10px;overflow:hidden;background:#333;border:2px solid rgba(255,255,255,.3);box-shadow:0 3px 8px rgba(0,0,0,.5);transition:all .3s}
+#next .n:first-child{width:50px;height:50px;border-color:#ffd54a}#next .n img,#next .n .ph{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font:900 18px system-ui;color:#fff}
+#next .n i{position:absolute;right:1px;bottom:0;font-style:normal;font-size:12px;filter:drop-shadow(0 1px 1px #000)}
 #res{position:absolute;left:50%;bottom:9%;transform:translate(-50%,20px) scale(.9);opacity:0;transition:all .45s cubic-bezier(.2,.9,.3,1.3);display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:18px;background:rgba(12,12,14,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.6);white-space:nowrap}
 #res.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #res img,#res .ph{width:58px;height:58px;border-radius:12px;object-fit:cover;background:#333;display:flex;align-items:center;justify-content:center;font:900 26px system-ui}
@@ -68,7 +81,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
   <div id="who"></div>
   <div id="board"></div><div id="board2"></div>
   <div id="queue"></div>
-  <div id="res"></div>
+  <div id="feed"></div><div id="res"></div>
 </div>
 <button id="gear" aria-label="Ajustes">⚙<i id="dot"></i></button>
 <div id="sheet" hidden>
@@ -254,6 +267,8 @@ Cube.prototype.layer=function(ax,l){var s=this.s,o=this.o;return this.cubies.fil
 Cube.prototype.dispose=function(){cubeRoot.remove(this.g);this.g.traverse(function(m){if(m.geometry&&m.geometry.dispose)m.geometry.dispose()});if(this.pMat){if(this.pMat.map)this.pMat.map.dispose();this.pMat.dispose()}};
 /* one turn: the layer joins the pivot, turns, and every cubie is snapped back onto the grid */
 var AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+function turnNow(C,mv){var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});C.pivot.setRotationFromAxisAngle(AX[mv.a],mv.d*Math.PI/2*(mv.h?2:1));C.pivot.updateMatrixWorld();
+  L.forEach(function(c){C.g.attach(c);c.position.set(Math.round(c.position.x/C.s*2)/2*C.s,Math.round(c.position.y/C.s*2)/2*C.s,Math.round(c.position.z/C.s*2)/2*C.s);var m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e2=m.elements;for(var q=0;q<16;q++)e2[q]=Math.round(e2[q]);c.quaternion.setFromRotationMatrix(m)});C.pivot.rotation.set(0,0,0)}
 function turn(C,mv,ms,snd){return new Promise(function(done){var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});
   var t0=now(),ang=mv.d*Math.PI/2*(mv.h?2:1);if(snd)click(snd,ms<70);var drv=handFor(C,mv),H=drv&&HANDS[drv.sd];if(H){H.fl=drv.fl;H.rot={ax:drv.ax,a:0}}
   anims.push(function(t){var k=Math.min(1,(t-t0)/ms),e=k<1?1-Math.pow(1-k,3):1;C.pivot.setRotationFromAxisAngle(AX[mv.a],ang*e);if(H&&H.rot){H.rot.a=ang*e*drv.share;placeHands()}
@@ -346,21 +361,21 @@ function record(N,u,t){var L=REC[N]||(REC[N]=[]),at=Date.now(),old=L.filter(func
 /* ───────────────────────── one solve, from the sender's photo to the time ───────────────────────── */
 var T0=0,RUN=false,LAST=0,idleAt=now();
 function liveTxt(ms){return (ms/1000).toFixed(ms<60000?3:2)}
-function SPD(){return 1+Math.min(2.2,GQ.length*.35)}   /* gifts waiting: everything runs faster, up to ×3.2 */
+function SPD(){return 1.35+Math.min(2.6,GQ.length*.6+(waiting()?.4:0))}   /* gifts waiting: everything runs faster, up to ×3.2 */
 async function solve(job){var N=job.tap?2:sizeOf(job.coins),u=job.u;await new Promise(function(r){ensurePhoto(u,r)});
   var pt=photoTex(u.img,u.nick),old=CUBE;
   /* the old cube leaves, the new one comes in solved with the photo, then gets mixed */
   if(old){if(old.u){toWall(old.u,old.N,cubeRoot.position.clone());old.dispose()}else{await tween(240/SPD(),function(e){old.g.scale.setScalar(1-e*.9);old.g.position.y=-e*.3});old.dispose()}}
   CUBE=new Cube(N,pt);CUBE.pending=u;CY=CUBE.s*N*.5+.02;HO=1;placeHands();cubeRoot.quaternion.copy(SHOW);CUBE.g.scale.setScalar(.1);paintBoard(N);
   $("who").innerHTML=esc(u.nick)+'<small>'+(job.me?"💬 me":job.tap?"👆 "+job.taps:(job.gift?esc(job.gift)+" · ":"")+"💎 "+job.coins)+'</small>';$("who").style.opacity=1;$("live").className="";$("live").textContent="0.00";drawLCD("0.000");
-  await tween(300/SPD(),function(e){CUBE.g.scale.setScalar(.1+.9*e)});await wait(450/SPD());
+  await tween(260/SPD(),function(e){CUBE.g.scale.setScalar(.1+.9*e)});await wait(380/SPD());
   /* hands come in and lift it */
   await tween(380/SPD(),function(e){HO=1-e;placeHands()});await tween(380/SPD(),function(e){CY=CUBE.s*N*.5+.02+(1.02-CUBE.s*N*.5-.02)*e;placeHands()});
   await rotRoot(HOLD,360/SPD());
-  var M=scramble(N,{2:14,3:36,4:56,5:74,6:92}[N]);for(var i=0;i<M.length;i++)await turn(CUBE,M[i],(N>4?26:32)/Math.min(1.6,SPD()),i%2?.35:0);
+  var M=scramble(N,{2:14,3:36,4:56,5:74,6:92}[N]),vis=Math.min(6,M.length);for(var i=0;i<M.length-vis;i++)turnNow(CUBE,M[i]);await wait(60);for(;i<M.length;i++)await turn(CUBE,M[i],40,i%2?.35:0);
   /* set it down, hands on the pads (the timer turns green), then lifting the hands starts it */
   var low=CUBE.s*N*.5+.02;await tween(300/SPD(),function(e){CY=1.02-(1.02-low)*e;placeHands()});
-  await tween(260/SPD(),function(e){HP=e;placeHands()});thump();drawLCD("0.000",true);await wait((450+Math.random()*400)/SPD());beep(1800,.06);
+  await tween(260/SPD(),function(e){HP=e;placeHands()});thump();drawLCD("0.000",true);await wait((300+Math.random()*250)/SPD());beep(1800,.06);
   T0=now();RUN=true;await tween(170,function(e){HP=1-e;placeHands()});await tween(190,function(e){CY=low+(1.02-low)*e;placeHands()});
   var S=M.slice().reverse().map(function(m){return {a:m.a,l:m.l,d:-m.d,h:m.h}}),tps={2:11,3:10.5,4:9.5,5:9,6:8.5}[N]*(.85+Math.random()*.3)*SPD(),k=0;
   while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1);await turn(CUBE,mv,ms,1)}
@@ -370,10 +385,10 @@ async function solve(job){var N=job.tap?2:sizeOf(job.coins),u=job.u;await new Pr
   var t=now()-T0;RUN=false;LAST=t;thump(1.4);beep(1200,.12);$("live").textContent=fmt(t);$("live").className="done";drawLCD(liveTxt(t),true);
   CUBE.u=u;CNT[u.id]=(CNT[u.id]||0)+1;var r=record(N,u,t);paintBoard(N,r.at);
   /* a breath, then the cube is picked up again and held to the camera */
-  await wait(380/SPD());await tween(240/SPD(),function(e){HP=1-e;placeHands()});await tween(320/SPD(),function(e){CY=low+(1.02-low)*e;placeHands()});
+  await wait(220/SPD());await tween(200/SPD(),function(e){HP=1-e;placeHands()});await tween(320/SPD(),function(e){CY=low+(1.02-low)*e;placeHands()});
   $("res").innerHTML=avHTML(u)+'<div><b>'+fmt(t)+'</b><span>'+esc(u.nick)+'</span><small>'+(r.best?"🏆 NEW RECORD · ¡NUEVO RÉCORD!":"#"+r.place+" · "+N+"×"+N)+'</small></div>';$("res").classList.add("on");
   if(r.best){cheer();$("flash").classList.add("on");setTimeout(function(){$("flash").classList.remove("on")},140)}
-  await wait((N>=5?3400:2800)/SPD());$("res").classList.remove("on");
+  await wait((N>=5?2600:2000)/SPD());$("res").classList.remove("on");
   /* then put it down on the mat and let go */
   await tween(420/SPD(),function(e){CY=1.02-(1.02-CUBE.s*CUBE.N*.5-.02)*e;placeHands()});await tween(340/SPD(),function(e){HO=e;placeHands()});idleAt=now()}
 /* practice when nobody is waiting: the cube keeps moving on screen, no name */
@@ -388,11 +403,20 @@ function kick(){if(!busy)loop()}
 setInterval(kick,1500);
 
 /* ───────────────────────── events from the live ───────────────────────── */
+var FEED=[];
+function feedAdd(u,txt,cls){var el=document.createElement("div");el.className="m"+(cls?" "+cls:"");var col="hsl("+(Array.from(String(u.nick||"?")).reduce(function(a,c){return a+c.codePointAt(0)},0)%360)+",45%,45%)";
+  el.innerHTML='<div class="a" style="background:'+col+'">'+(u.src?'<img src="'+esc(u.src)+'">':esc((Array.from(String(u.nick||"?"))[0]||"?").toUpperCase()))+'</div><div><b>'+esc(String(u.nick||"").slice(0,22))+'</b><span>'+esc(String(txt).slice(0,90))+'</span></div>';
+  var f=$("feed");f.appendChild(el);FEED.push(el);while(FEED.length>6){FEED.shift().remove()}var me=el;setTimeout(function(){me.classList.add("out");setTimeout(function(){me.remove();var i=FEED.indexOf(me);if(i>=0)FEED.splice(i,1)},700)},cls==="g"?14000:9000)}
+function paintNext(){var L=GQ.slice(0,4).map(function(j){return {u:j.u,i:"🎁"}});
+  if(L.length<4&&cfg.taps){Object.keys(users).map(function(k){return users[k]}).filter(function(u){return u.taps>=15}).sort(function(a,b){return b.taps-a.taps}).slice(0,4-L.length).forEach(function(u){L.push({u:u,i:"👆"})})}
+  if(L.length<4){Object.keys(MEQ).slice(0,4-L.length).forEach(function(id){if(users[id])L.push({u:users[id],i:"💬"})})}
+  var h=L.map(function(x){return '<div class="n">'+avHTML(x.u)+'<i>'+x.i+'</i></div>'}).join("");if($("next").innerHTML!==h)$("next").innerHTML=h}
+function waiting(){if(GQ.length)return true;for(var k in users)if(users[k].taps>=15)return true;return false}
 function onEvent(e){if(!e||!e.type)return;
   if(e.type==="status"){setStatus(e.ok,e.text);return}
-  if(e.type==="gift"){addGift(userOf(e),e);return}
+  if(e.type==="gift"){var gu=userOf(e);addGift(gu,e);feedAdd(gu,"🎁 "+(e.gift||"gift")+(e.count>1?" ×"+e.count:""),"g");return}
   if(e.type==="like"){var u=userOf(e);u.taps+=Math.max(1,e.count|0);if(u.taps>=15)ensurePhoto(u);return}
-  if(e.type==="chat"){var cu=userOf(e);if(/^\s*(me+|yo+|eu|aku|mw|moi|io|pls me|please me|me pls|mee+|ich)\s*[!.🙏❤️]*\s*$/i.test(String(e.text||""))){MEQ[cu.id]=now();ensurePhoto(cu)}return}
+  if(e.type==="chat"){var cu=userOf(e),isMe=false;if(/^\s*(me+|yo+|eu|aku|mw|moi|io|pls me|please me|me pls|mee+|ich)\s*[!.🙏❤️]*\s*$/i.test(String(e.text||""))){MEQ[cu.id]=now();ensurePhoto(cu);isMe=true}if(String(e.text||"").trim())feedAdd(cu,e.text,isMe?"me":"");return}
   if(e.type==="join"){userOf(e);return}}
 function setStatus(ok,t){var el=$("st");el.className=ok?"ok":"bad";el.textContent=t||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
