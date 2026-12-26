@@ -206,6 +206,11 @@ timer.position.set(0,.01,1.3);timer.scale.setScalar(.82);scene.add(timer);
 /* 🏠 a real room: the 360° photo of an office with desks, computers and daylight windows (Poly Haven, CC0), blurred like a phone
    camera focused on the cube. ROOMROLL turns the photo so the windows and desks sit behind the mat */
 function toWall(){}
+/* 🖐 captured motion: finger curves recorded with MediaPipe from a real speedcubing video, played on top of the grip so the
+   fingers keep making the small uneven movements of a real hand; each hand starts at its own random point */
+var MOCAP=null,MOFF={L:Math.random()*1e5,R:Math.random()*1e5},MZ=new Array(15).fill(0);fetch("mocap/grip.json").then(function(r){return r.json()}).then(function(j){MOCAP=j}).catch(function(){});
+function mocapAt(sd){var h=sd==="R"?"R":"L";if(!MOCAP||!MOCAP[h].length)return MZ;var A=MOCAP[h],x=((now()+MOFF[h])/1000*MOCAP.fps)%A.length,i=Math.floor(x),fr=x-i,a=A[i],b=A[(i+1)%A.length],o=[],g=RUN?.45:.3;
+  for(var k=0;k<15;k++)o[k]=(a[k]+(b[k]-a[k])*fr)*g;return o}
 /* 🧱 behind the stands: three tiers of cubes of every size, the way a cuber's desk fills up (built once everything is defined) */
 function buildRiser(){var tierM=new THREE.MeshStandardMaterial({map:wood("diff",true),normalMap:wood("nor_gl"),roughness:.8,color:0x8a8a8a}),T=[];
   for(var k=0;k<10;k++){var n=[2,3,3,3,4,4,5,6,3,4][k];T.push(n)}
@@ -338,7 +343,7 @@ function placeHands(){var S=CUBE?(1.02+.07*(CUBE.N-3))/1.02:1;["L","R"].forEach(
     var e=HP*HP*(3-2*HP);g.position.lerp(pp,e);q.slerp(q2,e);F.lerp(F2,e).normalize()}
   if(H.fl){q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sx*H.fl*.1))}if(H.rot&&H.rot.a){/* a wrist turn: the hand rolls around the forearm, in the layer's direction */var fa=F.clone().negate(),sgn=Math.sign(H.rot.ax.dot(fa))||sx,rq=new THREE.Quaternion().setFromAxisAngle(fa,H.rot.a*sgn),pv=g.position.clone().addScaledVector(fa,.07*g.scale.x);
     g.position.sub(pv).applyQuaternion(rq).add(pv);q.premultiply(rq)}g.quaternion.copy(q);g.updateMatrixWorld(true);
-  var f=HP>0?HC.f.map(function(v,i){return v*(1-HP)+[.12,.12,.08][i]*HP}):HC.f,k=(H.fl||0)*1.1;handPose(H.rig,{index:[f[0]-k*.9,f[1]-k*.25,f[2]-k*.15],middle:[f[0]+.1-k*.25,f[1]+.05,f[2]],ring:[f[0]+.2,f[1]+.1,f[2]],pinky:[f[0]+.3,f[1]+.15,f[2]],thumb:HC.th,spread:HC.sp,sign:sd==="R"?1:-1})})}
+  var f=HP>0?HC.f.map(function(v,i){return v*(1-HP)+[.12,.12,.08][i]*HP}):HC.f,k=(H.fl||0)*1.1;var mc=mocapAt(sd);handPose(H.rig,{index:[f[0]-k*.9+mc[3],f[1]-k*.25+mc[4],f[2]-k*.15+mc[5]],middle:[f[0]+.1-k*.25+mc[6],f[1]+.05+mc[7],f[2]+mc[8]],ring:[f[0]+.2+mc[9],f[1]+.1+mc[10],f[2]+mc[11]],pinky:[f[0]+.3+mc[12],f[1]+.15+mc[13],f[2]+mc[14]],thumb:HC.th,spread:HC.sp,sign:sd==="R"?1:-1})})}
 loadHand("L");loadHand("R");
 
 /* ───────────────────────── who is next: gifts by value, then tappers ───────────────────────── */
@@ -484,7 +489,7 @@ var LOOK=new THREE.Vector3(0,.6,-.6),tick0=now();
 function frame(){requestAnimationFrame(frame);var t=now();for(var i=anims.length-1;i>=0;i--){if(anims[i](t))anims.splice(i,1)}
   var s=t/1000;cam.position.set(Math.sin(s*.37)*.03,5.2+Math.sin(s*.53)*.02,6.4+Math.sin(s*.29)*.025);if(CAMK>0){var cp=new THREE.Vector3(CAMT.x*.9,CAMT.y+.6,CAMT.z+3.5);cam.position.lerp(cp,CAMK);var lk=LOOK.clone().lerp(CAMT,CAMK);cam.lookAt(lk)}else cam.lookAt(LOOK);if(window.__camOv){cam.position.fromArray(__camOv[0]);cam.lookAt(new THREE.Vector3().fromArray(__camOv[1]))}
   if(!RUN&&CUBE&&!busy){cubeRoot.rotation.y+=.002}if(DONE&&!CAMK)DONE.g.rotation.y=Math.sin(t/1600)*.25;
-  cubeRoot.position.y=CY+Math.sin(s*1.3)*.008*(1-HO);if(HO>0&&HO<1)placeHands();var dt=Math.min(.05,(t-(window.__lt||t))/1000);window.__lt=t;var mvH=false;["L","R"].forEach(function(k){var H=HANDS[k];if(H&&H.fl>0){H.fl=Math.max(0,H.fl-dt*9);mvH=true}});if(mvH)placeHands();
+  cubeRoot.position.y=CY+Math.sin(s*1.3)*.008*(1-HO);if(HO>0&&HO<1)placeHands();var dt=Math.min(.05,(t-(window.__lt||t))/1000);window.__lt=t;var mvH=false;["L","R"].forEach(function(k){var H=HANDS[k];if(H&&H.fl>0){H.fl=Math.max(0,H.fl-dt*9);mvH=true}});if(mvH||(MOCAP&&HO<1&&QF%2===0))placeHands();
   if(RUN){var el=t-T0;if(t-tick0>40){UI.lcd(el,"go");drawLCD(liveTxt(el),true);tick0=t}}
   renderDOF();QF++;if(t-QT>2500){var fps=QF*1000/(t-QT);QF=0;QT=t;if(fps<40&&QL<2){QL++;R3.setPixelRatio([Math.min(window.devicePixelRatio||1,2.6),2,1.6][QL]);resize()}}}
 var QF=0,QT=performance.now()+3000,QL=0;
