@@ -13,5 +13,7 @@ What `build_arms.py` does:
 - Applies the masks MPFB puts on the body (no skin pokes through the sleeves), then keeps only what belongs to the arms (vertex weight on arm bones ≥ 0.5).
 - One level of subdivision, export as GLB; `build.sh` turns the textures into JPG and quantizes the mesh with glTF-Transform (1.5 MB -> 0.96 MB).
 
+Skin micro-detail: `python3 skin_detail.py ../../app/src/main/assets/textures/human/skin_detail_n.jpg` makes the tileable normal map (pores and the fine furrow network of the back of the hand, 512 px, one 4 cm tile) that the game lays over the MPFB skin. Deterministic: same bytes on every run.
+
 In the game (`lib/mpfb-arms.js`): two-bone IK for each arm (shoulder, elbow, wrist) and finger IK, so each fingertip lands on its contact point on the cube (thumb on the front, the four fingers behind) without going through it.
 Licences: MPFB code GPL-3 (only used here, not shipped); MakeHuman assets and the generated arms CC0 1.0.
