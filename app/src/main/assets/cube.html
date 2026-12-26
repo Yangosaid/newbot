@@ -16,6 +16,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 #top{position:absolute;top:13.5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 14px 5px 10px;border-radius:14px;background:rgba(10,10,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.45);white-space:nowrap}
 #size{font:900 22px/1 system-ui;letter-spacing:.5px}
 #best{font:700 14px/1 system-ui;color:#ffd54a}
+#ao{font:700 10px/1.25 ui-monospace,monospace;color:rgba(255,255,255,.6);white-space:nowrap}#ao:empty{display:none}#ao b{display:block}#ao b{color:#fff}
+#alg{position:absolute;bottom:10.5%;left:0;right:0;text-align:center;font:800 13px/1.2 ui-monospace,"Roboto Mono",monospace;color:rgba(255,255,255,.45);text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;opacity:0;transition:opacity .3s}#alg.on{opacity:1}#alg span{margin:0 3px}#alg span.c{color:#fff;font-size:15px}
+#res .st{display:block;margin-top:2px;font:700 11px ui-monospace,monospace;color:rgba(255,255,255,.7);letter-spacing:.03em}
 #live{font:900 26px/1 ui-monospace,"Roboto Mono",monospace;color:#ff5252;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
 #live.done{color:#4cff8f}
 #who{position:absolute;top:calc(13.5% + 44px);left:50%;transform:translateX(-50%);font:800 17px/1.1 system-ui;text-shadow:0 2px 6px #000,0 0 2px #000;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
@@ -77,7 +80,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <canvas id="c"></canvas>
 <div id="vig"></div><div id="grain"></div><div id="flash"></div>
 <div id="hud">
-  <div id="top"><span id="size">3×3</span><span id="best">★ —</span><span id="live">0.00</span></div>
+  <div id="top"><span id="size">3×3</span><span id="best">★ —</span><span id="ao"></span><span id="live">0.00</span></div>
+  <div id="alg"></div>
   <div id="who"></div>
   <div id="board"></div><div id="board2"></div>
   <div id="queue"></div>
@@ -267,6 +271,10 @@ Cube.prototype.layer=function(ax,l){var s=this.s,o=this.o;return this.cubies.fil
 Cube.prototype.dispose=function(){cubeRoot.remove(this.g);this.g.traverse(function(m){if(m.geometry&&m.geometry.dispose)m.geometry.dispose()});if(this.pMat){if(this.pMat.map)this.pMat.map.dispose();this.pMat.dispose()}};
 /* one turn: the layer joins the pivot, turns, and every cubie is snapped back onto the grid */
 var AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+/* move notation as cubers write it: R U F L D B, ' for counter-clockwise, 2 for a half turn, r/u/f.. inner layers, M E S middle */
+function noteOf(mv,N){var hi=mv.l>(N-1)/2,lo=mv.l<(N-1)/2,F={x:["L","R","M"],y:["D","U","E"],z:["B","F","S"]}[mv.a],c=hi?F[1]:lo?F[0]:F[2];
+  if((hi&&mv.l<N-1)||(lo&&mv.l>0))c=c.toLowerCase();var cw=hi?mv.d<0:mv.d>0;if(!hi&&!lo)cw=mv.d>0;return c+(mv.h?"2":cw?"":"'")}
+function paintAlg(S,k,N){var a=Math.max(0,k-4),b=Math.min(S.length,k+6),h="";for(var i=a;i<b;i++)h+='<span'+(i===k?' class="c"':'')+'>'+noteOf(S[i],N)+'</span>';$("alg").innerHTML=h}
 function turnNow(C,mv){var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});C.pivot.setRotationFromAxisAngle(AX[mv.a],mv.d*Math.PI/2*(mv.h?2:1));C.pivot.updateMatrixWorld();
   L.forEach(function(c){C.g.attach(c);c.position.set(Math.round(c.position.x/C.s*2)/2*C.s,Math.round(c.position.y/C.s*2)/2*C.s,Math.round(c.position.z/C.s*2)/2*C.s);var m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e2=m.elements;for(var q=0;q<16;q++)e2[q]=Math.round(e2[q]);c.quaternion.setFromRotationMatrix(m)});C.pivot.rotation.set(0,0,0)}
 function turn(C,mv,ms,snd){return new Promise(function(done){var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});
@@ -354,7 +362,11 @@ var CNT={};
 function paintBoard(N,me){var L=(REC[N]||[]).slice(0,6),M=Object.keys(CNT).sort(function(a,b){return CNT[b]-CNT[a]}).slice(0,6);
   $("board2").innerHTML=M.map(function(id,i){var u=users[id]||{nick:"?"};return '<div class="b'+(i===0?" g1":"")+'">'+avHTML(u)+'<em>'+(i+1)+'</em><i>🧊'+CNT[id]+'</i></div>'}).join("");
   $("board").innerHTML=L.map(function(r,i){var u=users[r.id]||{nick:r.n,src:r.src};return '<div class="b'+(i===0?" g1":"")+(me&&r.at===me?" me":"")+'">'+avHTML({nick:r.n,src:u.src||r.src})+'<em>'+(i+1)+'</em><i>'+fmt(r.t)+'</i></div>'}).join("");
-  var b=L[0];$("best").textContent="★ "+(b?fmt(b.t):"—");$("size").textContent=N+"×"+N}
+  var b=L[0];$("best").textContent="★ "+(b?fmt(b.t):"—");$("size").textContent=N+"×"+N;var a5=ao5(SES[N]||[]),a12=aoN(SES[N]||[],12);$("ao").innerHTML=a12?"Ao12<b>"+fmt(a12)+"</b>":a5?"Ao5<b>"+fmt(a5)+"</b>":""}
+var SES={};
+/* the averages cubers use: last N times, best and worst dropped */
+function aoN(L,n){if(L.length<n)return 0;var x=L.slice(-n).sort(function(a,b){return a-b}).slice(1,-1);return x.reduce(function(a,b){return a+b},0)/x.length}
+function ao5(L){return aoN(L,5)}
 function record(N,u,t){var L=REC[N]||(REC[N]=[]),at=Date.now(),old=L.filter(function(r){return r.id===u.id})[0],isBest=!L.length||t<L[0].t;
   if(old){if(t<old.t){old.t=t;old.at=at;old.n=u.nick}}else L.push({id:u.id,n:u.nick,t:t,at:at,src:u.src&&u.src.length<300?u.src:""});L.sort(function(a,b){return a.t-b.t});REC[N]=L.slice(0,30);try{localStorage.setItem("cube_rec",JSON.stringify(REC))}catch(e){}return {best:isBest,at:at,place:REC[N].findIndex(function(r){return r.id===u.id})+1}}
 
@@ -373,20 +385,21 @@ async function solve(job){var N=job.tap?2:sizeOf(job.coins),u=job.u;await new Pr
   await tween(380/SPD(),function(e){HO=1-e;placeHands()});await tween(380/SPD(),function(e){CY=CUBE.s*N*.5+.02+(1.02-CUBE.s*N*.5-.02)*e;placeHands()});
   await rotRoot(HOLD,360/SPD());
   var M=scramble(N,{2:14,3:36,4:56,5:74,6:92}[N]),vis=Math.min(6,M.length);for(var i=0;i<M.length-vis;i++)turnNow(CUBE,M[i]);await wait(60);for(;i<M.length;i++)await turn(CUBE,M[i],40,i%2?.35:0);
+  var S0=M.slice().reverse().map(function(m){return {a:m.a,l:m.l,d:-m.d,h:m.h}});
   /* set it down, hands on the pads (the timer turns green), then lifting the hands starts it */
   var low=CUBE.s*N*.5+.02;await tween(300/SPD(),function(e){CY=1.02-(1.02-low)*e;placeHands()});
   await tween(260/SPD(),function(e){HP=e;placeHands()});thump();drawLCD("0.000",true);await wait((300+Math.random()*250)/SPD());beep(1800,.06);
-  T0=now();RUN=true;await tween(170,function(e){HP=1-e;placeHands()});await tween(190,function(e){CY=low+(1.02-low)*e;placeHands()});
-  var S=M.slice().reverse().map(function(m){return {a:m.a,l:m.l,d:-m.d,h:m.h}}),tps={2:11,3:10.5,4:9.5,5:9,6:8.5}[N]*(.85+Math.random()*.3)*SPD(),k=0;
-  while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1);await turn(CUBE,mv,ms,1)}
+  $("alg").classList.add("on");paintAlg(S0,0,N);T0=now();RUN=true;await tween(170,function(e){HP=1-e;placeHands()});await tween(190,function(e){CY=low+(1.02-low)*e;placeHands()});
+  var S=S0,tps={2:11,3:10.5,4:9.5,5:9,6:8.5}[N]*(.85+Math.random()*.3)*SPD(),k=0;
+  while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1);paintAlg(S,k,N);await turn(CUBE,mv,ms,1)}
     if(k<S.length){if(Math.random()<.18/SPD())await regrip();await wait((80+Math.random()*(N>=4?320:240))/SPD())}}
   /* down on the mat, photo to the camera, both hands slap the pads: stop */
   var q1=cubeRoot.quaternion.clone();await tween(200,function(e){CY=1.02-(1.02-low)*e;cubeRoot.quaternion.copy(q1).slerp(SHOW,e);placeHands()});await tween(130,function(e){HP=e;placeHands()});
-  var t=now()-T0;RUN=false;LAST=t;thump(1.4);beep(1200,.12);$("live").textContent=fmt(t);$("live").className="done";drawLCD(liveTxt(t),true);
-  CUBE.u=u;CNT[u.id]=(CNT[u.id]||0)+1;var r=record(N,u,t);paintBoard(N,r.at);
+  var t=now()-T0;RUN=false;LAST=t;thump(1.4);setTimeout(function(){$("alg").classList.remove("on")},900);beep(1200,.12);$("live").textContent=fmt(t);$("live").className="done";drawLCD(liveTxt(t),true);
+  CUBE.u=u;CNT[u.id]=(CNT[u.id]||0)+1;(SES[N]=SES[N]||[]).push(t);var r=record(N,u,t);paintBoard(N,r.at);
   /* a breath, then the cube is picked up again and held to the camera */
   await wait(220/SPD());await tween(200/SPD(),function(e){HP=1-e;placeHands()});await tween(320/SPD(),function(e){CY=low+(1.02-low)*e;placeHands()});
-  $("res").innerHTML=avHTML(u)+'<div><b>'+fmt(t)+'</b><span>'+esc(u.nick)+'</span><small>'+(r.best?"🏆 NEW RECORD · ¡NUEVO RÉCORD!":"#"+r.place+" · "+N+"×"+N)+'</small></div>';$("res").classList.add("on");
+  $("res").innerHTML=avHTML(u)+'<div><b>'+fmt(t)+'</b><span>'+esc(u.nick)+'</span><small>'+(r.best?"🏆 NEW RECORD · ¡NUEVO RÉCORD!":"#"+r.place+" · "+N+"×"+N)+'</small><span class="st">'+S.length+' moves · '+(S.length/(t/1000)).toFixed(1)+' TPS</span></div>';$("res").classList.add("on");
   if(r.best){cheer();$("flash").classList.add("on");setTimeout(function(){$("flash").classList.remove("on")},140)}
   await wait((N>=5?2600:2000)/SPD());$("res").classList.remove("on");
   /* then put it down on the mat and let go */
@@ -442,7 +455,8 @@ function frame(){requestAnimationFrame(frame);var t=now();for(var i=anims.length
   if(!RUN&&CUBE&&!busy){cubeRoot.rotation.y+=.002}
   cubeRoot.position.y=CY+Math.sin(s*1.3)*.008*(1-HO);if(HO>0&&HO<1)placeHands();var dt=Math.min(.05,(t-(window.__lt||t))/1000);window.__lt=t;var mvH=false;["L","R"].forEach(function(k){var H=HANDS[k];if(H&&H.fl>0){H.fl=Math.max(0,H.fl-dt*9);mvH=true}});if(mvH)placeHands();
   if(RUN){var el=t-T0;$("live").textContent=(el/1000).toFixed(2);if(t-tick0>40){drawLCD(liveTxt(el),true);tick0=t}}
-  renderDOF()}
+  renderDOF();QF++;if(t-QT>2500){var fps=QF*1000/(t-QT);QF=0;QT=t;if(fps<40&&QL<2){QL++;R3.setPixelRatio([Math.min(window.devicePixelRatio||1,2),1.4,1][QL]);resize()}}}
+var QF=0,QT=performance.now()+3000,QL=0;
 resize();paintBoard(3);CUBE=new Cube(3,null);
 requestAnimationFrame(frame);
 window.__cube={q:function(){return GQ.map(function(j){return j.u.nick+":"+j.coins})},rec:function(){return REC},busy:function(){return busy},run:function(){return RUN}};
