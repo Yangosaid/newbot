@@ -1,0 +1,174 @@
+/* 🧮 The math game in the real page (browser), on Playwright's clock: the changes made after the lives of 26–27 Dec 2026.
+   · questions with two right answers: 🕖 + 🕗 is 15 (hours added) or 3 (the clock), 🕒 + 12h is 3 or 15 (12 h or 24 h);
+     both score, the reveal shows both; the octopus has no squid next to it; 1 + 2 + … + 10 says "every number from 1 to 10";
+     the clock sums with examples start with ⏰ (🕐 is the one o'clock face)
+   · the answer to the previous question, sent again just after the new one started, is never a wrong answer: someone new gets
+     +2 in the first 10 s, a repeat is set apart (not ❌) in the first 15 s, after that it is an ordinary wrong answer
+   · the final question (×3) lasts as long as the others; while it is open the line under it says a new tournament comes next
+   · the card after the champion asks for nothing: no rose, no goal, no "be the first", no amounts; the podium or the supporters by name
+   · TikTok's notice: kept in full (2 000 characters) in the stats, a small mark on the stream for 6 s, "⚠️ Stats" on the tab
+   · the announcer is a digital voice: "🤖 AI voice" shows while it talks
+   · the stats: the sheet has every live with a "live" column and the new question columns; with no data in this live,
+     Stats and the export use the last live that has data
+   Needs Playwright with Chromium and the assets served locally:
+     (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
+   SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark). */
+"use strict";
+const { chromium } = require("playwright");
+const URL = process.env.MATH_URL || "http://127.0.0.1:8765/math.html";
+let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") + m + (extra !== undefined ? "  → " + JSON.stringify(extra) : "")); if (!c) fails++ };
+
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 393, height: 852 } });
+  const errs = []; p.on("pageerror", e => errs.push(e.message));
+  const T0 = Date.parse("2026-12-27T20:00:00Z"), OLD = T0 - 2 * 3600e3;
+  await p.addInitScript(([OLD]) => {
+    localStorage.clear();
+    localStorage.setItem("math1", JSON.stringify({ v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, safe: true, hostLed: false, voz: "mucho", vozReg: "en-US", diff: "mix", time: 30, wait: -1, tour: 10, brk: 5, gcard: true, gthx: true, vote: false, sup: false, autoPause: false, teams: false }));
+    /* an earlier live with data (the current one has none yet) */
+    const rows = [0, 1, 2].map(i => ({ t: OLD + 30000 * (i + 1), v: 100 - i * 10, vt: 300, act: 40, c: 50, a: 45, ok: 30, l: 0, g: 0, coins: 0, j: 10, f: 1, sh: 0, ph: "question", phs: "question", r: i + 1, tour: 1, cat: "easy" }));
+    const rounds = [{ t: OLD + 40000, r: 1, tour: 1, cat: "fun", lv: 8, boss: false, q: "🕒 + 12h = ?", a: 3, secs: 30, who: 29, ok: 5, bad: 40, first: 11.2, v0: 100, v1: 95 }];
+    localStorage.setItem("mlog_idx", JSON.stringify([OLD]));
+    localStorage.setItem("mlog_" + OLD, JSON.stringify({ start: OLD, src: "tiktok", app: "math", ver: "test", rows, rounds, ev: [{ t: OLD + 80000, k: "warn", text: "LIVE visibility restricted (old live)" }], dbg: [] }));
+  }, [OLD]);
+  await p.clock.install({ time: T0 });
+  await p.goto(URL);
+  await p.clock.pauseAt(T0 + 3000);
+  await p.clock.runFor(500);
+  ok(await p.evaluate(() => typeof window.__math === "function" && !!window.__R && !!window.__makers), "the page loaded");
+
+  /* 1 · the question makers: 300 of each */
+  const mk = await p.evaluate(() => {
+    const o = { n: 0, bad: [], squid: 0, oct: 0, clk: 0, clkAlt: 0, clkBad: [], look: 0, lookAlt: 0, lookBad: [], figOld: 0, figNew: 0, sumDots: 0, sumBad: [] };
+    const CL = Array.from("🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛");
+    for (const kind of Object.keys(__makers)) __makers[kind].forEach((f, i) => {
+      for (let r = 0; r < 300; r++) {
+        const q = f(); if (!q) continue; o.n++; const t = String(q.t);
+        if (q.alt) q.alt.forEach(x => { if (x === q.a || x !== Math.round(x) || x < 0) o.bad.push(kind + i + " " + t + " alt " + x) });
+        if (/🦑/.test(t)) o.squid++;
+        if (/^🐙 × \d+ = \? 💪$/.test(t)) o.oct++;
+        let m = t.match(/^(\S+) \+ (\d+)h = \?$/u);
+        if (m && CL.indexOf(m[1]) >= 0) { o.clk++; const a = CL.indexOf(m[1]) + 1, bb = +m[2], want = (a + bb - 1) % 12 + 1;
+          if (q.a !== want || (a + bb > 12 ? !(q.alt && q.alt.length === 1 && q.alt[0] === a + bb) : !!q.alt)) o.clkBad.push(t + " a=" + q.a + " alt=" + q.alt); if (q.alt) o.clkAlt++ }
+        m = t.match(/^(\S+) ([+−]) (\S+) = \?$/u);
+        if (m && /^[\u{1F550}-\u{1F55B}]$/u.test(m[1]) && /^[\u{1F550}-\u{1F55B}]$/u.test(m[3])) { o.look++; const a = m[1].codePointAt(0) - 0x1F54F, bb = m[3].codePointAt(0) - 0x1F54F, s = m[2] === "+" ? a + bb : a - bb;
+          if (q.a !== s || (m[2] === "+" && s > 12 ? !(q.alt && q.alt[0] === s - 12) : !!q.alt) || !/Add the hours/.test(q.lab || "")) o.lookBad.push(t + " a=" + q.a + " alt=" + q.alt + " " + q.lab); if (q.alt) o.lookAlt++ }
+        if (/^🕐 \d+ \+ \d+ = /m.test(t)) o.figOld++; if (/^⏰ \d+ \+ \d+ = /m.test(t)) o.figNew++;
+        if (/^1 \+ 2 \+/.test(t)) { if (/…/.test(t)) { o.sumDots++; if (!/^1 \+ 2 \+ 3 \+ … \+ 10 = \?$/.test(t) || !/Every number from 1 to 10/.test(q.lab)) o.sumBad.push(t + " " + q.lab) }
+          else { const terms = t.replace(" = ?", "").split(" + ").map(Number); if (terms.some((x, j) => x !== j + 1) || q.a !== terms.length * (terms.length + 1) / 2) o.sumBad.push(t) } }
+      } });
+    return o });
+  ok(mk.n > 20000 && !mk.bad.length, "every question: other right answers are whole numbers ≥ 0, different from the answer", { n: mk.n, bad: mk.bad.slice(0, 3) });
+  ok(mk.clk > 50 && !mk.clkBad.length && mk.clkAlt > 0, "🕒 + 12h: the clock answer, and the 24-hour answer when past 12", { n: mk.clk, alt: mk.clkAlt, bad: mk.clkBad.slice(0, 3) });
+  ok(mk.look > 50 && !mk.lookBad.length && mk.lookAlt > 0, "🕖 + 🕗: the hours added, and the clock answer when past 12", { n: mk.look, alt: mk.lookAlt, bad: mk.lookBad.slice(0, 3) });
+  ok(mk.squid === 0 && mk.oct > 0, "🐙 × n = ? 💪 (no squid)", { squid: mk.squid, oct: mk.oct });
+  ok(mk.figOld === 0 && mk.figNew > 0, "clock sums with examples start with ⏰", { old: mk.figOld, new: mk.figNew });
+  ok(mk.sumDots > 0 && !mk.sumBad.length, "1 + 2 + …: in full up to 7, 10 says every number from 1 to 10", { dots: mk.sumDots, bad: mk.sumBad.slice(0, 3) });
+
+  /* 2 · reading an answer with another right answer */
+  const ra = await p.evaluate(() => [__readAns("15", 3, [15]), __readAns("3", 3, [15]), __readAns("son las 15", 3, [15]), __readAns("7", 3, [15]), __readAns("15 o 3", 3, [15]), __readAns("15", 3)]);
+  ok(JSON.stringify(ra) === "[15,3,15,7,3,15]", "readAns: 15, 3, «son las 15», 7, «15 o 3», no alt", ra);
+
+  /* 3 · a round where 15 and 3 are both right */
+  const say = (u, text) => p.evaluate(([u, text]) => __t.onEvent({ type: "chat", user: u, nick: u, text }), [u, text]);
+  await p.evaluate(() => { __t.startRound(); __R.q = { t: "🕖 + 🕗 = ?", a: 15, alt: [3], lv: 7, k: "test-alt", lab: "🕐 Add the hours · Suma las horas" }; __t.paintQ() });
+  await p.clock.runFor(2000);
+  for (const [u, t] of [["u1", "15"], ["u2", "3"], ["u3", "4"], ["u7", "15"], ["u8", "3"], ["u9", "15"], ["u10", "son las 3"]]) { await say(u, t); await p.clock.runFor(700) }
+  let st = await p.evaluate(() => ({ hits: __R.hits.length, bad: __R.bad, who: __R.who.size }));
+  ok(st.hits === 6 && st.bad === 1 && st.who === 7, "6 right (15 or 3), 1 wrong (4)", st);
+  await p.evaluate(() => __t.reveal());
+  st = await p.evaluate(() => ({ rA: document.getElementById("rA").textContent, last: __SES.rounds[__SES.rounds.length - 1] }));
+  ok(st.rA === "15 · 3", "the reveal shows both answers", st.rA);
+  ok(st.last.alt === "3" && st.last.ok === 6 && st.last.p50 != null && st.last.p90 >= st.last.p50 && st.last.wtop === 4 && st.last.wtopn === 1, "the round in the stats: also right, half and 90 % times, the most common wrong answer", st.last);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "/math-reveal.png" });
+
+  /* 4 · the previous answer, sent again after the next question started */
+  await p.clock.runFor(1000);
+  await p.evaluate(() => { __t.startRound(); __R.q = { t: "2 + 2 = ?", a: 4, lv: 1, k: "test-echo" }; __t.paintQ() });
+  const pts0 = await p.evaluate(() => ({ u1: __pts("u1"), u4: __pts("u4") }));
+  await p.clock.runFor(2000); await say("u1", "15"); await say("u1", "15"); await say("u2", "3");   /* already right before: repeats */
+  await say("u4", "15");                                                                                /* new: still +2 */
+  st = await p.evaluate(() => ({ bad: __R.bad, echo: __R.echo, who: __R.who.size, wrong: Object.keys(__R.wrong).length, u1: __pts("u1"), u4: __pts("u4") }));
+  ok(st.bad === 0 && st.echo === 3 && st.who === 0 && st.wrong === 0, "repeats of 15 or 3 in the first seconds: not wrong, not counted as playing", st);
+  ok(st.u4 === pts0.u4 + 2 && st.u1 === pts0.u1, "someone new with the previous answer gets +2; a repeat gives nothing", { before: pts0, after: { u1: st.u1, u4: st.u4 } });
+  await p.clock.runFor(9000); await say("u5", "15");                                                    /* 11 s: no points, still not wrong */
+  st = await p.evaluate(() => ({ bad: __R.bad, echo: __R.echo, u5: __pts("u5") }));
+  ok(st.bad === 0 && st.echo === 4 && st.u5 === 0, "at 11 s: no points any more, still not a wrong answer", st);
+  await p.clock.runFor(5000); await say("u6", "15");                                                    /* 16 s: an ordinary wrong answer */
+  st = await p.evaluate(() => ({ bad: __R.bad, echo: __R.echo }));
+  ok(st.bad === 1 && st.echo === 4, "at 16 s it is an ordinary wrong answer", st);
+  await say("u1", "4"); await say("u2", "4"); await say("u3", "4"); await say("u7", "4"); await say("u8", "4");
+  await p.evaluate(() => __t.reveal()); await p.clock.runFor(4000);
+
+  /* 5 · TikTok's notice */
+  const long = "WebcastPerceptionMessage · ttlive_bricHealth_popupTitle · LIVE visibility restricted · ttlive_bricHealth_popupBody · Your LIVE is not eligible for recommendation " + "·x".repeat(800) + " END";
+  await p.evaluate(t => __t.onEvent({ type: "warn", text: t }), long);
+  st = await p.evaluate(() => ({ toast: document.getElementById("toast").innerText, tab: document.querySelector('.tab[data-p="pStat"]').textContent, len: __SES.ev.filter(e => e.k === "warn").pop().text.length }));
+  ok(st.toast === "⚠️ TikTok › ⚙️ Stats" && st.tab === "⚠️ Stats" && st.len === Math.min(2000, long.length), "the notice: a small mark on the stream, «⚠️ Stats» on the tab, the text kept in full", st);
+  await p.clock.runFor(6500);
+  ok(await p.evaluate(() => { const el = document.getElementById("toast"); return el.hidden || el.innerText !== "⚠️ TikTok › ⚙️ Stats" }), "the mark goes after 6 s");
+  st = await p.evaluate(() => { __t.paintStats(); return { warn: document.getElementById("stWarn").textContent, hid: document.getElementById("stWarn").hidden, sum: document.getElementById("stSum").textContent } });
+  ok(!st.hid && /END/.test(st.warn) && /old live/.test(st.warn), "Stats show the whole notice (this live and the last one with data)", st.warn.length);
+
+  /* 6 · the final question */
+  st = await p.evaluate(() => { __t.TOUR.end = Date.now() + 20000; __t.startRound(); return { final: !!__R.final, dur: __R.dur, q: __t.qTime(__R.q), nx: __t.nextUp() } });
+  ok(st.final && st.dur === st.q && st.dur === 30, "the final question lasts as long as the others (30 s)", st);
+  ok(/New tournament right after/.test(st.nx), "while the final is open: «a new tournament right after»", st.nx);
+
+  /* 7 · the end of the tournament and the card after the champion */
+  await p.evaluate(() => { for (const u of ["u1", "u2", "u7"]) __t.onEvent({ type: "chat", user: u, nick: u, text: String(__R.q.a) }); __t.reveal() });
+  await p.clock.runFor(4500);   /* the reveal of the final lasts 4 s */
+  st = await p.evaluate(() => ({ st: __R.st, round: document.getElementById("round").textContent }));
+  ok(st.st === "break" && /Next tournament/.test(st.round) && !/Break|Pausa/.test(st.round), "the break says «Next tournament», not «Break»", st);
+  await p.clock.runFor(15000);   /* the break is 20 s in TikTok-safe mode: champion 0–8 s, top levels 8–14.5 s, then the card */
+  const card = () => p.evaluate(() => { const g = document.getElementById("bGift"); return { shown: !g.hidden, html: g.innerHTML, text: g.innerText } });
+  let c = await card();
+  ok(c.shown, "the card is shown after the champion");
+  ok(!/🌹|🎯|Be the first|Sé el primero|كن الأول|🪙|keeps it going|lo mantiene|تُبقيها/.test(c.html), "it asks for nothing: no rose, no goal, no «be the first», no coins", c.text.slice(0, 160));
+  ok(/Podium|Podio|منصة/.test(c.text) && /u1|u2|u7/.test(c.text) && /pts/.test(c.text), "with no supporters: the podium of the tournament, by name", c.text.replace(/\s+/g, " ").slice(0, 160));
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "/math-card.png" });
+  await p.evaluate(() => { __t.onEvent({ type: "gift", user: "g1", nick: "Lucía", coins: 99, count: 1, gift: "Star" }); __t.onEvent({ type: "gift", user: "g2", nick: "Omar", coins: 1, count: 5, gift: "Rose" }) });
+  await p.clock.runFor(1500);
+  c = await card();
+  ok(/Lucía/.test(c.text) && /Omar/.test(c.text) && !/🪙|\b99\b/.test(c.html) && /Thank you for supporting|Gracias por apoyar|شكراً لدعمكم/.test(c.text), "with supporters: their names and a thank-you, no amounts", c.text.replace(/\s+/g, " ").slice(0, 160));
+  st = await p.evaluate(() => __t.GC_L.map(x => x[2] + " " + x[3]).join(" | "));
+  ok(!/🌹/.test(st) && /Thanks for playing/.test(st) && /Gratis para todos/.test(st), "the three lines: thanks, and that playing is free", st);
+  ok(await p.evaluate(() => !document.getElementById("oGoal") && __t.goalOf === "undefined"), "the goal setting is gone");
+
+
+  /* 8 · the stats: the last live with data, every live in the sheet */
+  st = await p.evaluate(() => { __t.paintStats(); return { sum: document.getElementById("stSum").textContent } });
+  ok(/^\(The last live with data\)/.test(st.sum) && /⚠️ TikTok notices/.test(st.sum) && /Few got it right/.test(st.sum) && /12h/.test(st.sum), "Stats: the last live with data while this one has none yet", st.sum.split("\n").slice(0, 3));
+  for (let i = 0; i < 3; i++) { await p.evaluate(() => __stRow()); await p.clock.runFor(1000) }
+  st = await p.evaluate(() => ({ csv: __t.csvOf(__t.livesWithData()), sum: __t.stSummary(__t.lastLive()), last: __t.lastLive() === __SES }));
+  const lines = st.csv.replace(/^\ufeff/, "").split("\n");
+  ok(lines[0].startsWith("live,time,viewers") && lines.filter(l => /,🕒 \+ 12h = \?,/.test(l)).length === 1 && lines.some(l => /,🕖 \+ 🕗 = \?,15,3,/.test(l)), "the sheet: a «live» column, the old live and this one, the other right answer", lines[0]);
+  ok(lines.some(l => l.startsWith("live,time,round,tournament,type,boss,question,answer,also_right,") && /half_right_by_s,90pct_right_by_s,most_common_wrong,times,previous_answer_repeats,written_before_question/.test(l)), "the sheet: the new question columns");
+  ok(lines.filter(l => /,TikTok notice,/.test(l)).length === 2, "the sheet: both TikTok notices at the end");
+  ok(st.last && /Not counted as wrong: 4 repeats of the previous answer/.test(st.sum) && /Right answers arrive: half within/.test(st.sum), "the summary of this live: repeats set apart, when the right answers arrive", st.sum.split("\n").filter(l => /Not counted|arrive/.test(l)));
+
+  /* 9 · the digital voice says it is one while it talks */
+  await p.clock.runFor(8000);
+  st = await p.evaluate(() => { __t.startRound(); const before = document.getElementById("aiV").hidden; __t.VZ.busy = 0; __t.vz("welcome", null, 3); return { before, after: document.getElementById("aiV").hidden, text: document.getElementById("aiV").textContent, lvl: document.getElementById("lvl").hidden, w: document.getElementById("aiV").scrollWidth <= document.getElementById("aiV").clientWidth + 1 } });
+  ok(st.after === false && st.text === "🤖 AI voice" && st.lvl, "«🤖 AI voice» shows while the announcer talks, in the place of the level", st);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "/math-voice.png" });
+  await p.evaluate(() => { __t.cfg().voz = "off" });   /* no other line from now on */
+  await p.clock.runFor(9000);
+  ok(await p.evaluate(() => document.getElementById("aiV").hidden && !document.getElementById("lvl").hidden), "and goes when it stops (the level comes back)");
+  ok(await p.evaluate(() => { __t.VZ.busy = 0; __t.vz("welcome", null, 3); return document.getElementById("aiV").hidden }), "with the announcer off it never shows");
+
+  /* 10 · a crowd plays for 4 minutes (the page's own test crowd, 40 people, 1-minute tournaments): the game keeps going */
+  st = await p.evaluate(() => { const c = __t.cfg(); c.tour = 1; c.voz = "mucho"; __t.TOUR.end = Date.now() + 60000; const r0 = __SES.rounds.length, e0 = __SES.ev.filter(e => e.k === "tour_end").length;
+    document.querySelector('[data-sim="40"]').onclick(); return { r0, e0 } });
+  for (let i = 0; i < 24; i++) await p.clock.runFor(10000);
+  const soak = await p.evaluate(([r0, e0]) => { document.querySelector('[data-sim="0"]') && document.querySelector('[data-sim="0"]').onclick();
+    const R = __SES.rounds.slice(r0); return { rounds: R.length, tours: __SES.ev.filter(e => e.k === "tour_end").length - e0, finals: R.filter(r => r.cat === "final").length,
+      finalSecs: R.filter(r => r.cat === "final").map(r => r.secs), withTimes: R.filter(r => r.p50 != null).length, hits: R.reduce((s, r) => s + r.ok, 0), bad: R.reduce((s, r) => s + r.bad, 0), st: __R.st } }, [st.r0, st.e0]);
+  ok(soak.rounds >= 5 && soak.tours >= 2 && soak.finals >= 2 && soak.withTimes >= 3 && soak.hits > 0, "a crowd plays 4 minutes: questions, finals and tournament ends go on", soak);
+  ok(soak.finalSecs.every(x => x <= 31), "every final lasts the question time (30 s)", soak.finalSecs);
+  ok(!errs.length, "no errors in the page", errs.slice(0, 3));
+  await b.close();
+  console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2) });

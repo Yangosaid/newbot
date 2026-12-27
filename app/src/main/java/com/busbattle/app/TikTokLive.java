@@ -414,7 +414,7 @@ public final class TikTokLive implements LiveSource {
         java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
         collectText(body, seen, 0);
         for (String t : seen) { if (all.length() > 0) all.append(" · "); all.append(t); }
-        String text = cut(all.toString(), 600);
+        String text = cut(all.toString(), 2000);
         log("⚠️ Aviso de TikTok: " + (text.isEmpty() ? "(sin texto legible, " + body.length + " B)" : text));
         try { out.onEvent(new JSONObject().put("type", "warn").put("text", text).toString()); } catch (Exception ignored) {}
     }

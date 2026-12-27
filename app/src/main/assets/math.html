@@ -269,7 +269,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #rWin .wall.d30,#rWin .wall.d48,#rWin .wall.d70{animation-duration:.12s}
 #rWin .wall.d48 .wc .av{width:3.2vh;height:3.2vh;box-shadow:0 0 0 2px #7dffb0}#rWin .wall.d70 .wc .av{width:2.6vh;height:2.6vh;box-shadow:0 0 0 1.5px #7dffb0}
 /* 💖 the top supporter (recognition only: gifts never change the quiz) */
-#top #round,#top #timer{flex:none}#top #lvl{min-width:2.2em}#top #supP{min-width:3.6em;color:#ffd1e3;border-color:rgba(255,94,154,.6);background:rgba(255,61,139,.16);font-size:clamp(12px,1.8vh,18px)}#supP b{color:#fff}
+#top #round,#top #timer{flex:none}#top #lvl{min-width:2.2em}#top #aiV{flex:0 0 auto;color:#bfe6ff;border-color:rgba(120,200,255,.5);background:rgba(60,150,255,.14)}#top #supP{min-width:3.6em;color:#ffd1e3;border-color:rgba(255,94,154,.6);background:rgba(255,61,139,.16);font-size:clamp(12px,1.8vh,18px)}#supP b{color:#fff}
 #supP.flash{animation:supFl .8s ease 4}@keyframes supFl{50%{background:rgba(255,61,139,.6);box-shadow:0 0 16px rgba(255,61,139,.9)}}
 #bGift .sp{display:flex;align-items:flex-end;justify-content:center;gap:3vw;width:94%}
 #bGift .sx{flex:1;max-width:32%;display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}
@@ -320,10 +320,6 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #bGift .gln b{font:800 clamp(18px,2.9vh,30px)/1.15 var(--display);color:#fff;text-shadow:0 0 16px rgba(255,61,139,.9)}
 #bGift .gln span{font:700 clamp(15px,2.3vh,24px)/1.25 var(--display);color:#ffd1e3}
 #bGift .gln.ar b,#bGift .gln.ar span{font-family:"Cairo",var(--body)}
-#bGift .ggo{width:78%;display:flex;flex-direction:column;align-items:center;gap:.5vh}
-#bGift .gbar{width:100%;height:1.5vh;min-height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-#bGift .gbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff3d8b,#ffb02e,#ff3d8b);background-size:200% 100%;animation:gshine 2s linear infinite;transition:width .8s}
-#bGift .gnum{font:800 clamp(13px,1.9vh,20px)/1 var(--display);color:#ffe08a}#bGift .gnum b{color:#fff}
 #bGift .gtop{font:700 clamp(12px,1.75vh,18px)/1.2 var(--display);color:#fff;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bGift .gtop bdi{font-family:"Cairo",var(--body)}
 #bGift .nx{font:800 clamp(13px,1.85vh,19px)/1.2 var(--display);color:#ffe08a}#bGift .nx bdi{font-family:"Cairo",var(--body)}
@@ -377,7 +373,7 @@ input[type=range]{flex:1}
 <body>
 <div id="stage">
   <div id="bgNums"></div>
-  <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="supP" hidden></span><span class="pill" id="timer">40</span></div>
+  <div id="top"><span class="pill" id="round">Round 1</span><span class="pill" id="lvl">⭐</span><span class="pill" id="supP" hidden></span><span class="pill" id="aiV" hidden>🤖 AI voice</span><span class="pill" id="timer">40</span></div>
   <div id="qcard"><div id="qCall" hidden><div class="cg">🌎</div><b>Write your country!</b><span>¡Escribe tu país! · <bdi>اكتب اسم بلدك!</bdi></span><small>Mexico · España · مصر · 🇦🇷</small><em id="qCallN">5</em></div>
     <div id="qLab">Solve it · Resuélvelo</div>
     <div id="qTxt"></div>
@@ -422,9 +418,8 @@ input[type=range]{flex:1}
         <label class="ln"><input type="checkbox" id="oSup"><span>🙏 A small support line under the question (off by default; never a card between questions)</span></label></div>
         <label class="ln"><input type="checkbox" id="oVote"><span>🗳️ Every 8 questions the chat votes the next one (comment 1 · 2 · 3)</span></label>
         <label class="ln"><input type="checkbox" id="oTeams"><span>🌎 Country battle: a flag in a comment joins that country's team</span></label>
-        <label class="ln"><input type="checkbox" id="oGcard"><span>🎁 Gift card after the champion (symbols only, every language understands it; nothing in the game depends on gifts)</span></label>
+        <label class="ln"><input type="checkbox" id="oGcard"><span>💖 Thank-you card after the champion (the podium, or today's supporters by name; it asks for nothing, nothing in the game depends on gifts)</span></label>
         <label class="ln"><input type="checkbox" id="oGthx"><span>💖 Experiment: the leaderboard turns into a thank-you (photo, gift, name) for a few seconds when someone sends a gift</span></label>
-        <div class="ln"><label for="oGoal">🎯 Goal of the live on the card</label><select id="oGoal"><option value="10">10 🪙</option><option value="30">30 🪙</option><option value="100">100 🪙</option><option value="300">300 🪙</option><option value="1000">1000 🪙</option></select></div>
         <div class="ln"><label for="oMus">🎵 Music</label><input type="range" id="oMus" min="0" max="100" step="5"></div>
         <div class="ln"><button class="btn" id="bMyMus">📂 My music (MP3)</button><span class="note" id="myMusN"></span><button class="btn" id="bMyMusDel" hidden>🗑</button><input type="file" id="myMusF" accept="audio/*" hidden></div>
         <label class="ln" id="myMusUse" hidden><input type="checkbox" id="oMyMus"><span>🎵 Play my MP3 instead of the game music (it loops all live long)</span></label>
@@ -465,8 +460,9 @@ input[type=range]{flex:1}
     </div>
     <div class="pane" id="pStat" hidden>
       <div class="grp"><h3>📊 This live</h3>
-        <p class="note">Every 30 s the app writes down the viewers, the people active (commenting or tapping), comments, taps, gifts, joins, follows and shares, and what was on screen; and for every question its type, how many played and got it right. «Share file» sends everything (the last 14 days) so it can be studied, together with the app's own log (errors, connection, the last comments received, moments the screen froze, version, phone and settings) to fix problems; «Save table» puts this live in Downloads › BusBattle as a sheet (Excel, Google Sheets).</p>
+        <p class="note">Every 30 s the app writes down the viewers, the people active (commenting or tapping), comments, taps, gifts, joins, follows and shares, and what was on screen; and for every question its type, how many played and got it right. «Share file» sends everything (the last 14 days) so it can be studied, together with the app's own log (errors, connection, the last comments received, moments the screen froze, version, phone and settings) to fix problems; «Save table» puts every live of the last 14 days in Downloads › BusBattle as one sheet (Excel, Google Sheets), with a «live» column. A notice from TikTok shows up here in full.</p>
         <div class="ln"><button class="btn go" id="stJson">📤 Share file (stats + app log)</button><button class="btn" id="stCsv">📊 Save table</button><button class="btn" id="stClr">🗑 Old lives</button></div>
+        <pre id="stWarn" hidden></pre>
         <pre id="stSum"></pre>
       </div>
       <div class="grp"><h3>Previous lives</h3><pre id="stOld"></pre></div>
@@ -510,7 +506,7 @@ var $=function(id){return document.getElementById(id)};
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{if(localStorage.getItem("game")==="throne"){location.replace("throne.html")}else localStorage.setItem("game","math")}catch(e){}
-var DEF={safe:!YT,hostLed:true,myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"easyp",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:false,autoPause:true,gcard:true,goal:30,gthx:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
+var DEF={safe:!YT,hostLed:true,myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"easyp",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:false,autoPause:true,gcard:true,gthx:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1};
 var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}if(!sv||!sv.v9){cfg.sup=false;cfg.v9=1}if(!sv||!sv.v10){cfg.diff="e3m1";cfg.gcard=true;cfg.v10=1}if(!sv||!sv.v11){if(cfg.diff==="easy"||cfg.diff==="e3m1")cfg.diff="easyp";cfg.gthx=true;cfg.v11=1}if(!sv||!sv.v8){cfg.safe=!YT;cfg.hostLed=true;if(!YT)cfg.voz="off";cfg.v8=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}try{later("cfgev",3000,function(){stEv("settings",{cfg:JSON.parse(JSON.stringify(cfg))})})}catch(e){}}
 function now(){return performance.now()}
@@ -534,6 +530,8 @@ function sfx(n,v,r){v=(v==null?1:v)*(+cfg.vol||0)/100;if(v<=0.01||document.hidde
 var MUS="",webM={};
 var DUCK=1,TALK=false,talkT=0;
 function paintMyMus(){var has=!!MYMUS;$("myMusN").textContent=has?"🎵 "+MYMUS:"";$("bMyMusDel").hidden=!has;$("myMusUse").hidden=!has;$("oMyMus").checked=!!cfg.myMus}
+/* 🤖 while the announcer talks the top bar says it is a digital voice (in the language it speaks), in the place of the level */
+function vzTag(ms){var el=$("aiV");if(!el)return;el.textContent=/^es/.test(cfg.vozReg||"")?"🤖 Voz IA":"🤖 AI voice";el.hidden=false;$("lvl").hidden=true;clearTimeout(vzTag.t);vzTag.t=setTimeout(function(){el.hidden=true;$("lvl").hidden=false},ms)}
 function duck(ms){if(TALK)return;DUCK=+cfg.duck||0.4;music(MUS);clearTimeout(duck.t);duck.t=setTimeout(function(){if(!TALK){DUCK=1;music(MUS)}},ms)}
 /* 🎵 the host's own MP3 replaces the game music (one track for the whole live, it never restarts between questions) */
 var MYMUS=APP&&BusApp.myMusic?String(BusApp.myMusic()||""):"",webMine="";
@@ -547,6 +545,8 @@ addEventListener("pagehide",function(){music("")});
    Only symbols and numbers, so Spanish and Arabic speakers read them the same way. Answers are whole numbers 0-999. ---------- */
 var FR=["🍎","🍌","🍇","🍓","🍊","🥥","🍉","🍒","⭐","🌙","⚽","🎁","🐪","🌴","☕","🍩"];
 var Q=function(t,a,lv,k,h){return {t:t,a:a,lv:lv,k:k||t,h:h||""}};
+/* q.alt: other answers that are also right (a clock read as 12 h or as 24 h: 🕖 + 🕗 = 15 or 3) */
+function isRight(q,n){return !!q&&(n===q.a||!!(q.alt&&q.alt.indexOf(n)>=0))}
 function grid(rows){return '<table class="gd">'+rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+(c==="?"?'<span class="q">?</span>':c)+"</td>"}).join("")+"</tr>"}).join("")+"</table>"}
 function sqSvg(n){var s=24,w=n*s,o='<svg viewBox="-1 -1 '+(w+2)+' '+(w+2)+'" style="height:'+(1.1+n*0.55)+'em"><rect x="0" y="0" width="'+w+'" height="'+w+'"/>';for(var i=1;i<n;i++)o+='<line x1="'+i*s+'" y1="0" x2="'+i*s+'" y2="'+w+'"/><line x1="0" y1="'+i*s+'" x2="'+w+'" y2="'+i*s+'"/>';return o+"</svg>"}
 /* "n = m" puzzles with a hidden rule: the three examples must not also fit a simpler straight rule (n + 9, 2n − 1, a constant…) */
@@ -751,7 +751,7 @@ MAKERS.fig=[
     s=s.map(function(r){return r.map(function(v){return v*k+c})});var a=hideCell(s);return Q("mg"+JSON.stringify(s),a,6,null,grid(s))},
   /* clock sums: past 12 you start again (9 + 5 = 2) */
   function(){var L=[],used={};while(L.length<4){var a=ri(5,11),b=ri(3,9);if(a+b<=12||used[a+","+b])continue;used[a+","+b]=1;L.push([a,b,a+b-12])}
-    return Q(L.map(function(x,i){return "🕐 "+x[0]+" + "+x[1]+" = "+(i<3?x[2]:"?")}).join("\n"),L[3][2],6)}
+    return Q(L.map(function(x,i){return "⏰ "+x[0]+" + "+x[1]+" = "+(i<3?x[2]:"?")}).join("\n"),L[3][2],6)}
 ];
 MAKERS.look=[
   /* count one fruit among others */
@@ -768,7 +768,7 @@ MAKERS.look=[
   function(){var H=[["✋",5],["✌️",2],["☝️",1]],a=[pick(H),pick(H),pick(H),pick(H)].slice(0,ri(3,4));return Q(a.map(function(h){return h[0]}).join(" + ")+" = ?",a.reduce(function(s,h){return s+h[1]},0),7)},
   /* clock faces: the hour they show */
   function(){var a=ri(1,12),b=ri(1,12),op=pick(["+","+","−"]);if(op==="−"&&b>a){var t=a;a=b;b=t}var cl=function(h){return String.fromCodePoint(0x1F54F+h)};
-    var q=Q(cl(a)+" "+op+" "+cl(b)+" = ?",op==="+"?a+b:a-b,7);q.lab="🕐 What time? · ¿Qué hora?";return q},
+    var q=Q(cl(a)+" "+op+" "+cl(b)+" = ?",op==="+"?a+b:a-b,7);if(op==="+"&&a+b>12)q.alt=[a+b-12];q.lab="🕐 Add the hours · Suma las horas";return q},
   /* Roman numerals */
   function(){var n=ri(4,39);var q=Q(roman(n)+" = ?",n,7);q.lab="🏛️ I V X L";return q},
   function(){var a=ri(2,20),b=ri(2,20);var q=Q(roman(a)+" + "+roman(b)+" = ?",a+b,7);q.lab="🏛️ I V X L";return q},
@@ -854,7 +854,7 @@ MAKERS.fun=[
   function(){var A=[["🕷️",8],["🐜",6],["🐶",4],["🐦",2]],x=pick(A),y=pick(A.filter(function(z){return z!==x}));return FQ(x[0]+" + "+y[0]+" = ? 🦵",x[1]+y[1],"🦵 How many legs? · ¿Cuántas patas?")},
   function(){var n=ri(2,6);return FQ("🖐️".repeat(n)+" = ?",n*5,"✋ How many fingers? · ¿Cuántos dedos?")},
   function(){var F="⚀⚁⚂⚃⚄⚅",a=ri(1,6),b=ri(1,6),c=ri(1,6);return FQ("🎲 "+F[a-1]+" "+F[b-1]+" "+F[c-1],a+b+c,"🎲 Add the dice · Suma los dados")},
-  function(){var n=pick([4,5,6,8,10]),t=[];for(var i=1;i<=Math.min(n,4);i++)t.push(i);return FQ(t.join(" + ")+(n>4?" + … + "+n:"")+" = ?",n*(n+1)/2,"🔢 Add them all · Súmalos todos")},
+  function(){var n=pick([4,5,6,7,10]),t=[];for(var i=1;i<=(n>7?3:n);i++)t.push(i);return FQ(t.join(" + ")+(n>7?" + … + "+n:"")+" = ?",n*(n+1)/2,n>7?"🔢 Every number from 1 to "+n+" · Todos del 1 al "+n:"🔢 Add them all · Súmalos todos")},
   function(){var n=ri(2,4);return FQ("📅 "+n+" × 🗓️7 = ?",7*n,"📅 Days in "+n+" weeks · Días en "+n+" semanas")},
   function(){var n=ri(1,3);return FQ("⏳ "+n+" × 24h = ?",24*n,"⏳ Hours in "+n+" day"+(n>1?"s":"")+" · Horas")},
   function(){var x=pick([["½ h",30],["¼ h",15],["1 h",60],["1½ h",90],["¾ h",45],["2 h",120]]);return FQ("⏱️ "+x[0]+" = ? min",x[1],"⏱️ Minutes · Minutos")},
@@ -871,10 +871,10 @@ MAKERS.fun=[
   function(){var n=ri(3,9);return FQ("🧦".repeat(n)+" = ? 👫",Math.floor(n/2),"🧦 How many pairs? · ¿Cuántos pares?")},
   function(){var b=ri(1,3),c=ri(1,3);return FQ("🚲".repeat(b)+" + "+"🚗".repeat(c)+" = ? 🛞",b*2+c*4,"🛞 How many wheels? · ¿Cuántas ruedas?")},
   function(){var t=ri(1,3),q=ri(1,2);return FQ("🔺".repeat(t)+" + "+"🟦".repeat(q)+" = ? 📐",t*3+q*4,"📐 How many corners? · ¿Cuántas esquinas?")},
-  function(){var a=ri(1,12),b=ri(1,12);while((a+b)%12===0)b=ri(1,12);var C="🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛";return FQ(Array.from(C)[a-1]+" + "+b+"h = ?",(a+b-1)%12+1,"🕐 What time? · ¿Qué hora será?","clk"+a+b)},
+  function(){var a=ri(1,12),b=ri(1,12);while((a+b)%12===0)b=ri(1,12);var C="🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛";var q=FQ(Array.from(C)[a-1]+" + "+b+"h = ?",(a+b-1)%12+1,"🕐 What time? · ¿Qué hora será?","clk"+a+b);if(a+b>12)q.alt=[a+b];return q},
   function(){var n=ri(2,5);return FQ("🗓️ "+n+" years = ? months",12*n,"🗓️ Months in "+n+" years · Meses en "+n+" años")},
   function(){var n=ri(2,9);return FQ("🧑".repeat(Math.min(n,5))+(n>5?" … "+n:"")+" = ? 👀",2*n,"👀 Eyes of "+n+" people · Ojos de "+n+" personas","eyes"+n)},
-  function(){var h=ri(2,9);return FQ("🐙 × "+h+" = ? 🦑",8*h,"🐙 Octopus arms · Brazos de pulpo","oct"+h)},
+  function(){var h=ri(2,9);return FQ("🐙 × "+h+" = ? 💪",8*h,"🐙 Octopus arms · Brazos de pulpo","oct"+h)},
   function(){var a=ri(2,9)*10;return FQ("💯 − "+a+" = ?",100-a,"💯 To one hundred · Hasta cien")}
 ];
 function plan(){var d=cfg.diff;if(d==="easyp")return Math.random()<.55?"easyc":"easy";if(d==="e3m1")return G.n%4===0?"mid":"easy";if(d==="easy")return "easy";if(d==="mid")return "mid";if(d==="hard")return "hard";
@@ -913,7 +913,7 @@ function arNum(t){t=String(t).replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").repl
 function wordsNum(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z]+/).filter(Boolean),n=null;if(w.length>4)return null;
   for(var i=0;i<w.length;i++){var v=WORDS[w[i]];if(v===undefined)continue;if(n!==null&&n%10===0&&n>=20&&n<100&&v<10)n+=v;else if(n===null)n=v;else break;
     if(w[i+1]==="y"||w[i+1]==="and")i++}return n}
-function readAns(t,a){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]}).replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296});
+function readAns(t,a,alt){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]}).replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296});
   t=t.replace(/@[^\s@]+/g," ");   /* "@name_2024 15": the digits in a mention are not the answer */
   var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});
   if(!nums.length){var wn=wordsNum(t);return wn!==null?wn:arNum(t)}
@@ -922,6 +922,7 @@ function readAns(t,a){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠
   if(nums.length>3){var u=[];nums.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});if(u.length===1)nums=u}   /* "15 15 15 15" */
   if(nums.length>3)return null;
   if(nums.indexOf(a)>=0)return a;
+  if(alt)for(var i=0;i<alt.length;i++)if(nums.indexOf(alt[i])>=0)return alt[i];
   return nums[nums.length-1]}
 
 /* ---------- people and points ---------- */
@@ -1178,7 +1179,7 @@ function vzSeq(cat,v,prio){var N=window.VRN,files=[];
   else{var T=N.t[cat];if(!T)return;var li=VZ.lastI["t:"+cat],i=(Math.random()*T.length)|0;if(T.length>1&&i===li)i=(i+1)%T.length;VZ.lastI["t:"+cat]=i;
     var n=(VZPLAIN[cat]?N.nw:N.n)[String(v&&v.num)];if(!n)return;if(T[i][0])files.push(N.p[T[i][0]]);files.push(n);if(T[i][1])files.push(N.p[T[i][1]])}
   var ms=250;files.forEach(function(f){ms+=f[1]});VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;vzMark(cat);VZ.pend=null;
-  if(window.__vzLog)window.__vzLog.push(cat+": "+(cat==="cd"?"3-2-1":v&&v.files?v.say:(T[i][0]+" "+v.num+" "+T[i][1]).trim()));duck(ms+300);
+  if(window.__vzLog)window.__vzLog.push(cat+": "+(cat==="cd"?"3-2-1":v&&v.files?v.say:(T[i][0]+" "+v.num+" "+T[i][1]).trim()));duck(ms+300);vzTag(ms+300);
   var rv=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100)),paths=files.map(function(f){return "voice/ryan/"+f[0]});
   if(APP&&BusApp.clips){try{BusApp.clips(paths.join("|"),rv)}catch(e){}}
   else{var q=paths.slice(),go=function(){var x=q.shift();if(!x)return;try{var au=new Audio(x);au.volume=rv;au.onended=go;au.play().catch(function(){})}catch(e){}};go()}}
@@ -1188,11 +1189,11 @@ function vzSay(cat,v,prio){var line="";if(VZNUM[cat]&&vzRyan()&&window.VRN){vzSe
   if(!line)return;VZ.recent.push(line);if(VZ.recent.length>150)VZ.recent.shift();try{localStorage.setItem("vzRecent",JSON.stringify(VZ.recent.slice(-150)))}catch(e){}
   if(!vzRyan()&&VZOP[cat]&&Math.random()<.3&&!/^(¡(Wow|Uf|Vamos|Venga|Toma|Ojo)|Wow|Whoa|Boom|Oh|Look|Come)/.test(line))line=vzBag("op")+" "+line;
   if(vzRyan()){var rf=window.VRF[line];if(!rf)return;var rms=rf[1]+250;VZ.busy=now()+rms;VZ.cur=prio;VZ.lastCat=cat;vzMark(cat);VZ.pend=null;VZ.said=line;
-    if(window.__vzLog)window.__vzLog.push(cat+": "+line);duck(rms+300);var rv=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
+    if(window.__vzLog)window.__vzLog.push(cat+": "+line);duck(rms+300);vzTag(rms+300);var rv=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
     if(APP&&BusApp.clip){try{BusApp.clip("voice/ryan/"+rf[0],rv)}catch(e){}}else{try{var au=new Audio("voice/ryan/"+rf[0]);au.volume=rv;au.play().catch(function(){})}catch(e){}}return}
   var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;vzMark(cat);VZ.pend=null;VZ.said=line;
   if(window.__vzLog)window.__vzLog.push(cat+": "+line);
-  duck(ms+300);var vol=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
+  duck(ms+300);vzTag(ms+300);var vol=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
   if(APP){try{if(BusApp.announce)BusApp.announce(line,cfg.vozReg||"es-ES",pitch,rate,vol);else if(BusApp.say)BusApp.say(line,"es")}catch(e){}return}
   try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();var u=new SpeechSynthesisUtterance(line);u.lang=(cfg.vozReg==="en-ryan"?"en-US":cfg.vozReg)||"es-ES";u.rate=rate;u.pitch=pitch;u.volume=vol;
     var vs=ss.getVoices().filter(function(x){return x.lang.slice(0,2).toLowerCase()===u.lang.slice(0,2).toLowerCase()}),best=vs.filter(function(x){return x.lang.replace("_","-")===u.lang})[0]||vs[0];if(best)u.voice=best;ss.speak(u)}catch(e){}}
@@ -1308,12 +1309,14 @@ var FLAGASK="🌎 Add your country: <b>15 Mexico · 15 🇲🇽</b> · Añade tu
 /* 👑 boss question: the last of each wave in Mix (every 10th otherwise), double points and its own music */
 function isBoss(n){return cfg.diff==="mix"||cfg.diff==="e3m1"?n%12===0:n%10===0}
 /* 🏁 the last question before the tournament clock runs out is worth ×3 (anyone can still reach the podium) */
-function isFinalQ(){if(!tourMs())return false;var left=TOUR.end-Date.now(),d=(+cfg.time>0?+cfg.time:40)+10;return left>0&&left<(d+4)*1000}
+/* (it lasts as long as the others: in the lives of 26 Dec the final, 10 s longer, was where the audience fell most) */
+function finalLead(){return ((+cfg.time>0?+cfg.time:40)+4)*1000}
+function isFinalQ(){if(!tourMs())return false;var left=TOUR.end-Date.now();return left>0&&left<finalLead()}
 function bossIn(){var w=cfg.diff==="mix"||cfg.diff==="e3m1"?12:10;return w-G.n%w}
 function startRound(){BQ.length=0;$("skip").classList.remove("wait");
-  if(R.q)R.prev={a:R.q.a,round:G.n,until:now()+8000,got:R.got};$("brk").hidden=true;
-  G.n++;R.v0=ST.v;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);if(R.final){TOUR.warned=true;if(!R.forceKind&&/^(easyp|e3m1|mix|easy)$/.test(cfg.diff))R.forceKind=pick(["mid","mid","easyc","trick"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss||R.final?10:0);
-  R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
+  if(R.q)R.prev={a:R.q.a,alt:R.q.alt,round:G.n,until:now()+15000,got:R.got};$("brk").hidden=true;
+  G.n++;R.v0=ST.v;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);if(R.final){TOUR.warned=true;if(!R.forceKind&&/^(easyp|e3m1|mix|easy)$/.test(cfg.diff))R.forceKind=pick(["mid","mid","easyc","trick"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
+  R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.echo=0;R.stale=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
   $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("final",!!R.final);
   var qr=!R.boss&&!R.final&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.final)vz("final",null,3);else if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&!R.final&&b<=3?" · 👑 "+b:"");
@@ -1347,14 +1350,17 @@ function drawChips(){chipQ=false;var f=$("feed");
     c.innerHTML=avh(x[0])+'<span class="nm">'+nm(x[0])+'</span><b>'+x[1]+'</b>'+(x[2]==="ok"?" ✅":x[2]==="late"?" ⏳":" ❌");f.insertBefore(c,f.firstChild)});
   while(f.children.length>8)f.removeChild(f.lastChild)}
 
-function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askAt-3000){R.stale=(R.stale||0)+1;return}var n=readAns(e.text,R.q.a);if(n===null)return;var p=person(e),ok=n===R.q.a;ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
+function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askAt-3000){R.stale=(R.stale||0)+1;return}var n=readAns(e.text,R.q.a,R.q.alt);if(n===null)return;var p=person(e),ok=isRight(R.q,n);ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
   /* during the announcement a right answer from someone new still scores (the live reaches viewers late) */
   if(R.st==="reveal"){
     if(ok&&!R.got.has(p.id)){R.got.add(p.id);var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.final?3:R.boss?2:1),G.n)]);rankSoon();saveSoon()}
     chip(p,n,ok?"ok":"bad");return}
   if(R.st!=="ask"&&R.st!=="catch"){chip(p,n,"late");return}
-  /* …and the right answer to the previous question, just after the new one started */
-  if(!ok&&R.prev&&now()<R.prev.until&&n===R.prev.a&&!R.prev.got.has(p.id)){R.prev.got.add(p.id);credit(p,2,R.prev.round);chip(p,n,"ok");rankSoon();saveSoon();return}
+  /* …and the right answer to the previous question, just after the new one started (the live reaches viewers a few
+     seconds late): someone new still gets +2 in the first 10 s; in the first 15 s that number is never a wrong answer
+     to the new question (in the lives of 26 Dec the echoes of 42 made 27 "wrong" answers and pushed players towards
+     the 3-wrong-answers rule) */
+  if(!ok&&R.prev&&now()<R.prev.until&&isRight(R.prev,n)){if(!R.prev.got.has(p.id)&&now()<R.prev.until-5000){R.prev.got.add(p.id);credit(p,2,R.prev.round);chip(p,n,"ok");rankSoon();saveSoon()}else{R.echo++;chip(p,n,"late")}return}
   chip(p,n,ok?"ok":"bad");
   if(R.got.has(p.id))return;   /* already right: later comments change nothing */
   R.who.add(p.id);padPush(p,n,ok);
@@ -1384,7 +1390,7 @@ function reveal(){stRound();R.st="reveal";
   var top=null,tc=0;for(var k in R.wc)if(R.wc[k]>tc){tc=R.wc[k];top=k}
   var qs=$("qTxt").querySelectorAll(".q"),ds=String(R.q.a);
   if(qs.length>1&&qs.length===ds.length)Array.prototype.forEach.call(qs,function(q,i){q.textContent=ds[i];q.classList.add("sol")});else if(qs.length){qs[0].textContent=ds;qs[0].classList.add("sol")}
-  $("rWin").innerHTML="";$("rA").textContent=R.q.a;$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;
+  $("rWin").innerHTML="";$("rA").textContent=R.q.a+(R.q.alt&&R.q.alt.length?" · "+R.q.alt.join(" · "):"");$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;
   $("rTrap").hidden=tc<2;if(tc>=2)$("rTrap").innerHTML="😈 "+tc+" said <b>"+esc(top)+"</b> ❌ · "+tc+" dijeron "+esc(top);
   $("reveal").hidden=false;$("qcard").classList.add(hits.length?"solved":"unsolved");$("qStat").className="res";
   $("qStat").innerHTML=hits.length?"✅ "+hits.length+(R.who.size>=3?" · "+Math.min(100,Math.round(hits.length/R.who.size*100))+"%":"")+" · 🥇 "+nm(hits[0].p)+" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s +"+res[0].g:"❌ Nobody got it · Nadie acertó";
@@ -1464,7 +1470,7 @@ function applyTheme(){var k=TOUR.no%THEMES.length,st=$("stage");for(var i=1;i<TH
   Array.prototype.forEach.call($("bgNums").children,function(e){e.textContent=pick(THEMES[k].split(""))})}
 function mmss(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 /* ⏭ a reason to stay, in the line under the question every 15 s: the boss, the final ×3 or the champion's star */
-function nextUp(){var b=bossIn(),left=tourMs()?TOUR.end-Date.now():0,fin=left-((+cfg.time>0?+cfg.time:40)+14)*1000;
+function nextUp(){if(R.final)return "⏭ 🔁 New tournament right after · <b>Nuevo torneo justo después</b>";var b=bossIn(),left=tourMs()?TOUR.end-Date.now():0,fin=left-finalLead();
   if(!R.boss&&!R.final&&b<=3)return "⏭ 👑 Boss ×2 "+(b===1?"next!":"in "+b+" questions")+" · <b>"+(b===1?"¡Pregunta jefe ahora!":"Pregunta jefe en "+b)+"</b>";
   if(!R.final&&left>0&&fin<=240000)return "⏭ 🏁 Final question ×3 in "+mmss(Math.max(0,fin))+" · <b>Pregunta final ×3 en "+mmss(Math.max(0,fin))+"</b>";
   if(!R.final&&left>0)return "⏭ ⭐ Champion's star in "+mmss(left)+" · <b>Estrella del campeón en "+mmss(left)+"</b>";
@@ -1472,14 +1478,14 @@ function nextUp(){var b=bossIn(),left=tourMs()?TOUR.end-Date.now():0,fin=left-((
 function toast(h,ms){var el=$("toast");el.innerHTML=h;el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},ms||3800)}
 function paintClock(){if(!tourMs()){$("rkT").textContent="";return}var left=TOUR.end-Date.now(),txt="⏱ "+mmss(left);
   if($("rkT").textContent!==txt){$("rkT").textContent=txt;$("rkT").classList.toggle("low",left<60000)}
-  if(left<60000&&left>0&&!TOUR.warned){TOUR.warned=true;var rk=ranked();vz(rk[1]&&rk[0].pts>0&&rk[1].pts>=rk[0].pts*.85?"close":"last",null,2);toast("⏳ Last minute! · ¡Último minuto! · <bdi><b>الدقيقة الأخيرة!</b></bdi>");sfx("boss",.6)}}
+  if(left<60000&&left>0&&!TOUR.warned){TOUR.warned=true;var rk=ranked();vz(rk[1]&&rk[0].pts>0&&rk[1].pts>=rk[0].pts*.85?"close":"last",null,2);toast("⏳ 1 min to crown the champion · 1 min para el campeón · <bdi><b>دقيقة على تتويج البطل</b></bdi>");sfx("boss",.6)}}
 function endTour(){
   FINAL=ranked().slice(0,40).map(function(p){return {id:p.id,nick:p.nick,av:p.av,pts:p.pts,ok:p.ok}});
   R.st="break";R.q=null;R.prev=null;R.brk0=now();R.next=now()+(cfg.safe?20000:Math.max(15000,(+cfg.brk||0)*60000));R.likes=0;R.ph="";R.bk="";
   stEv("tour_end",{tour:TOUR.no,players:ranked().length,champ:FINAL[0]?FINAL[0].nick||FINAL[0].id:"",pts:FINAL[0]?FINAL[0].pts:0});
   var c=FINAL[0];if(c){var o=STARS[c.id],n=o&&o.u>Date.now()?(o.n||1)+1:1;STARS[c.id]={u:Date.now()+6*3600e3,n:n};saveStars()}
   $("reveal").hidden=true;$("brk").hidden=false;$("qcard").classList.remove("trick","boss","final","solved","unsolved");$("qTxt").innerHTML="";$("qStat").textContent="";$("qAsk").innerHTML="";padClear();$("feed").innerHTML="";CHIPS.length=0;
-  $("round").textContent="☕ Break · Pausa";$("round").classList.remove("boss","final");$("supP").hidden=true;$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
+  $("round").textContent="🔁 Next tournament · Próximo torneo";$("round").classList.remove("boss","final");$("supP").hidden=true;$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
   $("bChamp").innerHTML=c?'<h2>🏆 Champion · Campeón · <bdi><b>البطل</b></bdi></h2>'+avh(c)+'<div class="nm"><bdi>'+nm(c)+'</bdi></div><div class="pt">'+c.pts+' pts · ✔ '+c.ok+'</div><div class="pt">⭐ 6 h · 6 horas · <bdi><b>نجمة لمدة 6 ساعات</b></bdi></div>'
     :'<h2>🏁 Tournament '+TOUR.no+' · Torneo '+TOUR.no+'</h2><div class="pt">Nobody scored · Nadie puntuó · <b>لا أحد</b></div>';
   paintBreak();paintRank();saveRank();
@@ -1502,10 +1508,14 @@ function paintBreak(){var t=now(),el=t-R.brk0,left=R.next-t,ph=(+cfg.brk>0&&el%6
   if(ph==="s"){var key=tm+R.likes;if(key===R.bk)return;R.bk=key;
     $("bSup").innerHTML=supCard((R.likes?'<div class="lk">❤️ '+R.likes.toLocaleString("en")+' · Gracias · <bdi>شكراً</bdi> · Thank you</div>':'')
       +'<div class="nx">🏆 Próximo torneo · <bdi>البطولة القادمة</bdi> · Next <bdi dir="ltr">'+tm+'</bdi></div>')}}
-/* 🎁 the gift card after the champion: the champion, a glowing rose, one line that changes language every 3 s, the goal
-   of this live (coins) and the names of today's supporters. Gifts never change the questions, the points or the ranking */
-/* ⚠️ TikTok sent a notice to the room (it came just before several lives ended): shown big to the host for 20 s */
-function warnShow(t){toast("⚠️ TikTok: "+esc(t.slice(0,90)||"aviso / notice"),20000);sfx("fail",.8);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+/* 💖 the thank-you card after the champion: the champion, a glowing trophy, one line that changes language every 3 s
+   (thanks, and that playing is free), and the names of today's supporters or else the podium. It asks for nothing: no
+   gift request, no goal, no amounts (TikTok: content that tries to get gifts is not recommended). Gifts never change
+   the questions, the points or the ranking */
+/* ⚠️ TikTok sent a notice to the room ("LIVE visibility restricted" in the lives of 26–27 Dec) */
+/* the whole text goes to ⚙️ › Stats; the stream only sees a small mark for 6 s (no sound), the phone vibrates */
+function warnShow(t){toast("⚠️ TikTok › ⚙️ Stats",6000);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+  var tb=document.querySelector('.tab[data-p="pStat"]');if(tb)tb.textContent="⚠️ Stats";if(!$("sheet").hidden)paintStats()}
 /* 💖 thank-you card: for a few seconds the leaderboard shows the photo of who sent a gift, the gift and "thank you" in
    three languages. The same person sending more of the same gift adds to the card; others wait their turn. It is only a
    thank-you: nothing in the game changes */
@@ -1540,23 +1550,21 @@ function suppCrown(t){toast("👑💖 <b>"+esc(t.n||t.id)+"</b> · New top suppo
   var el=$("supP");el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");if(now()-(VZ.supAt||0)>45000){VZ.supAt=now();vz("suptop",null,2)}}
 function paintSup(){var el=$("supP"),t=suppList()[0],r=$("round");el.hidden=!t||R.st==="break";if(el.hidden)return;el.innerHTML='👑 <b>'+t.c+'</b> <bdi>'+esc((t.n||t.id).slice(0,14))+'</bdi>';if(/ · Ronda \d+/.test(r.textContent))r.textContent=r.textContent.replace(/ · Ronda \d+/,"")}
 setTimeout(paintSup,0);
-function goalOf(){var g=+cfg.goal||30;while(SUPP.c>=g)g*=2;return g}
-var GC_L=[["en","ltr","Enjoyed the quiz? 💖","One 🌹 keeps it going"],["es","ltr","¿Te gustó el quiz? 💖","Una 🌹 lo mantiene en vivo"],["ar","rtl","استمتعت بالمسابقة؟ 💖","وردة 🌹 تُبقيها مستمرة"]];
+var GC_L=[["en","ltr","Thanks for playing! 💖","Free for everyone: comment the answer"],["es","ltr","¡Gracias por jugar! 💖","Gratis para todos: comenta la respuesta"],["ar","rtl","شكراً لمشاركتكم 💖","اللعب مجاني للجميع: اكتب الجواب في التعليقات"]];
 function giftCardBuild(){var c=FINAL&&FINAL[0];
   $("bGift").innerHTML='<div class="gch">'+(c?'👑 <bdi>'+nm(c)+'</bdi> · GG!':'🏁 GG!')+'</div>'
-    +'<div class="gro"><span class="h1">💖</span><span class="h2">💗</span><span class="h3">💕</span><b>🌹</b></div>'
+    +'<div class="gro"><span class="h1">💖</span><span class="h2">💗</span><span class="h3">💕</span><b>🏆</b></div>'
     +'<div class="gln" id="gcL"></div>'
-    +'<div class="ggo"><div class="gbar"><i id="gcB"></i></div><div class="gnum" id="gcN"></div></div>'
     +'<div class="gtop" id="gcT"></div><div class="nx" id="gcX"></div>'}
 function giftCardUpd(tm){var k=Math.floor(Date.now()/3000)%3,L=GC_L[k],el=$("gcL");
   if(el.dataset.k!==String(k)){el.dataset.k=k;el.dir=L[1];el.className="gln "+L[0];el.innerHTML='<b>'+L[2]+'</b><span>'+L[3]+'</span>';el.style.animation="none";void el.offsetWidth;el.style.animation=""}
-  var g=goalOf();$("gcB").style.width=Math.min(100,Math.max(3,SUPP.c/g*100))+"%";$("gcN").innerHTML='🎯 <b>'+SUPP.c+'</b> / '+g+' 🪙';
-  var top=suppList().slice(0,3),key=top.map(function(x){return x.id+":"+x.c}).join(),T=$("gcT");
+  /* who supported the live by name (no amounts: nothing to beat), or else the podium of the tournament */
+  var sp=suppList().slice(0,3),pod=!sp.length,top=pod?(FINAL||[]).slice(0,3).map(function(p){return {id:p.id,n:p.nick,av:p.av,pts:p.pts}}):sp,key=(pod?"p":"s")+top.map(function(x){return x.id}).join(),T=$("gcT");
   if(T.dataset.k!==key){T.dataset.k=key;$("bGift").classList.toggle("has",!!top.length);
     T.innerHTML=top.length?'<div class="gsh"></div><div class="sp">'+[1,0,2].map(function(i){var x=top[i];if(!x)return '<div class="sx"></div>';
-      return '<div class="sx s'+(i+1)+'"><i>'+["🥇","🥈","🥉"][i]+'</i><span class="av">'+face({id:x.id,nick:x.n,av:x.av})+'</span><b><bdi>'+esc(x.n||x.id)+'</bdi></b><em>'+x.c+' 🪙</em></div>'}).join("")+'</div>'
-      :'✨ Be the first · Sé el primero · <bdi>كن الأول</bdi>'}
-  var gh=T.querySelector(".gsh");if(gh&&gh.dataset.k!==String(k)){gh.dataset.k=k;gh.dir=L[1];gh.textContent=["💖 Top supporters of the live","💖 Los que más apoyan el directo","💖 أكثر الداعمين للبث"][k]}
+      return '<div class="sx s'+(i+1)+'"><i>'+["🥇","🥈","🥉"][i]+'</i><span class="av">'+face({id:x.id,nick:x.n,av:x.av})+'</span><b><bdi>'+esc(x.n||x.id)+'</bdi></b>'+(pod?'<em>'+x.pts+' pts</em>':'')+'</div>'}).join("")+'</div>'
+      :''}
+  var gh=T.querySelector(".gsh");if(gh&&gh.dataset.k!==String(k)){gh.dataset.k=k;gh.dir=L[1];gh.textContent=pod?["🏆 Podium of the tournament","🏆 Podio del torneo","🏆 منصة البطولة"][k]:["💖 Thank you for supporting the live","💖 Gracias por apoyar el directo","💖 شكراً لدعمكم البث"][k]}
   $("gcX").innerHTML='🏆 Next · Próximo · <bdi>التالي</bdi> <bdi dir="ltr">'+tm+'</bdi>'}
 /* during the game: the support card fills the question box for 5 s after every 3rd question */
 function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bHall").hidden=true;$("bSup").hidden=false;R.ph="";
@@ -1633,7 +1641,7 @@ var mon={g:0,l:0,c:0};
 function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   if(e.type==="viewers"){if(e.count>0)ST.v=+e.count;if(e.total>0)ST.vt=+e.total;return}
   if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
-  if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,300)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,200));warnShow(String(e.text||""));return}
+  if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,2000)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,1000));warnShow(String(e.text||""));return}
   if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
   else if(e.type==="gift"){suppAdd(e);if(cfg.gthx)thxGift(e);W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
   else if(e.type==="join"){W.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
@@ -1676,8 +1684,11 @@ function stRow(){var w=ST.win,ph="",m=0;for(var k in w.ph)if(w.ph[k]>m){m=w.ph[k
     r:G.n,tour:TOUR.no,cat:catOf(R.q)});
   if(SES.rows.length>2000)SES.rows.shift();ST.win=stWin();if(SES.rows.length%4===0)(window.requestIdleCallback||setTimeout)(logSave)}
 setInterval(stRow,30000);
-function stRound(){SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,q:String(R.q.t).slice(0,70).replace(/\n/g," | "),a:R.q.a,
-  secs:Math.round((now()-R.t0)/1000),who:R.who.size,ok:R.hits.length,bad:R.bad,first:R.hits.length?+((R.hits[0].at-R.t0)/1000).toFixed(1):null,v0:R.v0||0,v1:ST.v});
+function stRound(){var ts=R.hits.map(function(h){return (h.at-R.t0)/1000}).sort(function(x,y){return x-y}),pc=function(f){return ts.length?+ts[Math.min(ts.length-1,Math.floor(ts.length*f))].toFixed(1):null};
+  var wt=null,wn=0;for(var k in R.wc)if(R.wc[k]>wn){wn=R.wc[k];wt=+k}
+  SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,q:String(R.q.t).slice(0,70).replace(/\n/g," | "),a:R.q.a,alt:R.q.alt?R.q.alt.join("/"):"",
+  secs:Math.round((now()-R.t0)/1000),who:R.who.size,ok:R.hits.length,bad:R.bad,first:R.hits.length?+((R.hits[0].at-R.t0)/1000).toFixed(1):null,p50:pc(.5),p90:pc(.9),
+  wtop:wt,wtopn:wn,echo:R.echo||0,stale:R.stale||0,v0:R.v0||0,v1:ST.v});
   if(SES.rounds.length>1500)SES.rounds.shift()}
 window.addEventListener("pagehide",function(){stRow();logSave()});
 document.addEventListener("visibilitychange",function(){if(document.hidden)logSave()});
@@ -1702,23 +1713,37 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   var hard=S.rounds.filter(function(r){return r.who>=3&&r.ok===0}).slice(-5);if(hard.length){L.push("","Nobody got it (too hard?):");hard.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a)})}
   var gp={};S.ev.forEach(function(e){if(e.k==="gift"||e.k==="follow"||e.k==="share"){var g=(gp[e.ph||"?"]=gp[e.ph||"?"]||{gift:0,coins:0,follow:0,share:0});g[e.k]+=e.k==="gift"?e.n:1;if(e.k==="gift")g.coins+=e.coins*e.n}});
   if(Object.keys(gp).length){L.push("","Gifts, follows and shares by what was on screen:");Object.keys(gp).forEach(function(p){var g=gp[p];L.push("  "+p+": 🎁 "+g.gift+" ("+g.coins+" coins) · ➕ "+g.follow+" · 🔁 "+g.share)})}
+  var few=S.rounds.filter(function(r){return r.who>=8&&r.ok>0&&r.ok/r.who<.35}).slice(-8);if(few.length){L.push("","Few got it right (unclear?):");few.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a+(r.alt?" (or "+r.alt+")":"")+" · "+r.ok+"/"+r.who+(r.wtopn>=3?" · most said "+r.wtop+" ×"+r.wtopn:""))})}
+  var tp=S.rounds.filter(function(r){return r.p90!=null&&r.ok>=5});if(tp.length){var md=function(k){var v=tp.map(function(r){return r[k]}).sort(function(a,b){return a-b});return v[v.length>>1]};
+    L.push("","Right answers arrive: half within "+md("p50")+" s, 90% within "+md("p90")+" s (question open "+md("secs")+" s · "+tp.length+" questions)")}
+  var ec=0,stl=0;S.rounds.forEach(function(r){ec+=r.echo||0;stl+=r.stale||0});if(ec||stl)L.push("","Not counted as wrong: "+ec+" repeats of the previous answer · "+stl+" comments written before the question appeared");
+  var ws=S.ev.filter(function(e){return e.k==="warn"});if(ws.length){L.push("","⚠️ TikTok notices:");ws.forEach(function(e){L.push("  "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+String(e.text).slice(0,500))})}
   var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
   return L.join("\n")}
-function csvOf(S){var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  var out=["time,viewers,viewers_total,active_people,comments,answers,right,taps,gifts,coins,joins,follows,shares,phase,phases,round,tournament,question_type"];
-  S.rows.forEach(function(r){out.push([new Date(r.t).toLocaleTimeString(),r.v,r.vt,r.act,r.c,r.a,r.ok,r.l,r.g,r.coins,r.j,r.f,r.sh,r.ph,r.phs,r.r,r.tour,r.cat].map(q).join(","))});
-  out.push("","time,round,tournament,type,boss,question,answer,seconds,players,right,wrong,first_right_s,viewers_start,viewers_end");
-  S.rounds.forEach(function(r){out.push([new Date(r.t).toLocaleTimeString(),r.r,r.tour,r.cat,r.boss?1:0,r.q,r.a,r.secs,r.who,r.ok,r.bad,r.first,r.v0,r.v1].map(q).join(","))});
+/* the sheet: every live kept (the last 14 days), a "live" column says which one */
+function csvOf(L){L=[].concat(L);var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},lv=function(S){return new Date(S.start).toLocaleString()};
+  var out=["live,time,viewers,viewers_total,active_people,comments,answers,right,taps,gifts,coins,joins,follows,shares,phase,phases,round,tournament,question_type"];
+  L.forEach(function(S){(S.rows||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.v,r.vt,r.act,r.c,r.a,r.ok,r.l,r.g,r.coins,r.j,r.f,r.sh,r.ph,r.phs,r.r,r.tour,r.cat].map(q).join(","))})});
+  out.push("","live,time,round,tournament,type,boss,question,answer,also_right,seconds,players,right,wrong,first_right_s,half_right_by_s,90pct_right_by_s,most_common_wrong,times,previous_answer_repeats,written_before_question,viewers_start,viewers_end");
+  L.forEach(function(S){(S.rounds||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.r,r.tour,r.cat,r.boss?1:0,r.q,r.a,r.alt,r.secs,r.who,r.ok,r.bad,r.first,r.p50,r.p90,r.wtop,r.wtopn||"",r.echo,r.stale,r.v0,r.v1].map(q).join(","))})});
+  out.push("","live,time,event,text");
+  L.forEach(function(S){(S.ev||[]).forEach(function(e){if(e.k==="warn")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok notice",e.text].map(q).join(","))})});
   return "﻿"+out.join("\n")}
+/* the live shown in Stats and exported as the summary: this one, or the last one with data (a live that never went on
+   air has no lines: the export of 27 Dec 21:25 had an empty sheet because of that) */
+function livesWithData(){return oldLives().concat([SES]).filter(function(S){return (S.rows||[]).length||(S.rounds||[]).length})}
+function lastLive(){var L=oldLives().concat([SES]);for(var i=L.length-1;i>=0;i--)if((L[i].rows||[]).length>=2)return L[i];return SES}
 function stamp(){var d=new Date(SES.start);return d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"_"+("0"+d.getHours()).slice(-2)+("0"+d.getMinutes()).slice(-2)}
 function saveFile(name,mime,text,share){if(APP&&BusApp.saveText){try{BusApp.saveText(name,mime,text,share)}catch(e){}return}
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
-function paintStats(){$("stSum").textContent=stSummary();
+function paintStats(){var S=lastLive();$("stSum").textContent=(S!==SES?"(The last live with data)\n":"")+stSummary(S);
+  var ws=SES.ev.filter(function(e){return e.k==="warn"});if(S!==SES)ws=(S.ev||[]).filter(function(e){return e.k==="warn"}).concat(ws);
+  $("stWarn").hidden=!ws.length;$("stWarn").textContent=ws.map(function(e){return "⚠️ TikTok "+new Date(e.t).toLocaleString()+" · minute "+Math.round((e.t-(S.ev.indexOf(e)>=0?S.start:SES.start))/60000)+"\n"+e.text}).join("\n\n");
   $("stOld").textContent=oldLives().slice(-8).reverse().map(function(x){var p=0;x.rows.forEach(function(r){p=Math.max(p,r.v||r.act)});
     return new Date(x.start).toLocaleString()+" · "+Math.round((x.rows[x.rows.length-1].t-x.start)/60000)+" min · peak "+p+" · "+x.rounds.length+" questions"}).join("\n")||"—"}
 $("stJson").onclick=function(){logSave();var o={exported:new Date().toISOString(),app:SES.app,version:SES.ver,device:SES.ua,screen:SES.screen,settings:cfg,
-    summary:stSummary(),appLog:SES.dbg,lastComments:CM.slice(-150),sessions:oldLives().concat([SES])};saveFile("live_stats_"+stamp()+".json","application/json",JSON.stringify(o),true)};
-$("stCsv").onclick=function(){saveFile("live_stats_"+stamp()+".csv","text/csv",csvOf(SES),false)};
+    summary:stSummary(lastLive()),appLog:SES.dbg,lastComments:CM.slice(-150),sessions:oldLives().concat([SES])};saveFile("live_stats_"+stamp()+".json","application/json",JSON.stringify(o),true)};
+$("stCsv").onclick=function(){logSave();saveFile("live_stats_"+stamp()+".csv","text/csv",csvOf(livesWithData()),false)};
 $("stClr").onclick=function(){if(!confirm("Delete the statistics of the old lives?"))return;LIDX.forEach(function(t){if(t!==SES.start)try{localStorage.removeItem("mlog_"+t)}catch(e){}});
   LIDX=LIDX.filter(function(t){return t===SES.start});try{localStorage.setItem("mlog_idx",JSON.stringify(LIDX))}catch(e){}paintStats()};
 
@@ -1728,9 +1753,9 @@ document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED
 var PAUSED_AT=0;setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000){PAUSED=true;PAUSED_AT=Date.now();$("pause").hidden=false}},5000);
 
 /* ---------- settings ---------- */
-function fill(){$("oSafe").checked=!!cfg.safe;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx;$("oGoal").value=String(cfg.goal||30)}
+function fill(){$("oSafe").checked=!!cfg.safe;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx}
 $("oTour").onchange=function(){cfg.tour=+this.value;save();if(tourMs()){TOUR.end=Date.now()+tourMs();TOUR.warned=false}paintRank();supI=0;supNext()};
-$("oBrk").onchange=function(){cfg.brk=+this.value;save()};$("oSup").onchange=function(){cfg.sup=this.checked;save();supNext()};$("oGthx").onchange=function(){cfg.gthx=this.checked;save();if(!cfg.gthx)thxEnd()};$("oGoal").onchange=function(){cfg.goal=+this.value;save()};$("oGcard").onchange=function(){cfg.gcard=this.checked;save();R.ph=""};
+$("oBrk").onchange=function(){cfg.brk=+this.value;save()};$("oSup").onchange=function(){cfg.sup=this.checked;save();supNext()};$("oGthx").onchange=function(){cfg.gthx=this.checked;save();if(!cfg.gthx)thxEnd()};$("oGcard").onchange=function(){cfg.gcard=this.checked;save();R.ph=""};
 $("oDiff").onchange=function(){cfg.diff=this.value;save()};$("oTime").onchange=function(){cfg.time=+this.value;save()};$("oWait").onchange=function(){cfg.wait=+this.value;save()};
 $("oVol").oninput=function(){cfg.vol=+this.value;save()};
 $("oSafe").onchange=function(){cfg.safe=this.checked;save();$("oHostLed").disabled=!cfg.safe;applySafe()};$("oHostLed").onchange=function(){cfg.hostLed=this.checked;save();applySafe()};
@@ -1823,7 +1848,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)wake
 window.addEventListener("resize",function(){if(R.q)paintQ()});
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
 })();
