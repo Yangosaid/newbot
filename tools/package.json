@@ -8,6 +8,7 @@
     "hdri": "node fetch-polyhaven.mjs",
     "test:physics": "node test-physics.mjs",
     "test": "node check-env.mjs && node test-physics.mjs",
+    "test:cube": "node cube-tests/events.test.js && node cube-tests/engine.test.js",
     "blender:install": "bash install-blender.sh",
     "blender:test": "blender -b --python blender-smoke.py"
   },

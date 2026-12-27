@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     private static final int PICK_FILE = 7;
 
     private WebView web;
+    private static long lastGone = 0;   // when the page renderer last died (survives recreate())
     private SharedPreferences prefs;
     private LiveSource live;
     /* the phone's internet: when it comes back after a cut, the connection and the web reader start again at once */
@@ -159,6 +160,22 @@ public class MainActivity extends Activity {
                 h.put("Cache-Control", "max-age=86400");
                 try { return new android.webkit.WebResourceResponse(mime, null, 200, "OK", h, getAssets().open(path)); }
                 catch (java.io.IOException e) { return new android.webkit.WebResourceResponse(mime, null, 404, "Not found", h, new java.io.ByteArrayInputStream(new byte[0])); }
+            }
+            /* the page's renderer died (Android took its memory during a long live, or the GPU driver crashed): build the screen
+               again instead of letting Android close the app. The games keep their queues in the page's storage. Twice within
+               15 s means something is really wrong: then Android's own handling (closing the app) is left to happen. */
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                long t = android.os.SystemClock.elapsedRealtime();
+                if (t - lastGone < 15000) return false;
+                lastGone = t;
+                pageReady = false;
+                ui.removeCallbacks(flusher);
+                if (v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) v.getParent()).removeView(v);
+                v.destroy();
+                if (web == v) web = null;
+                ui.post(MainActivity.this::recreate);
+                return true;
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -458,6 +475,36 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public String getUser() { return prefs.getString("user", ""); }
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+        /** The phone's heat, power and memory right now (JSON), for the game's quality governor and its device test.
+            thermal: 0 none, 1 light, 2 moderate, 3 severe, 4 critical, 5 emergency, 6 shutdown (Android 10+);
+            headroom: 1.0 = the phone expects to throttle within 10 s (Android 11+, absent when unknown). */
+        @JavascriptInterface public String device() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("sdk", Build.VERSION.SDK_INT).put("model", Build.MANUFACTURER + " " + Build.MODEL);
+                if (Build.VERSION.SDK_INT >= 31) o.put("soc", Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL);
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                if (pm != null) {
+                    if (Build.VERSION.SDK_INT >= 29) o.put("thermal", pm.getCurrentThermalStatus());
+                    if (Build.VERSION.SDK_INT >= 30) { float h = pm.getThermalHeadroom(10); if (!Float.isNaN(h) && !Float.isInfinite(h)) o.put("headroom", (double) h); }
+                    o.put("powerSave", pm.isPowerSaveMode());
+                    if (Build.VERSION.SDK_INT >= 24) o.put("sustained", pm.isSustainedPerformanceModeSupported());
+                }
+                Intent bat = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (bat != null) {
+                    int lv = bat.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1), sc = bat.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+                    o.put("batteryTemp", bat.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, -10) / 10.0).put("battery", sc > 0 ? lv * 100 / sc : -1)
+                     .put("charging", bat.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0);
+                }
+                android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                if (am != null) {
+                    android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi);
+                    o.put("memAvailMB", mi.availMem / 1048576).put("memTotalMB", mi.totalMem / 1048576).put("lowMemory", mi.lowMemory).put("memClassMB", am.getMemoryClass());
+                }
+                if (Build.VERSION.SDK_INT >= 31) { android.app.GameManager gm = (android.app.GameManager) getSystemService(android.content.Context.GAME_SERVICE); if (gm != null) o.put("gameMode", gm.getGameMode()); }
+            } catch (Exception e) { try { o.put("error", String.valueOf(e)); } catch (Exception ignored) {} }
+            return o.toString();
+        }
         /** 🎙️ plays one of the announcer's recorded lines (assets/voice/…mp3), cutting the one before */
         @JavascriptInterface public void clip(final String path, final double vol) { ui.post(() -> playClip(String.valueOf(path), (float) vol)); }
         /** several recorded pieces one after the other ("The answer is" + "twelve!"), separated by "|" */
@@ -859,6 +906,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         // Close the settings sheet first; leave the app only from the game screen.
+        if (web == null) { super.onBackPressed(); return; }
         web.evaluateJavascript("(function(){var s=document.getElementById('sheet');if(s&&!s.hidden){document.getElementById('close').click();return 1}return 0})()",
                 v -> { if (!"1".equals(v)) MainActivity.super.onBackPressed(); });
     }

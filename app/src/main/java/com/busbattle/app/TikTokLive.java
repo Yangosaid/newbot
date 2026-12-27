@@ -377,12 +377,16 @@ public final class TikTokLive implements LiveSource {
         @Override protected boolean removeEldestEntry(Map.Entry<Long, Boolean> e) { return size() > 6000; }
     };
 
+    /** id of the message being handled (0 if unknown): passed to the game so it never counts one gift twice, even across restarts */
+    private long curId = 0;
+
     private synchronized void dispatch(Fetch f, WebSocket w, String[] why) {
         for (Object[] m : f.messages) {
             String method = (String) m[0];
             byte[] body = (byte[]) m[1];
             long id = (Long) m[2];
             if (id != 0 && seenIds.put(id, Boolean.TRUE) != null) continue;
+            curId = id;
             try {
                 if ("WebcastGiftMessage".equals(method)) onGift(body);
                 else if ("WebcastPerceptionMessage".equals(method)) onWarning(body);
@@ -399,6 +403,7 @@ public final class TikTokLive implements LiveSource {
                 }
                 else if (unknown.add(method)) log("Tipo de mensaje no usado: " + method + " (" + body.length + " B)");
             } catch (Exception e) { log(method + " no leído: " + e.getMessage()); }
+            curId = 0;
         }
     }
 
@@ -469,6 +474,7 @@ public final class TikTokLive implements LiveSource {
         // Streak gifts arrive as running totals (1, 2, 3 ... then a final event repeating the last total).
         // Forward only the increase each time, so buses appear while the streak is still going.
         int delta;
+        String sk = null;
         if (hasGift && type != 1) delta = count;
         else {
             long now = System.currentTimeMillis();
@@ -476,6 +482,7 @@ public final class TikTokLive implements LiveSource {
                 Iterator<Map.Entry<String, long[]>> it = streaks.entrySet().iterator();
                 while (it.hasNext()) if (now - it.next().getValue()[1] > 30000) it.remove();
                 String k = (who.user.isEmpty() ? who.nick : who.user) + "|" + (giftId != 0 ? String.valueOf(giftId) : name) + "|" + groupId;
+                sk = k;
                 long[] prev = streaks.get(k);
                 int last = prev != null && now - prev[1] < 20000 ? (int) prev[0] : 0;
                 if (count > last) delta = count - last;
@@ -484,10 +491,17 @@ public final class TikTokLive implements LiveSource {
                 if (end) streaks.remove(k); else streaks.put(k, new long[]{count, now});
             }
         }
-        if (delta <= 0) return;
+        if (delta <= 0) {
+            /* the streak's last message repeats the total: no new gifts, but the game learns the streak is over */
+            if (end && sk != null) try { out.onEvent(new JSONObject().put("type", "giftend").put("streak", sk).put("user", who.user).put("nick", who.nick).toString()); } catch (Exception ignored) {}
+            return;
+        }
         try {
             JSONObject o = who.json().put("type", "gift").put("gift", name).put("count", delta).put("coins", coins)
                     .put("giftId", String.valueOf(giftId)).put("img", img.startsWith("https://") ? img : "");
+            if (curId != 0) o.put("id", String.valueOf(curId));
+            if (sk != null) o.put("streak", sk).put("end", end);
+            o.put("diamonds", diamonds);   /* the real value (0 = not in the message): the cube game never guesses one */
             out.onEvent(o.toString());
         } catch (Exception ignored) {}
     }
@@ -504,7 +518,7 @@ public final class TikTokLive implements LiveSource {
             else r.skip();
         }
         if (who == null || count <= 0) return;
-        try { out.onEvent(who.json().put("type", "like").put("count", count).put("total", total).toString()); } catch (Exception ignored) {}
+        try { JSONObject o = who.json().put("type", "like").put("count", count).put("total", total); if (curId != 0) o.put("id", String.valueOf(curId)); out.onEvent(o.toString()); } catch (Exception ignored) {}
     }
 
     /** How many people are watching now (field 3) and how many have come in total (field 7), every few seconds. */
@@ -568,6 +582,7 @@ public final class TikTokLive implements LiveSource {
         if (chats++ == 0) log("Primer comentario recibido");
         try {
             JSONObject o = who.json().put("type", "chat").put("text", text);
+            if (curId != 0) o.put("id", String.valueOf(curId));
             // when it was written: comments that arrive late after a reconnection must not count for the next question
             if (ts > 1500000000000L) o.put("ts", ts);
             out.onEvent(o.toString());
