@@ -71,9 +71,17 @@ function dlsStep(rig,f,p,pt,T,lim,lam,maxStep){fingerApply(rig,f,p);jointPos(rig
   for(j=0;j<3;j++){var dp=J[0][j]*y[0]+J[1][j]*y[1]+J[2][j]*y[2];p[j]=Math.max(lim[j][0],Math.min(lim[j][1],p[j]+Math.max(-maxStep,Math.min(maxStep,dp))))}return Math.sqrt(e2)}
 /* box: {inv: world->cube matrix, M: cube->world, h: half size + finger thickness}. Joints that end up inside the cube are pushed out to the nearest face */
 var _bl=new THREE.Vector3();
-function pushOut(rig,f,p,box,lim){fingerApply(rig,f,p);var best=null;for(var k=0;k<3;k++){var pt=[2,3,0][k];jointPos(rig,f,pt,_bl);_bl.applyMatrix4(box.inv);var h=box.h*(pt===0?.98:1);
-    var ax=Math.abs(_bl.x),ay=Math.abs(_bl.y),az=Math.abs(_bl.z);if(ax<h&&ay<h&&az<h){var dx=h-ax,dy=h-ay,dz=h-az,dm=Math.min(dx,dy,dz);if(!best||dm>best.dm){var q=_bl.clone();
-      if(dx===dm)q.x=Math.sign(q.x||1)*h*1.02;else if(dy===dm)q.y=Math.sign(q.y||1)*h*1.02;else q.z=Math.sign(q.z||1)*h*1.02;best={dm:dm,pt:pt,q:q}}}}
+/* box: a cube {M, inv, h} (half size h), or a box with its own bounds {M, inv, lo, hi: Vector3, ex: [x−,x+,y−,y+,z−,z+]} whose faces marked false in ex are
+   inside the cube (between a turning layer and the part that stays: never a way out), or a list of them (the cube as it is drawn mid-turn) */
+var _bo=new THREE.Vector3(),_bc=new THREE.Vector3();
+function pushOut(rig,f,p,box,lim){if(box&&box.length!==undefined){var any=false;for(var i=0;i<box.length;i++)if(pushOut(rig,f,p,box[i],lim))any=true;return any}
+  fingerApply(rig,f,p);var best=null,G=!!box.lo;for(var k=0;k<3;k++){var pt=[2,3,0][k];jointPos(rig,f,pt,_bl);_bl.applyMatrix4(box.inv);var sc=pt===0?.98:1;
+    if(!G){var h=box.h*sc,ax=Math.abs(_bl.x),ay=Math.abs(_bl.y),az=Math.abs(_bl.z);if(ax<h&&ay<h&&az<h){var dx=h-ax,dy=h-ay,dz=h-az,dm=Math.min(dx,dy,dz);if(!best||dm>best.dm){var q=_bl.clone();
+      if(dx===dm)q.x=Math.sign(q.x||1)*h*1.02;else if(dy===dm)q.y=Math.sign(q.y||1)*h*1.02;else q.z=Math.sign(q.z||1)*h*1.02;best={dm:dm,pt:pt,q:q}}}continue}
+    var L=box.lo,H=box.hi,ins=true,ks=["x","y","z"],dm2=1e9,kk=null,sd=0;_bc.addVectors(L,H).multiplyScalar(.5);
+    for(var a=0;a<3;a++){var c=ks[a],l=_bc[c]+(L[c]-_bc[c])*sc,u=_bc[c]+(H[c]-_bc[c])*sc;if(!(_bl[c]>l&&_bl[c]<u)){ins=false;break}
+      if(box.ex[2*a]&&_bl[c]-l<dm2){dm2=_bl[c]-l;kk=c;sd=-1}if(box.ex[2*a+1]&&u-_bl[c]<dm2){dm2=u-_bl[c];kk=c;sd=1}}
+    if(ins&&kk&&(!best||dm2>best.dm)){var q2=_bl.clone(),o=.02*(H[kk]-L[kk])/2+.02*box.h0;q2[kk]=sd>0?H[kk]+o:L[kk]-o;best={dm:dm2,pt:pt,q:q2}}}
   if(best)dlsStep(rig,f,p,best.pt,best.q.applyMatrix4(box.M),lim,.008,.3);return !!best}
 function fingerIK(rig,f,T,p,iters,box){var lim=f==="thumb"?FLIM.t:FLIM.f,err=0;
   for(var it=0;it<(iters||5);it++){err=dlsStep(rig,f,p,0,T,lim,.012,.35);if(box)pushOut(rig,f,p,box,lim);if(err<.01)break}

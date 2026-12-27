@@ -1,5 +1,6 @@
 /* Tests for the gift priority queue (app/src/main/assets/lib/live-events.js). Run: node tools/cube-tests/events.test.js
-   No dependencies. Every rule of the brief has a test; the mandatory scenario is test 1. */
+   No dependencies. Every rule of the brief has a test; the mandatory scenario is test 1. Free turns (taps and comments) go
+   newest first since 2026-12-27 (the streamer's request): tests 1, 6, 16, 17 were changed for it, 20 to 23 are new. */
 "use strict";
 const assert = require("assert");
 const path = require("path");
@@ -32,13 +33,13 @@ function drain(em, clock) {
 
 console.log("Event manager (gift priority)");
 
-test("1. mandatory scenario: 10 is running; 20,100,50,100,5 then 200,50 arrive; nothing interrupts it; then 200,100a,100b,50a,50b,20,5, then likes, then comments", () => {
+test("1. mandatory scenario: 10 is running; 20,100,50,100,5 then 200,50 arrive; nothing interrupts it; then 200,100a,100b,50a,50b,20,5, then the free turns, the newest first", () => {
   const { em, clock, gift } = rig();
   gift("start", 10);
   const run = em.next();
   assert.strictEqual(run.value, 10);
   em.push({ type: "chat", src: "live", id: "c1", user: { id: "viewerC" }, text: "hola" });
-  for (let i = 0; i < 20; i++) em.push({ type: "like", src: "live", id: "l" + i, user: { id: "viewerL" }, count: 1 });
+  for (let i = 0; i < 20; i++) em.push({ type: "like", src: "live", id: "l" + i, user: { id: "viewerL" }, count: 1 });   /* viewerL tapped after viewerC wrote */
   [["u20", 20], ["u100a", 100], ["u50a", 50], ["u100b", 100], ["u5", 5]].forEach(([u, c]) => { gift(u, c); assert.strictEqual(em.next(), null, "interrupted by a gift of " + c) });
   [["u200", 200], ["u50b", 50]].forEach(([u, c]) => { gift(u, c); assert.strictEqual(em.next(), null) });
   assert.deepStrictEqual(em.current().id, run.id, "the running challenge changed");
@@ -76,15 +77,16 @@ test("5. dynamic re-ordering: Ahmed 10 running; Mohamed 20, Ali 100, Yousef 5, S
   assert.deepStrictEqual(drain(em, clock), ["Big:200", "Ali:100", "Saeed:50", "Mohamed:20", "Yousef:5"]);
 });
 
-test("6. gifts always before likes and comments, however many likes and comments came first", () => {
+test("6. gifts always before taps and comments, however many taps and comments came first; then the newest free turn first", () => {
   const { em, clock, gift } = rig();
-  for (let i = 0; i < 40; i++) em.push({ type: "chat", src: "live", id: "c" + i, user: { id: "c" + i }, text: "hi " + i });
-  for (let i = 0; i < 90; i++) em.push({ type: "like", src: "live", id: "l" + i, user: { id: "l" + (i % 3) }, count: 5 });
+  for (let i = 0; i < 40; i++) { clock.t += 5; em.push({ type: "chat", src: "live", id: "c" + i, user: { id: "c" + i }, text: "hi " + i }) }
+  for (let i = 0; i < 90; i++) { clock.t += 5; em.push({ type: "like", src: "live", id: "l" + i, user: { id: "l" + (i % 3) }, count: 5 }) }
   gift("late", 1);
   const order = drain(em, clock);
   assert.strictEqual(order[0], "late:1");
-  const firstComment = order.findIndex(x => x.startsWith("comment")), lastLike = order.map(x => x.startsWith("like")).lastIndexOf(true);
-  assert.ok(lastLike < firstComment, "a comment-challenge came before a like-challenge");
+  /* l2, l1, l0 tapped last (in that order back from the end), then the comments from the newest c39 to the oldest c0 */
+  assert.deepStrictEqual(order.slice(1, 6), ["like:l2", "like:l1", "like:l0", "comment:c39", "comment:c38"]);
+  assert.strictEqual(order[order.length - 1], "comment:c0");
 });
 
 test("7. one supporter, several gifts: each one kept (own challenge), counted, never merged into another person's", () => {
@@ -196,25 +198,35 @@ test("15. a challenge the game could not finish is retried first; after 3 failur
   assert.strictEqual(em.next().u.id, "f");
 });
 
-test("16. likes are counted, not queued one by one: one challenge per person at the threshold, the total kept", () => {
-  const { em } = rig({ tapN: 15 });
-  for (let i = 0; i < 100; i++) em.push({ type: "like", src: "live", id: "L" + i, user: { id: "fan" }, count: 1 });
+test("16. taps are counted, not queued one by one: one tap is enough, more taps while waiting go to the same turn; a threshold still works if set", () => {
+  const { em } = rig();
+  const r = em.push({ type: "like", src: "live", id: "L0", user: { id: "fan" }, count: 1 });
+  assert.ok(r.ch && r.ch.kind === "like", "one tap did not give a turn");
+  for (let i = 1; i < 100; i++) em.push({ type: "like", src: "live", id: "L" + i, user: { id: "fan" }, count: 1 });
   assert.strictEqual(em.summary().likeTotal, 100);
-  assert.strictEqual(em.summary().likes, 1, "more than one pending like-challenge for the same person");
-  em.push({ type: "like", src: "live", id: "M", user: { id: "fan2" }, count: 40 });
-  assert.strictEqual(em.summary().likes, 2);
+  assert.strictEqual(em.summary().likes, 1, "more than one pending turn for the same person");
+  assert.strictEqual(em.peek()[0].taps, 100);
+  const t15 = rig({ tapN: 15 }).em;
+  for (let i = 0; i < 14; i++) assert.strictEqual(t15.push({ type: "like", src: "live", id: "T" + i, user: { id: "fan" }, count: 1 }).ch, null);
+  assert.strictEqual(t15.summary().likes, 0); assert.strictEqual(t15.tapsOf("fan"), 14);
+  assert.ok(t15.push({ type: "like", src: "live", id: "T14", user: { id: "fan" }, count: 1 }).ch);
+  t15.push({ type: "like", src: "live", id: "M", user: { id: "fan2" }, count: 40 });
+  assert.strictEqual(t15.summary().likes, 2);
 });
 
-test("17. comments: kept for the streamer (unread count), one pending challenge per person, old ones expire", () => {
-  const { em, clock } = rig({ commentTtl: 60000 });
+test("17. comments: kept for the streamer (unread count), one pending turn per person; a turn is dropped after the time without a tap or a comment from that person", () => {
+  const { em, clock } = rig({ freeTtl: 60000 });
   em.push({ type: "chat", src: "live", id: "a", user: { id: "c1" }, text: "¿cómo lo haces?" });
   em.push({ type: "chat", src: "live", id: "b", user: { id: "c1" }, text: "wow" });
   em.push({ type: "chat", src: "live", id: "c", user: { id: "c2" }, text: "   " });
   assert.strictEqual(em.summary().comments, 1);
   assert.strictEqual(em.summary().unread, 2);
   em.markRead(); assert.strictEqual(em.summary().unread, 0);
-  clock.t += 61000;
-  assert.strictEqual(em.next(), null); assert.strictEqual(em.summary().stats.expired, 1);
+  em.push({ type: "chat", src: "live", id: "d", user: { id: "c3" }, text: "hi" });
+  clock.t += 50000; em.push({ type: "like", src: "live", id: "e", user: { id: "c3" }, count: 1 });   /* c3 is still here: their time starts again */
+  clock.t += 11000;
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["c3"]); assert.strictEqual(em.summary().stats.expired, 0);
+  assert.strictEqual(em.next().u.id, "c3"); assert.strictEqual(em.summary().stats.expired, 1);
 });
 
 test("18. pause, resume, the streamer's own pick, and gifts can never be dropped", () => {
@@ -248,6 +260,70 @@ test("19. 2000 random events: every gift handed out exactly once, never two at a
     let c; while ((c = em.next())) { if (c.kind === "gift") got.push(c.eids[0]); em.complete(c.id) }
     assert.deepStrictEqual(got.slice().sort(), sent.slice().sort(), "a gift was lost or handed out twice");
   }
+});
+
+test("20. free turns: whoever tapped or commented last goes next; a new tap or comment moves a waiting person to the front; one turn per person, tap or comment", () => {
+  const { em, clock, gift } = rig();
+  const tap = (id, n) => { clock.t += 10; return em.push({ type: "like", src: "live", id: "t" + clock.t, user: { id, nick: id }, count: n || 1 }) };
+  const say = id => { clock.t += 10; return em.push({ type: "chat", src: "live", id: "s" + clock.t, user: { id, nick: id }, text: "hola" }) };
+  tap("ana"); say("bo"); tap("cy"); say("di");
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["di", "cy", "bo", "ana"]);
+  tap("ana");   /* ana taps again: first now; still one turn for her */
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["ana", "di", "cy", "bo"]);
+  say("cy");    /* cy writes after tapping: the same turn, moved to the front, now a comment */
+  assert.deepStrictEqual(em.peek().map(c => c.kind + ":" + c.u.id), ["comment:cy", "like:ana", "comment:di", "comment:bo"]);
+  gift("rich", 1);
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["rich", "cy", "ana", "di", "bo"]);
+  const run = em.next(); assert.strictEqual(run.u.id, "rich");
+  tap("bo");    /* a tap while a gift runs: bo to the front of the free turns, the gift is not touched */
+  assert.strictEqual(em.current().id, run.id); assert.deepStrictEqual(em.peek().map(c => c.u.id), ["bo", "cy", "ana", "di"]);
+  em.complete(run.id); const b = em.next(); assert.strictEqual(b.u.id, "bo");
+  assert.strictEqual(tap("bo").ch, null, "a tap during your own turn gave you a second one");
+  assert.strictEqual(em.summary().free, 3);
+});
+
+test("21. someone who just had a free turn waits behind those who have not had one (10 min); after that the newest-first order again", () => {
+  const { em, clock } = rig();
+  const tap = id => { clock.t += 10; em.push({ type: "like", src: "live", id: "t" + clock.t, user: { id }, count: 1 }) };
+  tap("old"); tap("fan");
+  let c = em.next(); assert.strictEqual(c.u.id, "fan"); clock.t += 20000; em.complete(c.id);
+  tap("fan");   /* fan taps again at once: behind old, who has not had a turn */
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["old", "fan"]);
+  c = em.next(); assert.strictEqual(c.u.id, "old"); em.complete(c.id);
+  tap("new"); assert.deepStrictEqual(em.peek().map(c => c.u.id), ["new", "fan"]);
+  const r2 = rig({ againMs: 600000 }); r2.em.push({ type: "like", src: "live", id: "a", user: { id: "x" }, count: 1 }); const x = r2.em.next(); r2.em.complete(x.id);
+  r2.clock.t += 600001; r2.em.push({ type: "like", src: "live", id: "b", user: { id: "y" }, count: 1 }); r2.clock.t += 10; r2.em.push({ type: "like", src: "live", id: "c", user: { id: "x" }, count: 1 });
+  assert.deepStrictEqual(r2.em.peek().map(c => c.u.id), ["x", "y"], "10 minutes later x still waited behind y");
+});
+
+test("22. the free line is capped at 100: the one quiet the longest makes room for a newcomer; gifts are never dropped", () => {
+  const { em, clock, gift } = rig();
+  gift("g", 5);
+  for (let i = 0; i < 100; i++) { clock.t += 10; em.push({ type: "like", src: "live", id: "l" + i, user: { id: "v" + i }, count: 1 }) }
+  clock.t += 10; em.push({ type: "like", src: "live", id: "again0", user: { id: "v0" }, count: 1 });   /* v0 is active again: not the quietest any more */
+  clock.t += 10; const r = em.push({ type: "chat", src: "live", id: "new", user: { id: "newcomer" }, text: "hi" });
+  assert.ok(r.ch, "a newcomer was refused because the line was full");
+  const ids = em.peek().map(c => c.u.id);
+  assert.strictEqual(ids.length, 101); assert.strictEqual(ids[0], "g"); assert.strictEqual(ids[1], "newcomer"); assert.strictEqual(ids[2], "v0");
+  assert.ok(!ids.includes("v1"), "the quietest one (v1) was kept"); assert.ok(ids.includes("v2"));
+});
+
+test("23. a line saved by the earlier version (likes, then comments, in arrival order) loads and follows the new order", () => {
+  const store = memStore(), t = 1_000_000;
+  const q = [["like", "a", 1], ["comment", "b", 2], ["gift", "g", 3], ["like", "c", 4]].map(([k, id, n]) => ({ id: k[0] + n, kind: k, cls: { gift: 0, like: 1, comment: 2 }[k], u: { id, nick: id, av: "", avHD: "" }, seq: n, t: t + n, upd: t + n, status: "queued", value: k === "gift" ? 5 : 0, ended: true }));
+  store.set("cube_ev_live", JSON.stringify({ v: 1, seq: 4, pin: 0, seen: [], queue: q, current: null, review: [], hist: [], chat: [], taps: {}, likes: 0, stats: { gifts: 1, coins: 5, dup: 0, wrongMode: 0, done: 0, failed: 0, expired: 0, review: 0 }, paused: false }));
+  const { em } = rig({ store });
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["g", "c", "b", "a"]);
+});
+
+test("24. taps turned off by the streamer (noTurn): a tap is counted but gives no turn; a comment still does", () => {
+  const { em } = rig();
+  const r = em.push({ type: "like", src: "live", id: "n1", user: { id: "a" }, count: 3, noTurn: true });
+  assert.ok(r.ok && !r.ch, "a tap gave a turn while taps were off");
+  assert.strictEqual(em.size(), 0); assert.strictEqual(em.summary().likeTotal, 3);
+  assert.ok(em.push({ type: "chat", src: "live", id: "n2", user: { id: "a" }, text: "hola" }).ch, "a comment gave no turn");
+  em.push({ type: "like", src: "live", id: "n3", user: { id: "b" }, count: 1 });
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["b", "a"], "taps back on: a tap gives a turn again");
 });
 
 console.log("\n" + passed + " passed, " + failed + " failed");

@@ -1,6 +1,7 @@
 /* 🪪 The scorecard at the top of the cube screen, in the real page (browser): nothing on it is cut off or covered.
    · the lines under the name fit (idle, a gift, a 7×7 result): a line too long is set smaller, never cut with "…";
-     nicknames up to 20 characters fit too (the name may shrink to 58%; longer ones may end in "…")
+     nicknames up to 20 characters fit too (the name may shrink to 58%); a longer one, Latin or Arabic, slides slowly to its end and
+     back: at its start its first letter is at the card's edge, at the far end its last letter is in view, and it never ends in "…"
    · the record stamp never covers the top supporter's photo, and stays on the screen
    · times: under a minute 23.634, from a minute on 1:02.21 (as competition timers show them), always truncated; the timer
      keeps one width (the name beside it does not jump when the time passes 10 s or a minute), its digits sit on their unlit
@@ -21,6 +22,11 @@ const URL = process.env.CUBE_URL || "http://127.0.0.1:8765/cube.html";
     /* the line's own width, to a fraction of a pixel (scrollWidth is rounded, and a line over by less than a pixel still ends in "…") */
     const need = e => { e.style.width = "max-content"; const w = e.getBoundingClientRect().width; e.style.width = ""; return w };
     const o = {}; ["cNm", "cSub"].forEach(id => { const e = document.getElementById(id); o[id] = { txt: e.textContent, px: parseFloat(getComputedStyle(e).fontSize), cut: need(e) > e.getBoundingClientRect().width } });
+    /* a name that slides: where its text is at the start, and in the middle of the rest at the far end (the animation is paused at those times) */
+    const nm = document.getElementById("cNm"), A = nm._mq; o.mq = null;
+    if (A) { const box = nm.getBoundingClientRect(), r = document.createRange(), K = A.effect.getKeyframes(), T = A.effect.getTiming().duration, rtl = getComputedStyle(nm).direction === "rtl";
+      r.selectNodeContents(nm); A.pause(); A.currentTime = 0; const s0 = r.getBoundingClientRect(); A.currentTime = (K[2].offset + K[3].offset) / 2 * T; const s1 = r.getBoundingClientRect(); A.currentTime = 0; A.play();
+      o.mq = { rtl, clip: getComputedStyle(nm).textOverflow === "clip", startOk: rtl ? Math.abs(s0.right - box.right) < 1.5 : Math.abs(s0.left - box.left) < 1.5, endOk: rtl ? s1.left >= box.left - .5 : s1.right <= box.right + .5, cycle: Math.round(T) } }
     const st = document.getElementById("stamp"), sr = st.getBoundingClientRect(), sp = document.getElementById("sup"), pr = sp.getBoundingClientRect();
     o.stampOn = st.className === "on"; o.overSup = o.stampOn && pr.width > 0 && !(sr.right <= pr.left || sr.left >= pr.right || sr.bottom <= pr.top || sr.top >= pr.bottom);
     o.stampOff = sr.left < 0 || sr.right > innerWidth; const l = document.getElementById("lcd"); o.ghost = l.firstChild.textContent; o.live = document.getElementById("live").textContent; o.lcdW = Math.round(l.getBoundingClientRect().width);
@@ -28,8 +34,8 @@ const URL = process.env.CUBE_URL || "http://127.0.0.1:8765/cube.html";
   const widths = new Set();
   /* after each change: until the card's own animations (the stamp, the supporter stepping aside) have ended; this renderer
      advances them only once per frame, about 4 times a second */
-  const settled = () => p.waitForFunction(() => !document.getAnimations().some(a => a.playState === "running" && a.effect && a.effect.target && document.getElementById("card").contains(a.effect.target)), null, { timeout: 8000, polling: 100 }).catch(() => fails.push("animations on the card did not end within 8 s"));
-  const step = async (name, fn, arg, check) => { await p.evaluate(fn, arg); await p.waitForTimeout(400); await settled(); const o = await look(); widths.add(o.lcdW); check(o).forEach(f => fails.push(name + ": " + f)); console.log(name.padEnd(22), JSON.stringify({ nm: o.cNm.txt + " " + o.cNm.px + "px" + (o.cNm.cut ? " CUT" : ""), sub: o.cSub.txt + " " + o.cSub.px + "px" + (o.cSub.cut ? " CUT" : ""), lcd: o.live, stamp: o.stampOn ? (o.overSup ? "OVER THE SUPPORTER" : "clear") : "-" })) };
+  const settled = () => p.waitForFunction(() => !document.getAnimations().some(a => a.playState === "running" && a.id !== "marquee" && a.effect && a.effect.target && document.getElementById("card").contains(a.effect.target)), null, { timeout: 8000, polling: 100 }).catch(() => fails.push("animations on the card did not end within 8 s"));
+  const step = async (name, fn, arg, check) => { await p.evaluate(fn, arg); await p.waitForTimeout(400); await settled(); const o = await look(); widths.add(o.lcdW); check(o).forEach(f => fails.push(name + ": " + f)); console.log(name.padEnd(22), JSON.stringify({ nm: o.cNm.txt + " " + o.cNm.px + "px" + (o.mq ? " slides (" + (o.mq.rtl ? "rtl, " : "") + o.mq.cycle + " ms a cycle)" : o.cNm.cut ? " CUT" : ""), sub: o.cSub.txt + " " + o.cSub.px + "px" + (o.cSub.cut ? " CUT" : ""), lcd: o.live, stamp: o.stampOn ? (o.overSup ? "OVER THE SUPPORTER" : "clear") : "-" })) };
   const lines = o => [o.cSub.cut && "the line under the name is cut off", o.ghost !== (o.live.includes(":") ? "8:88.88" : "88.888") && "unlit segments " + o.ghost + " behind " + o.live,
     Math.abs(o.lcdFit) > 1 && "the time is " + o.lcdFit.toFixed(1) + " px off its unlit segments", o.lcdOver && "the time does not fit the timer",
     o.overSup && "the stamp covers the top supporter", o.stampOff && "the stamp is off the screen"].filter(Boolean);
@@ -38,7 +44,11 @@ const URL = process.env.CUBE_URL || "http://127.0.0.1:8765/cube.html";
   await step("gift, 20-char name", () => { UI.who({ nick: "Valentina_Rodriguez7" }, { gift: "Galaxy", count: 3 }, 7); UI.lcd(62211, "go") }, null, o => lines(o).concat(o.cNm.cut ? ["a 20-character name is cut off"] : [], o.live !== "1:02.21" ? ["62.211 s shown as " + o.live] : []));
   await step("7×7 record", () => UI.result(162219, { best: true, place: 1 }, new Array(806), 7), null, o => lines(o).concat(o.live !== "2:42.21" ? ["162.219 s shown as " + o.live] : [], !o.stampOn ? ["no stamp"] : []));
   await step("3×3 third place", () => { UI.who({ nick: "Ana" }, { gift: "Rose", count: 1 }, 3); UI.result(6345, { best: false, place: 3 }, new Array(58), 3) }, null, o => lines(o).concat(o.live !== "6.345" ? ["6.345 s shown as " + o.live] : []));
-  await step("taps, long name", () => { UI.who({ nick: "Maximiliano_Hernández_2009" }, { tap: true, taps: 15 }, 2); UI.lcd(0, "") }, null, o => lines(o));
+  const slides = (o, rtl) => !o.mq ? (o.cNm.cut ? ["the long name is cut off and does not slide"] : []) : [!o.mq.clip && "the sliding name ends in “…”", !o.mq.startOk && "the sliding name does not start at the card's edge",
+    !o.mq.endOk && "the sliding name never shows its last letter", o.mq.rtl !== rtl && "the name is laid out " + (o.mq.rtl ? "right to left" : "left to right")].filter(Boolean);
+  await step("taps, long name", () => { UI.who({ nick: "Maximiliano_Hernández_2009" }, { tap: true, taps: 15 }, 2); UI.lcd(0, "") }, null, o => lines(o).concat(slides(o, false)));
+  await step("taps, long Arabic name", () => { UI.who({ nick: "عبدالرحمن_بن_محمد_الهاشمي_٢٠٠٩" }, { tap: true, taps: 4 }, 3); UI.lcd(0, "") }, null, o => lines(o).concat(slides(o, true)));
+  await step("short name after", () => { UI.who({ nick: "Ana" }, { gift: "Rose", count: 1 }, 3); UI.lcd(0, "") }, null, o => lines(o).concat(o.mq ? ["a short name still slides"] : [], o.cNm.cut ? ["a short name is cut off"] : []));
   await step("running, 9.9 s", () => UI.lcd(9987, "go"), null, o => lines(o));
   await step("running, 10 s", () => UI.lcd(10012, "go"), null, o => lines(o));
   if (widths.size !== 1) fails.push("the timer changes width: " + [...widths].join(", ") + " px");

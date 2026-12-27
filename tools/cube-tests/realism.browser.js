@@ -5,7 +5,8 @@
      any fallback the app logs fails the test;
    · the drawn cube agrees with the mathematical engine after every single turn, and the photo is exact at every reveal
      (engine + every drawn piece + the photo check);
-   · no fingertip inside the cube (with the finger, hand and phase when it happens); while solving, how far each fingertip is from its
+   · no fingertip inside the cube as it is drawn, the turning layer where it has turned to (with the finger, hand and phase when it
+     happens; the count for the cube's box with turns ignored is logged too); while solving, how far each fingertip is from its
      contact point; how much of the photo the hands hide at the close-up; the cube resting on the mat when set down; props and timer
      resting on the desk / mat; screenshots of each reveal; page errors.
    Needs Playwright with Chromium (preinstalled in the dev container; not a project dependency) and the assets served locally:
@@ -33,9 +34,20 @@ const URL = process.env.CUBE_URL || "http://127.0.0.1:8765/cube.html", OUT = pro
     const inv = new THREE.Matrix4(), v = new THREE.Vector3(), AM = []; scene.traverse(o => { if (o.isSkinnedMesh) AM.push(o) }); let seen = null;
     /* sampled inside the frame, right before it is drawn: the hands and the (wobbling) cube exactly as the viewer sees them */
     if (typeof window.renderDOF === "function") { const RD = window.renderDOF; window.renderDOF = function () { try { sample() } catch (e) { } return RD.apply(this, arguments) } } else setInterval(sample, 60);
+    /* signed distance from a world point to the cube as it is drawn: the part that stays, and the layer(s) on the pivot, turned (negative inside) */
+    function cubeSD(C, pw) { const q = C.g.worldToLocal(pw.clone()), s = C.s, h = s * C.N / 2, K = C.pivot.children, sc = C.g.scale.x;
+      const box = (p, mn, mx) => { let o = 0, i = -1e9; for (const k of ["x", "y", "z"]) { const c = (mn[k] + mx[k]) / 2, hh = (mx[k] - mn[k]) / 2, d = Math.abs(p[k] - c) - hh; o += Math.max(d, 0) ** 2; i = Math.max(i, d) } return Math.sqrt(o) + Math.min(i, 0) };
+      const full = { x: -h, y: -h, z: -h }, FULL = { x: h, y: h, z: h }; if (!K.length) return box(q, full, FULL) * sc;
+      let ax = null; for (const k of ["x", "y", "z"]) { const vs = new Set(K.map(c => Math.round(c.position[k] / s * 2))); if (vs.size < C.N) { ax = k; break } }
+      const qr = q.clone().applyQuaternion(C.pivot.quaternion.clone().invert()); if (!ax) return box(qr, full, FULL) * sc;
+      const lo = Math.min(...K.map(c => c.position[ax])) - s / 2, hi = Math.max(...K.map(c => c.position[ax])) + s / 2, mn = Object.assign({}, full), mx = Object.assign({}, FULL); mn[ax] = lo; mx[ax] = hi; let d = box(qr, mn, mx);
+      if (lo > -h + 1e-6) { const b2 = Object.assign({}, FULL); b2[ax] = lo; d = Math.min(d, box(q, full, b2)) }
+      if (hi < h - 1e-6) { const a = Object.assign({}, full); a[ax] = hi; d = Math.min(d, box(q, a, FULL)) } return d * sc }
     function sample() { if (!CUBE) return; cubeRoot.updateMatrixWorld(); inv.copy(cubeRoot.matrixWorld).invert(); const N = CUBE.N, h = CUBE.s * N / 2 * CUBE.g.scale.x;
-      ["L", "R"].forEach(k => { const H = HANDS[k]; if (!H || !H.m) return; ["thumb", "index", "middle", "ring", "pinky"].forEach(f => { fingerTip(H.m, f, v); v.applyMatrix4(inv); R.samples++;
-        const d = h - Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)), ho = k === "R" ? (HOR != null ? HOR : HO) : (HOL != null ? HOL : HO);
+      ["L", "R"].forEach(k => { const H = HANDS[k]; if (!H || !H.m) return; ["thumb", "index", "middle", "ring", "pinky"].forEach(f => { fingerTip(H.m, f, v); const sd = cubeSD(CUBE, v); v.applyMatrix4(inv); R.samples++;
+        /* inside the cube as it is drawn: the part that stays and the turning layer where it has turned to (a box that ignores the turn misses a
+           fingertip in a turning layer's corner, and counts one in the space a turning layer has left) */
+        const d = -sd, ho = k === "R" ? (HOR != null ? HOR : HO) : (HOL != null ? HOL : HO); if (h - Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)) > 0) R.penBox = (R.penBox || 0) + 1;
         if (d > 0) { R.penN++; if (R.pen.length < 12) R.pen.push({ N, k, f, depth: +d.toFixed(3), RUN, SHW, HP: +HP.toFixed(2), HO: +ho.toFixed(2), ikw: +(H.ikw || 0).toFixed(2), CAMK: +CAMK.toFixed(2), phase: CUBE.phase || "", CY: +CY.toFixed(3), tilt: +(2 * Math.acos(Math.min(1, Math.abs(cubeRoot.quaternion.w)))).toFixed(2), rot: !!(H.rot && H.rot.a), fl: +(H.fl || 0).toFixed(2), err: H.ikf ? +H.ikf[f].toFixed(3) : null }) }
         if (RUN && HP === 0 && (H.ikw || 0) > .98 && H.ikf) { const c = R.contact[N + "." + f] || (R.contact[N + "." + f] = { n: 0, sum: 0, max: 0, far: 0 }), e = H.ikf[f]; c.n++; c.sum += e; c.max = Math.max(c.max, e); if (e > .1275) c.far++ } }) });
       if (CUBE.g.parent === cubeRoot && CY <= CUBE.s * N * .5 + CUBE.s * .047 + .013 + .003) { const bb = new THREE.Box3().setFromObject(CUBE.g); R.onMat.push({ N, gap: +(bb.min.y - (mat.position.y + .012)).toFixed(4) }) }   /* whenever it rests on the mat */
@@ -81,7 +93,7 @@ const URL = process.env.CUBE_URL || "http://127.0.0.1:8765/cube.html", OUT = pro
   Object.entries(R.propsAboveDesk).forEach(([k, v]) => { if (Math.abs(v) > .002) fails.push(k + " " + v + " off the desk") }); if (errs.length) fails.push("page errors: " + errs.join(" | "));
   console.log("app log: " + R.log.split("\n").filter(l => /^(🧠|⚠)/.test(l)).join(" | "));
   console.log("turns checked " + R.turns + " · drawn≠engine " + R.bad + " · reveals " + JSON.stringify(R.reveals.map(r => ({ N: r.N, solved: r.solved, agree: r.agree, photo: r.verify.ok }))));
-  console.log("photo hidden at close-up " + JSON.stringify(R.hidden) + " · fingertips inside " + R.penN + "/" + R.samples + " " + JSON.stringify(R.pen.slice(0, 4)));
+  console.log("photo hidden at close-up " + JSON.stringify(R.hidden) + " · fingertips inside " + R.penN + "/" + R.samples + " " + JSON.stringify(R.pen.slice(0, 4)) + " (inside the cube's box, turns ignored: " + (R.penBox || 0) + ")");
   console.log("on-screen overlays over the photo at the close-up (fraction of its area) " + JSON.stringify(R.over));
   console.log("contact while solving (gap, world units) " + JSON.stringify(R.contact)); console.log("cube on mat " + JSON.stringify(R.onMat) + " · timer vs mat " + R.timerVsMat + " · props " + JSON.stringify(R.propsAboveDesk));
   console.log("report + screenshots in " + OUT + "\n" + (fails.length ? "FAILED:\n  " + fails.join("\n  ") : "all checks passed")); await b.close(); process.exit(fails.length ? 1 : 0);

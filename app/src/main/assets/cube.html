@@ -14,65 +14,83 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-SemiBold.ttf);font-weight:600}
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-Bold.ttf);font-weight:700}
 @font-face{font-family:LCD;src:url(fonts/DSEG7Classic-Bold.woff2)}
-:root{--ink:#14213d;--paper:#fff;--lcd:#9fab90;--lcdink:#1b2316;--W:#f4f4f4;--Y:#ffd500;--R:#c41e3a;--O:#ff5800;--B:#0051ba;--G:#009e60}
+:root{--gold:#ffc94d;--ink:#14213d;--paper:#fff;--lcd:#9fab90;--lcdink:#1b2316;--W:#f4f4f4;--Y:#ffd500;--R:#c41e3a;--O:#ff5800;--B:#0051ba;--G:#009e60}
 #hud{position:fixed;inset:0;pointer-events:none;font-family:Barlow,system-ui,sans-serif}
-/* the competitor's scorecard: the one bright thing on screen, at the top, clear of TikTok's own bar */
-#card{position:relative;transform:rotate(-.6deg);background:var(--paper);color:var(--ink);border-radius:6px;padding:9px 10px 0 9px;box-shadow:0 10px 30px rgba(0,0,0,.5),0 1px 0 rgba(0,0,0,.2);display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center;transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
-#card.in{animation:cardIn .5s cubic-bezier(.2,.9,.3,1.25)}@keyframes cardIn{from{transform:translateY(-24px) rotate(-3deg);opacity:0}}
-#cPh{width:50px;height:50px;border-radius:4px;overflow:hidden;background:#d9dde6;display:flex;align-items:center;justify-content:center;font:700 30px Barlow;color:var(--ink)}#cPh img{width:100%;height:100%;object-fit:cover}
-#cTx{min-width:0}#cNm{font:700 25px/1 Barlow;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cSub{font:600 15px/1.25 Barlow;color:#4a5878;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cSub b{display:inline-block;background:var(--ink);color:#fff;border-radius:3px;padding:0 5px;margin-right:6px;font-weight:700}
-#lcd{background:var(--lcd);border-radius:5px;padding:7px 9px 6px;box-shadow:inset 0 2px 5px rgba(0,0,0,.35);position:relative;width:124px;box-sizing:border-box;text-align:right;white-space:nowrap}
-#lcd span{font:24px/1 LCD;color:var(--lcdink);letter-spacing:1px}#lcd i{position:absolute;inset:7px 9px 6px;font:24px/1 LCD;color:rgba(27,35,22,.1);font-style:normal;letter-spacing:1px;text-align:right}
+/* ── the on-screen layer (redesigned 2026-12-27): dark panels, white type, one accent colour for each kind of moment.
+   Nothing is ever drawn over the cube or the hands; TikTok's own bar (top) and comments (bottom) keep their places ── */
+#topst{position:absolute;top:10.6%;left:50%;width:min(92vw,430px);transform:translateX(-50%) scale(var(--s,1));transform-origin:50% 0;display:flex;flex-direction:column;gap:6px}
+/* the scorecard: who is solving, their cube, the time */
+#card{position:relative;background:linear-gradient(180deg,rgba(26,30,43,.93),rgba(13,15,22,.91));color:#fff;border-radius:16px;padding:10px 10px 0;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center}
+#card.in{animation:cardIn .45s cubic-bezier(.2,.8,.2,1)}@keyframes cardIn{from{transform:translateY(-10px);opacity:0}}
+#cPh{width:50px;height:50px;border-radius:12px;overflow:hidden;background:#262d3e;display:flex;align-items:center;justify-content:center;font:700 26px Barlow;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 6px 14px rgba(0,0,0,.45)}#cPh img{width:100%;height:100%;object-fit:cover}
+#cTx{min-width:0}#cNm{font:700 25px/1 Barlow;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cSub{font:600 15px/1.25 Barlow;color:rgba(255,255,255,.64);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cSub b{display:inline-block;background:rgba(255,255,255,.15);color:#fff;border-radius:5px;padding:0 6px;margin-right:6px;font-weight:700}
+/* the timer: a backlit display with every segment there, unlit, as on a real one */
+#lcd{background:#08090d;border-radius:10px;padding:7px 9px 6px;box-shadow:inset 0 1px 6px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.1);position:relative;width:124px;box-sizing:border-box;text-align:right;white-space:nowrap}
+#lcd span{font:24px/1 LCD;color:rgba(255,255,255,.5);letter-spacing:1px}#lcd i{position:absolute;inset:7px 9px 6px;font:24px/1 LCD;color:rgba(255,255,255,.07);font-style:normal;letter-spacing:1px;text-align:right}
 #lcd.m span,#lcd.m i{font-size:22.5px;line-height:24px}/* a minute or more: 1:02.21 in the same width */
-#lcd.go{background:#b8c4a8}#lcd.done{background:#c9e3b8}
+#lcd.go span{color:#fff}#lcd.done span{color:#7dffb6;text-shadow:0 0 12px rgba(125,255,182,.45)}
 /* six sticker colours: the solve progress, move by move */
-#bar{grid-column:1/-1;display:flex;gap:3px;height:6px;margin:8px -1px 0;padding-bottom:7px}
-#bar u{flex:1;border-radius:2px;background:#e3e6ec;position:relative;overflow:hidden}#bar u::after{content:"";position:absolute;inset:0;width:var(--f,0%);background:var(--c)}
-#stamp{position:absolute;right:4px;top:58px;width:max-content;white-space:nowrap;background:rgba(255,255,255,.92);transform:rotate(-9deg) scale(.4);opacity:0;border:3px solid var(--R);color:var(--R);border-radius:6px;padding:2px 8px;font:700 19px/1.05 Barlow;text-align:center;mix-blend-mode:multiply;transition:all .3s cubic-bezier(.2,.9,.3,1.5);pointer-events:none}#stamp small{display:block;font:600 11px Barlow}
+#bar{grid-column:1/-1;display:flex;gap:3px;height:4px;margin:9px 0 0;padding-bottom:8px}
+#bar u{flex:1;border-radius:2px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}#bar u::after{content:"";position:absolute;inset:0;width:var(--f,0%);background:var(--c)}
+/* a solve's place: gold for the record of the day, quiet for any other place; the top supporter's photo steps aside for it */
+#stamp{position:absolute;right:10px;bottom:6px;width:max-content;white-space:nowrap;background:linear-gradient(180deg,#ffe58f,#f5b400);color:#2b1d00;border-radius:8px;padding:2px 9px 3px;font:700 15px/1 Barlow;text-align:center;transform:scale(.6);opacity:0;transition:all .3s cubic-bezier(.2,.9,.3,1.4);pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#stamp small{display:block;font:600 9.5px/1.1 Barlow;letter-spacing:.04em;opacity:.8}
+#stamp[data-k=pl]{background:#20263a;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.5)}
+#stamp.on{transform:scale(1);opacity:1;transition-delay:.25s}
 #sup{transition:margin-right .3s}#card.stp #sup{margin-right:var(--stw,118px)}
-#stamp.on{transform:rotate(-9deg) scale(1);opacity:.9;transition-delay:.25s}/* once the top supporter has stepped aside */
-/* next in line: a real order, so the places are numbered */
-#next{position:absolute;top:calc(12.2% + 104px);left:50%;width:min(92vw,430px);transform:translateX(-50%);display:flex;gap:7px;align-items:center;min-height:38px}
-#next .n{position:relative;width:34px;height:34px;border-radius:50%;overflow:visible;flex:none}
-#next .n .av{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#3a4256;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:700 16px Barlow;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}#next .n .av img{width:100%;height:100%;object-fit:cover}
-#next .n em{position:absolute;left:-4px;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px/16px Barlow;text-align:center;font-style:normal;border:1.5px solid #fff}
-#next .n i{position:absolute;right:-5px;bottom:-4px;font-style:normal;font:700 11px Barlow;background:var(--Y);color:var(--ink);border-radius:3px;padding:0 3px}
-#next .more{font:700 15px Barlow;color:#fff;text-shadow:0 1px 3px #000}
-#next .lbl{font:600 15px Barlow;color:rgba(255,255,255,.85);text-shadow:0 1px 3px #000;margin-right:2px}
-/* a gift arriving: a paper ticket under the order, then it joins the line */
-#tick{position:absolute;top:calc(12.2% + 152px);left:50%;transform:translate(-50%,-8px);opacity:0;display:flex;align-items:center;gap:8px;background:var(--Y);color:var(--ink);padding:4px 12px 4px 4px;border-radius:4px;font:700 16px Barlow;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:all .3s}
-#tick.on{opacity:1;transform:translate(-50%,0)}#tick .av{width:26px;height:26px;border-radius:3px;overflow:hidden;background:#fff3;display:flex;align-items:center;justify-content:center}#tick .av img{width:100%;height:100%;object-fit:cover}
-/* fastest of this size, left column */
-#fast{position:absolute;left:10px;top:calc(12.2% + 208px);width:118px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
-#fast h4{margin:0 0 5px;font:600 15px Barlow;color:rgba(255,255,255,.85)}
-#fast .r{display:flex;align-items:center;gap:6px;height:30px}#fast .r em{width:12px;font:700 14px Barlow;font-style:normal;text-align:right;color:rgba(255,255,255,.7)}
-#fast .r .av{width:24px;height:24px;border-radius:3px;overflow:hidden;background:#3a4256;flex:none;display:flex;align-items:center;justify-content:center;font:700 13px Barlow}#fast .r .av img{width:100%;height:100%;object-fit:cover}
-#fast .r b{font:13px LCD;font-weight:400;letter-spacing:.5px}#fast .r.me b{color:var(--Y)}#fast .r.g em{color:var(--Y)}
-/* tap tube, right column: whoever taps most climbs it with their photo; the top is a cube */
-#tap{position:absolute;right:8px;top:calc(12.2% + 208px);width:92px;display:flex;flex-direction:column;align-items:center;transition:opacity .3s}#tap.off,#tap.cu{opacity:0}
-#cap{width:30px;height:30px;display:grid;grid-template-columns:repeat(2,1fr);gap:2px;padding:3px;background:#111;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.6)}#cap u{border-radius:1.5px;background:var(--c)}
-#tube{position:relative;width:26px;height:min(20vh,180px);margin-top:4px;border-radius:13px;background:rgba(10,14,24,.55);border:2px solid rgba(255,255,255,.75);box-shadow:inset 0 0 8px rgba(0,0,0,.6)}
-#fill{position:absolute;left:2px;right:2px;bottom:2px;height:0;border-radius:10px;background:linear-gradient(var(--Y),#ffb000);transition:height .25s}
-#tube .tk{position:absolute;left:4px;right:4px;height:1px;background:rgba(255,255,255,.25)}
-#rider{position:absolute;left:50%;bottom:0;width:32px;height:32px;margin-left:-16px;border-radius:50%;overflow:hidden;border:2px solid #fff;background:#3a4256;display:flex;align-items:center;justify-content:center;font:700 15px Barlow;transition:bottom .25s,opacity .3s;opacity:0;box-shadow:0 2px 8px rgba(0,0,0,.6)}#rider img{width:100%;height:100%;object-fit:cover}
-#tap.hit #rider{animation:rh .25s}@keyframes rh{50%{transform:scale(1.18)}}
-#tapN{margin-top:7px;font:700 20px/1 Barlow;white-space:nowrap;color:#fff;text-shadow:0 1px 4px #000;text-align:center}#tapL{white-space:nowrap;font:600 14px/1.1 Barlow;color:#fff;text-shadow:0 1px 4px #000;text-align:center;min-height:32px;transition:opacity .3s}#tapL.f{opacity:0}
-#tap.done #tube{border-color:var(--Y);box-shadow:0 0 18px var(--Y)}
-/* how to take part: one rule at a time, big icon, in three languages (rotates; gives way to the event tickets) */
-#how{position:absolute;top:calc(12.2% + 150px);left:50%;transform:translateX(-50%);max-width:94vw;display:flex;align-items:center;gap:10px;padding:5px 16px 5px 5px;border-radius:32px;background:rgba(10,14,26,.78);border:1.5px solid rgba(255,255,255,.18);box-shadow:0 8px 22px rgba(0,0,0,.45);white-space:nowrap;transition:opacity .35s,transform .35s;pointer-events:none}
-#how[dir=rtl]{padding:5px 5px 5px 16px}
-#how.off{opacity:0;transform:translateX(-50%) translateY(-8px)}
-#how .ic{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:23px;background:var(--k);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 0 0 2px rgba(255,255,255,.85)}
-#how .ic.pulse{animation:hp 1.1s ease-in-out 2}@keyframes hp{50%{transform:scale(1.14)}}
-#how .tx b{display:block;font:700 19px/1.1 Barlow,system-ui,sans-serif;color:#fff}
-#how .tx s{display:flex;gap:7px;align-items:flex-end;text-decoration:none;font:600 14.5px/1.15 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.85);margin-top:2px}
-#how .tx s em{font-style:normal;color:var(--Y)}
-#how .lad{display:flex;flex-direction:column;align-items:center;font:700 11.5px/1 Barlow,system-ui,sans-serif;color:#fff;gap:2px}
+/* who is next (a real order, so the places are numbered) and the supporters, at the foot of the card */
+#cFoot{grid-column:1/-1;display:flex;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,.08);margin:0 -10px;padding:5px 10px 6px;min-height:29px;background:rgba(255,255,255,.03);border-radius:0 0 15px 15px}
+#next{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow:hidden}
+#next .lbl{font:700 11px Barlow;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-right:3px}
+#next .n{position:relative;width:28px;height:28px;flex:none}
+#next .n .av{width:28px;height:28px;border-radius:50%;overflow:hidden;background:#3a4256;box-shadow:0 0 0 1.5px rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font:700 13px Barlow;color:#fff}#next .n .av img{width:100%;height:100%;object-fit:cover}
+#next .n em{position:absolute;left:-3px;top:-3px;width:14px;height:14px;border-radius:50%;background:#fff;color:#111;font:700 9.5px/14px Barlow;text-align:center;font-style:normal}
+#next .n i{position:absolute;right:-6px;bottom:-4px;font-style:normal;font:700 9.5px Barlow;background:#11141c;color:#fff;border-radius:4px;padding:0 3px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+#next .n i b{display:block;font-size:9px;color:var(--gold);line-height:1}
+#next .more,#next .cm{font:700 12px Barlow;color:rgba(255,255,255,.62);white-space:nowrap}
+#next .cm{background:rgba(255,255,255,.08);border-radius:10px;padding:2px 7px}
+#next:empty::before{content:"Tap or comment → you're next · Toca o comenta";font:600 12.5px Barlow,system-ui,sans-serif;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cFoot:has(#sup:not(:empty)) #next:empty::before{content:"Tap → you're next · ¡Toca!"}
+#sup{display:flex;align-items:center;gap:6px;flex:none;font:700 13px Barlow,system-ui,sans-serif;color:#fff}#sup:empty{display:none}
+#sup .k{position:relative;width:26px;height:26px}
+#sup .k .av{width:26px;height:26px;border-radius:50%;overflow:hidden;background:#8a6d1a;display:flex;align-items:center;justify-content:center;color:#fff;font:700 12px Barlow;box-shadow:0 0 0 2px var(--gold)}#sup .k .av img{width:100%;height:100%;object-fit:cover}
+#sup .k i{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-10deg);font-style:normal;font-size:13px}
+#sup b{background:rgba(255,77,125,.16);color:#ff9cba;border-radius:11px;padding:2px 8px;white-space:nowrap}
+#sup.pop b{animation:supPop .7s cubic-bezier(.2,.9,.3,1.6)}@keyframes supPop{40%{transform:scale(1.35)}}
+#sim3d{position:absolute;right:10px;top:57px;font:700 9px/1 Barlow,system-ui,sans-serif;color:#fff;opacity:.6;text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.08em;text-transform:uppercase}
+/* the line under the card: how to take part (one rule at a time, English and Spanish together), or what just happened */
+#strip{position:relative;height:52px}
+#how,#tick{position:absolute;top:0;left:0;right:0;height:52px;box-sizing:border-box;display:flex;align-items:center;gap:10px;border-radius:14px;background:rgba(13,15,22,.86);border:1px solid rgba(255,255,255,.11);box-shadow:0 10px 26px rgba(0,0,0,.4);white-space:nowrap;color:#fff;pointer-events:none}
+#how{padding:6px 12px 6px 6px;transition:opacity .35s,transform .35s}
+#how.off{opacity:0;transform:translateY(-6px)}
+#how .ic{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--k);color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+#how .ic svg{width:24px;height:24px}
+#how .ic.pulse{animation:hp 1.1s ease-in-out 2}@keyframes hp{50%{transform:scale(1.08)}}
+#how .tx{min-width:0;flex:1;overflow:hidden}
+#how .tx b{display:block;font:700 18px/1.12 Barlow,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#how .tx em{font-style:normal;color:var(--Y)}
+#how .tx s{display:flex;gap:7px;align-items:center;text-decoration:none;font:600 14px/1.2 Barlow,system-ui,sans-serif;color:rgba(255,255,255,.68);margin-top:2px;white-space:nowrap;overflow:hidden}
+#how .tx s.t{display:block;text-overflow:ellipsis}
+#how .lad{display:inline-flex;align-items:center;gap:3px;font:700 11.5px/1 Barlow,system-ui,sans-serif;color:#fff;flex:none}#how .lad .mc{width:13px!important;height:13px!important}
+#how .hp{display:inline-flex;align-items:center;gap:3px;margin-right:7px}#how .ha{width:18px;height:18px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:#3a4256;font:700 10px Barlow;color:#fff;flex:none}#how .ha img{width:100%;height:100%;object-fit:cover}
+#tick{padding:5px 12px 5px 6px;opacity:0;transform:translateY(-6px) scale(.98);transition:opacity .3s,transform .3s;--k:#8fc8ff}
+#tick.on{opacity:1;transform:none}
+#tick .av{width:40px;height:40px;border-radius:11px;overflow:hidden;flex:none;background:#2a3142;display:flex;align-items:center;justify-content:center;font:700 18px Barlow;box-shadow:0 0 0 2px var(--k)}#tick .av img{width:100%;height:100%;object-fit:cover}
+#tick .tt{display:flex;flex-direction:column;min-width:0;flex:1}
+#tick .tt small{font:700 10.5px/1.2 Barlow,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tick .tt b{font:700 19px/1.1 Barlow,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tick .tg{flex:none;text-align:right;font:700 13.5px/1.3 Barlow,system-ui,sans-serif;white-space:nowrap;color:rgba(255,255,255,.86)}
+#tick .tg .mc{display:inline-grid;vertical-align:-3px;margin:0 3px}
+#tick.gift{--k:#ff7aa0;background:linear-gradient(90deg,rgba(122,24,64,.95),rgba(13,15,22,.9) 62%);border-color:rgba(255,122,160,.45)}
+#tick.tap{--k:#8fc8ff}
+#tick.peak{--k:var(--gold);border-color:rgba(255,201,77,.55);background:linear-gradient(90deg,rgba(92,70,12,.94),rgba(13,15,22,.9) 62%)}
+#tick.on .av{animation:tyPop .5s cubic-bezier(.2,.9,.3,1.5)}@keyframes tyPop{from{transform:scale(.6)}}
 .mc{display:grid;gap:.5px;padding:1.5px;background:#111;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.5)}.mc u{background:var(--c);border-radius:.5px}
 .coin{display:inline-block;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#f5b800 60%,#a87700);box-shadow:0 0 0 1px rgba(0,0,0,.3);margin-right:2px;vertical-align:-1px}
-#next .cm{display:flex;align-items:center;gap:4px;font:700 15px Barlow;color:#fff;background:rgba(10,14,26,.6);border:1.5px solid rgba(255,255,255,.5);border-radius:17px;padding:5px 9px;text-shadow:none}
-#rc{position:absolute;right:31px;bottom:0;margin-bottom:-11px;font:700 14px/22px Barlow;color:var(--ink);background:var(--Y);border-radius:11px;padding:0 7px;white-space:nowrap;opacity:0;transition:bottom .25s,opacity .3s;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#fast{display:none}
+#simB{position:fixed;left:50%;top:calc(10.6% - 26px);transform:translateX(-50%);z-index:30;background:#ffd500;color:#111;font:800 11px/1 Barlow,system-ui,sans-serif;padding:5px 10px;border-radius:99px;letter-spacing:.04em;box-shadow:0 2px 10px #0006;white-space:nowrap}
 
 #flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,213,0,.32),transparent 60%);opacity:0;transition:opacity .6s}
 #flash.on{opacity:1;transition:opacity .08s}
@@ -93,55 +111,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 .note{font-size:12px;color:#99a;margin:4px 0}
 .pn{max-height:190px;overflow:auto;margin:6px 0}.pn small{display:block;color:#99a;margin:4px 0}.pr{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;padding:4px 0;border-bottom:1px solid #ffffff12}.pr>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.pr button{min-width:34px;margin-left:4px;padding:4px 6px;border-radius:7px;border:1px solid #333;background:#22242a;color:#fff}.pr input{width:62px;padding:4px;border-radius:7px;border:1px solid #333;background:#0e0f12;color:#fff}.pr.nw b{color:#ffd54a}#pnPause,#pnRead{padding:6px 10px;border-radius:8px;border:1px solid #333;background:#22242a;color:#fff}
 
-/* ── the top stack: the scorecard (with who is next and the supporters) and one line under it.
-   Nothing is ever drawn over the cube or the hands; TikTok's own buttons and comments keep their places (top bar, bottom) ── */
-#topst{position:absolute;top:10.6%;left:50%;width:min(92vw,430px);transform:translateX(-50%) scale(var(--s,1));transform-origin:50% 0;display:flex;flex-direction:column;gap:6px}
-#cFoot{grid-column:1/-1;display:flex;align-items:center;gap:8px;border-top:1px dashed #d3d8e2;margin:0 -1px;padding:4px 0 5px;min-height:29px}
-#card #next{position:static;transform:none;width:auto;min-height:0;flex:1;min-width:0;gap:5px;overflow:hidden}
-#card #next .n,#card #next .n .av{width:28px;height:28px}
-#card #next .n .av{border:2px solid #fff;box-shadow:0 1px 4px rgba(20,33,61,.35);font-size:13px;background:#9aa6bf}
-#card #next .n em{width:14px;height:14px;font-size:9.5px;line-height:14px;left:-3px;top:-3px}
-#card #next .n i{font-size:9.5px;right:-6px;bottom:-4px}
-#card #next .lbl,#card #next .more{color:#53617f;text-shadow:none;font-size:13px}
-#card #next .cm{color:var(--ink);background:#eef1f6;border-color:#d3d8e2;font-size:12px;padding:2px 7px}
-#cFoot:has(#sup:not(:empty)) #next:empty::before{content:"✨ Tu foto puede ser la siguiente"}
-#card #next:empty::before{content:"✨ Your photo could be next · Tu foto puede ser la siguiente";font:600 12.5px Barlow,system-ui,sans-serif;color:#7a86a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sup{display:flex;align-items:center;gap:6px;flex:none;font:700 13px Barlow,system-ui,sans-serif;color:var(--ink)}#sup:empty{display:none}
-#sup .k{position:relative;width:26px;height:26px}
-#sup .k .av{width:26px;height:26px;border-radius:50%;overflow:hidden;background:#c9a227;display:flex;align-items:center;justify-content:center;color:#fff;font:700 12px Barlow;box-shadow:0 0 0 2px #f5c518}
-#sup .k .av img{width:100%;height:100%;object-fit:cover}
-#sup .k i{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-10deg);font-style:normal;font-size:13px}
-#sup b{background:#ffe3ec;color:#c2185b;border-radius:11px;padding:2px 7px;white-space:nowrap}
-#sup.pop b{animation:supPop .7s cubic-bezier(.2,.9,.3,1.6)}@keyframes supPop{40%{transform:scale(1.35)}}
-#strip{position:relative;height:46px}
-#strip #how,#strip #tick{top:0}
-#fast{display:none}
-/* the line under the card: what a gift, taps or a solve just did, with the person's photo */
-#tick{width:100%;box-sizing:border-box;height:46px;padding:3px 12px 3px 5px;border-radius:12px;gap:9px;transform:translate(-50%,-6px) scale(.97)}
-#tick.on{transform:translate(-50%,0) scale(1)}
-#tick .av{width:38px;height:38px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff}
-#tick .tt{display:flex;flex-direction:column;min-width:0;flex:1}
-#tick .tt small{font:700 11px/1.15 Barlow,system-ui,sans-serif;letter-spacing:.03em;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tick .tt b{font:800 19px/1.1 Barlow,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tick .tg{flex:none;text-align:right;font:700 14px/1.3 Barlow,system-ui,sans-serif;white-space:nowrap}
-#tick .tg .mc{display:inline-grid;vertical-align:-3px;margin:0 3px}
-#tick.gift{background:linear-gradient(100deg,#ff2d6f,#ff6a3d 55%,#ffb627);color:#fff;box-shadow:0 8px 24px rgba(255,45,111,.45)}
-#tick.gift .av{box-shadow:0 0 0 2.5px #fff,0 0 14px rgba(255,255,255,.8)}
-#tick.tap{background:var(--Y);color:var(--ink)}
-#tick.peak{background:#fff;color:var(--ink);box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 2px var(--Y)}
-#tick.on .av{animation:tyPop .55s cubic-bezier(.2,.9,.3,1.6)}@keyframes tyPop{from{transform:scale(.4) rotate(-20deg)}}
-#how .hp{display:inline-flex;align-items:center;gap:3px;margin-right:7px}#how .ha{width:18px;height:18px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:#3a4256;font:700 10px Barlow;color:#fff;flex:none}#how .ha img{width:100%;height:100%;object-fit:cover}
-/* the tap tube: slim, at the very edge of the screen */
-#tap{right:3px;top:39%;width:50px;transform:scale(var(--s,1));transform-origin:100% 0}
-#cap{width:24px;height:24px}
-#tube{width:18px;height:min(16vh,140px);border-radius:9px}
-#rider{width:26px;height:26px;margin-left:-13px;font-size:12px}
-#tapN{font-size:14px;margin-top:5px;align-self:flex-end;text-align:right}#tapL{font-size:11px;white-space:normal;width:auto;max-width:86px;min-height:26px;align-self:flex-end;text-align:right}
-#rc{right:24px}
-/* confetti for the moment a cube is solved */
-#sim3d{position:absolute;right:10px;bottom:-15px;font:700 9px/1 Barlow,system-ui,sans-serif;color:#fff;opacity:.72;text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.03em}
-#simB{position:fixed;left:50%;top:calc(10.6% - 26px);transform:translateX(-50%);z-index:30;background:#ffd500;color:#111;font:800 11px/1 Barlow,system-ui,sans-serif;padding:5px 10px;border-radius:99px;letter-spacing:.04em;box-shadow:0 2px 10px #0006;white-space:nowrap}
-#card #next .n i b{display:block;font-size:9px;color:#b8860b;line-height:1}
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
 </head>
@@ -150,11 +119,10 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <div id="vig"></div><div id="grain"></div><div id="flash"></div><canvas id="cf"></canvas>
 <div id="simB" hidden></div>
 <div id="hud">
-  <div id="topst"><div id="card"><div id="cPh"></div><div id="cTx"><div id="cNm">Warming up</div><div id="cSub">Practice solves</div></div><div id="lcd"><i>88.888</i><span id="live">0.000</span></div>
-    <div id="bar"><u style="--c:var(--W)"></u><u style="--c:var(--Y)"></u><u style="--c:var(--R)"></u><u style="--c:var(--O)"></u><u style="--c:var(--B)"></u><u style="--c:var(--G)"></u></div><div id="stamp"></div><div id="sim3d">🎮 3D · simulación digital</div><div id="cFoot"><div id="next"></div><div id="sup"></div></div></div>
-  <div id="strip"><div id="how" class="off"></div><div id="tick"></div></div></div>
+  <div id="topst"><div id="card"><div id="cPh"></div><div id="cTx"><div id="cNm" dir="auto">Warming up</div><div id="cSub">Practice solves</div></div><div id="lcd"><i>88.888</i><span id="live">0.000</span></div>
+    <div id="bar"><u style="--c:var(--W)"></u><u style="--c:var(--Y)"></u><u style="--c:var(--R)"></u><u style="--c:var(--O)"></u><u style="--c:var(--B)"></u><u style="--c:var(--G)"></u></div><div id="stamp"></div><div id="cFoot"><div id="next"></div><div id="sup"></div></div></div>
+  <div id="strip"><div id="how" class="off"></div><div id="tick"></div><div id="sim3d">3D simulation · simulación 3D</div></div></div>
   <div id="fast"></div>
-  <div id="tap"><div id="cap"></div><div id="tube"><div id="fill"></div><div id="rider"></div><div id="rc"></div></div><div id="tapN"></div><div id="tapL"></div></div>
 </div>
 <button id="gear" aria-label="Ajustes">⚙<i id="dot"></i></button>
 <div id="sheet" hidden>
@@ -167,9 +135,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
   <div class="ln"><button class="btn go" id="apGo">Guardar y conectar</button></div>
   <pre id="apLog"></pre>
   <h3>Orden · Order</h3>
-  <p class="note">Regalos: primero el de más valor, luego los demás. Sin regalos en espera: los que más tocan la pantalla (2×2). Tamaño por monedas · Size by coins (3×3 desde 1):</p>
+  <p class="note">Regalos primero: el de más valor; con el mismo valor, el que llegó antes. Después, quien tocó la pantalla o comentó el último (un toque basta, cubo 2×2). · Gifts first (highest value, then first come); then whoever tapped or commented last (one tap is enough). Tamaño por monedas · Size by coins (3×3 desde 1):</p>
   <div class="ln" id="tierIn">4×4 ≥ <input type="number" min="2" data-i="0"> 5×5 ≥ <input type="number" min="3" data-i="1"> 6×6 ≥ <input type="number" min="4" data-i="2"> 7×7 ≥ <input type="number" min="5" data-i="3"></div>
-  <div class="ln"><label><input type="checkbox" id="oTaps" checked> 👆 Toques también (2×2)</label></div>
+  <div class="ln"><label><input type="checkbox" id="oTaps" checked> 👆 Un toque da turno (2×2) · A tap gives a turn</label></div>
   <div class="ln"><label><input type="checkbox" id="oIdle" checked> 🧊 Entrenar solo cuando no hay nadie</label></div>
   <div class="ln"><label><input type="checkbox" id="oSim"> 🧪 Simulación · Simulation (solo regalos de prueba · test gifts only)</label></div>
   <div class="ln"><label><input type="checkbox" id="oMus" checked> 🎵 Música · Music</label></div>
@@ -227,7 +195,10 @@ var VUSED={};function ryan(cat){if(cfg.voice===false||vol()<=0||!window.VLR||!VL
   try{if(APP&&BusApp.clip){BusApp.clip("voice/ryan/"+f[0],Math.min(1,vol()*1.1));return}}catch(e){}try{var au=new Audio(ASSET+"voice/ryan/"+f[0]);au.volume=Math.min(1,vol()*1.1);au.play().catch(function(){})}catch(e){}}
 function vol(){return (+cfg.vol||0)/100}
 /* a turn: plastic on plastic, a short bright burst over a dull body; each one a little different */
-function click(g,fast){var a=ac();if(!a||vol()<=0)return;var t=a.currentTime,s=a.createBufferSource();s.buffer=NOISE;s.playbackRate.value=.8+Math.random()*.5;
+/* 🔊 a turn clicks when its pieces snap into line (the magnets), not when it starts: scheduled on the audio clock, earlier by the audio output delay the
+   device reports less one frame for the screen's own delay (that frame is assumed, not measured). at = seconds from now. */
+function clickAt(a,at){var lat=Math.max(0,(a.outputLatency||0)-1/FPSCAP);return a.currentTime+Math.max(0,(at||0)-lat)}
+function click(g,fast,at){var a=ac();if(!a||vol()<=0)return;var t=clickAt(a,at),s=a.createBufferSource();s.buffer=NOISE;s.playbackRate.value=.8+Math.random()*.5;
   var bp=a.createBiquadFilter();bp.type="bandpass";bp.frequency.value=(fast?2600:2000)+Math.random()*1600;bp.Q.value=1.6;
   var lo=a.createBiquadFilter();lo.type="lowpass";lo.frequency.value=900+Math.random()*300;
   var v=a.createGain(),v2=a.createGain(),dur=(fast?.035:.06)+Math.random()*.03,G=(g||1)*vol();
@@ -442,11 +413,15 @@ function agreeNow(C){C=C||CUBE;if(!C||!C.st)return -1;var Mx=new THREE.Matrix4()
     return {p:[r(p.x/hs),r(p.y/hs),r(p.z/hs)],m:[r(e[0]),r(e[4]),r(e[8]),r(e[1]),r(e[5]),r(e[9]),r(e[2]),r(e[6]),r(e[10])]}})}
 function turnNow(C,mv){if(!engMove(C,mv))return;var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});C.pivot.setRotationFromAxisAngle(AX[mv.a],mv.d*Math.PI/2*(mv.h?2:1));C.pivot.updateMatrixWorld();
   L.forEach(function(c){C.g.attach(c);c.position.set(Math.round(c.position.x/C.s*2)/2*C.s,Math.round(c.position.y/C.s*2)/2*C.s,Math.round(c.position.z/C.s*2)/2*C.s);var m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e2=m.elements;for(var q=0;q<16;q++)e2[q]=Math.round(e2[q]);c.quaternion.setFromRotationMatrix(m)});C.pivot.rotation.set(0,0,0)}
-function turn(C,mv,ms,snd,nh){if(!engMove(C,mv))return Promise.resolve();return new Promise(function(done){var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});
-  var t0=now(),ang=mv.d*Math.PI/2*(mv.h?2:1),mb=!nh&&!mv.whole&&C===CUBE&&ms<260&&QL<2&&C.N<=5&&mbStart(C,L);if(snd)click(snd,ms<70);var drv=nh||mv.whole?null:handFor(C,mv),H=drv&&HANDS[drv.sd];if(H){H.fl=drv.fl;H.rot={ax:drv.ax,a:0}}if(drv&&C===CUBE)WOB.v.addScaledVector(AX[mv.a],-mv.d*(mv.h?1.4:1)*.75);/* the body jerks back a little against the flick */
-  anims.push(function(t){var k=Math.min(1,(t-t0)/ms),e=k>=1?1:mv.whole?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1+1.7*Math.pow(k-1,3)+.7*Math.pow(k-1,2);/* a flick: fast start, a hair past 90° and the magnets pull it back */C.pivot.setRotationFromAxisAngle(AX[mv.a],ang*e);if(mb)mbFrame(mv,ang,k,ms);if(H&&H.rot){H.rot.a=ang*e*drv.share;placeHands()}
+var SNAPK=1-.7/1.7;/* where the flick's ease first reaches 90° (1+1.7(k−1)³+0.7(k−1)² = 1) */
+function turn(C,mv,ms,snd,nh,at){if(!engMove(C,mv))return Promise.resolve();return new Promise(function(done){var L=C.layer(mv.a,mv.l);C.pivot.rotation.set(0,0,0);C.pivot.updateMatrixWorld();L.forEach(function(c){C.pivot.attach(c)});
+  var t0=at!=null?at:now(),ang=mv.d*Math.PI/2*(mv.h?2:1),mb=!nh&&!mv.whole&&C===CUBE&&ms<260&&QL<2&&C.N<=5&&mbStart(C,L);if(snd)click(snd,ms<70,(t0+(mv.whole?.5:SNAPK)*ms-now())/1000);var drv=nh||mv.whole?null:handFor(C,mv),H=drv&&HANDS[drv.sd];if(H){H.fl=drv.fl;H.rot={ax:drv.ax,a:0,inner:!!drv.inner,sl:drv.wr||null,la:0};if(drv.col)setCol(H,drv)}if(drv&&C===CUBE)WOB.v.addScaledVector(AX[mv.a],-mv.d*(mv.h?1.4:1)*.75);/* the body jerks back a little against the flick */
+  anims.push(function(t){var k=Math.min(1,(t-t0)/ms),e=k>=1?1:mv.whole?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1+1.7*Math.pow(k-1,3)+.7*Math.pow(k-1,2);/* a flick: fast start, a hair past 90° and the magnets pull it back */C.pivot.setRotationFromAxisAngle(AX[mv.a],ang*e);if(mb)mbFrame(mv,ang,k,ms);if(H&&H.rot){H.rot.a=ang*e*drv.share;H.rot.la=ang*e;placeHands()}
     if(k>=1){if(mb)mbEnd();C.pivot.updateMatrixWorld();L.forEach(function(c){C.g.attach(c);c.position.set(Math.round(c.position.x/C.s*2)/2*C.s,Math.round(c.position.y/C.s*2)/2*C.s,Math.round(c.position.z/C.s*2)/2*C.s);
-        var m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e2=m.elements;for(var q=0;q<16;q++)e2[q]=Math.round(e2[q]);c.quaternion.setFromRotationMatrix(m)});C.pivot.rotation.set(0,0,0);if(H)handBack(H,drv.back);done();return true}})})}
+        var m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e2=m.elements;for(var q=0;q<16;q++)e2[q]=Math.round(e2[q]);c.quaternion.setFromRotationMatrix(m)});C.pivot.rotation.set(0,0,0);if(H)handBack(H,drv.back);
+      /* the hand that makes the next move moves its fingers there now, while this one settles (anticipation, as fast solvers do);
+         a hand with nothing to do next goes back to its grip */
+      if(drv&&C===CUBE){var nd=NEXTM?handFor(C,NEXTM.mv,NEXTM.ls):null;if(nd&&nd.col)setCol(HANDS[nd.sd],nd);if(H&&!(nd&&nd.col&&nd.sd===drv.sd))H.colT=null}done();return true}})})}
 var MB={pool:[],mats:new Map(),piv:[],on:false};
 function mbMat(m,a){var k=m.uuid+"|"+a,g=MB.mats.get(k);if(!g){if(MB.mats.size>48)MB.mats.clear();g=m.clone();g.transparent=true;g.opacity=a;g.depthWrite=false;MB.mats.set(k,g)}return g}
 function mbStart(C,L){if(MB.on)mbEnd();var n=0;for(var gi=0;gi<2;gi++){var p=MB.piv[gi]||(MB.piv[gi]=new THREE.Group());p.position.set(0,0,0);p.rotation.set(0,0,0);p.visible=false;C.g.add(p)}
@@ -458,15 +433,29 @@ function mbEnd(){MB.piv.forEach(function(p){while(p.children.length)p.remove(p.c
 /* which hand turns this layer, judged from where the layer faces on screen:
    right face → right wrist turns with it; left face → left wrist; top → an index finger flicks it;
    front → thumb push; back and bottom → ring finger pull. The hand goes back (regrip) right after */
-function handFor(C,mv){var mid=(C.N-1)/2,sg=mv.l>mid?1:mv.l<mid?-1:0,axW=AX[mv.a].clone().applyQuaternion(cubeRoot.quaternion),nW=axW.clone().multiplyScalar(sg||1);
-  var dbl=mv.h?.5:1;
-  if(sg&&nW.x>.55)return {sd:"R",ax:axW,share:.55*dbl,fl:.25,back:110};
-  if(sg&&nW.x<-.55)return {sd:"L",ax:axW,share:.55*dbl,fl:.25,back:110};
+function handFor(C,mv,ls){var mid=(C.N-1)/2,sg=mv.l>mid?1:mv.l<mid?-1:0,axW=AX[mv.a].clone().applyQuaternion(cubeRoot.quaternion),nW=axW.clone().multiplyScalar(sg||1);
+  var dbl=mv.h?.5:1,sl=layerS(C,mv,ls),col=function(sd,i,f,slide){var a=sl[0],b=sl[1];if(i===0&&sd==="L"){a=-sl[1];b=-sl[0]}var m=.25*(b-a)/(sl[2]||1);return {i:i,lo:Math.min(a+m,.95),hi:Math.max(b-m,-.95),f:f,slide:!!slide}};
+  /* an inner slice: the thumb pushes it while the pinky keeps the outer layer still, so the wrist turns less */
+  var inner=mv.a==="x"&&sl[0]>-1+1e-6&&sl[1]<1-1e-6;
+  var wr={a:mv.a,lo:sl[0],hi:sl[1]};
+  if(sg&&nW.x>.55)return {sd:"R",ax:axW,share:(inner?.3:.55)*dbl,fl:.25,back:110,inner:inner,wr:wr,col:mv.a==="x"?col("R",0,["thumb"],1):null};
+  if(sg&&nW.x<-.55)return {sd:"L",ax:axW,share:(inner?.3:.55)*dbl,fl:.25,back:110,inner:inner,wr:wr,col:mv.a==="x"?col("L",0,["thumb"],1):null};
   /* top: the hand whose index pushes the layer the way it turns (tangent at the front edge points left or right) */
   var tang=new THREE.Vector3().crossVectors(axW.clone().multiplyScalar(mv.d),new THREE.Vector3(0,0,1));
-  if(sg&&nW.y>.55)return {sd:tang.x<0?"R":"L",ax:axW,share:.14*dbl,fl:1,back:90};
+  if(sg&&nW.y>.55){var sd=tang.x<0?"R":"L";return {sd:sd,ax:axW,share:.14*dbl,fl:1,back:90,col:mv.a==="y"?col(sd,1,["index"]):null}}
   if(sg&&nW.z>.55)return {sd:tang.y>0?"R":"L",ax:axW,share:.16*dbl,fl:.6,back:90};
-  return {sd:(mv.d>0)===(axW.x>=0)?"R":"L",ax:axW,share:.12*dbl,fl:.8,back:90}}
+  var sd2=(mv.d>0)===(axW.x>=0)?"R":"L";return {sd:sd2,ax:axW,share:.12*dbl,fl:.8,back:90,col:mv.a==="y"?col(sd2,1,["ring"]):mv.a==="x"?col(sd2,0,["ring"]):null}}
+/* 🖐 the finger that turns a layer goes onto that layer first: the thumb onto its column of the front face (for the outer layers the
+   hand slides out a little to get there; inner columns it reaches by bending), the index onto the row it flicks, the ring finger onto
+   the slice it pulls — the way big cubes, and their inner slices, are really turned. A layer range along its axis, in half-cube units
+   (−1…1): [from, to, number of layers] */
+function layerS(C,mv,ls){ls=ls||(WIDE&&WIDE.a===mv.a?WIDE.ls:[mv.l]);var lo=Math.min.apply(null,ls),hi=Math.max.apply(null,ls);return [(2*lo-C.N)/C.N,(2*hi+2-C.N)/C.N,hi-lo+1]}
+function setCol(H,d){if(!H||!d||!d.col)return;var c=d.col;H.colT={};c.f.forEach(function(f){H.colT[f]={i:c.i,lo:c.lo,hi:c.hi,slide:c.slide}})}
+/* this finger's contact, moved onto the turning layer (or easing back to the grip once no move needs it there) */
+function colGrip(H,f,c,ck){var ct=H.colT&&H.colT[f],cv=H.colv&&H.colv[f];if(!ct&&!cv)return c;var i=ct?ct.i:cv.i,home=c[i],want=ct?Math.max(ct.lo,Math.min(ct.hi,home)):home;
+  if(!cv)cv=(H.colv||(H.colv={}))[f]={i:i,v:home};else if(cv.i!==i){cv.i=i;cv.v=home}
+  cv.v+=(want-cv.v)*ck;if(!ct&&Math.abs(cv.v-home)<1e-3){delete H.colv[f];return c}c=c.slice();c[i]=cv.v;return c}
+var WIDE=null,NEXTM=null;
 function handBack(H,ms){var r=H.rot;if(!r)return;var a0=r.a,t0=now();anims.push(function(t){if(H.rot!==r)return true;var k=Math.min(1,(t-t0)/ms);r.a=a0*(1-k*k*(3-2*k));placeHands();if(k>=1){H.rot=null;placeHands();return true}})}
 /* a scramble that never turns the same axis twice in a row; big cubes turn inner layers too */
 /* 🧠 the cube's state read from the stickers (cubejs facelet order U R F D L B), for the real solver */
@@ -515,6 +504,11 @@ function scramble(N,len){return CubeEngine.scramble(N,len)}/* random turns, kept
 var anims=[],tw=[];
 function tween(ms,fn){return new Promise(function(done){var t0=now();anims.push(function(t){var k=Math.min(1,(t-t0)/ms);fn(k<1?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1);if(k>=1){done();return true}})})}
 function wait(ms){return new Promise(function(r){var t0=now();anims.push(function(t){if(t-t0>=ms){r();return true}})})}
+/* ⏱ the solve keeps its own clock: a turn starts where the one before it ended, not on the frame that noticed the end (that lost up to a frame a turn,
+   so the same solve took longer on a slower phone: measured 2:57 for a 6×6 at 4 frames a second). A stall longer than LAG ms (or a frame and a half) is not made up by
+   rushing the turns after it: the hands just carry on from there, as a person would after a hesitation. */
+var LAG=50;function tlAt(TL){return Math.max(TL,now()-Math.max(LAG,1.5*FDT))}/* FDT: the frame interval lately (a frame is not a stall) */
+function waitUntil(T){return new Promise(function(r){anims.push(function(t){if(t>=T){r();return true}})})}
 
 /* how the cube is held: a slight tilt to see three faces; regrips turn the whole cube */
 var HOLD=new THREE.Quaternion().setFromEuler(new THREE.Euler(.38,-.3,0,"XYZ")),SHOW=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.38,0,0,"XYZ"));
@@ -540,7 +534,7 @@ var HO=0,HOL=null,HOR=null,CY=HY,HP=0,PAD={F:[-.2,-.18,-1],P:[0,-1,0],L:1.75,h:.
    set-down left the fingers one step behind, into the cube) */
 var BOB=0,INWOB=false;
 function placeHands(){if(!INWOB)cubeRoot.position.y=CY+(BOB||0);var S=CUBE?(1.02+.07*(CUBE.N-3))/1.02:1;["L","R"].forEach(function(sd){var H=HANDS[sd];if(!H)return;var sx=sd==="R"?1:-1,g=H.g;
-  H._rq=null;H.padw=Math.max(0,2*HP-1);H.ikw=Math.max(0,1-2*HP)*(1-Math.min(1,(sd==="R"?(HOR!=null?HOR:HO):(HOL!=null?HOL:HO))*1.6));g.scale.setScalar(HC.sc*(H.m?1:(.92+.08*S)));var ho=sd==="R"?(HOR!=null?HOR:HO):(HOL!=null?HOL:HO),Qc=H.m?cubeRoot.quaternion:new THREE.Quaternion();var sh=H.m&&SHW?SHC:null,gn=H.m&&CUBE?(SHW?SHN:HCN)[CUBE.N]||null:null,lo=new THREE.Vector3(sx*(HC.x*S+(gn?gn.x:0)),(HC.y+(sh?sh.dy:0))*S+(gn?gn.y:0),(HC.z+(sh?sh.dz:0))*S+(gn?gn.z:0)).applyQuaternion(Qc);g.position.set(cubeRoot.position.x+lo.x+sx*ho*.7,CY+lo.y-ho*2.6,cubeRoot.position.z+lo.z+ho*.9);
+  H._rq=null;H.padw=Math.max(0,2*HP-1);H.ikw=Math.max(0,1-2*HP)*(1-Math.min(1,(sd==="R"?(HOR!=null?HOR:HO):(HOL!=null?HOL:HO))*1.6));g.scale.setScalar(HC.sc*(H.m?1:(.92+.08*S)));var ho=sd==="R"?(HOR!=null?HOR:HO):(HOL!=null?HOL:HO),Qc=H.m?cubeRoot.quaternion:new THREE.Quaternion();slideHand(H);var sh=H.m&&SHW?SHC:null,gn=H.m&&CUBE?(SHW?SHN:HCN)[CUBE.N]||null:null,lo=new THREE.Vector3(sx*(HC.x*S+(gn?gn.x:0)+(H.m&&CUBE&&!SHW?(H.slv||0)*CUBE.s*CUBE.N/2:0)),(HC.y+(sh?sh.dy:0))*S+(gn?gn.y:0),(HC.z+(sh?sh.dz:0))*S+(gn?gn.z:0)).applyQuaternion(Qc);g.position.set(cubeRoot.position.x+lo.x+sx*ho*.7,CY+lo.y-ho*2.6,cubeRoot.position.z+lo.z+ho*.9);
   /* turn the hand so its fingers point where HC.F says and its palm faces HC.P (given for the right hand, mirrored for the left) */
   var r=H.rig,f0=new THREE.Vector3().subVectors(r.ch.middle[4].p,r.ch.middle[1].p).normalize(),n0=new THREE.Vector3().crossVectors(r.across,f0).normalize();
   if(n0.dot(new THREE.Vector3().subVectors(r.ch.thumb[3].p,r.ch.middle[1].p))>0)n0.negate();if(r.n0){f0=r.f0.clone();n0=r.n0.clone()}
@@ -555,6 +549,10 @@ function placeHands(){if(!INWOB)cubeRoot.position.y=CY+(BOB||0);var S=CUBE?(1.02
   if(H.fl&&!H.m){q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sx*H.fl*.1))}if(H.rot&&H.rot.a){/* a wrist turn: the hand rolls around the forearm, in the layer's direction */var fa=F.clone().negate(),sgn=Math.sign(H.rot.ax.dot(fa))||sx,rq=new THREE.Quaternion().setFromAxisAngle(fa,H.rot.a*sgn),pv=g.position.clone().addScaledVector(fa,.07*g.scale.x);
     g.position.sub(pv).applyQuaternion(rq).add(pv);q.premultiply(rq);H._rq=rq;H._pv=pv}g.quaternion.copy(q);g.updateMatrixWorld(true);
   var f=HP>0?HC.f.map(function(v,i){return v*(1-HP)+[.3,.42,.22][i]*HP}):HC.f,k=(H.fl||0)*1.1;var mc=mocapAt(sd);poseHand(H,{index:[f[0]-k*.9+mc[3],f[1]-k*.25+mc[4],f[2]-k*.15+mc[5]],middle:[f[0]+.1-k*.25+mc[6],f[1]+.05+mc[7],f[2]+mc[8]],ring:[f[0]+.2+mc[9],f[1]+.1+mc[10],f[2]+mc[11]],pinky:[f[0]+.3+mc[12],f[1]+.15+mc[13],f[2]+mc[14]],thumb:HC.th,spread:HC.sp,sign:sd==="R"?1:-1})})}
+/* how far (half-cube units) the hand slides out so its thumb lands on the column it turns; eased, back to 0 when no column needs it */
+function slideHand(H){var tt=now(),k=1-Math.exp(-Math.min(.06,Math.max(0,(tt-(H._st||tt))/1000))/.04);H._st=tt;var want=0,ct=H.colT&&H.colT.thumb;
+  if(ct&&ct.slide&&CUBE&&!SHW){var gt=HCN[CUBE.N],th=GRIP.thumb[0]+(gt&&gt.t&&gt.t.thumb?gt.t.thumb[0]:0);want=Math.max(0,Math.max(ct.lo,Math.min(ct.hi,th))-th)}
+  H.slv=(H.slv||0)+(want-(H.slv||0))*k;if(Math.abs(H.slv)<1e-4)H.slv=0}
 /* 💪 realistic arms made with MPFB2 (CC0): skin with pores and nails, long dark sleeves, three bones per finger.
    Each hand follows the frame placeHands() computes (same gestures as before); the elbow and shoulder follow by IK. */
 var ARMK=15,SHO=new THREE.Vector3(0,1.75,6.75);
@@ -568,21 +566,31 @@ function poseHand(H,A){if(!H.m){handPose(H.rig,A);return}var g=H.g,m=H.m,sx=H.si
     var tp=TPAD*TS,top=timer.position.y+.135*TS+.05,pc=new THREE.Vector3(timer.position.x+sx*tp,top,timer.position.z),wp2=H.padw*H.padw*(3-2*H.padw);if(!H.pdp)H.pdp={};
     Object.keys(PADT).forEach(function(f){var o=PADT[f],v=pc.clone().add(new THREE.Vector3(sx*o[0],o[1],o[2])),fk=f==="thumb"?[A.thumb[0],0,A.thumb[1]]:[A[f][0],A[f][1],0],p=H.pdp[f]||fk.slice();
       fingerIK(m,f,v,p,H.pdp[f]?2:8,null);H.pdp[f]=p;fingerApply(m,f,[fk[0]+(p[0]-fk[0])*wp2,fk[1]+(p[1]-fk[1])*wp2,fk[2]+(p[2]-fk[2])*wp2])});return}
-  var w=H.ikw==null?1:H.ikw;if(w<.02||!CUBE)return;var h=CUBE.s*CUBE.N/2,r=.0085*ARMK;cubeRoot.updateMatrixWorld();BOX.M=cubeRoot.matrixWorld;BOX.inv.copy(BOX.M).invert();BOX.h=h+r*.8;if(!H.ikp)H.ikp={};H.ikerr=0;if(H._shw!==SHW){H._shw=SHW;H.ikp={}}/* new grip: every finger starts its search from the open hand (the same result whatever the hands did before; the hands are on the pads then, so nothing jumps on screen) */
-  var gt=(SHW?SHN:HCN)[CUBE.N];gt=gt&&gt.t;Object.keys(GRIP).forEach(function(f){var c=SHW&&GRIPS[f]||GRIP[f];if(gt&&gt[f])c=slideGrip(c,gt[f]);var v=new THREE.Vector3(sx*c[0]*h,c[1]*h,c[2]*h),o=r*c[3];if(Math.abs(c[0])>.99)v.x+=sx*Math.sign(c[0])*o;else if(Math.abs(c[1])>.99)v.y+=Math.sign(c[1])*o;else v.z+=Math.sign(c[2])*o;
+  var w=H.ikw==null?1:H.ikw;if(w<.02||!CUBE)return;var h=CUBE.s*CUBE.N/2,r=.0085*ARMK;cubeRoot.updateMatrixWorld();BOX.M=cubeRoot.matrixWorld;BOX.inv.copy(BOX.M).invert();BOX.h=h+r*.8;var BX=cubeBoxes(r*.8);if(!H.ikp)H.ikp={};H.ikerr=0;if(H._shw!==SHW){H._shw=SHW;H.ikp={}}/* new grip: every finger starts its search from the open hand (the same result whatever the hands did before; the hands are on the pads then, so nothing jumps on screen) */
+  if(SHW){H.colT=null;H.colv=null}var tt=now(),ck=1-Math.exp(-Math.min(.06,Math.max(0,(tt-(H._ct||tt))/1000))/.03);H._ct=tt;
+  var gt=(SHW?SHN:HCN)[CUBE.N];gt=gt&&gt.t;Object.keys(GRIP).forEach(function(f){var c=SHW&&GRIPS[f]||GRIP[f];if(gt&&gt[f])c=slideGrip(c,gt[f]);
+    if(!SHW&&H.slv&&Math.abs(c[0])<=.99){c=c.slice();c[0]=Math.min(.95,c[0]+H.slv)}/* the hand slid out: its contacts with it, never off the cube */
+    if(!SHW)c=colGrip(H,f,c,ck);/* on the turning layer (eased: the finger moves over, it does not jump) */
+    var v=new THREE.Vector3(sx*c[0]*h,c[1]*h,c[2]*h),o=r*c[3];if(Math.abs(c[0])>.99)v.x+=sx*Math.sign(c[0])*o;else if(Math.abs(c[1])>.99)v.y+=Math.sign(c[1])*o;else v.z+=Math.sign(c[2])*o;
     if(f==="index"&&H.fl){v.x+=sx*.55*h*H.fl;v.y+=.12*h*H.fl}
-    cubeRoot.localToWorld(v);if(H._rq)v.sub(H._pv).applyQuaternion(H._rq).add(H._pv);
+    if(BX.rot){var nr=new THREE.Vector3();if(Math.abs(c[0])>.99)nr.x=sx*Math.sign(c[0]);else if(Math.abs(c[1])>.99)nr.y=Math.sign(c[1]);else nr.z=Math.sign(c[2]);
+      var p0=v.clone().addScaledVector(nr,-o),te=outAlong(p0,nr,BX.rot);if(te>0)v.copy(p0).addScaledVector(nr,te+o)}
+    /* a wrist turn: the fingertips go with the hand (it rolls about the forearm); one that comes within SNAPR of the cube as it is now (the part
+       that stays, and the layer turned to where it is) rests on it, and one that would go into it slides along its surface instead (measured: the
+       fingers rolling with the hand were 3 mm or more off the cube in a quarter of the frames of a 4×4's wrist turns, and the pinky went in) */
+    cubeRoot.localToWorld(v);if(H._rq){v.sub(H._pv).applyQuaternion(H._rq).add(H._pv);var sl=H.rot&&H.rot.sl;
+      if(sl){v.applyMatrix4(BOX.inv);var np=nearCube(v,sl,H.rot.la,h);if(np.d-o<SNAPR)v.copy(np.p).addScaledVector(np.n,o);v.applyMatrix4(BOX.M)}}
     var fk=f==="thumb"?[A.thumb[0],0,A.thumb[1]]:[A[f][0],A[f][1],0],p=H.ikp[f],er;
-    if(p)er=fingerIK(m,f,v,p,2,BOX);
+    if(p)er=fingerIK(m,f,v,p,2,BX);
     else{/* a new grip: the search starts from several poses and keeps the one that ends closest to its contact point with no joint inside the cube
        (measured: from the open hand alone, a quarter of a millimetre in the cube's height flipped the 4×4 show thumb between the grip and a pose 6 cm away) */
       var S=f==="thumb"?[fk,[.3,-.6,.4],[.3,.6,.4],[.9,0,.9],[.9,-.6,.2],[.9,.6,.2]]:[fk],sc=1e9;
       for(var si=0;si<S.length;si++){var q=S[si].slice(),e=fingerIK(m,f,v,q,6,BOX),k2=e+4*jointDepth(m,f);if(k2<sc-1e-4){sc=k2;p=q;er=e}}}
     H.ikp[f]=p;
-    var wf=w*(f==="pinky"&&H.rot&&H.rot.a?.4:1)/* the pinky lifts off during a regrip (it grazed a corner, measured) */,pb=[fk[0]+(p[0]-fk[0])*wf,fk[1]+(p[1]-fk[1])*wf,fk[2]+(p[2]-fk[2])*wf];fingerApply(m,f,pb);
+    var wf=w,pb=[fk[0]+(p[0]-fk[0])*wf,fk[1]+(p[1]-fk[1])*wf,fk[2]+(p[2]-fk[2])*wf];fingerApply(m,f,pb);
     /* the pose that is drawn is never inside the cube, half-closed or closed (measured: thumbs went 1.3 cm in on the way in): it is pushed out to the
        surface, like a contact constraint. The search keeps its own state, so it still converges to the grip over the next frames. */
-    if(wf<.999||tipInside(m,f)){for(var it=0;it<12;it++)if(!pushOut(m,f,pb,BOX,f==="thumb"?FLIM.t:FLIM.f))break;fingerApply(m,f,pb);if(wf>=.999)er=fingerTip(m,f,new THREE.Vector3()).distanceTo(v)}
+    if(wf<.999||tipInside(m,f,BX)){for(var it=0;it<12;it++)if(!pushOut(m,f,pb,BX,f==="thumb"?FLIM.t:FLIM.f))break;fingerApply(m,f,pb);if(wf>=.999)er=fingerTip(m,f,new THREE.Vector3()).distanceTo(v)}
     H.ikerr+=er;(H.ikf||(H.ikf={}))[f]=er})}
 /* contact points, in half-cube units: x toward the hand's side, y up, z front(+1)/back(-1); last = how far the pad sits off the surface */
 var PADT={thumb:[-.52,0,.3],index:[-.3,0,-.22],middle:[-.07,0,-.32],ring:[.17,0,-.25],pinky:[.38,0,-.08]};/* fingertip spots on a pad, right hand (x mirrored for the left) */
@@ -592,13 +600,45 @@ var GRIP={thumb:[.42,-.38,1,1],index:[.32,.62,-1,1],middle:[.28,.02,-1,1],ring:[
 function flatOf(q){var e=new THREE.Euler().setFromQuaternion(q,"YXZ");return new THREE.Quaternion().setFromEuler(new THREE.Euler(0,e.y,0,"YXZ"))}
 /* how deep the finger's deepest joint (or its tip) is inside the cube body (0 = outside) */
 function jointDepth(m,f){var d=0,q=new THREE.Vector3(),hb=BOX.h-.0085*ARMK*.8;for(var pt=0;pt<4;pt++){jointPos(m,f,pt,q).applyMatrix4(BOX.inv);d=Math.max(d,hb-Math.max(Math.abs(q.x),Math.abs(q.y),Math.abs(q.z)))}return d}
-function tipInside(m,f){var q=fingerTip(m,f,new THREE.Vector3()).applyMatrix4(BOX.inv);return Math.max(Math.abs(q.x),Math.abs(q.y),Math.abs(q.z))<BOX.h-.0085*ARMK*.8}
+function tipInside(m,f,bx){var t=fingerTip(m,f,new THREE.Vector3()),L=bx&&bx.length!==undefined?bx:[BOX],mg=.0085*ARMK*.8;for(var i=0;i<L.length;i++){var b=L[i],q=t.clone().applyMatrix4(b.inv);
+    if(b.tl?q.x>b.tl.x&&q.x<b.th.x&&q.y>b.tl.y&&q.y<b.th.y&&q.z>b.tl.z&&q.z<b.th.z:Math.abs(q.x)<b.h-mg&&Math.abs(q.y)<b.h-mg&&Math.abs(q.z)<b.h-mg)return true}return false}
+/* 🧱 what the fingers must stay out of: the cube as it is drawn. No layer turning: one box. Mid-turn: the part(s) that stay, and the turning layer(s)
+   turned to where they are (read from the pivot: its pieces and its rotation), so a fingertip neither goes into a turning layer's corner nor is
+   pushed out of the space it has left. Each box: its bounds with the fingertip pad's margin mg on the cube's outer faces (lo, hi), the true
+   bounds (tl, th), and which faces are a way out (a face between a turning layer and the part that stays is inside the cube). */
+var _cbm=new THREE.Matrix4();
+function cubeBoxes(mg){var C=CUBE,K=C&&C.pivot.children;if(!K||!K.length)return BOX;var q=C.pivot.quaternion,an=2*Math.acos(Math.min(1,Math.abs(q.w)));if(an<1e-4)return BOX;
+  var ax=Math.abs(q.x)>=Math.abs(q.y)&&Math.abs(q.x)>=Math.abs(q.z)?"x":Math.abs(q.y)>=Math.abs(q.z)?"y":"z",ai="xyz".indexOf(ax),s=C.s,h=s*C.N/2,lo=1e9,hi=-1e9;
+  for(var i=0;i<K.length;i++){var u=K[i].position[ax];if(u<lo)lo=u;if(u>hi)hi=u}lo-=s/2;hi+=s/2;
+  var L=[],mk=function(c0,c1,rot){var tl=new THREE.Vector3(-h,-h,-h),th=new THREE.Vector3(h,h,h),ex=[1,1,1,1,1,1];tl[ax]=c0;th[ax]=c1;
+    if(c0>-h+1e-6)ex[2*ai]=0;if(c1<h-1e-6)ex[2*ai+1]=0;var bl=tl.clone(),bh=th.clone();["x","y","z"].forEach(function(k,j){if(ex[2*j])bl[k]-=mg;if(ex[2*j+1])bh[k]+=mg});
+    var M=cubeRoot.matrixWorld.clone();if(rot)M.multiply(_cbm.makeRotationFromQuaternion(q));L.push({M:M,inv:M.clone().invert(),lo:bl,hi:bh,tl:tl,th:th,ex:ex,h0:h})};
+  mk(Math.max(lo,-h),Math.min(hi,h),true);/* the turning layer(s) */if(lo>-h+1e-6)mk(-h,lo,false);if(hi<h-1e-6)mk(hi,h,false);
+  L.rot={q:q.clone(),qi:q.clone().invert(),tl:L[0].tl,th:L[0].th};return L}
+/* how far a contact point (cube coordinates) must move out along its face's normal n to be outside the turning part where it has turned to
+   (0 if it is not inside it): the fingers give way to a turning layer's corners, and to the whole cube's when it is turned in the hands */
+function outAlong(v,n,R){var p=v.clone().applyQuaternion(R.qi),d=n.clone().applyQuaternion(R.qi),tl=R.tl,th=R.th;
+  if(!(p.x>tl.x&&p.x<th.x&&p.y>tl.y&&p.y<th.y&&p.z>tl.z&&p.z<th.z))return 0;var te=1e9;
+  ["x","y","z"].forEach(function(k){if(Math.abs(d[k])>1e-9){var t=((d[k]>0?th[k]:tl[k])-p[k])/d[k];if(t<te)te=t}});return te<1e8?te:0}
+/* the nearest point on the cube as it is drawn mid-turn (cube coordinates, half size h): the part(s) that stay, and the turning slab (sl: its axis and
+   range in half-cube units) turned by la. → {p: that point, n: the outward normal there, d: distance (negative inside)} */
+var SNAPR=.09;/* about 5 mm (a scene unit is about 5.6 cm) */
+function boxNear(q,mn,mx){var p=q.clone(),n=new THREE.Vector3(),out=false,ks=["x","y","z"];ks.forEach(function(k){if(q[k]<mn[k]){p[k]=mn[k];out=true}else if(q[k]>mx[k]){p[k]=mx[k];out=true}});
+  if(out){n.subVectors(q,p);var d=n.length();n.multiplyScalar(1/(d||1));return {p:p,n:n,d:d}}
+  var best=1e9,bk="x",bs=1;ks.forEach(function(k){var a=q[k]-mn[k],b=mx[k]-q[k];if(a<best){best=a;bk=k;bs=-1}if(b<best){best=b;bk=k;bs=1}});p[bk]=bs>0?mx[bk]:mn[bk];n[bk]=bs;return {p:p,n:n,d:-best}}
+function nearCube(q,sl,la,h){var a=sl.a,lo=sl.lo*h,hi=sl.hi*h,mn=new THREE.Vector3(-h,-h,-h),mx=new THREE.Vector3(h,h,h),best=null,c;
+  var m1=mn.clone(),x1=mx.clone();m1[a]=lo;x1[a]=hi;var qr=q.clone().applyAxisAngle(AX[a],-la);c=boxNear(qr,m1,x1);c.p.applyAxisAngle(AX[a],la);c.n.applyAxisAngle(AX[a],la);best=c;
+  if(lo>-h+1e-6){var x2=mx.clone();x2[a]=lo;c=boxNear(q,mn,x2);if(c.d<best.d)best=c}
+  if(hi<h-1e-6){var m3=mn.clone();m3[a]=hi;c=boxNear(q,m3,mx);if(c.d<best.d)best=c}return best}
+/* the nearest point on the cube's surface (half size hb, cube coordinates) */
+function toSurf(q,hb){var ax=Math.abs(q.x),ay=Math.abs(q.y),az=Math.abs(q.z);if(ax<hb&&ay<hb&&az<hb){var dx=hb-ax,dy=hb-ay,dz=hb-az;if(dx<=dy&&dx<=dz)q.x=Math.sign(q.x||1)*hb;else if(dy<=dz)q.y=Math.sign(q.y||1)*hb;else q.z=Math.sign(q.z||1)*hb}
+  else{q.x=Math.max(-hb,Math.min(hb,q.x));q.y=Math.max(-hb,Math.min(hb,q.y));q.z=Math.max(-hb,Math.min(hb,q.z))}return q}
 function slideGrip(c,t){var a=Math.abs(c[0])>.99?0:Math.abs(c[1])>.99?1:2,o=c.slice(),k=0;for(var i=0;i<3;i++)if(i!==a){o[i]=c[i]+t[k++]}return o}
 /* showing the solved cube to the camera: the thumbs go under it, so the photo face stays clear */
 /* per-size hand placement for the solve grip (HCN) and the show grip (SHN): hand offset x,y,z, finger direction fx,fy, and t = where each
    fingertip's contact point moves on its face. Found by measuring the fingertip-to-surface gap, knuckles inside the cube and how much of the
    photo the hands hide (docs/cube-live/verification.md); a new grip restarts the fingers from the open hand, so the result is repeatable */
-var HCN={"2":{"x":0.1,"y":-0.075,"z":-0.088,"fx":0,"fy":0,"t":{"thumb":[0,0.02],"middle":[0.16,0],"ring":[-0.02,-0.16],"pinky":[0.42,0]}},"3":{"x":-0.013,"y":-0.025,"z":-0.125,"fx":0,"fy":-0.05,"t":{"thumb":[0,-0.01],"index":[-0.16,0],"middle":[0.2,0.04],"pinky":[0.42,0.02]}},"4":{"x":-0.106,"y":0.05,"z":-0.169,"fx":0,"fy":-0.1,"t":{"thumb":[0.01,0.005],"index":[-0.16,0],"middle":[0.155,0.09],"ring":[0.08,0],"pinky":[0.4,-0.075]}},"5":{"x":-0.3,"y":0.137,"z":-0.175,"fx":0,"fy":-0.25,"t":{"thumb":[-0.01,0.1],"index":[-0.24,0],"middle":[0.16,0],"ring":[-0.16,0],"pinky":[0.16,-0.08]}},"6":{"x":-0.225,"y":-0.1,"z":-0.013,"fx":-0.225,"fy":0.2,"t":{"thumb":[0.02,0.4],"index":[-0.08,0.16],"middle":[0.02,0],"ring":[0.08,0],"pinky":[0.115,-0.3]}},"7":{"x":-0.35,"y":-0.05,"z":0.025,"fx":-0.2,"fy":0.15,"t":{"thumb":[-0.05,0.44],"index":[-0.16,0],"ring":[0,-0.16],"pinky":[0.15,0.17]}}},
+var HCN={"2":{"x":0.063,"y":0.1,"z":-0.113,"fx":0.025,"fy":-0.15,"t":{"thumb":[0,0.26],"index":[-0.22,0.04],"middle":[0.16,-0.02],"ring":[-0.02,-0.16],"pinky":[0.48,0.04]}},"3":{"x":-0.013,"y":0.063,"z":-0.063,"fx":0,"fy":0.013,"t":{"thumb":[0,-0.01],"index":[-0.28,0.08],"middle":[0.28,0.06],"ring":[-0.04,0],"pinky":[0.46,-0.08]}},"4":{"x":-0.106,"y":0.05,"z":-0.169,"fx":0,"fy":-0.1,"t":{"thumb":[0.01,0.005],"index":[-0.16,0],"middle":[0.155,0.09],"ring":[0.08,0],"pinky":[0.4,-0.075]}},"5":{"x":-0.3,"y":0.137,"z":-0.175,"fx":0,"fy":-0.25,"t":{"thumb":[-0.01,0.1],"index":[-0.24,0],"middle":[0.16,0],"ring":[-0.16,0],"pinky":[0.16,-0.08]}},"6":{"x":-0.225,"y":-0.1,"z":-0.013,"fx":-0.225,"fy":0.2,"t":{"thumb":[0.02,0.4],"index":[-0.08,0.16],"middle":[0.02,0],"ring":[0.08,0],"pinky":[0.115,-0.3]}},"7":{"x":-0.35,"y":-0.05,"z":0.025,"fx":-0.2,"fy":0.15,"t":{"thumb":[-0.05,0.44],"index":[-0.16,0],"ring":[0,-0.16],"pinky":[0.15,0.17]}}},
   SHN={"2":{"x":0.15,"y":0.05,"z":-0.25,"fx":-0.05,"fy":-0.188,"t":{"pinky":[0.315,-0.28]}},"3":{"x":0.1,"y":0.013,"z":-0.176,"fx":-0.013,"fy":-0.019,"t":{"middle":[0.16,-0.005],"ring":[0.16,0],"pinky":[0.315,-0.22]}},"4":{"x":0,"y":0.075,"z":-0.3,"fx":-0.1,"fy":-0.1,"t":{"middle":[-0.16,0],"ring":[0.08,0],"pinky":[0.315,-0.24]}},"5":{"x":-0.087,"y":0.025,"z":-0.3,"fx":-0.225,"fy":0,"t":{"ring":[-0.16,0],"pinky":[0.315,-0.3]}},"6":{"x":-0.2,"y":0.075,"z":-0.225,"fx":-0.2,"fy":-0.05,"t":{"index":[-0.08,0],"pinky":[0.255,-0.275]}},"7":{"x":-0.3,"y":0.1,"z":-0.25,"fx":-0.25,"fy":-0.075,"t":{"index":[-0.08,0],"middle":[-0.005,0],"ring":[-0.08,0],"pinky":[0.135,-0.3]}}},GRIPS={thumb:[.7,-1.05,1,1]},SHC={dy:-.2,dz:.05,fy:.35},SHW=0,BOX={M:null,inv:new THREE.Matrix4(),h:1};
 function loadArms(){var TLh=new THREE.TextureLoader(),an=R3.capabilities.getMaxAnisotropy(),tx=function(u,srgb){var t=TLh.load(ASSET+u);t.flipY=false;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;return t};
   var sd=tx("textures/human/skin_detail_n.jpg");sd.wrapS=sd.wrapT=THREE.RepeatWrapping;sd.repeat.set(77,77);/* pores and fine furrows, one 4 cm tile repeated (tools/human/skin_detail.py) */
@@ -611,13 +651,13 @@ function loadArms(){var TLh=new THREE.TextureLoader(),an=R3.capabilities.getMaxA
     HC.sc=ARMK;Object.assign(HC,{x:1.35,y:-.3,z:.1,F:[-.45,.1,-1],P:[1,0,0],f:[.75,.95,.55],th:[.2,.25,.2],sp:.06});[["R",mr],["L",ml]].forEach(function(p){HANDS[p[0]]={g:new THREE.Object3D(),rig:fakeRig(p[1]),m:p[1],side:p[0],kick:0}});window.ARMS=r;placeHands()},undefined,function(){loadHand("L");loadHand("R")})}
 loadArms();setTimeout(function(){try{var c=new CFOP.Cube();c.move(CFOP.scramble(20));CFOP.solve(c.asString())}catch(e){}},3500);
 
-/* ───────────────────────── who is next: gifts by value, then tappers ───────────────────────── */
+/* ───────────────────────── who is next: gifts by value, then whoever tapped or commented last ───────────────────────── */
 var users={},GQ=[],busy=false,REC={};
 var EMST={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-var EMS={live:new LiveEvents.EventManager({mode:"live",store:EMST,tapN:15,onChange:function(){if(EM===EMS.live)syncQ()}}),sim:new LiveEvents.EventManager({mode:"sim",store:EMST,tapN:15,onChange:function(){if(EM===EMS.sim)syncQ()}})};
+var EMS={live:new LiveEvents.EventManager({mode:"live",store:EMST,tapN:1,onChange:function(){if(EM===EMS.live)syncQ()}}),sim:new LiveEvents.EventManager({mode:"sim",store:EMST,tapN:1,onChange:function(){if(EM===EMS.sim)syncQ()}})};
 var EM=EMS[cfg.sim?"sim":"live"],JOBS={};
 /* a challenge from the event manager → the job the stage works with (the cube on the stand, the photo…), kept per challenge id */
-function jobOf(c,em){var j=JOBS[c.id];if(j){j.ch=c;return j}var u=userOf({user:c.u.id,nick:c.u.nick,avatar:c.u.av,avatarHD:c.u.avHD});
+function jobOf(c,em){var j=JOBS[c.id];if(j){j.ch=c;j.me=c.kind==="comment";j.taps=c.taps||0;return j}var u=userOf({user:c.u.id,nick:c.u.nick,avatar:c.u.av,avatarHD:c.u.avHD});
   return JOBS[c.id]={id:c.id,em:em||EM,ch:c,u:u,coins:c.kind==="gift"?c.value:0,count:c.count||1,gift:c.gift||"",at:c.t,tap:c.kind!=="gift",me:c.kind==="comment",taps:c.taps||0}}
 function syncQ(){try{paintPanel()}catch(e){}var L=EM.peek(),keep={},cur=EM.current();GQ.length=0;L.forEach(function(c){var j=jobOf(c,EM);keep[c.id]=1;if(c.kind==="gift")GQ.push(j)});if(cur)keep[cur.id]=1;
   for(var k in JOBS)if(!keep[k]&&JOBS[k].em===EM)delete JOBS[k];paintQueue();paintMode()}try{REC=JSON.parse(localStorage.getItem("cube_rec")||"{}")}catch(e){}
@@ -651,29 +691,35 @@ function paintQueue(){var L=queueList(),sm=EM.summary(),cm=0;
 setInterval(paintQueue,800);
 /* the scorecard */
 var UI={who:function(u,job,N){var c=$("card");c.classList.remove("in");void c.offsetWidth;c.classList.add("in");$("cPh").innerHTML=avS(u);$("cNm").textContent=u.nick||"";
-    $("cSub").innerHTML='<b>'+N+'×'+N+'</b>'+(job.me?"picked from the comments":job.tap?job.taps+" taps":esc(job.gift||"gift")+(job.count>1?" ×"+job.count:""));$("stamp").className="";c.classList.remove("stp");this.bar(0);this.lcd(0,"")},
-  idle:function(){$("cPh").innerHTML='<div id="cap2" style="width:44px;height:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">'+["W","Y","R","O","B","G","W","Y","R"].map(function(c){return '<u style="background:var(--'+c+');border-radius:2px"></u>'}).join("")+'</div>';$("cNm").textContent="Warming up";$("cSub").textContent="Practice solves";$("stamp").className="";$("card").classList.remove("stp")},
+    $("cSub").innerHTML='<b>'+N+'×'+N+'</b>'+(job.me?"comment · comentario":job.tap?(job.taps>1?job.taps+" taps · toques":"tap · toque"):esc(job.gift||"gift")+(job.count>1?" ×"+job.count:""));$("stamp").className="";c.classList.remove("stp");this.bar(0);this.lcd(0,"")},
+  idle:function(){$("cPh").innerHTML='<div id="cap2" style="width:44px;height:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">'+["W","Y","R","O","B","G","W","Y","R"].map(function(c){return '<u style="background:var(--'+c+');border-radius:2px"></u>'}).join("")+'</div>';$("cNm").textContent="Tap · Toca";$("cSub").textContent="you're next · sigues tú";$("stamp").className="";$("card").classList.remove("stp")},
   lcd:function(ms,cls){var t=liveTxt(ms);$("live").textContent=t;var m=t.indexOf(":")>0;$("lcd").firstChild.textContent=m?"8:88.88":"88.888";/* every segment, unlit, as on a real timer */$("lcd").className=(cls||"")+(m?" m":"")},
   bar:function(p){var u=document.querySelectorAll("#bar u");for(var i=0;i<6;i++)u[i].style.setProperty("--f",Math.max(0,Math.min(1,p*6-i))*100+"%")},
   result:function(t,r,S,N){$("cSub").innerHTML='<b>'+N+'×'+N+'</b>'+S.length+' moves · '+(S.length/(t/1000)).toFixed(1)+'/s';this.bar(1);this.lcd(t,"done");
-    var st=$("stamp");st.innerHTML=r.best?"Record<small>fastest today</small>":"#"+r.place+"<small>of "+(REC[N]||[]).length+"</small>";st.className="on";
+    var st=$("stamp");st.innerHTML=r.best?"Record<small>today · hoy</small>":"#"+r.place+"<small>of · de "+(REC[N]||[]).length+"</small>";st.dataset.k=r.best?"rec":"pl";st.className="on";
     /* the top supporter's photo moves aside for the stamp instead of being covered by it */$("card").style.setProperty("--stw",(st.offsetWidth+10)+"px");$("card").classList.add("stp")},
   /* a gift: thanked at once, by name and photo, with what it got (the cube size) and when it comes (place in line, about how long) */
   ticket:function(u,e,N,pos,up,pend){var c=Math.max(1,e.coins|0),n=Math.max(1,e.count|0);
-    this.note(u,'<div class="tt"><small>'+(up?"⬆️ "+N+"×"+N+" · upgrade · mejora · ترقية":TYW[TYI++%TYW.length])+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">'+gEmo(c)+(n>1?" ×"+n:"")+' →'+mini(N)+N+'×'+N+'<br>'+(pos>1?'#'+pos+' · '+etaTxt(pos):"⏭ next · ya · التالي")+(pend>1?' · 🎁×'+pend:'')+'</div>',"gift",5200)},
-  /* a short yellow line with the person's photo: what their gift or their taps just did, and where they are in the line */
+    this.note(u,'<div class="tt"><small>'+(up?"⬆️ "+N+"×"+N+" · upgrade · mejora":"💝 Thank you · ¡Gracias!")+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">'+gEmo(c)+(n>1?" ×"+n:"")+' →'+mini(N)+N+'×'+N+'<br>'+(pos>1?'#'+pos+' · '+etaTxt(pos):"next · siguiente")+(pend>1?' · 🎁×'+pend:'')+'</div>',"gift",5200)},
+  /* a short line with the person's photo: what their gift, tap or comment just did, and where they are in the line */
   note:function(u,html,cls,ms){for(var i=0;i<NQ.length;i++)if(NQ[i].u===u&&NQ[i].cls===(cls||"tap")){NQ[i].html=html;return}
     if(NB&&NB.u===u&&NB.cls===(cls||"tap")){NB.html=html;noteDraw(NB,true);return}/* the same person again (a gift combo): their line is refreshed, not queued */
     NQ.push({u:u,html:html,cls:cls||"tap",ms:ms||3000});if(NQ.length>8)NQ.splice(0,NQ.length-8);noteNext()}};
 /* a name or a line too long for the card is set smaller (the name down to 58%, the line under it to 70%) instead of being cut off with "…" */
 function textW(el){el.style.width="max-content";var w=el.getBoundingClientRect().width;el.style.width="";return w}/* to a fraction of a pixel: a line over by less than one still gets "…" */
-function fitLine(el,lo){el.style.fontSize="";var f=parseFloat(getComputedStyle(el).fontSize),z=f,box=el.getBoundingClientRect().width;while(box&&textW(el)>box-.5&&z>f*lo){z-=.5;el.style.fontSize=z+"px"}}
-[["cNm",.58],["cSub",.7]].forEach(function(a){var el=$(a[0]),f=function(){fitLine(el,a[1])};new MutationObserver(f).observe(el,{childList:true,characterData:true,subtree:true});addEventListener("resize",f)});
+function fitLine(el,lo,mq){el.style.fontSize="";var f=parseFloat(getComputedStyle(el).fontSize),z=f,box=el.getBoundingClientRect().width;while(box&&textW(el)>box-.5&&z>f*lo){z-=.5;el.style.fontSize=z+"px"}
+  if(mq)marquee(el,box?textW(el)-box:0)}
+/* still too long at the smallest size: the line slides slowly to its end and back, with a rest at each end, so the whole name is read (no "…").
+   Its start is where its text starts: right for an Arabic name (dir=auto), left otherwise. */
+function marquee(el,over){if(el._mq){el._mq.cancel();el._mq=null}el.style.textOverflow="";if(over<=.5)return;el.style.textOverflow="clip";
+  var go=Math.max(900,over/26*1000),rest=1400,T=2*go+2*rest,o=Math.ceil(over+1)+"px";
+  el._mq=el.animate([{textIndent:"0px"},{textIndent:"0px",offset:rest/T},{textIndent:"-"+o,offset:(rest+go)/T,easing:"ease-in-out"},{textIndent:"-"+o,offset:(2*rest+go)/T},{textIndent:"0px"}],{duration:T,iterations:Infinity,id:"marquee"})}
+[["cNm",.58,1],["cSub",.7]].forEach(function(a){var el=$(a[0]),f=function(){fitLine(el,a[1],a[2])};new MutationObserver(f).observe(el,{childList:true,characterData:true,subtree:true});addEventListener("resize",f)});
 /* the close-up (the photo fills the screen): nothing is drawn over it (seen in the realism test: the result line covered the top row of a 4×4 photo).
    The solve's own result line is put away then (the card shows the same result); any other line waits and is shown after the close-up.
-   The tap meter on the right steps aside too (it covered the photo's right column). */
-var CLOSEUP=false;function closeUp(on){CLOSEUP=on;$("tap").classList.toggle("cu",on);var k=$("tick");if(on&&NB){clearTimeout(k._t);k.classList.remove("on");var n=NB;NB=null;if(n.cls!=="peak")NQ.unshift(n)}if(!on)noteNext();howVis()}
-var NQ=[],NB=null,TYW=["💝 Thank you!","💝 ¡Gracias!","💝 شكراً لك"],TYI=0;
+   */
+var CLOSEUP=false;function closeUp(on){CLOSEUP=on;var k=$("tick");if(on&&NB){clearTimeout(k._t);k.classList.remove("on");var n=NB;NB=null;if(n.cls!=="peak")NQ.unshift(n)}if(!on)noteNext();howVis()}
+var NQ=[],NB=null;
 function noteDraw(n,keep){var k=$("tick");k.innerHTML='<div class="av">'+avS(n.u)+'</div>'+(/class="tt"/.test(n.html)?n.html:'<div class="tt"><b>'+n.html+'</b></div>');if(!keep){k.className="";void k.offsetWidth;k.className=n.cls+" on"}howVis()}
 /* one line at a time; a burst of gifts shares the time, but each one is shown for at least 1.7 s */
 function noteNext(){if(NB||!NQ.length||CLOSEUP)return;var n=NB=NQ.shift(),k=$("tick");noteDraw(n);var ms=NQ.length?Math.max(1700,n.ms/(1+NQ.length)):n.ms;clearTimeout(k._t);
@@ -682,13 +728,13 @@ function gEmo(c){return c>=500?"👑":c>=100?"💎":c>=10?"🎁":c>1?"💝":"�
 /* about how long until a place in line comes: each size's solve time is measured on this live (start values are typical) */
 var DUR={2:13,3:21,4:48,5:72,6:118,7:160},JOB0=0,JOBN=3;/* seconds a whole challenge takes, learnt as they happen (big cubes are really solved: 4×4 ≈ 200 turns, 7×7 ≈ 800) */
 function etaSec(pos){var t=busy&&JOB0?Math.max(3,DUR[JOBN]-(now()-JOB0)/1000):0,L=queueList();for(var i=0;i<pos-1&&i<L.length;i++){var m=/^(\d)/.exec(L[i].i);t+=DUR[m?+m[1]:3]}return t}
-function etaTxt(pos){var s=etaSec(pos);if(s<8)return "⏭ next · ya";s=Math.ceil(s/5)*5;return "≈"+(s<60?s+" s":Math.floor(s/60)+":"+("0"+s%60).slice(-2))}
+function etaTxt(pos){var s=etaSec(pos);if(s<8)return "next · siguiente";s=Math.ceil(s/5)*5;return "≈"+(s<60?s+" s":Math.floor(s/60)+":"+("0"+s%60).slice(-2))}
 /* 💝 supporters of this live (kept 4 h, so an app restart keeps them): the count and the top one with a crown, in the card */
 var SUPP={t:Date.now(),u:{}};try{var s0=JSON.parse(localStorage.getItem("cube_supp")||"null");if(s0&&s0.u&&Date.now()-s0.t<4*3600e3)SUPP=s0}catch(e){}
 function suppList(){return Object.keys(SUPP.u).map(function(k){var x=SUPP.u[k];return {id:k,n:x.n,c:x.c,src:(users[k]&&users[k].src)||x.src}}).sort(function(a,b){return b.c-a.c})}
 function suppAdd(u,c){var top0=suppList()[0],x=SUPP.u[u.id]||(SUPP.u[u.id]={n:"",c:0,src:""});x.n=String(u.nick||"").slice(0,24);x.c+=c;if(u.src&&u.src.length<400)x.src=u.src;SUPP.t=Date.now();
   try{localStorage.setItem("cube_supp",JSON.stringify(SUPP))}catch(e){}paintSup(true);var top1=suppList()[0];
-  if(top0&&top1.id!==top0.id)setTimeout(function(){UI.note(u,'<div class="tt"><small>👑 New top supporter · Nuevo nº1 · الداعم الأول</small><b>'+esc(x.n.slice(0,18))+'</b></div><div class="tg">💝 '+top1.c+'</div>',"gift",3600)},400)}
+  if(top0&&top1.id!==top0.id)setTimeout(function(){UI.note(u,'<div class="tt"><small>👑 New top supporter · Nuevo nº1</small><b>'+esc(x.n.slice(0,18))+'</b></div><div class="tg">💝 '+top1.c+'</div>',"gift",3600)},400)}
 function paintSup(pop){var L=suppList(),el=$("sup");if(!L.length){el.innerHTML="";return}var t=L[0],h='<span class="k"><i>👑</i><span class="av">'+avS({nick:t.n,src:t.src})+'</span></span><b>💝 '+L.length+'</b>';
   if(el.innerHTML!==h)el.innerHTML=h;if(pop){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}}
 setTimeout(paintSup,1200);
@@ -757,12 +803,13 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
   var low=CUBE.s*N*.5+CUBE.s*.047+.013,qH=cubeRoot.quaternion.clone(),qF=flatOf(qH);await tween(300/SPD(),function(e){CY=HY-(HY-low)*e;cubeRoot.quaternion.copy(qH).slerp(qF,e);placeHands()});/* flat on the mat: the tiles' outer faces (they stand .047 of a piece proud of the body) on the mat top (.013) */
   await tween(260/SPD(),function(e){HP=e;placeHands()});thump();drawLCD("0.000",true);led(1,0);await wait((300+Math.random()*250)/SPD());led(1,1);beep(1800,.06);
   T0=now();RUN=true;led(0,0);await tween(170,function(e){HP=1-e;placeHands()});await tween(190,function(e){CY=low+(HY-low)*e;cubeRoot.quaternion.copy(qF).slerp(qH,e);placeHands()});
-  var S=sol2||S0,tps={2:11,3:10.5,4:9.5,5:9,6:8.5,7:8}[N]*(.85+Math.random()*.3)*SPD(),k=0;
+  var S=sol2||S0,tps={2:11,3:10.5,4:9.5,5:9,6:8.5,7:8}[N]*(.85+Math.random()*.3)*SPD(),k=0,TL=now();
   if(plan){S=plan.moves.filter(function(m){return !m.rot});
-    for(var q=0;q<plan.moves.length;q++){var m=plan.moves[q],mvs=m.L||tokMoves(m.t);if(m.pause)await wait(m.pause*.7/sp);UI.bar(q/plan.moves.length);CUBE.phase=m.phase;
-      await Promise.all(mvs.map(function(mv,i){return turn(CUBE,mv,m.ms/spT,i===0&&!mv.whole?1:0,i>0)}))}k=S.length}
-  while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1);UI.bar(k/S.length);await turn(CUBE,mv,ms,1)}
-    if(k<S.length){if(Math.random()<.18/SPD()){var rg=await regrip();if(rg)for(var q2=k;q2<S.length;q2++)S[q2]=rotMv(S[q2],rg.a,rg.d,N)}await wait((80+Math.random()*(N>=4?320:240))/SPD())}}
+    for(var q=0;q<plan.moves.length;q++){var m=plan.moves[q],mvs=m.L||tokMoves(m.t);if(m.pause){TL=tlAt(TL)+m.pause*.7/sp;await waitUntil(TL)}UI.bar(q/plan.moves.length);CUBE.phase=m.phase;
+      WIDE=mvs.length>1&&!mvs[0].whole?{a:mvs[0].a,ls:mvs.map(function(x){return x.l})}:null;var nx=plan.moves[q+1],nl=nx&&(nx.L||tokMoves(nx.t));NEXTM=nl&&nl.length&&!nl[0].whole?{mv:nl[0],ls:nl.length>1?nl.map(function(x){return x.l}):null}:null;
+      var t1=tlAt(TL),d1=m.ms/spT;TL=t1+d1;await Promise.all(mvs.map(function(mv,i){return turn(CUBE,mv,d1,i===0&&!mv.whole?1:0,i>0,t1)}))}WIDE=null;NEXTM=null;k=S.length}
+  while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1),t2=tlAt(TL);TL=t2+ms;UI.bar(k/S.length);await turn(CUBE,mv,ms,1,0,t2)}
+    if(k<S.length){if(Math.random()<.18/SPD()){var rg=await regrip();if(rg)for(var q2=k;q2<S.length;q2++)S[q2]=rotMv(S[q2],rg.a,rg.d,N)}TL=tlAt(TL)+(80+Math.random()*(N>=4?320:240))/SPD();await waitUntil(TL)}}
   var ev=CubeEngine.pictureSolved(CUBE.st),ag=agreeNow(CUBE);if(!ev){STATS.fixes=(STATS.fixes||0)+1;appLog("⚠ engine: picture not exact after the plan ("+N+"×"+N+"), exact undo");var fx=undoPlan(CUBE);for(var f3=0;f3<fx.length;f3++)await turn(CUBE,fx[f3],110,1);ev=CubeEngine.pictureSolved(CUBE.st);ag=agreeNow(CUBE)}
   window.__lastEngine={solved:ev,agree:ag,moves:CUBE.log.length,N:N};if(ag!==0){STATS.agreeBad=(STATS.agreeBad||0)+1;appLog("⚠ drawn cube ≠ engine: "+ag+" pieces")}
   /* down on the mat, photo to the camera, both hands slap the pads: stop */
@@ -770,7 +817,7 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
   var t=now()-T0;RUN=false;led(1,0);SHW=1;LAST=t;var vf=verifyPhoto(CUBE);window.__lastVerify=vf;if(CUBE.pMat){STATS.ver++;if(!vf.ok){STATS.verBad++;appLog("photo check: "+vf.bad+"/"+vf.n+" pieces off ("+N+"×"+N+")")}}
   STATS.solves++;if(u.img)STATS.photo++;STATS.sum[N]=(STATS.sum[N]||0)+t;STATS.cnt[N]=(STATS.cnt[N]||0)+1;if(!STATS.best[N]||t<STATS.best[N])STATS.best[N]=t;thump(1.4);sfxPlay("hit",.35);beep(1200,.12);drawLCD(liveTxt(t),true);
   CUBE.u=u;CNT[u.id]=(CNT[u.id]||0)+1;(SES[N]=SES[N]||[]).push(t);var r=record(N,u,t);paintBoard(N,r.at);UI.result(t,r,S,N);
-  UI.note(u,'<div class="tt"><small>'+(r.best?"🏆 Record · Récord · رقم قياسي":"✨ Solved · Resuelto · تم الحل")+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">'+N+'×'+N+' · <b>'+fmtS(t)+'</b><br>'+(r.best?"🥇 #1":"#"+r.place+" / "+(REC[N]||[]).length)+'</div>',"peak",3600);confetti(r.best?130:job.tap?36:80);
+  UI.note(u,'<div class="tt"><small>'+(r.best?"🏆 Record of the day · Récord del día":"✨ Solved · Resuelto")+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">'+N+'×'+N+' · <b>'+fmtS(t)+'</b><br>'+(r.best?"🥇 #1":"#"+r.place+" / "+(REC[N]||[]).length)+'</div>',"peak",3600);confetti(r.best?130:job.tap?36:80);
   /* a breath, then it is brought right up to the camera: the photo fills the screen */
   if(r.best){cheer();sfxPlay("crowd",.5);$("flash").classList.add("on");setTimeout(function(){$("flash").classList.remove("on")},140)}
   await wait(200/SPD());await tween(200/SPD(),function(e){HP=1-e;placeHands()});led(0,0);await tween(300/SPD(),function(e){CY=low+(HY-low)*e;cubeRoot.quaternion.copy(qF2).slerp(SHOW,e);placeHands()});
@@ -800,30 +847,30 @@ function kick(){if(!busy)loop()}
 setInterval(kick,700);
 
 /* ───────────────────────── events from the live ───────────────────────── */
-/* the tap tube: rotating languages, whoever taps most climbs it */
-var TAPN=15,TAPL=[["Tap "+TAPN+"×","your 2×2 cube"],["Toca "+TAPN+"×","tu cubo 2×2"],["اضغط "+TAPN+" مرة","مكعبك 2×2"]],tapI=0;
-(function(){var cap=$("cap");cap.innerHTML=["W","R","B","Y"].map(function(c){return '<u style="--c:var(--'+c+')"></u>'}).join("");var tb=$("tube");for(var i=1;i<TAPN;i++){var d=document.createElement("div");d.className="tk";d.style.bottom=(i/TAPN*100)+"%";tb.appendChild(d)}})();
-function tapText(){$("tapN").textContent=TAPL[tapI][0];$("tapL").textContent=TAPL[tapI][1]}tapText();
-setInterval(function(){$("tap").classList.toggle("off",!cfg.taps);var l=$("tapL"),n=$("tapN");l.classList.add("f");n.style.opacity=0;setTimeout(function(){tapI=(tapI+1)%TAPL.length;tapText();l.classList.remove("f");n.style.opacity=1},300)},4500);
-function paintTap(){var b=null;for(var k in users){var u=users[k];if(u.taps>0&&u.taps<TAPN&&(!b||u.taps>b.taps))b=u}var p=b?b.taps/TAPN:0,rd=$("rider");
-  $("fill").style.height="calc("+(p*100)+"% - "+(p*4)+"px)";rd.style.opacity=b?1:0;rd.style.bottom="calc("+(p*100)+"% - 16px)";if(b&&rd._u!==b){rd._u=b;rd.innerHTML=avS(b)}
-  var rc=$("rc");rc.style.opacity=b?1:0;rc.style.bottom=(p*100)+"%";if(b)rc.textContent=b.taps+"/"+TAPN}
-function tapHit(u,ch){var t=$("tap");t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit");if(ch){t.classList.add("done");setTimeout(function(){t.classList.remove("done")},900);ensurePhoto(u);var ps=EM.place(ch.id);UI.note(u,'<div class="tt"><small>👆 '+TAPN+' taps · toques · ضغطات</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">→'+mini(2)+'2×2<br>'+(ps>1?'#'+ps+' · '+etaTxt(ps):"⏭ next · ya")+'</div>',"tap",3600);sfxPlay("chime",.35)}paintTap()}
-setInterval(paintTap,1000);
-/* how to take part, for people who just arrived: taps, any comment, gifts; one rule at a time, each language for a full round */
-var HOW={ar:{tap:["اضغط على الشاشة 15 مرة","← صورتك على مكعب <em>2×2</em>"],chat:["اكتب أي تعليق","← تدخل الطابور"],gift:["الهدايا أولاً في الطابور"],rec:["الأسرع في 3×3"],sup:["أكثر الداعمين اليوم 💝 شكراً"]},
-  en:{tap:["Tap the screen 15×","→ your photo on a <em>2×2</em> cube"],chat:["Write any comment","→ you join the line"],gift:["Gifts go first in line"],rec:["Fastest 3×3 today"],sup:["Top supporters today · thank you"]},
-  es:{tap:["Toca la pantalla 15×","→ tu foto en un cubo <em>2×2</em>"],chat:["Escribe cualquier comentario","→ entras en la fila"],gift:["Los regalos van primero"],rec:["Más rápidos en 3×3"],sup:["Los que más apoyan · gracias"]}},HOWL=["ar","en","es"],howI=0,howR=0,howSwap=false;
+/* a tap or a comment that gave someone a turn: a short line with their photo and their place, unless a gift's line is showing or
+   waiting (gifts are thanked first; the card's "next" row shows the order anyway). A newer one takes the place of one not shown yet. */
+function freeNote(u,ch){if(NB&&NB.cls!=="tap"||NQ.some(function(n){return n.cls!=="tap"}))return;var ps=EM.place(ch.id);
+  var html='<div class="tt"><small>'+(ch.kind==="comment"?"💬 Comment · Comentario":"👆 Tap · Toque")+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">→'+mini(2)+'2×2<br>'+(ps>1?"#"+ps+" · "+etaTxt(ps):"next · siguiente")+'</div>';
+  NQ=NQ.filter(function(n){return n.cls!=="tap"});if(NB&&NB.cls==="tap"){NB.u=u;NB.html=html;noteDraw(NB,true);return}
+  NQ.push({u:u,html:html,cls:"tap",ms:2600});noteNext()}
+/* how to take part, for people who just arrived: one rule at a time, English and Spanish together; taking part (a tap or a comment) every other time */
+var ICON={free:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11.5V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 10.5a1.5 1.5 0 0 1 3 0v1"/><path d="M16 11a1.5 1.5 0 0 1 3 0v3.5c0 3.6-2.7 6.5-6.2 6.5h-1c-1.9 0-3.5-.9-4.6-2.4L4.6 15a1.5 1.5 0 0 1 2.3-1.9L10 15.5"/><path d="M7.2 6.2a4.8 4.8 0 0 1 8.6 0" opacity=".55"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-8l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/><path d="M8 10.5h8" opacity=".6"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11"/><path d="M12 9c-1.5-3.5-5-3.4-5-1.4C7 9 9.5 9 12 9zm0 0c1.5-3.5 5-3.4 5-1.4C17 9 14.5 9 12 9z"/></svg>',
+  rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 4M16 6h2.5a2.5 2.5 0 0 1-2.6 4M12 13v3.5M9 20h6M10 16.5h4"/></svg>',
+  sup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>'},howR=0,howSwap=false;
 function mini(n){var C=["W","Y","R","O","B","G"],h="",sz=Math.round(9+n*1.9);for(var i=0;i<n*n;i++)h+='<u style="--c:var(--'+C[(i*5+n)%6]+')"></u>';return '<span class="mc" style="width:'+sz+'px;height:'+sz+'px;grid-template-columns:repeat('+n+',1fr)">'+h+'</span>'}
 /* bigger gift, bigger cube: the cubes grow with the coins (same thresholds as sizeOf) */
 function ladder(){var T=TIERS();return [[3,1],[4,T[0]],[5,T[1]],[6,T[2]],[7,T[3]]].map(function(x){return '<span class="lad">'+mini(x[0])+'<span><i class="coin"></i>'+x[1]+(x[1]>1?"+":"")+'</span></span>'}).join("")}
-function howRules(){return (cfg.taps?["tap"]:[]).concat(["chat","gift"]).concat((REC[3]||[]).length?["rec"]:[]).concat(suppList().length?["sup"]:[])}
+function howRules(){var R=["free","gift"];if((REC[3]||[]).length)R.push("free","rec");if(suppList().length)R.push("free","sup");return R}
 function recRow(){return (REC[3]||[]).slice(0,3).map(function(r,i){return '<span class="hp">'+["🥇","🥈","🥉"][i]+'<span class="ha">'+avS({nick:r.n,src:(users[r.id]&&users[r.id].src)||r.src})+'</span>'+fmt(r.t)+'</span>'}).join("")}
 function supRow(){return suppList().slice(0,3).map(function(x){return '<span class="hp"><span class="ha">'+avS({nick:x.n,src:x.src})+'</span>'+esc(String(x.n||"").slice(0,9))+'</span>'}).join("")}
-function paintHow(){var R=howRules(),k=R[howR%R.length],L=HOWL[howI%HOWL.length],t=HOW[L][k],el=$("how");el.dir=L==="ar"?"rtl":"ltr";
-  el.innerHTML='<div class="ic pulse" style="--k:'+{tap:"#ffd500",chat:"#3d8bff",gift:"#ff4d7a",rec:"#ffb300",sup:"#ff4d7a"}[k]+'">'+{tap:"👆",chat:"💬",gift:"🎁",rec:"🏆",sup:"💝"}[k]+'</div><div class="tx"><b>'+t[0]+'</b><s>'+(k==="gift"?ladder():k==="rec"?recRow():k==="sup"?supRow():t[1])+'</s></div>'}
+function howTxt(k){var tp=cfg.taps!==false;return k==="free"?[(tp?"Tap or comment":"Comment")+" → <em>your photo</em> on the cube",(tp?"Toca o comenta":"Comenta")+" → <em>tu foto</em> en el cubo"]
+  :k==="gift"?["Gifts go first · Regalos primero",ladder()]:k==="rec"?["Fastest 3×3 today · Más rápidos hoy",recRow()]:["Top supporters · ¡Gracias!",supRow()]}
+function paintHow(){var R=howRules(),k=R[howR%R.length],t=howTxt(k),el=$("how");
+  el.innerHTML='<div class="ic pulse" style="--k:'+{free:"#2f7bff",gift:"#ff4d7d",rec:"#d99a00",sup:"#ff4d7d"}[k]+'">'+ICON[k==="free"&&cfg.taps===false?"chat":k]+'</div><div class="tx"><b>'+t[0]+'</b><s'+(k==="free"?' class="t"':"")+'>'+t[1]+'</s></div>';fitLine(el.querySelector(".tx b"),.8)}
 function howVis(){$("how").classList.toggle("off",howSwap||$("tick").classList.contains("on")||CLOSEUP||CAMK>.05)}
-setInterval(function(){howSwap=true;howVis();setTimeout(function(){howR++;if(howR%howRules().length===0)howI++;paintHow();howSwap=false;howVis()},380)},4200);
+setInterval(function(){howSwap=true;howVis();setTimeout(function(){howR++;paintHow();howSwap=false;howVis()},380)},4200);
 setInterval(howVis,300);paintHow();setTimeout(howVis,600);
 function waiting(){return EM.size()>0}
 function onEvent(e){if(!e||!e.type)return;
@@ -831,8 +878,11 @@ function onEvent(e){if(!e||!e.type)return;
   var em=e.src==="sim"?EMS.sim:EMS.live,shown=em===EM;
   if(e.type==="gift"){var gu=userOf(e),r=addGift(gu,e,em);if(r.ok&&shown){var ch=r.ch,N=sizeOf(ch.value);UI.ticket(gu,{coins:ch.unit,count:ch.count},N,busy||EM.busy()?EM.place(ch.id):0,false,EM.pendingFor(gu.id));sfxPlay("chime",.45)}paintMode();return}
   if(e.type==="giftend"){em.push({type:"giftend",src:e.src||"live",user:{id:String(e.user||e.nick||"?")},streak:e.streak});return}
-  if(e.type==="like"){var u=userOf(e),r2=em.push({type:"like",src:e.src||"live",id:e.id,user:{id:u.id,nick:u.nick,avatar:e.avatar,avatarHD:e.avatarHD},count:e.count});if(r2.ok&&shown){u.taps=r2.ch?0:r2.taps;tapHit(u,r2.ch)}return}
-  if(e.type==="chat"){var cu=userOf(e),r3=em.push({type:"chat",src:e.src||"live",id:e.id,user:{id:cu.id,nick:cu.nick,avatar:e.avatar,avatarHD:e.avatarHD},text:e.text});if(r3.ch)ensurePhoto(cu);return}
+  /* a tap or a comment: a turn (the newest go first); a line for someone who just got one (a refreshed turn has a newer activity number than its own) */
+  if(e.type==="like"){var u=userOf(e),r2=em.push({type:"like",src:e.src||"live",id:e.id,user:{id:u.id,nick:u.nick,avatar:e.avatar,avatarHD:e.avatarHD},count:e.count,noTurn:cfg.taps===false});/* taps off: still counted (the streamer's total), no turn */
+    if(r2.ch){ensurePhoto(u);if(shown&&r2.ch.aseq===r2.ch.seq)freeNote(u,r2.ch);kick()}return}
+  if(e.type==="chat"){var cu=userOf(e),r3=em.push({type:"chat",src:e.src||"live",id:e.id,user:{id:cu.id,nick:cu.nick,avatar:e.avatar,avatarHD:e.avatarHD},text:e.text});
+    if(r3.ch){ensurePhoto(cu);if(shown&&r3.ch.aseq===r3.ch.seq)freeNote(cu,r3.ch);kick()}return}
   if(e.type==="join"){userOf(e);return}}
 function setStatus(ok,t){var el=$("st");el.className=ok?"ok":"bad";el.textContent=t||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
@@ -902,7 +952,7 @@ window.addEventListener("resize",resize);
 var LOOK=new THREE.Vector3(0,.98,-.6),GZ=new THREE.Vector3(),GZW=new THREE.Vector3(),GZH=new THREE.Vector3(0,HY,.25),LK=new THREE.Vector3(),SHK={x:new THREE.Vector3(),v:new THREE.Vector3()},tick0=now(),FOVP=54,CLOSE=2.45;/* a head-camera's field of view, as wide as the reference stream: the whole timer and both hands in frame */
 /* a cube in human hands is never still: a slow sway while it is held, plus a damped jolt from every turn (WOB.x/v, cube axes); applied only for the frame drawn, so nothing else sees it */
 var WOB={x:new THREE.Vector3(),v:new THREE.Vector3(),q0:new THREE.Quaternion(),p0:new THREE.Vector3(),r:new THREE.Vector3(),q:new THREE.Quaternion()};
-function frame(){requestAnimationFrame(frame);var t=now();if(t-(window.__lf||0)<1000/FPSCAP-3)return;window.__lf=t;FRN++;for(var i=anims.length-1;i>=0;i--){if(anims[i](t))anims.splice(i,1)}
+function frame(){requestAnimationFrame(frame);var t=now();if(t-(window.__lf||0)<1000/FPSCAP-3)return;var fdt=t-(window.__lf||t);if(fdt>0&&fdt<1000)FDT+=(fdt-FDT)*.1;window.__lf=t;FRN++;for(var i=anims.length-1;i>=0;i--){if(anims[i](t))anims.splice(i,1)}
   var s=t/1000;var dtc=Math.min(.05,Math.max(0,(t-(window.__lt||t))/1000));for(var n2=Math.ceil(dtc/.004),h2=dtc/Math.max(1,n2),i2=0;i2<n2;i2++){SHK.v.addScaledVector(SHK.x,-1444*h2).multiplyScalar(1-26*h2);SHK.x.addScaledVector(SHK.v,h2)}
   GZW.copy(GZH);if(CUBE&&CUBE.g.parent===cubeRoot)cubeRoot.getWorldPosition(GZW);GZ.lerp(GZW.sub(GZH),1-Math.exp(-dtc/.45));
   cam.position.set(.012*Math.sin(s*.21)+.005*Math.sin(s*.53+2)+GZ.x*.05+SHK.x.x,5.2+.011*Math.sin(s*1.45)+.004*Math.sin(s*.37+1)+GZ.y*.04+SHK.x.y,6.4+.007*Math.sin(s*1.45+1.2)+SHK.x.z);if(CAMK>0){var cp=new THREE.Vector3(CAMT.x*.9,CAMT.y+.6*CLOSE*CAMF.d/3.5+CAMF.dy,CAMT.z+CLOSE*CAMF.d);cam.position.lerp(cp,CAMK);var lk=LOOK.clone().lerp(new THREE.Vector3(CAMT.x,CAMT.y+CAMF.dy,CAMT.z),CAMK);cam.lookAt(lk)}else cam.lookAt(LK.copy(LOOK).addScaledVector(GZ,.22).addScaledVector(SHK.x,-.8));if(window.__camOv){cam.position.fromArray(__camOv[0]);cam.lookAt(new THREE.Vector3().fromArray(__camOv[1]))}
@@ -915,7 +965,7 @@ function frame(){requestAnimationFrame(frame);var t=now();if(t-(window.__lf||0)<
     WOB.q0.copy(cubeRoot.quaternion);WOB.p0.copy(cubeRoot.position);if(an>1e-6)cubeRoot.quaternion.multiply(WOB.q.setFromAxisAngle(r.divideScalar(an),an));cubeRoot.position.x+=hf*.03*Math.sin(s*.7+1);cubeRoot.position.y+=hf*.02*Math.sin(s*1.05+2);cubeRoot.position.z+=hf*.02*Math.sin(s*.9+3);INWOB=true;placeHands();INWOB=false}
   R3.toneMappingExposure=EXPO-.07*CAMK;renderDOF();if(wob){cubeRoot.quaternion.copy(WOB.q0);cubeRoot.position.copy(WOB.p0);cubeRoot.updateMatrixWorld(true)}QF++;if(t-QT>2500){var fps=QF*1000/(t-QT);QF=0;QT=t;if((cfg.q||"auto")==="auto"&&fps<Math.min(40,FPSCAP*.85)&&QL<2){QL++;R3.setPixelRatio([Math.min(window.devicePixelRatio||1,2.6),2,1.6][QL]);resize()}}}
 var QF=0,QT=performance.now()+3000,QL=0;
-var FPSCAP=30,FRN=0,GOV=0,DEV={};
+var FPSCAP=30,FRN=0,GOV=0,DEV={},FDT=33;
 function applyQ(){var d=window.devicePixelRatio||1,q=cfg.q||"auto",pr={low:1,med:Math.min(d,1.5),high:Math.min(d,2),ultra:Math.min(d,3)}[q]||Math.min(d,2.6);pr=Math.max(1,pr*[1,.8,.62][GOV]);
   QL=q==="low"||GOV>=2?2:0;R3.setPixelRatio(pr);var sm=GOV?1024:({low:1024,med:1024,high:2048,ultra:4096}[q]||2048);if(key.shadow.mapSize.x!==sm){key.shadow.mapSize.set(sm,sm);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}}
   FPSCAP=GOV>=2?30:(+cfg.fps||30);resize()}
