@@ -82,7 +82,7 @@ jobs:
           publish printer "Gift Printer LIVE (build ${GITHUB_RUN_NUMBER})" \
             "The gift printer on its own for TikTok lives: every gift is printed on paper, a sign shows what each gift prints. Installs next to Bus Battle." gift-printer.apk
           publish cube "Cube Solver LIVE (build ${GITHUB_RUN_NUMBER})" \
-            "Cube solver for TikTok lives: each gift puts the sender's photo on a cube that is mixed and solved on a timer, highest gift first, then the top tappers. Installs next to the other apps." cube-solver.apk
+            "Cube solver for TikTok lives: each gift puts the sender's photo on a cube that is mixed and solved on a timer, highest gift first, then whoever tapped or commented last (one tap is enough). Installs next to the other apps." cube-solver.apk
           publish mathyt "Math Battle Chat (build ${GITHUB_RUN_NUMBER})" \
             "The maths quiz for YouTube lives: viewers answer in the live chat, and the app can go live from the phone with your stream key. Not made or endorsed by YouTube." math-battle-chat.apk
           publish vox-psoe "Bus Battle Chat (build ${GITHUB_RUN_NUMBER})" \
