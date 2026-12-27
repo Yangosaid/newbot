@@ -9,7 +9,19 @@
 | [verification.md](verification.md) | ما تحقّق منه فعلاً وكيف، وما بقي افتراضاً حتى يُختبر على الهاتف |
 | [roadmap.md](roadmap.md) | خارطة الطريق مرتبة حسب الأولوية، والفرص المكتشفة، والمخاطر |
 
-## الأجزاء الجديدة في هذه الجولة
+## الجديد في هذه الجولة: حل حقيقي للمكعبات الكبيرة، وتطبيق أخف، ولمسات احترافية
+
+| الجزء | الملف | الاختبار |
+|---|---|---|
+| حلّال حقيقي للمكعبات 4×4 حتى 7×7 بطريقة Cage، بدل عكس الخلطة. يحل من القطع كما هي، ولا يرى الخلطة | `app/src/main/assets/lib/big-solver.js` (جديد) | `tools/cube-tests/bigsolver.test.js` (8 اختبارات)، و`realism.browser.js` بهدية لكل حجم (`ONLY=4` حتى `ONLY=7`) |
+| ربط الحلّال باللعبة: يبدأ التخطيط حين يوضع مكعب الهدية على حامله، وتُفحص الخطة على نسخة من المحرك قبل تنفيذها، والاحتياط طريق العودة الدقيق | `cube.html` (`bigPlan` و`planFits`) | `realism.browser.js`، و«🧪 Device test» على الهاتف |
+| نسخة cube من التطبيق تحمل ملفاتها فقط: 69 ملفاً، نحو 7.5 MB بدل 26.1 MB | `app/cube-assets.txt` و`tools/cube-assets.js` و`app/build.gradle` | `node tools/cube-assets.js --check` و`tools/cube-tests/assets.browser.js` |
+| حُذف ما لا يستعمله شيء: مجلد `textures/poly_haven_studio` (2 MB) وخمس دوال لا تُستدعى في `cube.html` | — | البحث في كل الملفات، ثم `assets.browser.js` |
+| الوقت بعد الدقيقة بصيغة 1:02.21 كما في مؤقتات المسابقات، ويُقطع ولا يُقرَّب. المؤقت بعرض ثابت، فلا يقفز الاسم بجانبه | `cube.html` (`hms`) | `tools/cube-tests/card.browser.js` |
+| لا نص مقصوص على البطاقة (يصغر الخط بدل «…»)، وختم «Record» لا يغطي الداعم الأول، والقصاصات الملونة تختفي في وقتها مهما بطؤ الهاتف | `cube.html` | `card.browser.js` |
+| تقدير الانتظار في الطابور بأزمنة المكعبات الكبيرة الحقيقية | `cube.html` (`DUR`) | — |
+
+## الجولة السابقة
 
 | الجزء | الملف | الاختبار |
 |---|---|---|
@@ -29,16 +41,22 @@
 cd tools && npm run test:cube        # أو كل ملف وحده:
 node tools/cube-tests/events.test.js
 node tools/cube-tests/engine.test.js
+node tools/cube-tests/bigsolver.test.js   # حلّال المكعبات الكبيرة: نحو 10 ثوانٍ
+node tools/cube-assets.js --check         # قائمة ملفات نسخة cube محدّثة؟ (بلا --check تكتبها من جديد)
 ```
 
-لا يحتاجان أي مكتبة خارجية (Node 18 أو أحدث). مكتبة CFOP تُحمَّل من `app/src/main/assets/lib/cfop.js` نفسها التي يستعملها التطبيق.
+لا تحتاج أي مكتبة خارجية (Node 18 أو أحدث). مكتبة CFOP تُحمَّل من `app/src/main/assets/lib/cfop.js` نفسها التي يستعملها التطبيق.
 
 اختبارات الصفحة الحقيقية (تحتاج Playwright مع Chromium، وهو مثبّت في بيئة التطوير وليس جزءاً من المشروع):
 
 ```bash
 (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &
 node tools/cube-tests/grip-check.browser.js                 # قبضة اليدين لكل الأحجام عند خمسة ارتفاعات: دقيقتان تقريباً
-OUT=/tmp/realism node tools/cube-tests/realism.browser.js   # ثلاثة تحديات حقيقية بثلاث صور: نحو 5 دقائق (ONLY=2 أو 3 أو 4 لتحدٍّ واحد)
+OUT=/tmp/realism node tools/cube-tests/realism.browser.js   # ثلاثة تحديات حقيقية بثلاث صور: نحو 8 دقائق (ONLY=2 أو 3 أو 4 لتحدٍّ واحد)
+ONLY=5 OUT=/tmp/r5 node tools/cube-tests/realism.browser.js # هدية 5×5 (أو 6 و7): حل حقيقي من 300 إلى 900 حركة، 4 إلى 5 دقائق هنا
+node tools/cube-tests/card.browser.js                       # البطاقة: لا نص مقصوص، الختم لا يغطي أحداً، صيغ الوقت، القصاصات: دقيقة
+node tools/cube-tests/assets.browser.js                     # اللعبة من ملفات القائمة وحدها (لا يحتاج الخادم أعلاه): دقيقتان تقريباً
+APK_ASSETS=<مجلد assets من APK مفكوك> node tools/cube-tests/assets.browser.js   # الشيء نفسه من APK مبني فعلاً
 ```
 
 على الهاتف: الإعدادات ← «🧪 Prueba del teléfono · Device test» ← «▶ Run». تقيس ترتيب الهدايا، ومحرك المكعب، وعدد الإطارات، والحرارة، والذاكرة على الهاتف نفسه، وتعطي تقريراً قابلاً للمشاركة.
@@ -49,8 +67,10 @@ OUT=/tmp/realism node tools/cube-tests/realism.browser.js   # ثلاثة تحد�
 |---|---|
 | قبل كل تعديلات هذه الجولة | commit `8b987b0` («Cube Solver: nothing covers the cube…»): `git checkout 8b987b0 -- app/src/main/assets/cube.html` |
 | `TikTokLive.java` قبل إضافة المعرّفات | `git show 8b987b0:app/src/main/java/com/busbattle/app/TikTokLive.java` |
+| قبل حذف الملفات غير المستعملة (هذه الجولة) | commit `90ed6c7`: `git checkout 90ed6c7 -- app/src/main/assets/textures/poly_haven_studio` يعيد المجلد المحذوف، و`git show 90ed6c7:app/src/main/assets/cube.html` يعرض الصفحة قبل حذف الدوال الخمس |
+| قبل الحلّال الحقيقي واللمسات الاحترافية | commit `3298608`: `git checkout 3298608 -- app/src/main/assets/cube.html` |
 
-لم يُحذف أي ملف موجود. الملفات الجديدة كلها إضافات.
+**ما حُذف في هذه الجولة:** مجلد `textures/poly_haven_studio` (ثلاثة ملفات، 2 MB: صورة إضاءة وصورة غرفة وترخيصهما CC0). لا يستعمله أي ملف في المشروع، والغرفة تستعمل `textures/hotel_room`. وخمس دوال في `cube.html` لا يستدعيها شيء (`ao5` و`avHTML` و`noteOf` و`placeOf`، و`toWall` الفارغة). كلاهما يعود بالأمر أعلاه. لم يُحذف شيء تستعمله لعبة أخرى: الملفات مشتركة بين نسخ التطبيق، والتقليص يخص نسخة cube وحدها عند البناء.
 
 ## المهارات المثبّتة لـ Claude Code
 
@@ -80,9 +100,10 @@ OUT=/tmp/realism node tools/cube-tests/realism.browser.js   # ثلاثة تحد�
 | three.js | r159 (`lib/three-bundle.js`) | MIT | الرسم ثلاثي الأبعاد داخل WebView |
 | حلّال CFOP | داخلي (`lib/cfop.js`، مبني على cube.js وrubiks-cube-solver، تراخيصهما في `lib/LICENSE-*.txt`) | MIT | حل 3×3 كما يحله إنسان |
 | محرك المكعب | داخلي (`lib/cube-engine.js`) | جزء من المشروع | الحالة الرياضية لكل الأحجام 2×2 حتى 7×7، وحلّال 2×2 الأمثل |
+| حلّال المكعبات الكبيرة | داخلي (`lib/big-solver.js`) | جزء من المشروع | 4×4 حتى 7×7 بطريقة Cage. يعتمد على محرك المكعب وحلّال CFOP، بلا مكتبات أخرى |
 | مدير الأحداث | داخلي (`lib/live-events.js`) | جزء من المشروع | طابور الأولوية وحفظه واسترجاعه |
 | Node.js | 22.23 (يكفي 18+) | MIT | تشغيل الاختبارات |
 | Playwright + Chromium | 1.63 (مثبّت مسبقاً في بيئة التطوير، ليس جزءاً من المشروع) | Apache-2.0 | اختبار الصفحة بحجم شاشة الهاتف |
 | أصول Poly Haven وMPFB2 | كما في `docs/DEV-ENVIRONMENT.md` | CC0 | الغرفة والإضاءة والذراعان |
 
-لم تُضف أي مكتبة جديدة إلى التطبيق. المحرك ومدير الأحداث مكتوبان بلا اعتماديات.
+لم تُضف أي مكتبة جديدة إلى التطبيق. المحرك ومدير الأحداث والحلّال مكتوبة بلا اعتماديات.

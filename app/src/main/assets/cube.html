@@ -22,14 +22,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 #cPh{width:50px;height:50px;border-radius:4px;overflow:hidden;background:#d9dde6;display:flex;align-items:center;justify-content:center;font:700 30px Barlow;color:var(--ink)}#cPh img{width:100%;height:100%;object-fit:cover}
 #cTx{min-width:0}#cNm{font:700 25px/1 Barlow;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cSub{font:600 15px/1.25 Barlow;color:#4a5878;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cSub b{display:inline-block;background:var(--ink);color:#fff;border-radius:3px;padding:0 5px;margin-right:6px;font-weight:700}
-#lcd{background:var(--lcd);border-radius:5px;padding:7px 9px 6px;box-shadow:inset 0 2px 5px rgba(0,0,0,.35);position:relative}
-#lcd span{font:24px/1 LCD;color:var(--lcdink);letter-spacing:1px}#lcd i{position:absolute;inset:7px 9px 6px;font:24px/1 LCD;color:rgba(27,35,22,.1);font-style:normal;letter-spacing:1px}
+#lcd{background:var(--lcd);border-radius:5px;padding:7px 9px 6px;box-shadow:inset 0 2px 5px rgba(0,0,0,.35);position:relative;width:124px;box-sizing:border-box;text-align:right;white-space:nowrap}
+#lcd span{font:24px/1 LCD;color:var(--lcdink);letter-spacing:1px}#lcd i{position:absolute;inset:7px 9px 6px;font:24px/1 LCD;color:rgba(27,35,22,.1);font-style:normal;letter-spacing:1px;text-align:right}
+#lcd.m span,#lcd.m i{font-size:22.5px;line-height:24px}/* a minute or more: 1:02.21 in the same width */
 #lcd.go{background:#b8c4a8}#lcd.done{background:#c9e3b8}
 /* six sticker colours: the solve progress, move by move */
 #bar{grid-column:1/-1;display:flex;gap:3px;height:6px;margin:8px -1px 0;padding-bottom:7px}
 #bar u{flex:1;border-radius:2px;background:#e3e6ec;position:relative;overflow:hidden}#bar u::after{content:"";position:absolute;inset:0;width:var(--f,0%);background:var(--c)}
-#stamp{position:absolute;right:-6px;top:58px;background:rgba(255,255,255,.92);transform:rotate(-9deg) scale(.4);opacity:0;border:3px solid var(--R);color:var(--R);border-radius:6px;padding:2px 8px;font:700 21px/1.05 Barlow;text-align:center;mix-blend-mode:multiply;transition:all .3s cubic-bezier(.2,.9,.3,1.5)}#stamp small{display:block;font:600 12px Barlow}
-#stamp.on{transform:rotate(-9deg) scale(1);opacity:.9}
+#stamp{position:absolute;right:4px;top:58px;width:max-content;white-space:nowrap;background:rgba(255,255,255,.92);transform:rotate(-9deg) scale(.4);opacity:0;border:3px solid var(--R);color:var(--R);border-radius:6px;padding:2px 8px;font:700 19px/1.05 Barlow;text-align:center;mix-blend-mode:multiply;transition:all .3s cubic-bezier(.2,.9,.3,1.5);pointer-events:none}#stamp small{display:block;font:600 11px Barlow}
+#sup{transition:margin-right .3s}#card.stp #sup{margin-right:var(--stw,118px)}
+#stamp.on{transform:rotate(-9deg) scale(1);opacity:.9;transition-delay:.25s}/* once the top supporter has stepped aside */
 /* next in line: a real order, so the places are numbered */
 #next{position:absolute;top:calc(12.2% + 104px);left:50%;width:min(92vw,430px);transform:translateX(-50%);display:flex;gap:7px;align-items:center;min-height:38px}
 #next .n{position:relative;width:34px;height:34px;border-radius:50%;overflow:visible;flex:none}
@@ -102,6 +104,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 #card #next .n i{font-size:9.5px;right:-6px;bottom:-4px}
 #card #next .lbl,#card #next .more{color:#53617f;text-shadow:none;font-size:13px}
 #card #next .cm{color:var(--ink);background:#eef1f6;border-color:#d3d8e2;font-size:12px;padding:2px 7px}
+#cFoot:has(#sup:not(:empty)) #next:empty::before{content:"✨ Tu foto puede ser la siguiente"}
 #card #next:empty::before{content:"✨ Your photo could be next · Tu foto puede ser la siguiente";font:600 12.5px Barlow,system-ui,sans-serif;color:#7a86a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sup{display:flex;align-items:center;gap:6px;flex:none;font:700 13px Barlow,system-ui,sans-serif;color:var(--ink)}#sup:empty{display:none}
 #sup .k{position:relative;width:26px;height:26px}
@@ -147,7 +150,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <div id="vig"></div><div id="grain"></div><div id="flash"></div><canvas id="cf"></canvas>
 <div id="simB" hidden></div>
 <div id="hud">
-  <div id="topst"><div id="card"><div id="cPh"></div><div id="cTx"><div id="cNm">Warming up</div><div id="cSub">Practice solves until someone joins</div></div><div id="lcd"><i>88.888</i><span id="live">0.000</span></div>
+  <div id="topst"><div id="card"><div id="cPh"></div><div id="cTx"><div id="cNm">Warming up</div><div id="cSub">Practice solves</div></div><div id="lcd"><i>88.888</i><span id="live">0.000</span></div>
     <div id="bar"><u style="--c:var(--W)"></u><u style="--c:var(--Y)"></u><u style="--c:var(--R)"></u><u style="--c:var(--O)"></u><u style="--c:var(--B)"></u><u style="--c:var(--G)"></u></div><div id="stamp"></div><div id="sim3d">🎮 3D · simulación digital</div><div id="cFoot"><div id="next"></div><div id="sup"></div></div></div>
   <div id="strip"><div id="how" class="off"></div><div id="tick"></div></div></div>
   <div id="fast"></div>
@@ -198,6 +201,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <script src="lib/cfop.js"></script>
 <script src="lib/live-events.js"></script>
 <script src="lib/cube-engine.js"></script>
+<script src="lib/big-solver.js"></script>
 <script src="voice/ryan/lines.js"></script>
 <script>
 "use strict";
@@ -295,7 +299,7 @@ var mat=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(3.1,2.0,.18),{depth:.01
 /* the timer: grey body, two touch pads, LCD with real digits */
 var lcdC=document.createElement("canvas");lcdC.width=320;lcdC.height=110;var lcdX=lcdC.getContext("2d"),lcdTex=new THREE.CanvasTexture(lcdC);lcdTex.colorSpace=THREE.SRGBColorSpace;
 function drawLCD(txt,on){var x=lcdX,W=lcdC.width,H=lcdC.height;x.fillStyle="#8f9a86";x.fillRect(0,0,W,H);var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,255,255,.18)");g.addColorStop(1,"rgba(0,0,0,.18)");x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.font="700 86px 'Roboto Mono',ui-monospace,monospace";x.textAlign="right";x.textBaseline="middle";x.fillStyle="rgba(30,36,28,.13)";x.fillText("8:88.888".slice(-txt.length),W-14,H/2+4);x.fillStyle=on?"#151a12":"#232a20";x.fillText(txt,W-14,H/2+4);lcdTex.needsUpdate=true}
+  x.font="700 "+(txt.length>6?Math.floor(490/txt.length):86)+"px 'Roboto Mono',ui-monospace,monospace";x.textAlign="right";x.textBaseline="middle";x.fillStyle="rgba(30,36,28,.13)";x.fillText(txt.indexOf(":")>0?"8:88.88":"88.888",W-14,H/2+4);x.fillStyle=on?"#151a12":"#232a20";x.fillText(txt,W-14,H/2+4);lcdTex.needsUpdate=true}
 drawLCD("0.000");
 var timer=new THREE.Group(),TLED={},TS=1.7,TPAD=.56;(function(){/* a competition timer in real proportions: two palm pads with metal rims, the display between them, two lights in front */
   var gm=new THREE.MeshStandardMaterial({color:0x34363c,roughness:.45,metalness:.05}),pad=new THREE.MeshPhysicalMaterial({color:0x1d1e22,roughness:.34,clearcoat:.6,clearcoatRoughness:.3}),rim=new THREE.MeshStandardMaterial({color:0xc9ccd2,roughness:.28,metalness:.85});
@@ -353,7 +357,11 @@ function makeStand(x,z,ry){var g=new THREE.Group(),acr=new THREE.MeshPhysicalMat
   var st={g:g,job:null,lc:lc,lt:lt,hold:new THREE.Object3D()};st.hold.position.set(0,.42,-.02);st.hold.rotation.x=-.32;g.add(st.hold);st.label=function(a,b){var x=lc.getContext("2d");x.fillStyle="#f4f2ec";x.fillRect(0,0,512,96);x.fillStyle="#14213d";x.font="700 50px Barlow,sans-serif";x.textBaseline="middle";x.textAlign="left";x.fillText(String(a||"").slice(0,16),18,50);if(b){x.textAlign="right";x.font="40px LCD,monospace";x.fillText(b,494,52)}lt.needsUpdate=true};st.label("","");return st}
 (function(){[[.66,-1.5,-.12],[1.2,-1.3,-.32]].forEach(function(p){STANDS.push(makeStand(p[0],p[1],p[2]))});doneStand=makeStand(-.9,-1.42,.22)})();
 /* put a job's cube on a stand: built from the photo, scrambled at once, shrunk to fit */
-function cubeForJob(j){if(j.cube||!j.u)return;var N=j.tap?2:sizeOf(j.coins);j.N=N;j.cube=new Cube(N,photoTex(j.u.img,j.u.nick));cubeRoot.remove(j.cube.g);j.M=scramble(N,{2:14,3:36,4:56,5:74,6:92,7:110}[N]);for(var i=0;i<j.M.length;i++)turnNow(j.cube,j.M[i])}
+function cubeForJob(j){if(j.cube||!j.u)return;var N=j.tap?2:sizeOf(j.coins);j.N=N;j.cube=new Cube(N,photoTex(j.u.img,j.u.nick));cubeRoot.remove(j.cube.g);j.M=scramble(N,{2:14,3:36,4:56,5:74,6:92,7:110}[N]);for(var i=0;i<j.M.length;i++)turnNow(j.cube,j.M[i]);
+  /* the solve is thought out while the cube waits on its stand (a big cube can take a few seconds on a phone), so it is ready when its turn comes */
+  j.planP=N>=4?bigPlan(j.cube):N===3&&window.CFOP?planSolve(j.cube):null}
+/* a plan made earlier still fits the cube: played on a copy of the engine, the picture comes out exact (every plan did when it was made) */
+function planFits(C,plan){var lm=[];plan.moves.forEach(function(m){(m.L||tokMoves(m.t)).forEach(function(x){lm.push(x)})});return engOK(C,lm)}
 function layoutStands(){sortQ();var want=GQ.slice(0,STANDS.length).filter(function(j){if(j.cube||j.u.img||j._ready)return true;if(!j._w){j._w=1;ensurePhoto(j.u,function(){j._ready=true})}return false});STANDS.forEach(function(st,i){var j=want[i];if(st.job===j)return;if(st.job&&st.job.cube&&st.job.cube.g.parent===st.hold)st.hold.remove(st.job.cube.g);st.job=j||null;
     if(j){cubeForJob(j);var c=j.cube,sc=.58/(c.s*c.N);c.g.scale.setScalar(sc);c.g.position.set(0,c.s*c.N*sc*.5,0);c.g.quaternion.identity();st.hold.add(c.g);st.label(j.u.nick,j.N+"×"+j.N)}else st.label("","")})}
 setInterval(layoutStands,700);
@@ -492,6 +500,11 @@ async function planSolve(C){var fc=faceletsOf(C),ts=now(),nf=function(){if(now()
   /* about 2% of cubes: no way of holding it brings the photo centre back straight; one extra turn at the start changes the whole solution */
   var PM=["U","U'","U2","D","D'","D2","R","R'","L","L'"];for(i=0;i<60&&!best;i++){tryOne(order[i%order.length],PM[i%PM.length]);var y2=nf();if(y2)await y2}
   return best}/* no plan that ends with the photo exactly right: the caller undoes the scramble instead (exact) */
+/* 🧠 4×4 … 7×7: a real solve, planned from the pieces as they are (lib/big-solver.js: Cage method, 3-cycles), in slices
+   of a few ms between frames so the stream never stutters. null → the caller undoes the scramble instead (exact) */
+function bigPlan(C){if(!window.BigSolver||!C||!C.st||C.N<4)return Promise.resolve(null);var t0=now();
+  return BigSolver.planAsync(C.st,{CFOP:window.CFOP},6).then(function(p){if(p&&p.solved){appLog("🧠 "+C.N+"×"+C.N+": "+p.turns+" turns planned in "+Math.round(now()-t0)+" ms");return p}STATS.bigFail=(STATS.bigFail||0)+1;appLog("⚠ big solver: no plan ("+C.N+"×"+C.N+")");return null},
+    function(e){STATS.bigFail=(STATS.bigFail||0)+1;appLog("⚠ big solver ("+C.N+"×"+C.N+"): "+(e&&e.message||e));return null})}
 /* after the solve: the whole-cube turns that bring it back the way it started (photo to the front) */
 var ROTS=[["x",1],["x",-1],["x",2],["y",1],["y",-1],["y",2],["z",1],["z",-1],["z",2]];
 function unrotation(C){var co=null;C.cubies.forEach(function(c){if(!co&&stk(c).length===3)co=c});if(!co||Math.abs(co.quaternion.w)>.999)return [];var I=co.quaternion.clone().invert(),Q=new THREE.Quaternion(),T=new THREE.Quaternion(),qa=function(r,o){return o.setFromAxisAngle(AX[r[0]],r[1]*Math.PI/2)};
@@ -638,12 +651,13 @@ function paintQueue(){var L=queueList(),sm=EM.summary(),cm=0;
 setInterval(paintQueue,800);
 /* the scorecard */
 var UI={who:function(u,job,N){var c=$("card");c.classList.remove("in");void c.offsetWidth;c.classList.add("in");$("cPh").innerHTML=avS(u);$("cNm").textContent=u.nick||"";
-    $("cSub").innerHTML='<b>'+N+'×'+N+'</b>'+(job.me?"picked from the comments":job.tap?job.taps+" taps":esc(job.gift||"gift")+(job.count>1?" ×"+job.count:""));$("stamp").className="";this.bar(0);this.lcd(0,"")},
-  idle:function(){$("cPh").innerHTML='<div id="cap2" style="width:44px;height:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">'+["W","Y","R","O","B","G","W","Y","R"].map(function(c){return '<u style="background:var(--'+c+');border-radius:2px"></u>'}).join("")+'</div>';$("cNm").textContent="Warming up";$("cSub").textContent="Practice solves until someone joins";$("stamp").className=""},
-  lcd:function(ms,cls){$("live").textContent=liveTxt(ms);$("lcd").className=cls||""},
+    $("cSub").innerHTML='<b>'+N+'×'+N+'</b>'+(job.me?"picked from the comments":job.tap?job.taps+" taps":esc(job.gift||"gift")+(job.count>1?" ×"+job.count:""));$("stamp").className="";c.classList.remove("stp");this.bar(0);this.lcd(0,"")},
+  idle:function(){$("cPh").innerHTML='<div id="cap2" style="width:44px;height:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">'+["W","Y","R","O","B","G","W","Y","R"].map(function(c){return '<u style="background:var(--'+c+');border-radius:2px"></u>'}).join("")+'</div>';$("cNm").textContent="Warming up";$("cSub").textContent="Practice solves";$("stamp").className="";$("card").classList.remove("stp")},
+  lcd:function(ms,cls){var t=liveTxt(ms);$("live").textContent=t;var m=t.indexOf(":")>0;$("lcd").firstChild.textContent=m?"8:88.88":"88.888";/* every segment, unlit, as on a real timer */$("lcd").className=(cls||"")+(m?" m":"")},
   bar:function(p){var u=document.querySelectorAll("#bar u");for(var i=0;i<6;i++)u[i].style.setProperty("--f",Math.max(0,Math.min(1,p*6-i))*100+"%")},
-  result:function(t,r,S,N){$("cSub").innerHTML='<b>'+N+'×'+N+'</b>'+S.length+' moves, '+(S.length/(t/1000)).toFixed(1)+' a second';this.bar(1);this.lcd(t,"done");
-    var st=$("stamp");st.innerHTML=r.best?"Record<small>fastest today</small>":"#"+r.place+"<small>of "+(REC[N]||[]).length+"</small>";st.className="on"},
+  result:function(t,r,S,N){$("cSub").innerHTML='<b>'+N+'×'+N+'</b>'+S.length+' moves · '+(S.length/(t/1000)).toFixed(1)+'/s';this.bar(1);this.lcd(t,"done");
+    var st=$("stamp");st.innerHTML=r.best?"Record<small>fastest today</small>":"#"+r.place+"<small>of "+(REC[N]||[]).length+"</small>";st.className="on";
+    /* the top supporter's photo moves aside for the stamp instead of being covered by it */$("card").style.setProperty("--stw",(st.offsetWidth+10)+"px");$("card").classList.add("stp")},
   /* a gift: thanked at once, by name and photo, with what it got (the cube size) and when it comes (place in line, about how long) */
   ticket:function(u,e,N,pos,up,pend){var c=Math.max(1,e.coins|0),n=Math.max(1,e.count|0);
     this.note(u,'<div class="tt"><small>'+(up?"⬆️ "+N+"×"+N+" · upgrade · mejora · ترقية":TYW[TYI++%TYW.length])+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">'+gEmo(c)+(n>1?" ×"+n:"")+' →'+mini(N)+N+'×'+N+'<br>'+(pos>1?'#'+pos+' · '+etaTxt(pos):"⏭ next · ya · التالي")+(pend>1?' · 🎁×'+pend:'')+'</div>',"gift",5200)},
@@ -651,6 +665,10 @@ var UI={who:function(u,job,N){var c=$("card");c.classList.remove("in");void c.of
   note:function(u,html,cls,ms){for(var i=0;i<NQ.length;i++)if(NQ[i].u===u&&NQ[i].cls===(cls||"tap")){NQ[i].html=html;return}
     if(NB&&NB.u===u&&NB.cls===(cls||"tap")){NB.html=html;noteDraw(NB,true);return}/* the same person again (a gift combo): their line is refreshed, not queued */
     NQ.push({u:u,html:html,cls:cls||"tap",ms:ms||3000});if(NQ.length>8)NQ.splice(0,NQ.length-8);noteNext()}};
+/* a name or a line too long for the card is set smaller (the name down to 58%, the line under it to 70%) instead of being cut off with "…" */
+function textW(el){el.style.width="max-content";var w=el.getBoundingClientRect().width;el.style.width="";return w}/* to a fraction of a pixel: a line over by less than one still gets "…" */
+function fitLine(el,lo){el.style.fontSize="";var f=parseFloat(getComputedStyle(el).fontSize),z=f,box=el.getBoundingClientRect().width;while(box&&textW(el)>box-.5&&z>f*lo){z-=.5;el.style.fontSize=z+"px"}}
+[["cNm",.58],["cSub",.7]].forEach(function(a){var el=$(a[0]),f=function(){fitLine(el,a[1])};new MutationObserver(f).observe(el,{childList:true,characterData:true,subtree:true});addEventListener("resize",f)});
 /* the close-up (the photo fills the screen): nothing is drawn over it (seen in the realism test: the result line covered the top row of a 4×4 photo).
    The solve's own result line is put away then (the card shows the same result); any other line waits and is shown after the close-up.
    The tap meter on the right steps aside too (it covered the photo's right column). */
@@ -662,7 +680,7 @@ function noteNext(){if(NB||!NQ.length||CLOSEUP)return;var n=NB=NQ.shift(),k=$("t
   k._t=setTimeout(function(){NB=null;if(NQ.length)noteNext();else{k.classList.remove("on");howVis()}},ms)}
 function gEmo(c){return c>=500?"👑":c>=100?"💎":c>=10?"🎁":c>1?"💝":"🌹"}
 /* about how long until a place in line comes: each size's solve time is measured on this live (start values are typical) */
-var DUR={2:13,3:21,4:33,5:47,6:64,7:84},JOB0=0,JOBN=3;
+var DUR={2:13,3:21,4:48,5:72,6:118,7:160},JOB0=0,JOBN=3;/* seconds a whole challenge takes, learnt as they happen (big cubes are really solved: 4×4 ≈ 200 turns, 7×7 ≈ 800) */
 function etaSec(pos){var t=busy&&JOB0?Math.max(3,DUR[JOBN]-(now()-JOB0)/1000):0,L=queueList();for(var i=0;i<pos-1&&i<L.length;i++){var m=/^(\d)/.exec(L[i].i);t+=DUR[m?+m[1]:3]}return t}
 function etaTxt(pos){var s=etaSec(pos);if(s<8)return "⏭ next · ya";s=Math.ceil(s/5)*5;return "≈"+(s<60?s+" s":Math.floor(s/60)+":"+("0"+s%60).slice(-2))}
 /* 💝 supporters of this live (kept 4 h, so an app restart keeps them): the count and the top one with a crown, in the card */
@@ -677,12 +695,15 @@ setTimeout(paintSup,1200);
 /* 🎊 the moment a cube is solved: a short fall of sticker-coloured confetti (none at all while nobody is watching it: it stops by itself) */
 var CF={p:[],on:false};function confetti(n){var c=$("cf"),W=c.clientWidth,H=c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(W*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
   var cols=["#f4f4f4","#ffd500","#c41e3a","#ff5800","#0051ba","#009e60"];for(var i=0;i<n;i++){var l=i%2;CF.p.push({x:(l?W*.92:W*.08)+(Math.random()-.5)*40,y:H*.2+(Math.random()-.5)*30,vx:(l?-1:1)*(80+Math.random()*260),vy:-(260+Math.random()*420),r:Math.random()*6,vr:(Math.random()-.5)*14,w:5+Math.random()*5,h:3+Math.random()*4,c:cols[i%6],t:0})}
-  if(!CF.on){CF.on=true;var t0=now();requestAnimationFrame(function st(t){var x=c.getContext("2d"),dt=Math.min(.05,(t-(CF.lt||t))/1000);CF.lt=t;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
-    CF.p=CF.p.filter(function(p){p.t+=dt;p.vy+=900*dt;p.vx*=1-1.6*dt;p.vy*=1-.9*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.t>2.2||p.y>H+20)return false;
+  if(!CF.on){CF.on=true;var t0=now();requestAnimationFrame(function st(t){var x=c.getContext("2d"),rt=(t-(CF.lt||t))/1000,dt=Math.min(.05,rt);CF.lt=t;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+    CF.p=CF.p.filter(function(p){p.t+=rt;p.vy+=900*dt;p.vx*=1-1.6*dt;p.vy*=1-.9*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.t>2.2||p.y>H+20)return false;
       x.save();x.globalAlpha=Math.min(1,(2.2-p.t)*2.5);x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.t*9+p.w));x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();return true});
     if(CF.p.length)requestAnimationFrame(st);else{CF.on=false;CF.lt=0;x.clearRect(0,0,W,H)}})}}
 
-function fmt(ms){var s=ms/1000;return s<60?s.toFixed(2):Math.floor(s/60)+":"+("0"+(s%60).toFixed(2)).slice(-5)}
+/* times truncated, not rounded (as timers do and the WCA records them); a minute or more as m:ss.cc, the way a StackMat shows it */
+function hms(ms,dp){var f=dp===3?1000:100,v=Math.floor(ms*f/1000),m=Math.floor(v/(60*f)),r=v-m*60*f,s=Math.floor(r/f),c=String(r%f);while(c.length<dp)c="0"+c;return (m?m+":"+(s<10?"0":""):"")+s+"."+c}
+function fmt(ms){return hms(ms,2)}
+function fmtS(ms){return hms(ms,2)+(ms<60000?" s":"")}
 var CNT={};
 function paintBoard(N,me){var L=(REC[N]||[]).slice(0,5);
   $("fast").innerHTML=L.length?'<h4>Fastest '+N+'×'+N+'</h4>'+L.map(function(r,i){var u=users[r.id]||{nick:r.n,src:r.src};return '<div class="r'+(i===0?" g":"")+(me&&r.at===me?" me":"")+'"><em>'+(i+1)+'</em><div class="av">'+avS({nick:r.n,src:u.src||r.src})+'</div><b>'+fmt(r.t)+'</b></div>'}).join(""):""}
@@ -695,7 +716,7 @@ function record(N,u,t){var L=REC[N]||(REC[N]=[]),at=Date.now(),old=L.filter(func
 
 /* ───────────────────────── one solve, from the sender's photo to the time ───────────────────────── */
 var T0=0,RUN=false,LAST=0,idleAt=now();
-function liveTxt(ms){return (ms/1000).toFixed(ms<60000?3:2)}
+function liveTxt(ms){return hms(ms,ms<60000?3:2)}
 function SPD(){return (1.35+Math.min(2.6,GQ.length*.6+(waiting()?.4:0)))*(+cfg.spd||1)}   /* gifts waiting: everything runs faster, up to ×3.2 */
 var CAMK=0,CAMT=new THREE.Vector3(),CAMF={d:1,dy:0},CLOSE_BOT=.64;
 /* the close-up frames the photo in the free band: under the card (measured on screen, with its record stamp) and above where TikTok's comments
@@ -712,7 +733,7 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
   if(!job.cube||job.cube.pMat&&!u.img)cubeForJob(job);var N=job.N||(job.tap?2:sizeOf(job.coins)),M=job.M;
   var st=STANDS.filter(function(x){return x.job===job})[0];if(st){st.job=null;st.label("","")}
   JOB0=now();JOBN=N;var c=job.cube,home=new THREE.Vector3(0,HY,.25);if(CUBE&&CUBE!==c&&CUBE!==DONE)CUBE.dispose();CUBE=c;UI.who(u,job,N);drawLCD("0.000");paintBoard(N);
-  var planP=N===3&&window.CFOP&&st&&c.g.parent===st.hold?planSolve(c):null;/* thought out while the cube is fetched */
+  var planP=job.planP||(st&&c.g.parent===st.hold?(N===3&&window.CFOP?planSolve(c):N>=4?bigPlan(c):null):null);job.planP=null;/* thought out on the stand, or while the cube is fetched */
   if(st&&c.g.parent===st.hold){/* the right hand reaches back to the stand, picks the cube up, brings it to the mat */
     var wp=new THREE.Vector3(),wq=new THREE.Quaternion();c.g.getWorldPosition(wp);st.hold.getWorldQuaternion(wq);var sc0=c.g.scale.x;st.hold.remove(c.g);c.g.scale.setScalar(sc0);c.g.position.set(0,0,0);c.g.quaternion.identity();cubeRoot.add(c.g);
     cubeRoot.position.copy(wp);cubeRoot.quaternion.copy(wq);CY=wp.y;HOL=1;HOR=1;HO=1;placeHands();
@@ -726,18 +747,19 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
     await tween(380/SPD(),function(e){HO=1-e;placeHands()});var r0=c.s*N*.5+c.s*.047+.013,qf0=cubeRoot.quaternion.clone();await tween(380/SPD(),function(e){CY=r0+(HY-r0)*e;cubeRoot.quaternion.copy(qf0).slerp(SHOW,e);placeHands()});/* lifted, tipped toward the camera: the photo is shown */await rotRoot(HOLD,360/SPD());
     var vis=Math.min(6,M.length);for(var i=0;i<M.length-vis;i++)turnNow(c,M[i]);await wait(60);for(;i<M.length;i++)await turn(c,M[i],40,i%2?.35:0)}
   var S0=M.slice().reverse().map(function(m){return {a:m.a,l:m.l,d:-m.d,h:m.h}});
-  /* 3×3: inspection first (turning the cube so the cross is on the bottom), before the timer, as in competitions */
-  var plan=N===3&&window.CFOP?await (planP||planSolve(CUBE)):null,sp=SPD()/1.35,spT=Math.min(1.35,sp);/* with people waiting the pauses shrink, but the hands never pass ~17 turns a second */
-  while(plan&&plan.moves.length&&plan.moves[0].phase==="inspect"&&plan.moves[0].rot){var im=plan.moves.shift();await wait((im.pause||100)*.6/sp);await Promise.all(tokMoves(im.t).map(function(mv){return turn(CUBE,mv,320/spT,0,true)}))}
+  /* inspection first (turning the cube so the cross, or the first corner, is where the method starts), before the timer, as in competitions */
+  var plan=N===3&&window.CFOP?await (planP||planSolve(CUBE)):N>=4?await (planP||bigPlan(CUBE)):null,sp=SPD()/1.35,spT=Math.min(1.35,sp);
+  if(plan&&!planFits(CUBE,plan)){appLog("⚠ the plan no longer fits the "+N+"×"+N+", planned again");plan=N===3?await planSolve(CUBE):await bigPlan(CUBE)}/* with people waiting the pauses shrink, but the hands never pass ~17 turns a second */
+  while(plan&&plan.moves.length&&plan.moves[0].phase==="inspect"&&plan.moves[0].rot){var im=plan.moves.shift();await wait((im.pause||100)*.6/sp);await Promise.all((im.L||tokMoves(im.t)).map(function(mv){return turn(CUBE,mv,320/spT,0,true)}))}
   var sol2=null;if(N===2){var rr=CubeEngine.orient(CUBE.st)||[];for(var r2=0;r2<rr.length;r2++){await wait(140/sp);await wholeTurn(rr[r2],300/spT)}try{sol2=CubeEngine.solve2(CUBE.st).moves}catch(e){sol2=null}}
-  if(!plan)S0=undoPlan(CUBE);/* without a CFOP plan (big cubes): the exact way back, from the engine's log, optimized */
+  if(!plan)S0=undoPlan(CUBE);/* no plan (the solver failed, or no CFOP on a 3×3): the exact way back, from the engine's log, optimized */
   /* set it down, hands on the pads (the timer turns green), then lifting the hands starts it */
   var low=CUBE.s*N*.5+CUBE.s*.047+.013,qH=cubeRoot.quaternion.clone(),qF=flatOf(qH);await tween(300/SPD(),function(e){CY=HY-(HY-low)*e;cubeRoot.quaternion.copy(qH).slerp(qF,e);placeHands()});/* flat on the mat: the tiles' outer faces (they stand .047 of a piece proud of the body) on the mat top (.013) */
   await tween(260/SPD(),function(e){HP=e;placeHands()});thump();drawLCD("0.000",true);led(1,0);await wait((300+Math.random()*250)/SPD());led(1,1);beep(1800,.06);
   T0=now();RUN=true;led(0,0);await tween(170,function(e){HP=1-e;placeHands()});await tween(190,function(e){CY=low+(HY-low)*e;cubeRoot.quaternion.copy(qF).slerp(qH,e);placeHands()});
   var S=sol2||S0,tps={2:11,3:10.5,4:9.5,5:9,6:8.5,7:8}[N]*(.85+Math.random()*.3)*SPD(),k=0;
   if(plan){S=plan.moves.filter(function(m){return !m.rot});
-    for(var q=0;q<plan.moves.length;q++){var m=plan.moves[q],mvs=tokMoves(m.t);if(m.pause)await wait(m.pause*.7/sp);UI.bar(q/plan.moves.length);CUBE.phase=m.phase;
+    for(var q=0;q<plan.moves.length;q++){var m=plan.moves[q],mvs=m.L||tokMoves(m.t);if(m.pause)await wait(m.pause*.7/sp);UI.bar(q/plan.moves.length);CUBE.phase=m.phase;
       await Promise.all(mvs.map(function(mv,i){return turn(CUBE,mv,m.ms/spT,i===0&&!mv.whole?1:0,i>0)}))}k=S.length}
   while(k<S.length){var burst=ri(3,8);for(var b=0;b<burst&&k<S.length;b++,k++){var mv=S[k],ms=1000/tps*(.75+Math.random()*.5)*(mv.h?1.5:1);UI.bar(k/S.length);await turn(CUBE,mv,ms,1)}
     if(k<S.length){if(Math.random()<.18/SPD()){var rg=await regrip();if(rg)for(var q2=k;q2<S.length;q2++)S[q2]=rotMv(S[q2],rg.a,rg.d,N)}await wait((80+Math.random()*(N>=4?320:240))/SPD())}}
@@ -748,7 +770,7 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
   var t=now()-T0;RUN=false;led(1,0);SHW=1;LAST=t;var vf=verifyPhoto(CUBE);window.__lastVerify=vf;if(CUBE.pMat){STATS.ver++;if(!vf.ok){STATS.verBad++;appLog("photo check: "+vf.bad+"/"+vf.n+" pieces off ("+N+"×"+N+")")}}
   STATS.solves++;if(u.img)STATS.photo++;STATS.sum[N]=(STATS.sum[N]||0)+t;STATS.cnt[N]=(STATS.cnt[N]||0)+1;if(!STATS.best[N]||t<STATS.best[N])STATS.best[N]=t;thump(1.4);sfxPlay("hit",.35);beep(1200,.12);drawLCD(liveTxt(t),true);
   CUBE.u=u;CNT[u.id]=(CNT[u.id]||0)+1;(SES[N]=SES[N]||[]).push(t);var r=record(N,u,t);paintBoard(N,r.at);UI.result(t,r,S,N);
-  UI.note(u,'<div class="tt"><small>'+(r.best?"🏆 Record · Récord · رقم قياسي":"✨ Solved · Resuelto · تم الحل")+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">'+N+'×'+N+' · <b>'+fmt(t)+' s</b><br>'+(r.best?"🥇 #1":"#"+r.place+" / "+(REC[N]||[]).length)+'</div>',"peak",3600);confetti(r.best?130:job.tap?36:80);
+  UI.note(u,'<div class="tt"><small>'+(r.best?"🏆 Record · Récord · رقم قياسي":"✨ Solved · Resuelto · تم الحل")+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">'+N+'×'+N+' · <b>'+fmtS(t)+'</b><br>'+(r.best?"🥇 #1":"#"+r.place+" / "+(REC[N]||[]).length)+'</div>',"peak",3600);confetti(r.best?130:job.tap?36:80);
   /* a breath, then it is brought right up to the camera: the photo fills the screen */
   if(r.best){cheer();sfxPlay("crowd",.5);$("flash").classList.add("on");setTimeout(function(){$("flash").classList.remove("on")},140)}
   await wait(200/SPD());await tween(200/SPD(),function(e){HP=1-e;placeHands()});led(0,0);await tween(300/SPD(),function(e){CY=low+(HY-low)*e;cubeRoot.quaternion.copy(qF2).slerp(SHOW,e);placeHands()});
@@ -760,7 +782,7 @@ async function solve(job){var u=job.u;await new Promise(function(r){ensurePhoto(
   var p1=cubeRoot.position.clone(),q1b=cubeRoot.quaternion.clone(),cy1=CY;HOR=0;HOL=0;
   await tween(480/SPD(),function(e){var k=e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2;cubeRoot.position.lerpVectors(p1,tp,k);CY=cy1+(tp.y-cy1)*k+Math.sin(k*Math.PI)*.4;cubeRoot.quaternion.copy(q1b).slerp(tq,k);c.g.scale.setScalar(1+(fs-1)*k);HOR=k;placeHands()});
   thump(.5);if(DONE){DONE.dispose()}cubeRoot.remove(c.g);c.g.scale.setScalar(fs);c.g.position.set(0,c.s*N*fs*.5,0);c.g.quaternion.identity();ds.hold.add(c.g);c.dispose=(function(g,pm){return function(){if(g.parent)g.parent.remove(g);g.traverse(function(m){if(m.geometry&&m.geometry.dispose)m.geometry.dispose()});if(pm){if(pm.map)pm.map.dispose();pm.dispose()}}})(c.g,c.pMat);
-  DONE=c;ds.label(u.nick,fmt(t));CUBE=null;SHW=0;DUR[N]=DUR[N]*.65+Math.min(180,(now()-JOB0)/1000)*.35;JOB0=0;
+  DONE=c;ds.label(u.nick,fmt(t));CUBE=null;SHW=0;DUR[N]=DUR[N]*.65+Math.min(420,(now()-JOB0)/1000)*.35;JOB0=0;
   await tween(260/SPD(),function(e){HOL=e;placeHands()});cubeRoot.position.copy(home);cubeRoot.quaternion.copy(HOLD);HO=1;HOL=HOR=null;CY=HY;idleAt=now()}
 /* practice when nobody is waiting: the cube keeps moving on screen, no name */
 async function practice(){var u={id:"_",nick:"",img:null};var N=3,old=CUBE;if(old){await tween(280,function(e){old.g.scale.setScalar(1-e*.9)});old.dispose()}
@@ -819,6 +841,8 @@ if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}
   $("apGo").onclick=function(){var u=$("apUser").value.trim().replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
   window.__bus=function(e){try{onEvent(typeof e==="string"?JSON.parse(e):e)}catch(x){}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
 else window.__bus=function(e){try{onEvent(e)}catch(x){}};
+/* 🧠 the big-cube solver's tables (about 1.3 MB for 4×4 … 7×7), built 4 ms at a time once the page has settled, so the first big cube does not wait for them */
+if(window.BigSolver)setTimeout(function(){[4,5,6,7].reduce(function(p,N){return p.then(function(){return BigSolver.prepare(N,4)})},Promise.resolve()).catch(function(e){appLog("⚠ big solver tables: "+(e&&e.message||e))})},6000);
 /* settings */
 $("gear").onclick=function(){$("sheet").hidden=false;paintStats();paintPanel()}
 /* 🎛 the streamer's panel: what runs, the line in order (bring someone forward, remove a tap/comment place; gifts can never be removed),
@@ -829,7 +853,7 @@ function paintPanel(){if($("sheet").hidden)return;var S=EM.summary(),c=S.current
   $("pnQ").innerHTML="<small>En cola · Queue: "+EM.size()+" · 👆 total "+(S.likeTotal||0)+(S.paused?" · ⏸":"")+"</small>"+q.map(function(x,i){return '<div class="pr"><span>'+(i+1)+". "+(x.pin?"📌 ":"")+kindTxt(x)+" <b>"+esc(x.u.nick)+'</b></span><span><button data-pin="'+esc(x.id)+'" title="next">⬆</button>'+(x.kind!=="gift"?'<button data-drop="'+esc(x.id)+'" title="remove">✖</button>':"")+"</span></div>"}).join("");
   $("pnRv").innerHTML=rv.length?"<small>⚠ Valor por revisar · Check the value in TikTok ("+rv.length+")</small>"+rv.slice(0,8).map(function(r){return '<div class="pr"><span><b>'+esc(r.u.nick)+"</b> · "+esc(r.gift||"?")+" ×"+(r.count||1)+" · "+esc(r.why)+'</span><span><input type="number" min="1" placeholder="🪙" data-rv="'+esc(r.id)+'"><button data-ok="'+esc(r.id)+'">✔</button></span></div>'}).join(""):"";
   $("pnCmN").textContent=S.unread?"("+S.unread+")":"";$("pnCmL").innerHTML=cm.map(function(m){return '<div class="pr'+(m.read?"":" nw")+'"><span><b>'+esc(m.u.nick)+":</b> "+esc(m.text)+"</span></div>"}).join("")+(cm.length?'<button id="pnRead">✓ Leídos · Mark read</button>':'<small>—</small>');
-  $("pnH").innerHTML=H.length?"<small>✅ Hechos · Done</small>"+H.map(function(h){return '<div class="pr"><span>✅ <b>'+esc(h.u.nick)+"</b> · "+kindTxt(h)+(h.result&&h.result.t?" · "+fmt(h.result.t)+" s":"")+"</span></div>"}).join(""):""}
+  $("pnH").innerHTML=H.length?"<small>✅ Hechos · Done</small>"+H.map(function(h){return '<div class="pr"><span>✅ <b>'+esc(h.u.nick)+"</b> · "+kindTxt(h)+(h.result&&h.result.t?" · "+fmtS(h.result.t):"")+"</span></div>"}).join(""):""}
 $("pnPause").onclick=function(){EM.pause(!EM.paused());appLog(EM.paused()?"⏸ queue paused":"▶ queue resumed");syncQ();paintPanel()};
 $("sheet").addEventListener("click",function(e){var t=e.target,d=t.dataset||{};if(d.pin)EM.pin(d.pin);else if(d.drop)EM.drop(d.drop);else if(d.ok){var inp=$("sheet").querySelector('input[data-rv="'+d.ok+'"]');if(!EM.approve(d.ok,+(inp&&inp.value))){if(inp)inp.style.outline="2px solid #e53";return}}else if(t.id==="pnRead")EM.markRead();else return;syncQ();paintPanel()});
 $("oSpd").value=String(cfg.spd||1);$("oSpd").onchange=function(){cfg.spd=+this.value;saveCfg()};;$("close").onclick=function(){$("sheet").hidden=true};
@@ -854,10 +878,11 @@ async function deviceTest(){var out=[],log=function(x){out.push(x);$("dtOut").te
   log((bad?"❌":"✅")+" 2×2 optimal solver: 40 cubes "+(bad?bad+" WRONG":"exact")+" · "+Math.round((performance.now()-t)/40)+" ms each");
   await wait(30);t=performance.now();bad=0;for(k=0;k<15;k++){var s3=CubeEngine.run(CubeEngine.create(3),CubeEngine.scramble(3,30)),sl=CFOP.solve(CubeEngine.facelets3(s3),{tps:13});CubeEngine.run(s3,CubeEngine.tokens(sl.moves.map(function(m){return m.t}).join(" "),3));if(!CubeEngine.colourSolved(s3))bad++}
   log((bad?"❌":"✅")+" 3×3 CFOP: 15 cubes "+(bad?bad+" WRONG":"solved, checked piece by piece")+" · "+Math.round((performance.now()-t)/15)+" ms each");
-  await wait(30);t=performance.now();bad=0;for(var N=4;N<=7;N++)for(k=0;k<5;k++){var M=CubeEngine.scramble(N,{4:56,5:74,6:92,7:110}[N]),sb=CubeEngine.run(CubeEngine.create(N),M);CubeEngine.run(sb,CubeEngine.simplify(CubeEngine.inverse(M)));if(!CubeEngine.pictureSolved(sb))bad++}
-  log((bad?"❌":"✅")+" 4×4…7×7 photo restored exactly: 20 cubes · "+Math.round(performance.now()-t)+" ms");
+  for(var N=4;N<=7;N++){await wait(30);t=performance.now();bad=0;var tt=0,tm=[];for(k=0;k<3;k++){var sb=CubeEngine.run(CubeEngine.create(N),CubeEngine.scramble(N,{4:56,5:74,6:92,7:110}[N])),t1=performance.now(),pl=null;
+      try{pl=await BigSolver.planAsync(sb,{CFOP:CFOP},6)}catch(e){}tm.push(performance.now()-t1);if(!pl){bad++;continue}pl.moves.forEach(function(m){CubeEngine.run(sb,m.L.map(function(x){return {a:x.a,l:x.l,d:x.d,h:!!x.h}}))});if(!CubeEngine.pictureSolved(sb))bad++;tt+=pl.turns}
+    log((bad?"❌":"✅")+" "+N+"×"+N+" solver (Cage method): 3 cubes "+(bad?bad+" WRONG":"photo exact")+" · ~"+Math.round(tt/3)+" turns · planned in "+tm.map(function(x){return Math.round(x)}).join("/")+" ms (first includes its tables)")}
   if(CUBE&&!RUN){var ag=agreeNow(CUBE);log((ag===0?"✅":"❌")+" drawn cube = engine ("+CUBE.N+"×"+CUBE.N+"): "+(ag===0?"every piece agrees":ag+" pieces DIFFER"))}
-  log("ℹ last challenge: "+(window.__lastEngine?JSON.stringify(window.__lastEngine):"none yet")+" · photo checks "+(STATS.ver-STATS.verBad)+"/"+STATS.ver);
+  log("ℹ last challenge: "+(window.__lastEngine?JSON.stringify(window.__lastEngine):"none yet")+" · photo checks "+(STATS.ver-STATS.verBad)+"/"+STATS.ver+" · exact undo after a plan "+(STATS.fixes||0)+" · big cubes without a plan "+(STATS.bigFail||0));
   log("⏳ 10 s of rendering at cap "+FPSCAP+" fps, quality "+(cfg.q||"auto")+", step "+GOV+", pixel ratio "+R3.getPixelRatio().toFixed(2)+"…");
   var f0=FRN,gaps=[],l0=performance.now(),e0=l0+10000;await new Promise(function(res){(function f(){var x=performance.now(),f1=FRN;if(f1!==f.l){gaps.push(x-(f.t||x));f.t=x;f.l=f1}if(x<e0)requestAnimationFrame(f);else res()})()});
   gaps=gaps.slice(1).sort(function(a,b){return a-b});var fps=(FRN-f0)/10,p95=gaps[Math.floor(gaps.length*.95)]||0,mx=gaps[gaps.length-1]||0;

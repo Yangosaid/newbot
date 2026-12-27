@@ -1,7 +1,8 @@
 /* 📦 The cube APK keeps only the files in app/cube-assets.txt. This test serves exactly those files (nothing else) and
    plays the game with the announcer's voice on: gifts for a 3x3 and a 4x4, taps for a 2x2, a full solve and its close-up.
    It fails if the page asks for any file that is not there, if a voice category the page plays is not in the list, or
-   if app/cube-assets.txt is out of date.     node tools/cube-tests/assets.browser.js   (about 1 to 2 minutes) */
+   if app/cube-assets.txt is out of date.     node tools/cube-tests/assets.browser.js   (about 1 to 2 minutes)
+   APK_ASSETS=<folder> runs the game from another folder instead, e.g. the assets/ unpacked from a built cube APK. */
 const { chromium } = require("playwright");
 const fs = require("fs"), os = require("os"), path = require("path"), http = require("http"), { spawnSync } = require("child_process");
 const ROOT = path.join(__dirname, "../.."), A = path.join(ROOT, "app/src/main/assets");
@@ -10,8 +11,8 @@ const chk = spawnSync(process.execPath, [path.join(ROOT, "tools/cube-assets.js")
 if (chk.status !== 0) { console.error(chk.stderr || chk.stdout); process.exit(1); }
 const list = fs.readFileSync(path.join(ROOT, "app/cube-assets.txt"), "utf8").split("\n").filter(l => l && !l.startsWith("#"));
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cube-apk-"));
-for (const p of list) { fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true }); fs.copyFileSync(path.join(A, p), path.join(dir, p)); }
+const own = !process.env.APK_ASSETS, dir = own ? fs.mkdtempSync(path.join(os.tmpdir(), "cube-apk-")) : path.resolve(process.env.APK_ASSETS);
+if (own) for (const p of list) { fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true }); fs.copyFileSync(path.join(A, p), path.join(dir, p)); }
 const MIME = { html: "text/html", js: "text/javascript", json: "application/json", jpg: "image/jpeg", png: "image/png", glb: "model/gltf-binary",
   hdr: "application/octet-stream", wav: "audio/wav", mp3: "audio/mpeg", ttf: "font/ttf", woff2: "font/woff2", txt: "text/plain", md: "text/markdown" };
 const asked = new Set(), missing = [];
@@ -50,12 +51,12 @@ const server = http.createServer((q, r) => {
   const src = fs.readFileSync(path.join(A, "voice/ryan/lines.js"), "utf8"), VLR = JSON.parse(src.match(/window\.VLR=(\{.*?\});/s)[1]),
     VRF = JSON.parse(src.match(/window\.VRF=(\{.*?\});/s)[1]);
   for (const c of new Set(cats)) for (const l of VLR[c] || []) if (!list.includes("voice/ryan/" + VRF[l][0])) errs.push("voice category " + c + " is not in the list");
-  fs.rmSync(dir, { recursive: true, force: true });
+  if (own) fs.rmSync(dir, { recursive: true, force: true });
 
   console.log("files in the list:", list.length, "| asked for by the page:", asked.size, "| solve ended after", ((Date.now() - t0) / 1000).toFixed(0), "s");
   console.log("voice categories played:", [...new Set(cats)].join(", ") || "none");
   console.log("sounds and voice files asked for:", [...asked].filter(x => /^(sfx|voice)\//.test(x)).join(", "));
   if (missing.length) errs.push("not in the list but asked for: " + [...new Set(missing)].join(", "));
   if (errs.length) { console.log("❌", errs.join("\n❌ ")); process.exit(1); }
-  console.log("✅ the cube runs from the files in app/cube-assets.txt alone");
+  console.log("✅ the cube runs from " + (own ? "the files in app/cube-assets.txt alone" : dir));
 })();

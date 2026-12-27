@@ -1,5 +1,8 @@
 /* 🔬 Realism test (browser): three real challenges in the real page, as a viewer would trigger them (16 taps → 2×2, a 5-coin gift → 3×3,
-   a 10-coin gift → 4×4), each with its own test portrait drawn here. Measures and checks:
+   a 10-coin gift → 4×4), each with its own test portrait drawn here. ONLY=2|3|4 runs one of them; ONLY=5|6|7 a 100-, 500- or 1000-coin
+   gift (5×5, 6×6, 7×7: real solves of 300 to 900 turns, 4 to 5 minutes each with the software renderer). Measures and checks:
+   · 3×3 and bigger cubes are solved by the app's solvers (CFOP; Cage method from lib/big-solver.js), not by undoing the scramble;
+     any fallback the app logs fails the test;
    · the drawn cube agrees with the mathematical engine after every single turn, and the photo is exact at every reveal
      (engine + every drawn piece + the photo check);
    · no fingertip inside the cube (with the finger, hand and phase when it happens); while solving, how far each fingertip is from its
@@ -53,25 +56,30 @@ const URL = process.env.CUBE_URL || "http://127.0.0.1:8765/cube.html", OUT = pro
       if (!n) return; for (const id in hit) { const f = hit[id] / n, key = N + "." + id; if (f > (R.over[key] || 0)) R.over[key] = +f.toFixed(3) } }
     let last = null; setInterval(() => { const L = window.__lastEngine; if (L && L !== last && window.__lastVerify) { last = L; R.reveals.push(Object.assign({ verify: window.__lastVerify, who: EM.current() && EM.current().u.nick }, L)) } }, 100) });
   const send = e => p.evaluate(e => __bus(e), e), av = i => "http://127.0.0.1:8765/avatar/photo" + i + ".png", ONLY = +(process.env.ONLY || 0), WANT = ONLY ? 1 : 3;
+  const BIG = { 5: 100, 6: 500, 7: 1000 }[ONLY], LIMIT = BIG ? 1800000 : 520000;
+  if (BIG) await send({ type: "gift", id: "g" + ONLY, user: "di", nick: "Di", avatar: av(1), coins: BIG, diamonds: BIG, count: 1, gift: "Gift" });
   if (!ONLY || ONLY === 3) await send({ type: "gift", id: "g1", user: "ana", nick: "Ana", avatar: av(1), coins: 5, diamonds: 5, count: 1, gift: "Rose" });
   if (!ONLY || ONLY === 4) await send({ type: "gift", id: "g2", user: "bo", nick: "Bo", avatar: av(2), coins: 10, diamonds: 10, count: 1, gift: "Gift" });
   if (!ONLY || ONLY === 2) for (let i = 0; i < 16; i++) await send({ type: "like", id: "l" + i, user: "cy", nick: "Cy", avatar: av(3), count: 1 });
   const t0 = Date.now(), shots = new Set();
-  while (Date.now() - t0 < 520000) { const st = await p.evaluate(() => ({ n: __rt.reveals.length, cam: CAMK, busy: EM.busy(), q: EM.size(), N: CUBE && CUBE.N }));
+  while (Date.now() - t0 < LIMIT) { const st = await p.evaluate(() => ({ n: __rt.reveals.length, cam: CAMK, busy: EM.busy(), q: EM.size(), N: CUBE && CUBE.N }));
     if (st.cam > .95 && !shots.has(st.N)) { shots.add(st.N); await p.screenshot({ path: path.join(OUT, "reveal-" + st.N + "x" + st.N + ".png") }) }
     if (st.n >= WANT && !st.busy && st.q === 0) break; await p.waitForTimeout(250) }
   const R = await p.evaluate(() => { const pr = {}; for (const k in __props) pr[k] = +(new THREE.Box3().setFromObject(__props[k]).min.y - table.position.y).toFixed(4);
     const con = {}; for (const k in __rt.contact) { const c = __rt.contact[k]; con[k] = { mean: +(c.sum / c.n).toFixed(3), max: +c.max.toFixed(3), farPct: +(100 * c.far / c.n).toFixed(1), n: c.n } }
     const om = {}; __rt.onMat.forEach(o => { const a = om[o.N] || (om[o.N] = { min: 9, max: -9 }); a.min = Math.min(a.min, o.gap); a.max = Math.max(a.max, o.gap) });
-    return Object.assign({}, __rt, { contact: con, onMat: om, timerVsMat: +(new THREE.Box3().setFromObject(timer).min.y - (mat.position.y + .012)).toFixed(4), propsAboveDesk: pr, stats: __cube.stats(), hist: EM.history(5).map(h => h.u.nick + ":" + h.status) }) });
+    return Object.assign({}, __rt, { log: document.getElementById("apLog").textContent, contact: con, onMat: om, timerVsMat: +(new THREE.Box3().setFromObject(timer).min.y - (mat.position.y + .012)).toFixed(4), propsAboveDesk: pr, stats: __cube.stats(), hist: EM.history(5).map(h => h.u.nick + ":" + h.status) }) });
   R.errs = errs; fs.writeFileSync(path.join(OUT, "realism-report.json"), JSON.stringify(R, null, 1));
   const fails = [];
   if (R.reveals.length < WANT) fails.push("only " + R.reveals.length + "/" + WANT + " reveals"); if (R.bad) fails.push(R.bad + " turns where the drawn cube ≠ engine");
-  R.reveals.forEach(r => { if (!r.solved || r.agree !== 0 || !r.verify.ok) fails.push("reveal " + r.N + "×" + r.N + " not exact") });
+  R.reveals.forEach(r => { if (!r.solved || r.agree !== 0 || !r.verify.ok) fails.push("reveal " + r.N + "×" + r.N + " not exact");
+    if (r.N >= 4 && !new RegExp("🧠 " + r.N + "×" + r.N + ": \\d+ turns planned").test(R.log)) fails.push(r.N + "×" + r.N + " was not solved by the big-cube solver") });
+  R.log.split("\n").filter(l => l.startsWith("⚠")).forEach(l => fails.push("app log: " + l));
   R.hidden.forEach(o => { if (o.hidden > .1) fails.push(o.N + "×" + o.N + ": hands hide " + Math.round(100 * o.hidden) + "% of the photo") });
   Object.entries(R.over).forEach(([k, f]) => { if (f > .01) fails.push("#" + k.split(".")[1] + " covers " + Math.round(100 * f) + "% of the " + k.split(".")[0] + "×" + k.split(".")[0] + " photo at the close-up") });
   if (R.penN) fails.push(R.penN + "/" + R.samples + " fingertip samples inside the cube"); Object.entries(R.onMat).forEach(([N, o]) => { if (o.min < -.002 || o.max > .01) fails.push(N + "×" + N + " set down " + o.min + "…" + o.max + " from the mat") }); if (Math.abs(R.timerVsMat) > .002) fails.push("timer " + R.timerVsMat + " off the mat");
   Object.entries(R.propsAboveDesk).forEach(([k, v]) => { if (Math.abs(v) > .002) fails.push(k + " " + v + " off the desk") }); if (errs.length) fails.push("page errors: " + errs.join(" | "));
+  console.log("app log: " + R.log.split("\n").filter(l => /^(🧠|⚠)/.test(l)).join(" | "));
   console.log("turns checked " + R.turns + " · drawn≠engine " + R.bad + " · reveals " + JSON.stringify(R.reveals.map(r => ({ N: r.N, solved: r.solved, agree: r.agree, photo: r.verify.ok }))));
   console.log("photo hidden at close-up " + JSON.stringify(R.hidden) + " · fingertips inside " + R.penN + "/" + R.samples + " " + JSON.stringify(R.pen.slice(0, 4)));
   console.log("on-screen overlays over the photo at the close-up (fraction of its area) " + JSON.stringify(R.over));

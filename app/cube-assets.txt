@@ -8,6 +8,7 @@ fonts/OFL-Barlow.txt
 fonts/OFL-DSEG.txt
 lib/LICENSE-cubejs.txt
 lib/LICENSE-rubiks-cube-solver.txt
+lib/big-solver.js
 lib/cfop.js
 lib/cube-engine.js
 lib/hands.js
