@@ -12,7 +12,7 @@
      Stats and the export use the last live that has data
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
-   SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark). */
+   SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
 "use strict";
 const { chromium } = require("playwright");
 const URL = process.env.MATH_URL || "http://127.0.0.1:8765/math.html";
@@ -20,7 +20,7 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
 
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 393, height: 852 } });
+  const p = await b.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: +process.env.SCALE || 1 });
   const errs = []; p.on("pageerror", e => errs.push(e.message));
   const T0 = Date.parse("2026-12-27T20:00:00Z"), OLD = T0 - 2 * 3600e3;
   await p.addInitScript(([OLD]) => {

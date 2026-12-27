@@ -93,7 +93,7 @@
 
 ```
 (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &
-node tools/math-tests/math.browser.js          # SHOTS=مجلد لحفظ ثلاث لقطات
+node tools/math-tests/math.browser.js          # SHOTS=مجلد لحفظ ثلاث لقطات، وSCALE=2 لتكون أوضح
 ```
 يحتاج Playwright وChromium (موجودان في بيئة التطوير).
 
