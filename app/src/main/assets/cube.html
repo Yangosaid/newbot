@@ -309,7 +309,7 @@ timer.position.set(0,.013+.035*TS,1.65);/* bevel (.035) below the body: its lowe
 
 /* 🏠 a real room: the 360° photo of an office with desks, computers and daylight windows (Poly Haven, CC0), blurred like a phone
    camera focused on the cube. ROOMROLL turns the photo so the windows and desks sit behind the mat */
-function toWall(){}
+
 /* 🖐 captured motion: finger curves recorded with MediaPipe from a real speedcubing video, played on top of the grip so the
    fingers keep making the small uneven movements of a real hand; each hand starts at its own random point */
 var MOCAP=null,MOFF={L:Math.random()*1e5,R:Math.random()*1e5},MZ=new Array(15).fill(0);fetch(ASSET+"mocap/grip.json").then(function(r){return r.json()}).then(function(j){MOCAP=j}).catch(function(){});
@@ -424,8 +424,7 @@ Cube.prototype.dispose=function(){cubeRoot.remove(this.g);this.g.traverse(functi
 /* one turn: the layer joins the pivot, turns, and every cubie is snapped back onto the grid */
 var AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
 /* move notation as cubers write it: R U F L D B, ' for counter-clockwise, 2 for a half turn, r/u/f.. inner layers, M E S middle */
-function noteOf(mv,N){var hi=mv.l>(N-1)/2,lo=mv.l<(N-1)/2,F={x:["L","R","M"],y:["D","U","E"],z:["B","F","S"]}[mv.a],c=hi?F[1]:lo?F[0]:F[2];
-  if((hi&&mv.l<N-1)||(lo&&mv.l>0))c=c.toLowerCase();var cw=hi?mv.d<0:mv.d>0;if(!hi&&!lo)cw=mv.d>0;return c+(mv.h?"2":cw?"":"'")}
+
 /* 🧮 every turn goes through the engine first: an impossible move is refused and never drawn; the log allows an exact undo */
 function engMove(C,mv){if(!C.st)return true;var m={a:mv.a,l:mv.l,d:mv.d,h:!!mv.h};try{CubeEngine.move(C.st,m);C.log.push(m);return true}catch(e){appLog("⚠ move refused: "+JSON.stringify(m));return false}}
 function undoPlan(C){return CubeEngine.simplify(CubeEngine.inverse(C.log))}
@@ -629,10 +628,10 @@ function addGift(u,e,em){var r=(em||EMS.live).push({type:"gift",src:e.src||"live
 function sortQ(){}/* the order is the event manager's (lib/live-events.js) */
 function nextJob(){var c=EM.next();return c?jobOf(c,EM):null}
 var MEQ={};
-function avHTML(u,cls){return u&&u.src?'<img src="'+esc(u.src)+'"'+(cls?' class="'+cls+'"':"")+'>':'<div class="ph">'+esc((Array.from(String(u&&u.nick||"?"))[0]||"?").toUpperCase())+'</div>'}
+
 function avS(u){return u&&u.src?'<img src="'+esc(u.src)+'">':esc((Array.from(String(u&&u.nick||"?"))[0]||"?").toUpperCase())}
 function queueList(){return EM.peek().map(function(c){var j=jobOf(c,EM),n=c.kind==="gift"?sizeOf(c.value):2;return {u:j.u,i:n+"×"+n,v:c.kind==="gift"?c.value:0,k:c.kind,id:c.id}})}
-function placeOf(u){var L=queueList();for(var i=0;i<L.length;i++)if(L[i].u===u)return i+1;return 0}
+
 function paintQueue(){var L=queueList(),sm=EM.summary(),cm=0;
   var h=L.length||cm?'<span class="lbl">Next</span>'+L.slice(0,6).map(function(x,i){return '<div class="n"><div class="av">'+avS(x.u)+'</div><em>'+(i+1)+'</em><i>'+(x.v?'<b>'+x.v+'</b>':'')+x.i+'</i></div>'}).join("")+(L.length?'<span class="cm">⏳ '+L.length+'</span>':"")+(L.length>6?'<span class="more">+'+(L.length-6)+'</span>':"")+(cm?'<span class="cm">💬 '+cm+'</span>':""):"";
   if($("next").innerHTML!==h)$("next").innerHTML=h}
@@ -690,7 +689,7 @@ function paintBoard(N,me){var L=(REC[N]||[]).slice(0,5);
 var SES={};
 /* the averages cubers use: last N times, best and worst dropped */
 function aoN(L,n){if(L.length<n)return 0;var x=L.slice(-n).sort(function(a,b){return a-b}).slice(1,-1);return x.reduce(function(a,b){return a+b},0)/x.length}
-function ao5(L){return aoN(L,5)}
+
 function record(N,u,t){var L=REC[N]||(REC[N]=[]),at=Date.now(),old=L.filter(function(r){return r.id===u.id})[0],isBest=!L.length||t<L[0].t;
   if(old){if(t<old.t){old.t=t;old.at=at;old.n=u.nick}}else L.push({id:u.id,n:u.nick,t:t,at:at,src:u.src&&u.src.length<300?u.src:""});L.sort(function(a,b){return a.t-b.t});REC[N]=L.slice(0,30);try{localStorage.setItem("cube_rec",JSON.stringify(REC))}catch(e){}return {best:isBest,at:at,place:REC[N].findIndex(function(r){return r.id===u.id})+1}}
 

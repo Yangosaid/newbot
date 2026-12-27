@@ -84,6 +84,31 @@ android {
     }
 }
 
+// 📦 The cube app (Cube Solver LIVE) never opens another game, so its APK keeps only the files of the shared assets
+// folder that cube.html uses, listed in app/cube-assets.txt (made and checked by tools/cube-assets.js). The other
+// flavors keep every file. Files that libraries add to the assets are never touched.
+android.applicationVariants.all { variant ->
+    if (variant.flavorName != 'cube') return
+    variant.mergeAssetsProvider.configure { task ->
+        def listFile = file('cube-assets.txt')
+        def srcDir = file('src/main/assets')
+        task.inputs.file(listFile)
+        task.doLast {
+            def keep = listFile.readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') } as Set
+            def missing = keep.findAll { !new File(srcDir, it).exists() }
+            if (missing) throw new GradleException("app/cube-assets.txt lists files that are not in the assets (run node tools/cube-assets.js): " + missing)
+            def out = task.outputDir.get().asFile
+            int left = 0
+            fileTree(srcDir).visit { d ->
+                if (d.isDirectory()) return
+                def rel = d.relativePath.pathString
+                if (!keep.contains(rel) && new File(out, rel).delete()) left++
+            }
+            logger.lifecycle("cube APK: ${keep.size()} asset files kept, ${left} left out")
+        }
+    }
+}
+
 dependencies {
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'androidx.webkit:webkit:1.8.0'
