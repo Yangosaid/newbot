@@ -1314,9 +1314,9 @@ function finalLead(){return ((+cfg.time>0?+cfg.time:40)+4)*1000}
 function isFinalQ(){if(!tourMs())return false;var left=TOUR.end-Date.now();return left>0&&left<finalLead()}
 function bossIn(){var w=cfg.diff==="mix"||cfg.diff==="e3m1"?12:10;return w-G.n%w}
 function startRound(){BQ.length=0;$("skip").classList.remove("wait");
-  if(R.q)R.prev={a:R.q.a,alt:R.q.alt,round:G.n,until:now()+15000,got:R.got};$("brk").hidden=true;
+  if(R.q)R.prev={a:R.q.a,alt:R.q.alt,round:G.n,until:now()+15000,got:R.got,ans:R.ans||{}};$("brk").hidden=true;
   G.n++;R.v0=ST.v;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);if(R.final){TOUR.warned=true;if(!R.forceKind&&/^(easyp|e3m1|mix|easy)$/.test(cfg.diff))R.forceKind=pick(["mid","mid","easyc","trick"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
-  R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.bad=0;R.echo=0;R.stale=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
+  R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.ans={};R.bad=0;R.echo=0;R.stale=0;R.altn=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
   $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("final",!!R.final);
   var qr=!R.boss&&!R.final&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.final)vz("final",null,3);else if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&!R.final&&b<=3?" · 👑 "+b:"");
@@ -1353,7 +1353,7 @@ function drawChips(){chipQ=false;var f=$("feed");
 function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askAt-3000){R.stale=(R.stale||0)+1;return}var n=readAns(e.text,R.q.a,R.q.alt);if(n===null)return;var p=person(e),ok=isRight(R.q,n);ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
   /* during the announcement a right answer from someone new still scores (the live reaches viewers late) */
   if(R.st==="reveal"){
-    if(ok&&!R.got.has(p.id)){R.got.add(p.id);var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.final?3:R.boss?2:1),G.n)]);rankSoon();saveSoon()}
+    R.ans[p.id]=n;if(ok&&!R.got.has(p.id)){R.got.add(p.id);if(n!==R.q.a)R.altn++;var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.final?3:R.boss?2:1),G.n)]);rankSoon();saveSoon()}
     chip(p,n,ok?"ok":"bad");return}
   if(R.st!=="ask"&&R.st!=="catch"){chip(p,n,"late");return}
   /* …and the right answer to the previous question, just after the new one started (the live reaches viewers a few
@@ -1361,12 +1361,15 @@ function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")r
      to the new question (in the lives of 26 Dec the echoes of 42 made 27 "wrong" answers and pushed players towards
      the 3-wrong-answers rule) */
   if(!ok&&R.prev&&now()<R.prev.until&&isRight(R.prev,n)){if(!R.prev.got.has(p.id)&&now()<R.prev.until-5000){R.prev.got.add(p.id);credit(p,2,R.prev.round);chip(p,n,"ok");rankSoon();saveSoon()}else{R.echo++;chip(p,n,"late")}return}
-  chip(p,n,ok?"ok":"bad");
+  /* …and the same wrong number again: in the first 15 s, the number this person sent to the previous question is a
+     repeat of that comment (comments are often sent twice), not a guess at the new one */
+  if(!ok&&R.prev&&now()<R.prev.until&&R.prev.ans[p.id]===n){R.echo++;chip(p,n,"late");return}
+  R.ans[p.id]=n;chip(p,n,ok?"ok":"bad");
   if(R.got.has(p.id))return;   /* already right: later comments change nothing */
   R.who.add(p.id);padPush(p,n,ok);
   if(!ok){R.wrong[p.id]=(R.wrong[p.id]||0)+1;R.bad++;if(R.bad===8&&!R.hits.length)vz("wrong",null,1);R.wc[n]=(R.wc[n]||0)+1;statSoon();return}
   /* someone who first sent 3 wrong answers still scores, after the others and only +1 (guessing does not pay) */
-  R.got.add(p.id);R.hits.push({p:p,at:now(),late:(R.wrong[p.id]||0)>=3});statSoon();
+  R.got.add(p.id);if(n!==R.q.a)R.altn++;R.hits.push({p:p,at:now(),late:(R.wrong[p.id]||0)>=3});statSoon();
   if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)(function(){var pc=vzPick("count","countnum",{k:hk},hk,.6);vz(pc[0],pc[1],hk>=20?2:1)})()}}
 /* the first right answer: the question stays open a few more seconds for the others */
 function catchStart(){R.st="catch";R.catchAt=now();
@@ -1431,7 +1434,7 @@ setInterval(function(){if(R.st!=="reveal"||!BQ.length)return;var t=now();if(t-R.
   var it=BQ.splice(0,D),done=BN;BN+=it.length;
   $("rWin").innerHTML='<div class="wall d'+D+'">'+it.map(function(x){var p=x[0].p;return '<div class="wc">'+avh(p)+'<span class="nm">'+nm(p)+'</span><b>+'+x[1].g+'</b></div>'}).join("")
     +'</div><div class="wn">✅ '+(done+R.big+1)+'–'+(BN+R.big)+' / '+R.hits.length+(BQ.length?' · ⏭ '+Math.max(1,Math.round((cap-t)/1000))+'s':'')+'</div>';
-  R.pageAt=t+pt;R.next=Math.min(cap,Math.max(R.next,R.pageAt+400))},100);
+  R.pageAt=t+pt;R.next=Math.min(cap,Math.max(R.next,R.pageAt+400));slowNote("nameWall",now()-t,", "+it.length+" names")},100);
 var MEDAL=["🥇 ","🥈 ","🥉 "];
 function bubble(h,c,ord){var box=$("rWin"),p=h.p,d=document.createElement("div"),sm=ord>=8,o=sm?0:ord;
   d.className="bb"+(ord===0?" first":"")+(sm?" sm":"");d.style.left=(ord===0?40:sm?[3,67,35,19,83,51][ord%6]+Math.random()*3:[6,74,22,58,12,66,30,82,2][(ord-1)%9]+Math.random()*5)+"%";d.style.animationDelay=(o*0.16)+"s";d.style.opacity="0";
@@ -1670,7 +1673,7 @@ var SES={start:Date.now(),src:SRC,app:APP&&BusApp.edition?String(BusApp.edition(
 function dbg(l){SES.dbg.push(new Date().toLocaleTimeString()+"  "+String(l).slice(0,300));if(SES.dbg.length>600)SES.dbg.splice(0,100)}
 window.addEventListener("error",function(e){dbg("JS error: "+e.message+" @"+(e.lineno||"")+":"+(e.colno||""))});
 window.addEventListener("unhandledrejection",function(e){dbg("Promise: "+(e.reason&&e.reason.message||e.reason))});
-try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>150)dbg("Screen froze "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+")")})}).observe({entryTypes:["longtask"]})}catch(e){}
+try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>150)dbg("Screen froze "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+", "+P.size+" players)")})}).observe({entryTypes:["longtask"]})}catch(e){}
 (function(){var lim=Date.now()-14*864e5,keep=[];LIDX.forEach(function(t,i){if(t>lim&&i>=LIDX.length-39)keep.push(t);else try{localStorage.removeItem("mlog_"+t)}catch(e){}});LIDX=keep})();
 function logSave(){if(SES.rows.length<2&&!SES.rounds.length)return;if(LIDX.indexOf(SES.start)<0){LIDX.push(SES.start);try{localStorage.setItem("mlog_idx",JSON.stringify(LIDX))}catch(e){}}
   try{localStorage.setItem("mlog_"+SES.start,JSON.stringify(SES))}catch(e){/* storage full: drop the oldest live and try once more */
@@ -1688,7 +1691,7 @@ function stRound(){var ts=R.hits.map(function(h){return (h.at-R.t0)/1000}).sort(
   var wt=null,wn=0;for(var k in R.wc)if(R.wc[k]>wn){wn=R.wc[k];wt=+k}
   SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,q:String(R.q.t).slice(0,70).replace(/\n/g," | "),a:R.q.a,alt:R.q.alt?R.q.alt.join("/"):"",
   secs:Math.round((now()-R.t0)/1000),who:R.who.size,ok:R.hits.length,bad:R.bad,first:R.hits.length?+((R.hits[0].at-R.t0)/1000).toFixed(1):null,p50:pc(.5),p90:pc(.9),
-  wtop:wt,wtopn:wn,echo:R.echo||0,stale:R.stale||0,v0:R.v0||0,v1:ST.v});
+  wtop:wt,wtopn:wn,echo:R.echo||0,stale:R.stale||0,altn:R.altn||0,v0:R.v0||0,v1:ST.v});
   if(SES.rounds.length>1500)SES.rounds.shift()}
 window.addEventListener("pagehide",function(){stRow();logSave()});
 document.addEventListener("visibilitychange",function(){if(document.hidden)logSave()});
@@ -1716,7 +1719,11 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   var few=S.rounds.filter(function(r){return r.who>=8&&r.ok>0&&r.ok/r.who<.35}).slice(-8);if(few.length){L.push("","Few got it right (unclear?):");few.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a+(r.alt?" (or "+r.alt+")":"")+" · "+r.ok+"/"+r.who+(r.wtopn>=3?" · most said "+r.wtop+" ×"+r.wtopn:""))})}
   var tp=S.rounds.filter(function(r){return r.p90!=null&&r.ok>=5});if(tp.length){var md=function(k){var v=tp.map(function(r){return r[k]}).sort(function(a,b){return a-b});return v[v.length>>1]};
     L.push("","Right answers arrive: half within "+md("p50")+" s, 90% within "+md("p90")+" s (question open "+md("secs")+" s · "+tp.length+" questions)")}
-  var ec=0,stl=0;S.rounds.forEach(function(r){ec+=r.echo||0;stl+=r.stale||0});if(ec||stl)L.push("","Not counted as wrong: "+ec+" repeats of the previous answer · "+stl+" comments written before the question appeared");
+  var ec=0,stl=0;S.rounds.forEach(function(r){ec+=r.echo||0;stl+=r.stale||0});if(ec||stl)L.push("","Not counted as wrong: "+ec+" answers to the previous question (sent again or late) · "+stl+" comments written before the question appeared");
+  var ta=S.rounds.filter(function(r){return r.alt&&r.altn!=null&&r.ok>0});if(ta.length){var o=0,al=0;ta.forEach(function(r){o+=r.ok;al+=r.altn});L.push("","Questions with two right answers: "+ta.length+" · "+Math.round(al/o*100)+"% of their right answers were the other one (for example 18 for 6)")}
+  var fz=(S.dbg||[]).map(function(l){var m=/Screen froze (\d+) ms/.exec(l);return m?+m[1]:0}).filter(Boolean),sl=S.slow||{},sk=Object.keys(sl).sort(function(a,b){return sl[b][2]-sl[a][2]});
+  if(fz.length||sk.length)L.push("",(fz.length?"The screen froze "+(fz.length===1?"once":fz.length+" times")+" over 150 ms (the longest "+Math.max.apply(null,fz)+" ms)":"The screen did not freeze over 150 ms")
+    +(sk.length?" · slow steps (over 50 ms): "+sk.slice(0,6).map(function(k){return k+" "+sl[k][0]+"× (max "+sl[k][1]+" ms)"}).join(", "):""));
   var ws=S.ev.filter(function(e){return e.k==="warn"});if(ws.length){L.push("","⚠️ TikTok notices:");ws.forEach(function(e){L.push("  "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+String(e.text).slice(0,500))})}
   var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
   return L.join("\n")}
@@ -1724,8 +1731,8 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
 function csvOf(L){L=[].concat(L);var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},lv=function(S){return new Date(S.start).toLocaleString()};
   var out=["live,time,viewers,viewers_total,active_people,comments,answers,right,taps,gifts,coins,joins,follows,shares,phase,phases,round,tournament,question_type"];
   L.forEach(function(S){(S.rows||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.v,r.vt,r.act,r.c,r.a,r.ok,r.l,r.g,r.coins,r.j,r.f,r.sh,r.ph,r.phs,r.r,r.tour,r.cat].map(q).join(","))})});
-  out.push("","live,time,round,tournament,type,boss,question,answer,also_right,seconds,players,right,wrong,first_right_s,half_right_by_s,90pct_right_by_s,most_common_wrong,times,previous_answer_repeats,written_before_question,viewers_start,viewers_end");
-  L.forEach(function(S){(S.rounds||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.r,r.tour,r.cat,r.boss?1:0,r.q,r.a,r.alt,r.secs,r.who,r.ok,r.bad,r.first,r.p50,r.p90,r.wtop,r.wtopn||"",r.echo,r.stale,r.v0,r.v1].map(q).join(","))})});
+  out.push("","live,time,round,tournament,type,boss,question,answer,also_right,seconds,players,right,wrong,first_right_s,half_right_by_s,90pct_right_by_s,most_common_wrong,times,answers_to_previous_question,written_before_question,right_with_the_other_answer,viewers_start,viewers_end");
+  L.forEach(function(S){(S.rounds||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.r,r.tour,r.cat,r.boss?1:0,r.q,r.a,r.alt,r.secs,r.who,r.ok,r.bad,r.first,r.p50,r.p90,r.wtop,r.wtopn||"",r.echo,r.stale,r.alt?r.altn||0:"",r.v0,r.v1].map(q).join(","))})});
   out.push("","live,time,event,text");
   L.forEach(function(S){(S.ev||[]).forEach(function(e){if(e.k==="warn")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok notice",e.text].map(q).join(","))})});
   return "﻿"+out.join("\n")}
@@ -1846,9 +1853,27 @@ paintFloat();
 function wake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
 window.addEventListener("resize",function(){if(R.q)paintQ()});
+/* 🛠 on the phone the screen froze now and then for 0.15–0.4 s in the live of 27 Dec, more as the crowd grew, and the
+   browser on a computer (CPU slowed 4×, 120 players a question) does not freeze: so the heavy steps are timed, counted in
+   the live's log (SES.slow) when they take over 50 ms and written in it over 150 ms; the next export says which one it is */
+var SLOW=SES.slow={};
+function slowNote(name,d,x){d=Math.round(d);if(d<=50)return;var s=SLOW[name]||(SLOW[name]=[0,0,0]);s[0]++;if(d>s[1])s[1]=d;s[2]+=d;
+  if(d>150)try{dbg("Slow "+name+" "+d+" ms ("+phase()+", round "+G.n+", "+P.size+" players"+(x||"")+")")}catch(e){}}
+function timed(name,fn){return function(){var t=performance.now();try{return fn.apply(this,arguments)}finally{slowNote(name,performance.now()-t)}}}
+/* the long frames with what ran in them (Chrome 123+; the phone's WebView is newer): which function, and how much was layout */
+try{var LF=0;new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration<150||LF>=200)return;LF++;
+  var sc=(e.scripts||[]).slice().sort(function(a,b){return b.duration-a.duration})[0],end=e.startTime+e.duration;
+  dbg("Slow frame "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+"): "+(sc?"script "+Math.round(sc.duration)+" ms "+(sc.invoker||"")+" "+(sc.sourceFunctionName||"?")+"@"+(sc.sourceCharPosition|0)
+    +(sc.forcedStyleAndLayoutDuration>5?", forced layout "+Math.round(sc.forcedStyleAndLayoutDuration)+" ms":""):"no script")
+    +(e.renderStart?" · drawing "+Math.round(end-e.renderStart)+" ms (style and layout "+Math.round(e.styleAndLayoutStart?end-e.styleAndLayoutStart:0)+" ms)":""))})}).observe({type:"long-animation-frame"})}catch(e){}
+try{var LS=0,LX=(localStorage.getItem("math_xp")||"").length;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);LS+=k.length+(localStorage.getItem(k)||"").length}
+  dbg("Saved on this phone: levels of "+Object.keys(XP).length+" players ("+Math.round(LX/1024)+" KB), "+LIDX.length+" lives, "+Math.round(LS/1024)+" KB in all")}catch(e){}
+saveXP=timed("saveXP",saveXP);saveRank=timed("saveRank",saveRank);saveSeen=timed("saveSeen",saveSeen);logSave=timed("logSave",logSave);
+paintRank=timed("paintRank",paintRank);reveal=timed("reveal",reveal);startRound=timed("startRound",startRound);endTour=timed("endTour",endTour);
+paintBreak=timed("paintBreak",paintBreak);answer=timed("answer",answer);padPush=timed("padPush",padPush);paintStat=timed("paintStat",paintStat);suppSave=timed("suppSave",suppSave);
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
 })();

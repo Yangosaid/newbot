@@ -3,7 +3,8 @@
      both score, the reveal shows both; the octopus has no squid next to it; 1 + 2 + … + 10 says "every number from 1 to 10";
      the clock sums with examples start with ⏰ (🕐 is the one o'clock face)
    · the answer to the previous question, sent again just after the new one started, is never a wrong answer: someone new gets
-     +2 in the first 10 s, a repeat is set apart (not ❌) in the first 15 s, after that it is an ordinary wrong answer
+     +2 in the first 10 s, a repeat is set apart (not ❌) in the first 15 s, after that it is an ordinary wrong answer; a late
+     wrong answer to it (the same number that person sent there) is set apart in the first 15 s too
    · the final question (×3) lasts as long as the others; while it is open the line under it says a new tournament comes next
    · the card after the champion asks for nothing: no rose, no goal, no "be the first", no amounts; the podium or the supporters by name
    · TikTok's notice: kept in full (2 000 characters) in the stats, a small mark on the stream for 6 s, "⚠️ Stats" on the tab
@@ -72,15 +73,16 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
 
   /* 3 · a round where 15 and 3 are both right */
   const say = (u, text) => p.evaluate(([u, text]) => __t.onEvent({ type: "chat", user: u, nick: u, text }), [u, text]);
-  await p.evaluate(() => { __t.startRound(); __R.q = { t: "🕖 + 🕗 = ?", a: 15, alt: [3], lv: 7, k: "test-alt", lab: "🕐 Add the hours · Suma las horas" }; __t.paintQ() });
+  await p.evaluate(() => { __t.startRound(); __R.prev = null;   /* the question before was a random one: its answer could be one of the numbers below */
+    __R.q = { t: "🕖 + 🕗 = ?", a: 15, alt: [3], lv: 7, k: "test-alt", lab: "🕐 Add the hours · Suma las horas" }; __t.paintQ() });
   await p.clock.runFor(2000);
-  for (const [u, t] of [["u1", "15"], ["u2", "3"], ["u3", "4"], ["u7", "15"], ["u8", "3"], ["u9", "15"], ["u10", "son las 3"]]) { await say(u, t); await p.clock.runFor(700) }
-  let st = await p.evaluate(() => ({ hits: __R.hits.length, bad: __R.bad, who: __R.who.size }));
-  ok(st.hits === 6 && st.bad === 1 && st.who === 7, "6 right (15 or 3), 1 wrong (4)", st);
+  for (const [u, t] of [["u1", "15"], ["u2", "3"], ["u3", "4"], ["u7", "15"], ["u8", "3"], ["u9", "15"], ["u10", "son las 3"], ["u11", "12"], ["u12", "16"], ["u13", "16"], ["u14", "16"]]) { await say(u, t); await p.clock.runFor(700) }
+  let st = await p.evaluate(() => ({ hits: __R.hits.length, bad: __R.bad, who: __R.who.size, altn: __R.altn }));
+  ok(st.hits === 6 && st.bad === 5 && st.who === 11 && st.altn === 3, "6 right (3 of them with 3, the other answer), 5 wrong (4, 12, and 16 three times)", st);
   await p.evaluate(() => __t.reveal());
   st = await p.evaluate(() => ({ rA: document.getElementById("rA").textContent, last: __SES.rounds[__SES.rounds.length - 1] }));
   ok(st.rA === "15 · 3", "the reveal shows both answers", st.rA);
-  ok(st.last.alt === "3" && st.last.ok === 6 && st.last.p50 != null && st.last.p90 >= st.last.p50 && st.last.wtop === 4 && st.last.wtopn === 1, "the round in the stats: also right, half and 90 % times, the most common wrong answer", st.last);
+  ok(st.last.alt === "3" && st.last.ok === 6 && st.last.p50 != null && st.last.p90 >= st.last.p50 && st.last.wtop === 16 && st.last.wtopn === 3 && st.last.altn === 3, "the round in the stats: also right, how many used it, half and 90 % times, the most common wrong answer", st.last);
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "/math-reveal.png" });
 
   /* 4 · the previous answer, sent again after the next question started */
@@ -92,12 +94,15 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   st = await p.evaluate(() => ({ bad: __R.bad, echo: __R.echo, who: __R.who.size, wrong: Object.keys(__R.wrong).length, u1: __pts("u1"), u4: __pts("u4") }));
   ok(st.bad === 0 && st.echo === 3 && st.who === 0 && st.wrong === 0, "repeats of 15 or 3 in the first seconds: not wrong, not counted as playing", st);
   ok(st.u4 === pts0.u4 + 2 && st.u1 === pts0.u1, "someone new with the previous answer gets +2; a repeat gives nothing", { before: pts0, after: { u1: st.u1, u4: st.u4 } });
+  await say("u11", "12"); await say("u12", "16"); await say("u15", "16");   /* u11 and u12 send again what they sent there; u15 did not answer there */
+  st = await p.evaluate(() => ({ bad: __R.bad, echo: __R.echo, who: __R.who.size }));
+  ok(st.bad === 1 && st.echo === 5 && st.who === 1, "the same wrong number again from the same person in the first 15 s: not wrong; from someone else it is", st);
   await p.clock.runFor(9000); await say("u5", "15");                                                    /* 11 s: no points, still not wrong */
   st = await p.evaluate(() => ({ bad: __R.bad, echo: __R.echo, u5: __pts("u5") }));
-  ok(st.bad === 0 && st.echo === 4 && st.u5 === 0, "at 11 s: no points any more, still not a wrong answer", st);
-  await p.clock.runFor(5000); await say("u6", "15");                                                    /* 16 s: an ordinary wrong answer */
+  ok(st.bad === 1 && st.echo === 6 && st.u5 === 0, "at 11 s: no points any more, still not a wrong answer", st);
+  await p.clock.runFor(5000); await say("u6", "15"); await say("u13", "16");                            /* 16 s: ordinary wrong answers */
   st = await p.evaluate(() => ({ bad: __R.bad, echo: __R.echo }));
-  ok(st.bad === 1 && st.echo === 4, "at 16 s it is an ordinary wrong answer", st);
+  ok(st.bad === 3 && st.echo === 6, "at 16 s they are ordinary wrong answers", st);
   await say("u1", "4"); await say("u2", "4"); await say("u3", "4"); await say("u7", "4"); await say("u8", "4");
   await p.evaluate(() => __t.reveal()); await p.clock.runFor(4000);
 
@@ -138,15 +143,16 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
 
 
   /* 8 · the stats: the last live with data, every live in the sheet */
-  st = await p.evaluate(() => { __t.paintStats(); return { sum: document.getElementById("stSum").textContent } });
+  st = await p.evaluate(() => { __SES.rows.length = 0;   /* this live has no 30-second rows yet, however long the steps before took */
+    __t.paintStats(); return { sum: document.getElementById("stSum").textContent } });
   ok(/^\(The last live with data\)/.test(st.sum) && /⚠️ TikTok notices/.test(st.sum) && /Few got it right/.test(st.sum) && /12h/.test(st.sum), "Stats: the last live with data while this one has none yet", st.sum.split("\n").slice(0, 3));
   for (let i = 0; i < 3; i++) { await p.evaluate(() => __stRow()); await p.clock.runFor(1000) }
   st = await p.evaluate(() => ({ csv: __t.csvOf(__t.livesWithData()), sum: __t.stSummary(__t.lastLive()), last: __t.lastLive() === __SES }));
   const lines = st.csv.replace(/^\ufeff/, "").split("\n");
   ok(lines[0].startsWith("live,time,viewers") && lines.filter(l => /,🕒 \+ 12h = \?,/.test(l)).length === 1 && lines.some(l => /,🕖 \+ 🕗 = \?,15,3,/.test(l)), "the sheet: a «live» column, the old live and this one, the other right answer", lines[0]);
-  ok(lines.some(l => l.startsWith("live,time,round,tournament,type,boss,question,answer,also_right,") && /half_right_by_s,90pct_right_by_s,most_common_wrong,times,previous_answer_repeats,written_before_question/.test(l)), "the sheet: the new question columns");
+  ok(lines.some(l => l.startsWith("live,time,round,tournament,type,boss,question,answer,also_right,") && /half_right_by_s,90pct_right_by_s,most_common_wrong,times,answers_to_previous_question,written_before_question,right_with_the_other_answer/.test(l)), "the sheet: the new question columns");
   ok(lines.filter(l => /,TikTok notice,/.test(l)).length === 2, "the sheet: both TikTok notices at the end");
-  ok(st.last && /Not counted as wrong: 4 repeats of the previous answer/.test(st.sum) && /Right answers arrive: half within/.test(st.sum), "the summary of this live: repeats set apart, when the right answers arrive", st.sum.split("\n").filter(l => /Not counted|arrive/.test(l)));
+  ok(st.last && /Not counted as wrong: 6 answers to the previous question/.test(st.sum) && /Right answers arrive: half within/.test(st.sum) && /Questions with two right answers: 1 · 50% of their right answers were the other one/.test(st.sum), "the summary of this live: late answers set apart, when the right answers arrive, how often the other answer was used", st.sum.split("\n").filter(l => /Not counted|arrive|two right/.test(l)));
 
   /* 9 · the digital voice says it is one while it talks */
   await p.clock.runFor(8000);
@@ -167,6 +173,17 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
       finalSecs: R.filter(r => r.cat === "final").map(r => r.secs), withTimes: R.filter(r => r.p50 != null).length, hits: R.reduce((s, r) => s + r.ok, 0), bad: R.reduce((s, r) => s + r.bad, 0), st: __R.st } }, [st.r0, st.e0]);
   ok(soak.rounds >= 5 && soak.tours >= 2 && soak.finals >= 2 && soak.withTimes >= 3 && soak.hits > 0, "a crowd plays 4 minutes: questions, finals and tournament ends go on", soak);
   ok(soak.finalSecs.every(x => x <= 31), "every final lasts the question time (30 s)", soak.finalSecs);
+  /* 11 · finding the freezes on the phone: the heavy steps are timed, long frames are written with what ran in them, the saved size once */
+  st = await p.evaluate(() => { const f = __t.timed("testStep", function (a, b) { return this.k + a + b }); const r = f.call({ k: 1 }, 2, 3);
+    __t.slowNote("testStep", 40); __t.slowNote("testStep", 60); __t.slowNote("testStep", 170, ", test");
+    return { r, slow: __SES.slow.testStep, lines: __SES.dbg.filter(l => /Slow testStep/.test(l)), saved: __SES.dbg.filter(l => /Saved on this phone: levels of \d+ players \(\d+ KB\), \d+ lives, \d+ KB in all/.test(l)).length } });
+  ok(st.r === 6 && st.slow && st.slow[0] === 2 && st.slow[1] === 170 && st.lines.length === 1 && /Slow testStep 170 ms \(\w+, round \d+, \d+ players, test\)/.test(st.lines[0]), "a timed step gives the same result; over 50 ms it is counted, over 150 ms written in the log", st);
+  ok(st.saved === 1, "the log says once how much the phone has saved", st.saved);
+  /* a real task of the page (a message, not a timer: the test clock runs the timers itself) that keeps it busy for about half a second */
+  await p.evaluate(() => { const ch = new MessageChannel(); ch.port1.onmessage = function busyTest() { let x = 0; for (let i = 0; i < 1.5e8; i++) x = (x + i) % 1000003; window.__busy = x }; ch.port2.postMessage(0) });
+  await p.waitForTimeout(2500);
+  st = await p.evaluate(() => ({ froze: __SES.dbg.filter(l => /Screen froze \d+ ms \(\w+, round \d+, \d+ players\)/.test(l)), frame: __SES.dbg.filter(l => /Slow frame \d+ ms/.test(l)), sum: __t.stSummary(__SES).split("\n").filter(l => /froze|slow steps/.test(l)) }));
+  ok(st.froze.length >= 1 && st.frame.length >= 1 && st.sum.length === 1 && /^The screen froze (once|\d+ times) over 150 ms \(the longest \d+ ms\) · slow steps \(over 50 ms\): testStep 2× \(max 170 ms\)/.test(st.sum[0]), "a real freeze of the page: written with its length and what ran; the summary counts it", { froze: st.froze.slice(-1), frame: st.frame.slice(-1), sum: st.sum });
   ok(!errs.length, "no errors in the page", errs.slice(0, 3));
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
