@@ -1,6 +1,9 @@
 /* Tests for the gift priority queue (app/src/main/assets/lib/live-events.js). Run: node tools/cube-tests/events.test.js
    No dependencies. Every rule of the brief has a test; the mandatory scenario is test 1. Free turns (taps and comments) go
-   newest first since 2026-12-27 (the streamer's request): tests 1, 6, 16, 17 were changed for it, 20 to 23 are new. */
+   newest first since 2026-12-27 (the streamer's request): tests 1, 6, 16, 17 were changed for it, 20 to 23 are new. Since 2026-12-28
+   a waiting person moves to the front at most once a minute, someone served waits an hour behind newcomers, the connection state
+   stops the 3-minute clock, and taps and comments are saved in batches: tests 20 to 22 were changed for it, 25 to 29 are new.
+   The same module under a simulated busy live (thousands of people, 2 hours): tools/cube-tests/events.stress.js */
 "use strict";
 const assert = require("assert");
 const path = require("path");
@@ -262,13 +265,13 @@ test("19. 2000 random events: every gift handed out exactly once, never two at a
   }
 });
 
-test("20. free turns: whoever tapped or commented last goes next; a new tap or comment moves a waiting person to the front; one turn per person, tap or comment", () => {
+test("20. free turns: whoever tapped or commented last goes next; a new tap or comment moves a waiting person to the front (a minute after the last move); one turn per person, tap or comment", () => {
   const { em, clock, gift } = rig();
   const tap = (id, n) => { clock.t += 10; return em.push({ type: "like", src: "live", id: "t" + clock.t, user: { id, nick: id }, count: n || 1 }) };
   const say = id => { clock.t += 10; return em.push({ type: "chat", src: "live", id: "s" + clock.t, user: { id, nick: id }, text: "hola" }) };
   tap("ana"); say("bo"); tap("cy"); say("di");
   assert.deepStrictEqual(em.peek().map(c => c.u.id), ["di", "cy", "bo", "ana"]);
-  tap("ana");   /* ana taps again: first now; still one turn for her */
+  clock.t += 60000; tap("ana");   /* a minute later ana taps again: first now; still one turn for her */
   assert.deepStrictEqual(em.peek().map(c => c.u.id), ["ana", "di", "cy", "bo"]);
   say("cy");    /* cy writes after tapping: the same turn, moved to the front, now a comment */
   assert.deepStrictEqual(em.peek().map(c => c.kind + ":" + c.u.id), ["comment:cy", "like:ana", "comment:di", "comment:bo"]);
@@ -282,7 +285,7 @@ test("20. free turns: whoever tapped or commented last goes next; a new tap or c
   assert.strictEqual(em.summary().free, 3);
 });
 
-test("21. someone who just had a free turn waits behind those who have not had one (10 min); after that the newest-first order again", () => {
+test("21. someone who just had a free turn waits behind those who have not had one (an hour); after that the newest-first order again", () => {
   const { em, clock } = rig();
   const tap = id => { clock.t += 10; em.push({ type: "like", src: "live", id: "t" + clock.t, user: { id }, count: 1 }) };
   tap("old"); tap("fan");
@@ -293,18 +296,25 @@ test("21. someone who just had a free turn waits behind those who have not had o
   tap("new"); assert.deepStrictEqual(em.peek().map(c => c.u.id), ["new", "fan"]);
   const r2 = rig({ againMs: 600000 }); r2.em.push({ type: "like", src: "live", id: "a", user: { id: "x" }, count: 1 }); const x = r2.em.next(); r2.em.complete(x.id);
   r2.clock.t += 600001; r2.em.push({ type: "like", src: "live", id: "b", user: { id: "y" }, count: 1 }); r2.clock.t += 10; r2.em.push({ type: "like", src: "live", id: "c", user: { id: "x" }, count: 1 });
-  assert.deepStrictEqual(r2.em.peek().map(c => c.u.id), ["x", "y"], "10 minutes later x still waited behind y");
+  assert.deepStrictEqual(r2.em.peek().map(c => c.u.id), ["x", "y"], "10 minutes later x still waited behind y (againMs set to 10 min)");
+  /* the default: an hour */
+  for (const [later, want] of [[59 * 60000, ["y", "x"]], [60 * 60000 + 1, ["x", "y"]]]) {
+    const r3 = rig(); r3.em.push({ type: "like", src: "live", id: "a", user: { id: "x" }, count: 1 }); const c3 = r3.em.next(); r3.em.complete(c3.id);
+    r3.clock.t += later; r3.em.push({ type: "like", src: "live", id: "b", user: { id: "y" }, count: 1 }); r3.clock.t += 10; r3.em.push({ type: "like", src: "live", id: "c", user: { id: "x" }, count: 1 });
+    assert.deepStrictEqual(r3.em.peek().map(c => c.u.id), want, (later / 60000).toFixed(0) + " min after x's turn");
+  }
 });
 
 test("22. the free line is capped at 100: the one quiet the longest makes room for a newcomer; gifts are never dropped", () => {
   const { em, clock, gift } = rig();
   gift("g", 5);
   for (let i = 0; i < 100; i++) { clock.t += 10; em.push({ type: "like", src: "live", id: "l" + i, user: { id: "v" + i }, count: 1 }) }
-  clock.t += 10; em.push({ type: "like", src: "live", id: "again0", user: { id: "v0" }, count: 1 });   /* v0 is active again: not the quietest any more */
+  clock.t += 10; em.push({ type: "like", src: "live", id: "again0", user: { id: "v0" }, count: 1 });   /* v0 is active again: not the quietest any more (not moved forward: less than a minute) */
   clock.t += 10; const r = em.push({ type: "chat", src: "live", id: "new", user: { id: "newcomer" }, text: "hi" });
-  assert.ok(r.ch, "a newcomer was refused because the line was full");
+  assert.ok(r.ch && r.fresh, "a newcomer was refused because the line was full");
   const ids = em.peek().map(c => c.u.id);
-  assert.strictEqual(ids.length, 101); assert.strictEqual(ids[0], "g"); assert.strictEqual(ids[1], "newcomer"); assert.strictEqual(ids[2], "v0");
+  assert.strictEqual(ids.length, 101); assert.strictEqual(ids[0], "g"); assert.strictEqual(ids[1], "newcomer"); assert.strictEqual(ids[2], "v99");
+  assert.ok(ids.includes("v0"), "v0 tapped a moment ago and was dropped");
   assert.ok(!ids.includes("v1"), "the quietest one (v1) was kept"); assert.ok(ids.includes("v2"));
 });
 
@@ -324,6 +334,108 @@ test("24. taps turned off by the streamer (noTurn): a tap is counted but gives n
   assert.ok(em.push({ type: "chat", src: "live", id: "n2", user: { id: "a" }, text: "hola" }).ch, "a comment gave no turn");
   em.push({ type: "like", src: "live", id: "n3", user: { id: "b" }, count: 1 });
   assert.deepStrictEqual(em.peek().map(c => c.u.id), ["b", "a"], "taps back on: a tap gives a turn again");
+});
+
+test("25. tapping without a break: moved to the front at most once a minute; every tap still keeps the turn from running out", () => {
+  const { em, clock } = rig();
+  const tap = id => { clock.t += 1000; return em.push({ type: "like", src: "live", id: "t" + clock.t + id, user: { id }, count: 1 }) };
+  tap("spam"); tap("a"); tap("b");
+  for (let i = 0; i < 30; i++) assert.strictEqual(tap("spam").fresh, false, "a tap on a waiting turn was reported as a new turn");
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["b", "a", "spam"], "30 more taps in half a minute moved spam forward");
+  for (let i = 0; i < 31; i++) tap("spam");   /* a minute since the turn was made: moved once */
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["spam", "b", "a"]);
+  tap("c"); for (let i = 0; i < 50; i++) tap("spam");   /* less than a minute since the last move: behind the newcomer */
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["c", "spam", "b", "a"]);
+  for (let i = 0; i < 10; i++) { clock.t += 99000; tap("spam") }   /* 17 minutes, a tap every 100 s: the others ran out (3 min), spam is still in line */
+  assert.deepStrictEqual(em.peek().map(c => c.u.id), ["spam"]);
+  assert.strictEqual(em.summary().free, 1);
+});
+
+test("26. saving: gifts, a challenge starting or ending and the streamer's actions at once; taps and comments at most every 1.5 s and when the app is left (flush); a crash loses no gift", () => {
+  const mem = memStore(); let sets = 0; const store = { get: k => mem.get(k), set: (k, v) => { sets++; mem.set(k, v) } };
+  const timers = []; const { em, clock, gift } = rig({ store, defer: f => { timers.push(f); return timers.length } });
+  const tap = id => { clock.t += 50; return em.push({ type: "like", src: "live", id: "t" + clock.t, user: { id }, count: 1 }) };
+  tap("a"); assert.strictEqual(sets, 1, "the first tap is saved at once");
+  for (let i = 0; i < 20; i++) tap("p" + i);   /* 20 taps in one second */
+  assert.strictEqual(sets, 1, "taps in the same 1.5 s were each saved"); assert.strictEqual(timers.length, 1, "more than one save was planned");
+  clock.t += 1500; timers.shift()(); assert.strictEqual(sets, 2, "the planned save did not happen");
+  let saved = JSON.parse(mem.get("cube_ev_live")); assert.strictEqual(saved.queue.length, 21);
+  gift("g", 5); assert.strictEqual(sets, 3, "a gift was not saved at once");
+  const c = em.next(); assert.strictEqual(sets, 4, "the start of a challenge was not saved at once");
+  em.complete(c.id); assert.strictEqual(sets, 5, "the end of a challenge was not saved at once");
+  em.pause(true); assert.strictEqual(sets, 6, "pause was not saved at once"); em.pause(false);
+  tap("late1"); tap("late2"); const before = sets; em.flush(); assert.strictEqual(sets, before + 1, "flush did not save");
+  em.flush(); assert.strictEqual(sets, before + 1, "flush saved with nothing new");
+  /* a crash: taps since the last save may be lost (at most 1.5 s of them), never a gift */
+  tap("lost"); gift("g2", 1); tap("lost2");
+  const again = new EventManager({ store, now: () => clock.t, settleMs: 2500 });
+  const ids = again.peek().map(x => x.u.id);
+  assert.ok(ids.includes("g2"), "the gift was lost in the crash"); assert.ok(ids.includes("lost"), "a tap saved together with the gift was lost");
+  /* a timer that fires late (the phone was busy) does not save again right after a tap that already saved: it waits for the rest of the 1.5 s */
+  const m2 = memStore(); let n2 = 0; const st2 = { get: k => m2.get(k), set: (k, v) => { n2++; m2.set(k, v) } }, tm = [];
+  const r2 = rig({ store: st2, defer: f => { tm.push(f); return tm.length } }), tp = id => r2.em.push({ type: "like", src: "live", id: "q" + r2.clock.t + id, user: { id }, count: 1 });
+  tp("a"); r2.clock.t += 100; tp("b");          /* saved at once, then a save planned for 1.4 s later */
+  r2.clock.t += 1500; tp("c");                  /* the timer is late: 1.6 s since the save, so this tap saves at once */
+  r2.clock.t += 20; tp("d"); assert.strictEqual(n2, 2);
+  r2.clock.t += 30; tm.shift()(); assert.strictEqual(n2, 2, "the late timer saved 50 ms after the last save"); assert.strictEqual(tm.length, 1, "the late timer did not plan the rest");
+  r2.clock.t += 1500; tm.shift()(); assert.strictEqual(n2, 3, "tap d was never saved");
+});
+
+test("27. the connection to the live is lost: free turns do not run out while it is down (up to 10 min); when it is back their time goes on from where it stopped; gifts are not touched", () => {
+  const { em, clock, gift } = rig();
+  em.push({ type: "like", src: "live", id: "a", user: { id: "a" }, count: 1 }); gift("g", 5);
+  clock.t += 120000; em.online(false); assert.strictEqual(em.isOnline(), false);
+  clock.t += 300000; assert.ok(em.peek().some(c => c.u.id === "a"), "a ran out while the connection was down");
+  em.online(true); assert.ok(em.peek().some(c => c.u.id === "a"), "a ran out when the connection came back");
+  clock.t += 50000; assert.ok(em.peek().some(c => c.u.id === "a"), "2 min 50 s of silence while connected: a should still wait");
+  clock.t += 20000; assert.ok(!em.peek().some(c => c.u.id === "a"), "3 min 10 s of silence while connected: a should have run out");
+  assert.ok(em.peek().some(c => c.u.id === "g"), "a gift was dropped");
+  /* down for longer than 10 minutes: the clock runs again after 10 */
+  const r = rig(); r.em.push({ type: "like", src: "live", id: "b", user: { id: "b" }, count: 1 }); r.em.online(false);
+  r.clock.t += 12 * 60000; assert.ok(r.em.peek().some(c => c.u.id === "b"), "12 min down (counts as 2): b should still wait");
+  r.clock.t += 2 * 60000; assert.ok(!r.em.peek().some(c => c.u.id === "b"), "14 min down (counts as 4): b should have run out");
+  /* the state survives a restart; long ago it is forgotten */
+  const s2 = rig(); s2.em.push({ type: "like", src: "live", id: "c", user: { id: "c" }, count: 1 }); s2.em.online(false);
+  const back = new EventManager({ store: s2.store, now: () => s2.clock.t }); assert.strictEqual(back.isOnline(), false);
+  s2.clock.t += 11 * 60000; const later = new EventManager({ store: s2.store, now: () => s2.clock.t }); assert.strictEqual(later.isOnline(), true);
+});
+
+test("28. the same tap or comment again (same id) is ignored; their ids are kept in memory (a bounded list), gift ids in the saved state", () => {
+  const { em, store, gift } = rig();
+  assert.ok(em.push({ type: "like", src: "live", id: "x1", user: { id: "a" }, count: 1 }).ok);
+  assert.strictEqual(em.push({ type: "like", src: "live", id: "x1", user: { id: "a" }, count: 1 }).why, "dup");
+  assert.strictEqual(em.push({ type: "chat", src: "live", id: "m1", user: { id: "b" }, text: "hi" }).ok, true);
+  assert.strictEqual(em.push({ type: "chat", src: "live", id: "m1", user: { id: "b" }, text: "hi" }).why, "dup");
+  gift("g", 5); em.flush();
+  const seen = JSON.parse(store.get("cube_ev_live")).seen;
+  assert.ok(!seen.some(k => /^(like|comment):/.test(k)), "tap or comment ids were saved"); assert.ok(seen.some(k => /^gift:/.test(k)), "the gift id was not saved");
+  for (let i = 0; i < 10000; i++) em.push({ type: "like", src: "live", id: "n" + i, user: { id: "u" + (i % 500) }, count: 1 });
+  assert.ok(em._mlist.length <= 6000, "the memory of tap ids grew to " + em._mlist.length);
+  assert.strictEqual(Object.keys(em._mseen).length, em._mlist.length);
+  assert.strictEqual(em.push({ type: "like", src: "live", id: "n9999", user: { id: "u499" }, count: 1 }).why, "dup", "a recent id was forgotten");
+});
+
+test("29. the saved state stays small in a busy live: comments and the list of what is done keep names, not photo links, tap ids are not saved; 20,000 events from 3,000 people → under 120 KB", () => {
+  const { em, store, clock } = rig();
+  const av = i => "https://p16-sign-va.tiktokcdn.com/tos-maliva-avt-0068/" + (1e15 + i * 7919).toString(16) + "~c5_100x100.jpeg?lk3s=a5d48078&nonce=" + i + "&refresh_token=" + "0".repeat(32) + "&x-expires=1735430400&x-signature=AbCdEfGhIjKlMnOpQrStUvWxYz" + i + "%3D";
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 20000; i++) {
+    clock.t += 50; const id = Math.floor(rnd() * 3000), user = { id: "u" + id, nick: "Viewer " + id, avatar: av(id), avatarHD: av(id).replace("100x100", "720x720") };
+    const k = rnd();
+    if (k < .002) em.push({ type: "gift", src: "live", id: "g" + i, user, coins: [1, 5, 99][i % 3], count: 1, gift: "G" });   /* about 40 gifts in 17 minutes */
+    else if (k < .3) em.push({ type: "chat", src: "live", id: "c" + i, user, text: "hola hola que tal " + i });
+    else em.push({ type: "like", src: "live", id: "l" + i, user, count: 1 + (i % 9) });
+    if (i % 300 === 0) { const c = em.current(); if (c) em.complete(c.id, { t: 9000 }); em.next() }
+  }
+  em.flush(); const raw = store.get("cube_ev_live"), st = JSON.parse(raw);
+  assert.ok(!st.chat.some(c => JSON.stringify(c).includes("http")), "comments keep photo links");
+  assert.ok(!st.hist.some(h => JSON.stringify(h).includes("http")), "the list of what is done keeps photo links");
+  assert.ok(st.hist.length > 0 && st.chat.length > 0);
+  const kb = x => JSON.stringify(x).length / 1024, free = st.queue.filter(q => q.kind !== "gift");
+  assert.ok(kb(st.chat) < 25 && kb(st.hist) < 15 && kb(st.seen) < 10, "comments " + kb(st.chat).toFixed(0) + " KB, done " + kb(st.hist).toFixed(0) + " KB, ids " + kb(st.seen).toFixed(0) + " KB");
+  assert.ok(free.length <= 100 && free.every(q => JSON.stringify(q).length < 1024), "a waiting free turn takes more than 1 KB, or more than 100 wait");
+  assert.ok(raw.length < 120 * 1024, "the saved state is " + Math.round(raw.length / 1024) + " KB");
+  console.log("      (saved state " + Math.round(raw.length / 1024) + " KB: " + st.queue.length + " waiting, " + st.chat.length + " comments, " + st.hist.length + " done, " + st.seen.length + " gift ids)");
 });
 
 console.log("\n" + passed + " passed, " + failed + " failed");

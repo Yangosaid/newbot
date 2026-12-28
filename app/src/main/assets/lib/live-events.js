@@ -1,21 +1,26 @@
 /* 🎁 Live events → challenges: decides who is next. It knows nothing about cubes, hands or the screen.
    The game asks next() only when it is free, runs that challenge to the end, then calls complete(id).
 
-   Rules (the streamer's brief; the order of the free turns changed on 2026-12-27, at the streamer's request):
+   Rules (the streamer's brief; the order of the free turns changed on 2026-12-27 at the streamer's request, and on 2026-12-28 after
+   a simulated 2-hour live with up to 60 new people a minute: docs/cube-live/events.md, tools/cube-tests/events.stress.js):
    1. Every pending gift goes before every free turn (a tap or a comment).
    2. Gifts: more coins first. The same coins: the one that arrived first (arrival sequence; the timestamp is kept too).
    3. Free turns, one per person, taps and comments alike: the newest first. Whoever tapped or commented last goes next, and a new
       tap or comment from someone already waiting moves them to the front again (in arrival order the line grew long, and people
-      had left by the time their turn came). One tap is enough (tapN, 1 unless set). Someone whose free turn ended less than
-      10 minutes ago (againMs) waits behind those who have not had one, so one person who never stops tapping does not take every
-      turn. A free turn is dropped after 3 minutes without a tap or a comment from that person (freeTtl), and when 100 are waiting
-      the one quiet the longest makes room for the newcomer.
+      had left by the time their turn came), but at most once a minute (bumpMs): more taps in that minute change nothing, so tapping
+      without a break does not win the cube (with every tap counted, in a busy live someone who never stopped tapping got it 24 times
+      as often as someone who tapped once; now about 3 times). One tap is enough (tapN, 1 unless set). Someone whose free turn ended
+      less than an hour ago (againMs) waits behind those who have not had one. A free turn is dropped after 3 minutes without a tap
+      or a comment from that person (freeTtl; while the connection to the live is down that clock stops, for up to 10 minutes,
+      because nobody's taps can arrive), and when 100 are waiting the one quiet the longest makes room for the newcomer.
    4. The running challenge is never interrupted, replaced or changed: next() gives nothing while one runs.
    5. A gift whose coin value is missing or invalid never gets a made-up value: it waits in the review list.
    6. The same event is never processed twice (event ids are kept across restarts and reconnections).
    7. Simulation and real events never mix: each mode has its own queue and its own storage.
-   8. No gift is ever lost: the state is saved on every change; a challenge cut by a crash is restarted from scratch
-      (a fresh cube), so no result is ever shown that was not really reached.
+   8. No gift is ever lost: every change to a gift, to the running challenge or by the streamer is saved at once; taps and comments
+      (up to 50 a second in a busy live) are saved at most every 1.5 s (saveMs) and when the app is left (flush()), so a crash
+      loses at most that much of them. A challenge cut by a crash is restarted from scratch (a fresh cube), so no result is ever
+      shown that was not really reached.
 
    UMD: window.LiveEvents in the app, require() in Node for the tests (tools/cube-tests/events.test.js). */
 (function (root, factory) {
@@ -24,10 +29,10 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   var CLS = { gift: 0, like: 1, comment: 1 };   /* 0 gifts, 1 free turns (taps and comments share one order) */
-  var KEEP_SEEN = 6000, KEEP_HIST = 80, KEEP_CHAT = 200, MAX_FREE = 100, MAX_REVIEW = 200;
+  var KEEP_SEEN = 6000, KEEP_MEM = 4000, KEEP_HIST = 40, KEEP_CHAT = 200, MAX_FREE = 100, MAX_REVIEW = 200, MAX_PAUSE = 600000;
 
   function memStore() { var m = {}; return { get: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null }, set: function (k, v) { m[k] = String(v) } } }
-  function fresh() { return { v: 1, seq: 0, pin: 0, seen: [], queue: [], current: null, review: [], hist: [], chat: [], taps: {}, served: {}, likes: 0, stats: { gifts: 0, coins: 0, dup: 0, wrongMode: 0, done: 0, failed: 0, expired: 0, review: 0 }, paused: false } }
+  function fresh() { return { v: 1, seq: 0, pin: 0, seen: [], queue: [], current: null, review: [], hist: [], chat: [], taps: {}, served: {}, likes: 0, stats: { gifts: 0, coins: 0, dup: 0, wrongMode: 0, done: 0, failed: 0, expired: 0, review: 0 }, paused: false, offAt: 0 } }
   function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)) }
   function cleanUser(u) {
     u = u || {};
@@ -54,7 +59,11 @@
     this.tapN = o.tapN || 1;                                    /* taps a person needs for a free turn */
     this.settleMs = o.settleMs == null ? 2500 : o.settleMs;     /* a gift streak still running: wait for its end (or this long without news) */
     this.freeTtl = o.freeTtl || o.commentTtl || 180000;         /* a free turn waits at most 3 min after that person's last tap or comment */
-    this.againMs = o.againMs == null ? 600000 : o.againMs;      /* after a free turn, 10 min behind those who had none */
+    this.againMs = o.againMs == null ? 3600000 : o.againMs;     /* after a free turn, an hour behind those who had none */
+    this.bumpMs = o.bumpMs == null ? 60000 : o.bumpMs;          /* a waiting person moves to the front at most once a minute */
+    this.saveMs = o.saveMs == null ? 1500 : o.saveMs;           /* taps and comments are saved at most this often; gifts at once */
+    this.defer = o.defer !== undefined ? o.defer : (typeof setTimeout === "function" ? function (f, ms) { return setTimeout(f, ms) } : null);
+    this._mseen = {}; this._mlist = []; this._dirty = false; this._last = 0; this._timer = null;
     this.onChange = o.onChange || null;
     this.mode = o.mode === "sim" ? "sim" : "live";
     this._load();
@@ -70,14 +79,41 @@
     for (var k in f) if (!(k in s)) s[k] = f[k];
     /* a challenge that was running when the app stopped: back in line, first, from the start */
     if (s.current) { var c = s.current; c.status = "queued"; c.resume = true; c.tries = (c.tries || 0) + 1; delete c.started; s.queue.push(c); s.current = null }
-    /* free turns saved by the earlier version (likes, then comments, in arrival order): the time of their last activity is when they came */
-    s.queue.forEach(function (q) { q.cls = CLS[q.kind]; if (q.cls === 1 && q.aseq == null) { q.aseq = q.seq; q.act = q.t } });
+    /* free turns saved by the earlier versions (likes, then comments, in arrival order): the time of their last activity is when they came */
+    s.queue.forEach(function (q) { q.cls = CLS[q.kind]; if (q.cls === 1) { if (q.aseq == null) { q.aseq = q.seq; q.act = q.t } if (q.bump == null) q.bump = q.act || q.t } });
+    /* the connection was down when the app stopped, long ago: the clock of the free turns runs again (their people are long gone) */
+    if (s.offAt && this.now() - s.offAt > MAX_PAUSE) s.offAt = 0;
     this.s = s; this._seen = {};
     for (var i = 0; i < s.seen.length; i++) this._seen[s.seen[i]] = 1;
   };
-  P._save = function () {
+  P._persist = function () {
+    this._dirty = false; this._last = this.now();
     try { this.store.set(this._key(), JSON.stringify(this.s)) } catch (e) { /* storage full: keep running from memory */ }
-    if (this.onChange) try { this.onChange(this) } catch (e) {}
+  };
+  /* onChange(em, soft): soft = only a tap or a comment changed the line (the page may repaint a moment later) */
+  P._changed = function (soft) { if (this.onChange) try { this.onChange(this, !!soft) } catch (e) {} };
+  /* gifts, the running challenge, the streamer's controls: saved at once */
+  P._save = function () { this._persist(); this._changed(false) };
+  /* taps and comments: saved at most every saveMs (later by a timer, or by the next save of any kind) */
+  P._soft = function () {
+    this._dirty = true; this._changed(true);
+    var left = this.saveMs - (this.now() - this._last);
+    if (left <= 0) this._persist(); else this._plan(left);
+  };
+  /* one timer at a time; when it fires after another save, it waits for the rest of the 1.5 s (no two saves close together) */
+  P._plan = function (ms) {
+    if (!this.defer || this._timer) return; var self = this;
+    this._timer = this.defer(function () { self._timer = null; if (!self._dirty) return; var left = self.saveMs - (self.now() - self._last); if (left > 1) self._plan(left); else self._persist() }, Math.max(1, ms));
+  };
+  /* save now what is not saved yet (the page calls it when the app is left) */
+  P.flush = function () { if (this._dirty) this._persist() };
+  /* an event id seen before? taps and comments are remembered in memory only (a repeat after a restart only refreshes a turn);
+     gifts in the saved state too, so a gift is never counted twice, even after a restart */
+  P._seenMem = function (k) {
+    if (this._mseen[k] || this._seen[k]) return false;
+    this._mseen[k] = 1; this._mlist.push(k);
+    if (this._mlist.length > KEEP_MEM * 1.5) { var old = this._mlist.splice(0, this._mlist.length - KEEP_MEM); for (var i = 0; i < old.length; i++) delete this._mseen[old[i]] }   /* in batches: cheap per event */
+    return true;
   };
   P._seenAdd = function (k) {
     if (this._seen[k]) return false;
@@ -104,7 +140,7 @@
       for (var g = 0; g < s.queue.length; g++) { var sq = s.queue[g]; if (sq.kind === "gift" && sq.streak && sq.streak === String(e.streak || "") && !sq.ended) { sq.ended = true; this._save(); return { ok: true, why: "", ch: clone(sq) } } }
       return { ok: false, why: "nostreak" };
     }
-    if (e.id != null && e.id !== "" && !this._seenAdd(type + ":" + e.id)) { s.stats.dup++; return { ok: false, why: "dup" } }
+    if (e.id != null && e.id !== "" && !(type === "gift" ? this._seenAdd(type + ":" + e.id) : this._seenMem(type + ":" + e.id))) { s.stats.dup++; return { ok: false, why: "dup" } }
     var out = { ok: true, why: "", ch: null };
     if (type === "gift") {
       var unit = Number(e.coins), n = Math.floor(Number(e.count == null ? 1 : e.count));
@@ -119,40 +155,47 @@
       if (c) { c.count += n; c.value += unit * n; c.upd = this.now(); if (e.end) c.ended = true; if (e.id != null) c.eids.push(String(e.id)) }
       else c = this._new("gift", u, { value: unit * n, unit: unit, count: n, gift: String(e.gift || "").slice(0, 40), giftId: String(e.giftId || ""), streak: st, ended: !st || !!e.end, ts: Number(e.ts) || 0, eids: e.id != null ? [String(e.id)] : [] });
       out.ch = clone(c);
-    } else if (type === "like") {
-      var k = Math.max(1, Math.floor(Number(e.count) || 1));
-      s.likes += k; out.ch = e.noTurn ? null : this._free("like", u, k); out.taps = s.taps[u.id] || 0;   /* noTurn: counted, no turn (the streamer turned taps off) */
-    } else if (type === "comment") {
-      var text = String(e.text || "").trim();
-      if (!text) return { ok: false, why: "empty" };
-      s.chat.unshift({ u: u, text: text.slice(0, 300), t: this.now(), read: false });
-      if (s.chat.length > KEEP_CHAT) s.chat.length = KEEP_CHAT;
-      out.ch = this._free("comment", u, 0);
+    } else if (type === "like" || type === "comment") {
+      var f = null;
+      if (type === "like") {
+        var k = Math.max(1, Math.floor(Number(e.count) || 1));
+        s.likes += k; f = e.noTurn ? null : this._free("like", u, k); out.taps = s.taps[u.id] || 0;   /* noTurn: counted, no turn (the streamer turned taps off) */
+      } else {
+        var text = String(e.text || "").trim();
+        if (!text) return { ok: false, why: "empty" };
+        s.chat.unshift({ u: { id: u.id, nick: u.nick }, text: text.slice(0, 300), t: this.now(), read: false });   /* no photo links: the list is for reading */
+        if (s.chat.length > KEEP_CHAT) s.chat.length = KEEP_CHAT;
+        f = this._free("comment", u, 0);
+      }
+      out.ch = f ? clone(f.c) : null; out.fresh = !!(f && f.fresh);   /* fresh: a turn made now (not one refreshed) */
+      this._soft(); return out;
     } else return { ok: false, why: "ignored" };
     this._save();
     return out;
   };
 
-  /* a tap or a comment: the person's one free turn is made, or moved to the front (the newest go first). → a copy, or null (no turn:
-     not enough taps yet, or their turn is on now) */
+  /* a tap or a comment: the person's one free turn is made, or moved to the front (the newest go first), at most once per bumpMs.
+     → {c: the turn, fresh: made now}, or null (no turn: not enough taps yet, or their turn is on now) */
   P._free = function (kind, u, k) {
     var s = this.s, t = this.now(), id = u.id, c = null, i, q;
     if (s.current && CLS[s.current.kind] === 1 && s.current.u.id === id) return null;
     for (i = 0; i < s.queue.length; i++) { q = s.queue[i]; if (CLS[q.kind] === 1 && q.u.id === id) { c = q; break } }
     if (c) {
-      c.kind = kind; c.act = t; c.aseq = ++s.seq; if (k) c.taps = (c.taps || 0) + k;
+      c.kind = kind; c.act = t; if (k) c.taps = (c.taps || 0) + k;           /* still here: their 3 minutes start again */
+      if (t - (c.bump != null ? c.bump : 0) >= this.bumpMs) { c.aseq = ++s.seq; c.bump = t }   /* to the front, once a minute at most */
       ["nick", "av", "avHD"].forEach(function (f) { if (u[f]) c.u[f] = u[f] });
-      return clone(c);
+      return { c: c, fresh: false };
     }
     if (kind === "like") { var tp = (s.taps[id] || 0) + k; if (tp < this.tapN) { s.taps[id] = tp; return null } delete s.taps[id]; k = tp }
-    var n = 0, old = null;
-    for (i = 0; i < s.queue.length; i++) { q = s.queue[i]; if (CLS[q.kind] === 1 && !q.pin && !q.resume) { n++; if (!old || q.aseq < old.aseq) old = q } }
+    var n = 0, old = null;   /* the line is full: the one quiet the longest (last tap or comment) makes room */
+    for (i = 0; i < s.queue.length; i++) { q = s.queue[i]; if (CLS[q.kind] === 1 && !q.pin && !q.resume) { n++; if (!old || (q.act || q.t) < (old.act || old.t)) old = q } }
     if (n >= MAX_FREE && old) { s.queue.splice(s.queue.indexOf(old), 1); s.stats.expired++ }
-    c = this._new(kind, u, { taps: kind === "like" ? k : 0 }); c.act = t; c.aseq = c.seq;
-    return clone(c);
+    c = this._new(kind, u, { taps: kind === "like" ? k : 0 }); c.act = t; c.aseq = c.seq; c.bump = t;
+    return { c: c, fresh: true };
   };
-  /* a free turn whose person has been quiet too long (they have probably left); the streamer's pick and a turn cut by a crash stay */
-  P._stale = function (q, t) { return CLS[q.kind] === 1 && !q.pin && !q.resume && t - (q.act || q.t) > this.freeTtl };
+  /* a free turn whose person has been quiet too long (they have probably left); the streamer's pick and a turn cut by a crash stay.
+     While the connection is down nobody's taps can arrive, so that clock stops (for up to 10 minutes) */
+  P._stale = function (q, t) { var off = this.s.offAt; if (off && t > off) t -= Math.min(t - off, MAX_PAUSE); return CLS[q.kind] === 1 && !q.pin && !q.resume && t - (q.act || q.t) > this.freeTtl };
   /* what is really waiting (stale free turns are left out at once, and removed at the next next()) */
   P._live = function () { var self = this, t = this.now(); return this.s.queue.filter(function (q) { return !self._stale(q, t) }) };
   P._order = function () {
@@ -188,7 +231,7 @@
   P.complete = function (id, result) {
     var s = this.s, c = s.current;
     if (!c || c.id !== id) return false;
-    c.status = "done"; c.done = this.now(); delete c.resume; if (result) c.result = result;
+    c.status = "done"; c.done = this.now(); delete c.resume; if (result) c.result = result; c.u = { id: c.u.id, nick: c.u.nick };   /* the list of what is done keeps names, not photo links */
     if (CLS[c.kind] === 1) { var sv = s.served, t = c.done, ms = this.againMs; sv[c.u.id] = t; for (var k in sv) if (t - sv[k] >= ms) delete sv[k] }
     s.hist.unshift(c); if (s.hist.length > KEEP_HIST) s.hist.length = KEEP_HIST;
     s.current = null; s.stats.done++; this._save(); return true;
@@ -202,6 +245,17 @@
     else { c.status = "queued"; c.resume = true; s.queue.push(c) }
     this._save(); return true;
   };
+  /* the connection to the live: down (false) or back (true). While it is down the free turns do not age; when it is back their times
+     move on by the time it was down (up to 10 minutes), so nobody loses a place because of the network */
+  P.online = function (ok) {
+    var s = this.s, t = this.now();
+    if (!ok) { if (!s.offAt) { s.offAt = t; this._save() } return }
+    if (!s.offAt) return;
+    var d = Math.min(MAX_PAUSE, Math.max(0, t - s.offAt));
+    s.queue.forEach(function (q) { if (CLS[q.kind] === 1) { q.act = (q.act || q.t) + d; if (q.bump != null) q.bump += d } });
+    s.offAt = 0; this._save();
+  };
+  P.isOnline = function () { return !this.s.offAt };
   /* the streamer's controls */
   P.pause = function (on) { this.s.paused = on !== false; this._save() };
   P.paused = function () { return !!this.s.paused };
@@ -220,7 +274,7 @@
     this._save(); return true;
   };
   P.reviewList = function () { return clone(this.s.review) };
-  P.place = function (id) { var q = this.peek(); for (var i = 0; i < q.length; i++) if (q[i].id === id) return i + 1; return 0 };
+  P.place = function (id) { var q = this._order(); for (var i = 0; i < q.length; i++) if (q[i].id === id) return i + 1; return 0 };   /* no copies: called on every new turn */
   P.pendingFor = function (uid) { return this.s.queue.filter(function (q) { return q.u.id === uid && q.kind === "gift" }).length };
   P.tapsOf = function (uid) { return this.s.taps[uid] || 0 };
   P.comments = function (n) { return clone(this.s.chat.slice(0, n || 50)) };
@@ -228,7 +282,7 @@
   P.history = function (n) { return clone(this.s.hist.slice(0, n || 20)) };
   P.summary = function () {
     var s = this.s, q = this._live(), by = function (k) { return q.filter(function (x) { return x.kind === k }).length };
-    return { mode: this.mode, paused: s.paused, current: clone(s.current), gifts: by("gift"), likes: by("like"), comments: by("comment"), free: by("like") + by("comment"), likeTotal: s.likes,
+    return { mode: this.mode, paused: s.paused, online: !s.offAt, current: clone(s.current), gifts: by("gift"), likes: by("like"), comments: by("comment"), free: by("like") + by("comment"), likeTotal: s.likes,
       unread: s.chat.filter(function (c) { return !c.read }).length, review: s.review.length, stats: clone(s.stats) };
   };
   /* simulation and the real live keep separate queues: switching swaps them, nothing is carried over */

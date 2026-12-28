@@ -654,18 +654,21 @@ loadArms();setTimeout(function(){try{var c=new CFOP.Cube();c.move(CFOP.scramble(
 /* ───────────────────────── who is next: gifts by value, then whoever tapped or commented last ───────────────────────── */
 var users={},GQ=[],busy=false,REC={};
 var EMST={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-var EMS={live:new LiveEvents.EventManager({mode:"live",store:EMST,tapN:1,onChange:function(){if(EM===EMS.live)syncQ()}}),sim:new LiveEvents.EventManager({mode:"sim",store:EMST,tapN:1,onChange:function(){if(EM===EMS.sim)syncQ()}})};
+/* the line on the screen follows the event manager: at once after a gift, a challenge or the streamer's action; after a tap or a comment
+   (up to 50 a second in a busy live) at most every 0.4 s, so that copying and redrawing the line does not take the phone's time */
+var EMS={live:new LiveEvents.EventManager({mode:"live",store:EMST,tapN:1,onChange:function(m,soft){if(EM===EMS.live)(soft?syncSoon:syncQ)()}}),sim:new LiveEvents.EventManager({mode:"sim",store:EMST,tapN:1,onChange:function(m,soft){if(EM===EMS.sim)(soft?syncSoon:syncQ)()}})};
+var SQT=0;function syncSoon(){if(!SQT)SQT=setTimeout(function(){SQT=0;syncQ()},400)}
 var EM=EMS[cfg.sim?"sim":"live"],JOBS={};
 /* a challenge from the event manager → the job the stage works with (the cube on the stand, the photo…), kept per challenge id */
 function jobOf(c,em){var j=JOBS[c.id];if(j){j.ch=c;j.me=c.kind==="comment";j.taps=c.taps||0;return j}var u=userOf({user:c.u.id,nick:c.u.nick,avatar:c.u.av,avatarHD:c.u.avHD});
   return JOBS[c.id]={id:c.id,em:em||EM,ch:c,u:u,coins:c.kind==="gift"?c.value:0,count:c.count||1,gift:c.gift||"",at:c.t,tap:c.kind!=="gift",me:c.kind==="comment",taps:c.taps||0}}
-function syncQ(){try{paintPanel()}catch(e){}var L=EM.peek(),keep={},cur=EM.current();GQ.length=0;L.forEach(function(c){var j=jobOf(c,EM);keep[c.id]=1;if(c.kind==="gift")GQ.push(j)});if(cur)keep[cur.id]=1;
+function syncQ(){if(SQT){clearTimeout(SQT);SQT=0}try{paintPanel()}catch(e){}var L=EM.peek(),keep={},cur=EM.current();GQ.length=0;L.forEach(function(c){var j=jobOf(c,EM);keep[c.id]=1;if(c.kind==="gift")GQ.push(j)});if(cur)keep[cur.id]=1;
   for(var k in JOBS)if(!keep[k]&&JOBS[k].em===EM)delete JOBS[k];paintQueue();paintMode()}try{REC=JSON.parse(localStorage.getItem("cube_rec")||"{}")}catch(e){}
 function hdUrl(a){a=String(a||"");if(/x-signature|x-expires|[?&]sig=/.test(a))return a;return a.replace(/([:~_x\/])(100|168|192|200)([:x])(100|168|192|200)(?=[._:~?\/]|$)/,"$1720$3720")}
-function userOf(e){var id=String(e.user||e.nick||"?"),u=users[id]||(users[id]={id:id,nick:"",av:"",img:null,taps:0,asked:false});if(e.nick)u.nick=String(e.nick);var h0=hdUrl(e.avatar),av=e.avatarHD?((h0&&h0!==e.avatar&&e.avatarHD.indexOf(h0)<0?h0+" ":"")+e.avatarHD):h0;if(av&&av!==u.av){u.av=String(av);u.av0=String(e.avatar||"");u.img=null;u.asked=false}if(!u.nick)u.nick=id;return u}
+function userOf(e){var id=String(e.user||e.nick||"?"),u=users[id]||(users[id]={id:id,nick:"",av:"",img:null,taps:0,asked:false});if(e.nick)u.nick=String(e.nick);var h0=hdUrl(e.avatar),av=e.avatarHD?((h0&&h0!==e.avatar&&e.avatarHD.indexOf(h0)<0?h0+" ":"")+e.avatarHD):h0;if(av&&av!==u.av){var same=u.img&&u.av&&u.av.split(/[?\s]/)[0]===String(av).split(/[?\s]/)[0];u.av=String(av);u.av0=String(e.avatar||"");if(!same){u.img=null;u.asked=false}}/* the same picture with a newly signed link: not loaded again */if(!u.nick)u.nick=id;return u}
 var imgWait={},imgN=0;window.__busImg=function(id,data){var cb=imgWait[id];delete imgWait[id];if(cb)cb(data)};
 function ensurePhoto(u,cb){if(u.img){cb&&cb();return}if(!u.av){cb&&cb();return}var url=u.av,fin=function(src){if(!src&&u.av0&&u.av0!==u.av){u.av=u.av0;u.asked=false;ensurePhoto(u,cb);return}if(!src||u.av!==url){cb&&cb();return}var im=new Image();im.crossOrigin="anonymous";im.onload=function(){u.img=im;u.src=src;cb&&cb();paintQueue()};im.onerror=function(){if(u.av0&&u.av0!==u.av){u.av=u.av0;u.asked=false;ensurePhoto(u,cb)}else cb&&cb()};im.src=src};
-  if(u.asked){setTimeout(function(){cb&&cb()},1500);return}u.asked=true;if(APP&&BusApp.image){var id="i"+(++imgN);imgWait[id]=fin;try{BusApp.image(url,id)}catch(e){cb&&cb()}}else fin(url.split(" ")[0])}
+  if(u.asked){if(cb)setTimeout(cb,1500);return}u.asked=true;if(APP&&BusApp.image){var id="i"+(++imgN);imgWait[id]=fin;try{BusApp.image(url,id)}catch(e){cb&&cb()}}else fin(url.split(" ")[0])}
 /* the big 1080 px photo from the profile page, for people who get a cube; never waits more than 2.5 s */
 function ensureHD(u,cb){var done=false,end=function(){if(!done){done=true;cb&&cb()}};
   if(u.hd||!APP||!window.BusApp||!BusApp.image||!/^[A-Za-z0-9._]{2,40}$/.test(String(u.id||""))||/^\d+$/.test(String(u.id))){end();return}
@@ -683,10 +686,10 @@ function nextJob(){var c=EM.next();return c?jobOf(c,EM):null}
 var MEQ={};
 
 function avS(u){return u&&u.src?'<img src="'+esc(u.src)+'">':esc((Array.from(String(u&&u.nick||"?"))[0]||"?").toUpperCase())}
-function queueList(){return EM.peek().map(function(c){var j=jobOf(c,EM),n=c.kind==="gift"?sizeOf(c.value):2;return {u:j.u,i:n+"×"+n,v:c.kind==="gift"?c.value:0,k:c.kind,id:c.id}})}
+function queueList(n){return EM.peek(n).map(function(c){var j=jobOf(c,EM),n=c.kind==="gift"?sizeOf(c.value):2;return {u:j.u,i:n+"×"+n,v:c.kind==="gift"?c.value:0,k:c.kind,id:c.id}})}
 
-function paintQueue(){var L=queueList(),sm=EM.summary(),cm=0;
-  var h=L.length||cm?'<span class="lbl">Next</span>'+L.slice(0,6).map(function(x,i){return '<div class="n"><div class="av">'+avS(x.u)+'</div><em>'+(i+1)+'</em><i>'+(x.v?'<b>'+x.v+'</b>':'')+x.i+'</i></div>'}).join("")+(L.length?'<span class="cm">⏳ '+L.length+'</span>':"")+(L.length>6?'<span class="more">+'+(L.length-6)+'</span>':"")+(cm?'<span class="cm">💬 '+cm+'</span>':""):"";
+function paintQueue(){var L=queueList(6),all=EM.size(),cm=0;
+  var h=all||cm?'<span class="lbl">Next</span>'+L.slice(0,6).map(function(x,i){return '<div class="n"><div class="av">'+avS(x.u)+'</div><em>'+(i+1)+'</em><i>'+(x.v?'<b>'+x.v+'</b>':'')+x.i+'</i></div>'}).join("")+(all?'<span class="cm">⏳ '+all+'</span>':"")+(all>6?'<span class="more">+'+(all-6)+'</span>':"")+(cm?'<span class="cm">💬 '+cm+'</span>':""):"";
   if($("next").innerHTML!==h)$("next").innerHTML=h}
 setInterval(paintQueue,800);
 /* the scorecard */
@@ -704,6 +707,8 @@ var UI={who:function(u,job,N){var c=$("card");c.classList.remove("in");void c.of
   /* a short line with the person's photo: what their gift, tap or comment just did, and where they are in the line */
   note:function(u,html,cls,ms){for(var i=0;i<NQ.length;i++)if(NQ[i].u===u&&NQ[i].cls===(cls||"tap")){NQ[i].html=html;return}
     if(NB&&NB.u===u&&NB.cls===(cls||"tap")){NB.html=html;noteDraw(NB,true);return}/* the same person again (a gift combo): their line is refreshed, not queued */
+    /* gifts are thanked first: a gift's line never waits behind a tap's; another line (a solve's result) waits until the name shown has had 1.2 s */
+    if((cls||"tap")!=="tap"){NQ=NQ.filter(function(n){return n.cls!=="tap"});if(NB&&NB.cls==="tap"){var k=$("tick"),left=cls==="gift"?0:Math.max(0,1200-(now()-NB.t0));clearTimeout(k._t);if(left)k._t=setTimeout(noteEnd,left);else NB=null}}
     NQ.push({u:u,html:html,cls:cls||"tap",ms:ms||3000});if(NQ.length>8)NQ.splice(0,NQ.length-8);noteNext()}};
 /* a name or a line too long for the card is set smaller (the name down to 58%, the line under it to 70%) instead of being cut off with "…" */
 function textW(el){el.style.width="max-content";var w=el.getBoundingClientRect().width;el.style.width="";return w}/* to a fraction of a pixel: a line over by less than one still gets "…" */
@@ -721,13 +726,15 @@ function marquee(el,over){if(el._mq){el._mq.cancel();el._mq=null}el.style.textOv
 var CLOSEUP=false;function closeUp(on){CLOSEUP=on;var k=$("tick");if(on&&NB){clearTimeout(k._t);k.classList.remove("on");var n=NB;NB=null;if(n.cls!=="peak")NQ.unshift(n)}if(!on)noteNext();howVis()}
 var NQ=[],NB=null;
 function noteDraw(n,keep){var k=$("tick");k.innerHTML='<div class="av">'+avS(n.u)+'</div>'+(/class="tt"/.test(n.html)?n.html:'<div class="tt"><b>'+n.html+'</b></div>');if(!keep){k.className="";void k.offsetWidth;k.className=n.cls+" on"}howVis()}
-/* one line at a time; a burst of gifts shares the time, but each one is shown for at least 1.7 s */
-function noteNext(){if(NB||!NQ.length||CLOSEUP)return;var n=NB=NQ.shift(),k=$("tick");noteDraw(n);var ms=NQ.length?Math.max(1700,n.ms/(1+NQ.length)):n.ms;clearTimeout(k._t);
-  k._t=setTimeout(function(){NB=null;if(NQ.length)noteNext();else{k.classList.remove("on");howVis()}},ms)}
+/* one line at a time; a burst of gifts shares the time, but each one is shown for at least 1.7 s; tap and comment lines for 1.2 to 2.6 s
+   (shorter when more are waiting). A line made when it is shown (mk) is left out if it has nothing to say any more (that turn has begun). */
+function noteNext(){if(NB||!NQ.length||CLOSEUP)return;var n=NQ.shift(),k=$("tick");if(n.mk){n.html=n.mk();if(!n.html){noteNext();return}}NB=n;n.t0=now();if(n.cls==="tap")n.u.noted=n.t0;noteDraw(n);
+  var ms=n.cls==="tap"?(NQ.length?Math.max(1200,n.ms-350*NQ.length):n.ms):NQ.length?Math.max(1700,n.ms/(1+NQ.length)):n.ms;clearTimeout(k._t);k._t=setTimeout(noteEnd,ms)}
+function noteEnd(){NB=null;if(NQ.length)noteNext();if(!NB){$("tick").classList.remove("on");howVis()}}
 function gEmo(c){return c>=500?"👑":c>=100?"💎":c>=10?"🎁":c>1?"💝":"🌹"}
 /* about how long until a place in line comes: each size's solve time is measured on this live (start values are typical) */
 var DUR={2:13,3:21,4:48,5:72,6:118,7:160},JOB0=0,JOBN=3;/* seconds a whole challenge takes, learnt as they happen (big cubes are really solved: 4×4 ≈ 200 turns, 7×7 ≈ 800) */
-function etaSec(pos){var t=busy&&JOB0?Math.max(3,DUR[JOBN]-(now()-JOB0)/1000):0,L=queueList();for(var i=0;i<pos-1&&i<L.length;i++){var m=/^(\d)/.exec(L[i].i);t+=DUR[m?+m[1]:3]}return t}
+function etaSec(pos){var t=busy&&JOB0?Math.max(3,DUR[JOBN]-(now()-JOB0)/1000):0,L=pos>1?queueList(pos-1):[];for(var i=0;i<pos-1&&i<L.length;i++){var m=/^(\d)/.exec(L[i].i);t+=DUR[m?+m[1]:3]}return t}
 function etaTxt(pos){var s=etaSec(pos);if(s<8)return "next · siguiente";s=Math.ceil(s/5)*5;return "≈"+(s<60?s+" s":Math.floor(s/60)+":"+("0"+s%60).slice(-2))}
 /* 💝 supporters of this live (kept 4 h, so an app restart keeps them): the count and the top one with a crown, in the card */
 var SUPP={t:Date.now(),u:{}};try{var s0=JSON.parse(localStorage.getItem("cube_supp")||"null");if(s0&&s0.u&&Date.now()-s0.t<4*3600e3)SUPP=s0}catch(e){}
@@ -847,12 +854,18 @@ function kick(){if(!busy)loop()}
 setInterval(kick,700);
 
 /* ───────────────────────── events from the live ───────────────────────── */
-/* a tap or a comment that gave someone a turn: a short line with their photo and their place, unless a gift's line is showing or
-   waiting (gifts are thanked first; the card's "next" row shows the order anyway). A newer one takes the place of one not shown yet. */
-function freeNote(u,ch){if(NB&&NB.cls!=="tap"||NQ.some(function(n){return n.cls!=="tap"}))return;var ps=EM.place(ch.id);
-  var html='<div class="tt"><small>'+(ch.kind==="comment"?"💬 Comment · Comentario":"👆 Tap · Toque")+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">→'+mini(2)+'2×2<br>'+(ps>1?"#"+ps+" · "+etaTxt(ps):"next · siguiente")+'</div>';
-  NQ=NQ.filter(function(n){return n.cls!=="tap"});if(NB&&NB.cls==="tap"){NB.u=u;NB.html=html;noteDraw(NB,true);return}
-  NQ.push({u:u,html:html,cls:"tap",ms:2600});noteNext()}
+/* a tap or a comment that gave someone a new turn: a short line with their photo, unless a gift's line is showing or waiting (gifts are
+   thanked first). In a busy live the lines take turns, the newest first: each one stays at least 1.2 s (before, a newer one replaced it at
+   once, and at one newcomer a second names flashed by unread), at most 6 wait (the oldest waiting one is left out: their turn is kept),
+   and someone shown less than 2 minutes ago is not shown again. No place is promised: the newest go first, so anyone who taps or writes
+   later goes ahead (the place and "next" said before came true for 26% of newcomers in a quiet live and 0-5% in a busy one, in
+   tools/cube-tests/events.stress.js). The line says "in line", or "now" when the cube starts for them at once (nothing running, the line not paused). */
+function freeNote(u,ch){var t=now();
+  if(NB&&NB.cls!=="tap"||NQ.some(function(n){return n.cls!=="tap"}))return;if(u.noted&&t-u.noted<120000)return;
+  NQ=NQ.filter(function(n){return n.u!==u});NQ.unshift({u:u,cls:"tap",ms:2600,mk:function(){return tapHtml(u,ch)}});if(NQ.length>6)NQ.length=6;
+  if(NB&&NB.cls==="tap"){var k=$("tick");clearTimeout(k._t);k._t=setTimeout(noteEnd,Math.max(0,1200-(t-NB.t0)))}else noteNext()}
+function tapHtml(u,ch){var ps=EM.place(ch.id);if(!ps)return "";
+  return '<div class="tt"><small>'+(ch.kind==="comment"?"💬 Comment · Comentario":"👆 Tap · Toque")+'</small><b>'+esc(String(u.nick||"").slice(0,18))+'</b></div><div class="tg">→'+mini(2)+'2×2<br>'+(ps===1&&!busy&&!EM.busy()&&!EM.paused()?"now · ahora":"in line · en la fila")+'</div>'}
 /* how to take part, for people who just arrived: one rule at a time, English and Spanish together; taking part (a tap or a comment) every other time */
 var ICON={free:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11.5V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 10.5a1.5 1.5 0 0 1 3 0v1"/><path d="M16 11a1.5 1.5 0 0 1 3 0v3.5c0 3.6-2.7 6.5-6.2 6.5h-1c-1.9 0-3.5-.9-4.6-2.4L4.6 15a1.5 1.5 0 0 1 2.3-1.9L10 15.5"/><path d="M7.2 6.2a4.8 4.8 0 0 1 8.6 0" opacity=".55"/></svg>',
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-8l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/><path d="M8 10.5h8" opacity=".6"/></svg>',
@@ -874,16 +887,18 @@ setInterval(function(){howSwap=true;howVis();setTimeout(function(){howR++;paintH
 setInterval(howVis,300);paintHow();setTimeout(howVis,600);
 function waiting(){return EM.size()>0}
 function onEvent(e){if(!e||!e.type)return;
-  if(e.type==="status"){setStatus(e.ok,e.text);return}
+  if(e.type==="status"){setStatus(e.ok,e.text);EMS.live.online(!!e.ok);return}/* while the live is not connected, nobody's free turn runs out */
   var em=e.src==="sim"?EMS.sim:EMS.live,shown=em===EM;
   if(e.type==="gift"){var gu=userOf(e),r=addGift(gu,e,em);if(r.ok&&shown){var ch=r.ch,N=sizeOf(ch.value);UI.ticket(gu,{coins:ch.unit,count:ch.count},N,busy||EM.busy()?EM.place(ch.id):0,false,EM.pendingFor(gu.id));sfxPlay("chime",.45)}paintMode();return}
   if(e.type==="giftend"){em.push({type:"giftend",src:e.src||"live",user:{id:String(e.user||e.nick||"?")},streak:e.streak});return}
-  /* a tap or a comment: a turn (the newest go first); a line for someone who just got one (a refreshed turn has a newer activity number than its own) */
+  /* a tap or a comment: a turn (the newest go first); a line for someone who just got one (fresh: a turn made now, not one refreshed) */
   if(e.type==="like"){var u=userOf(e),r2=em.push({type:"like",src:e.src||"live",id:e.id,user:{id:u.id,nick:u.nick,avatar:e.avatar,avatarHD:e.avatarHD},count:e.count,noTurn:cfg.taps===false});/* taps off: still counted (the streamer's total), no turn */
-    if(r2.ch){ensurePhoto(u);if(shown&&r2.ch.aseq===r2.ch.seq)freeNote(u,r2.ch);kick()}return}
+    if(r2.ch){ensurePhoto(u);if(shown&&r2.fresh)freeNote(u,r2.ch);kick()}return}
   if(e.type==="chat"){var cu=userOf(e),r3=em.push({type:"chat",src:e.src||"live",id:e.id,user:{id:cu.id,nick:cu.nick,avatar:e.avatar,avatarHD:e.avatarHD},text:e.text});
-    if(r3.ch){ensurePhoto(cu);if(shown&&r3.ch.aseq===r3.ch.seq)freeNote(cu,r3.ch);kick()}return}
+    if(r3.ch){ensurePhoto(cu);if(shown&&r3.fresh)freeNote(cu,r3.ch);kick()}return}
   if(e.type==="join"){userOf(e);return}}
+/* taps and comments are saved at most every 1.5 s: what is not saved yet is saved when the app is left */
+document.addEventListener("visibilitychange",function(){if(document.hidden){EMS.live.flush();EMS.sim.flush()}});addEventListener("pagehide",function(){EMS.live.flush();EMS.sim.flush()});
 function setStatus(ok,t){var el=$("st");el.className=ok?"ok":"bad";el.textContent=t||(ok?"Conectado":"Sin conexión");$("dot").className=ok?"ok":""}
 function appLog(l){var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
 $("lnNote").textContent=APP?"Escribe tu usuario y conecta. Los regalos ponen a la gente en la cola, el de más valor primero.":"Vista previa: abre esta página desde la app para recibir regalos reales.";
@@ -924,6 +939,11 @@ async function deviceTest(){var out=[],log=function(x){out.push(x);$("dtOut").te
   await wait(30);var em=new LiveEvents.EventManager({store:LiveEvents.memStore(),mode:"sim"}),n=0,g=function(v){em.push({type:"gift",src:"sim",id:"t"+(++n),user:{id:"u"+n,nick:String(v)},coins:v,count:1})};
   g(10);var run=em.next();[20,100,50,100,5,200,50].forEach(g);var no2=em.next()===null;em.complete(run.id);var ord=[];for(var c;(c=em.next());){ord.push(c.value);em.complete(c.id)}
   log((no2&&ord.join()==="200,100,100,50,50,20,5"?"✅":"❌")+" gift order, 10 running, then 20·100·50·100·5·200·50 → "+ord.join(" → ")+(no2?" (10 not interrupted)":" (INTERRUPTED)"));
+  /* a busy live on this phone: 2000 taps and comments from 500 people (photo links as long as TikTok's), the time each takes, one save of the line, reading the next 6 */
+  await wait(30);var ev=new LiveEvents.EventManager({store:LiveEvents.memStore(),mode:"sim",defer:null}),lk="https://p16-sign-va.tiktokcdn.com/tos-maliva-avt-0068/"+"a".repeat(40)+"~c5_100x100.jpeg?x-expires=1735430400&x-signature="+"b".repeat(40),t0=performance.now();
+  for(var j=0;j<2000;j++)ev.push({type:j%4?"like":"chat",src:"sim",id:"d"+j,user:{id:"p"+j%500,nick:"P"+j%500,avatar:lk+j%500,avatarHD:lk+j%500},count:1,text:"hola"});
+  var per=(performance.now()-t0)/2000;t0=performance.now();var sz=JSON.stringify(ev.s).length,sv=performance.now()-t0;t0=performance.now();ev.peek(6);var pk=performance.now()-t0;
+  log((per<1&&sv<16?"✅":"⚠️")+" events: 2000 taps and comments from 500 people, "+Math.round(per*1000)+" µs each · one save of the line ("+Math.round(sz/1024)+" KB) "+sv.toFixed(1)+" ms · the next 6 "+pk.toFixed(1)+" ms");
   await wait(30);var t=performance.now(),bad=0,k;for(k=0;k<40;k++){var st=CubeEngine.run(CubeEngine.create(2),CubeEngine.scramble(2,14)),r=CubeEngine.solve2(st);CubeEngine.run(st,r.pre);CubeEngine.run(st,r.moves);if(!CubeEngine.pictureSolved(st))bad++}
   log((bad?"❌":"✅")+" 2×2 optimal solver: 40 cubes "+(bad?bad+" WRONG":"exact")+" · "+Math.round((performance.now()-t)/40)+" ms each");
   await wait(30);t=performance.now();bad=0;for(k=0;k<15;k++){var s3=CubeEngine.run(CubeEngine.create(3),CubeEngine.scramble(3,30)),sl=CFOP.solve(CubeEngine.facelets3(s3),{tps:13});CubeEngine.run(s3,CubeEngine.tokens(sl.moves.map(function(m){return m.t}).join(" "),3));if(!CubeEngine.colourSolved(s3))bad++}
