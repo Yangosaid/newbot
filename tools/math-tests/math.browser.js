@@ -16,6 +16,11 @@
    · never the same answer as the question before; the final ×3 in the easy modes has no trick and no answer over 150
    · a long frame is split in this page's own code (by name), the drawing and the rest outside the page; the summary adds the
      floating card's own time and the hidden TikTok comment reader's long tasks
+   And after the lives of 28 Dec 2026 (12:50, 15:00 and 19:47):
+   · not the answer of any of the last 3 questions, not the same fact within 10 (4 × 5, 5 × 4, ? × 4 = 20 and 20 ÷ 4 are one fact)
+   · the live connection lost (after it had worked) and nothing from the live for 12 s: the game waits («Reconnecting») and goes on
+     by itself when the connection, a comment or a touch of the host comes back; the tournament clock waits too
+   · the summary says which connection was used, how many comments each one brought and where TikTok's notice came from
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -222,6 +227,67 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     for (let i = 0; i < 80; i++) { __t.TOUR.end = Date.now() + 5000; __R.forceKind = ""; __t.startRound(); if (!__R.final) { r.notFinal++; continue } r.n++; const q = __R.q; r.lv[q.lv] = (r.lv[q.lv] || 0) + 1; if (q.lv === 4) r.trick++; if (q.a > 150) r.big++ }
     c.diff = d0; __t.TOUR.end = Date.now() + 600000; return r });
   ok(st.n === 80 && st.trick === 0 && st.big === 0 && st.lv[2] > 0, "80 finals in the easy+ mode: no trick question, no answer over 150", st);
+  await p.clock.runFor(3000);
+
+  /* 16 · not the answer of any of the last 3 questions, not the same fact within 10 (28 Dec: 4 × 5, then 5 × 4) */
+  st = await p.evaluate(() => { const F = __t.factKey; return [F({ t: "4 × 5 = ?", a: 20 }), F({ t: "5 × 4 = ?", a: 20 }), F({ t: "? × 4 = 20", a: 5 }), F({ t: "20 ÷ 4 = ?", a: 5 }),
+    F({ t: "4 + 5 = ?", a: 9 }), F({ t: "10 − 2 + 2 = ?", a: 10 }), F({ t: "🕖 + 🕗 = ?", a: 15 }), F({ t: "x", a: 1, h: "<b>fig</b>" })] });
+  ok(st[0] === "x|4,5,20" && st[1] === st[0] && st[2] === st[0] && st[3] === st[0] && st[4] === "p|4,5,9" && st[5] === "p|2,2,10,10" && st[6] === null && st[7] === null,
+    "one fact: 4 × 5, 5 × 4, ? × 4 = 20 and 20 ÷ 4; 4 + 5 is another; clock emoji and figures have none", st);
+  st = await p.evaluate(() => { const c = __t.cfg(), d0 = c.diff, o = {}; ["easyp", "mix", "easy"].forEach(d => { c.diff = d; __R.final = false; __R.prev = null; let ans = 0, fact = 0; const A = [], K = [];
+      for (let i = 0; i < 2000; i++) { const q = __t.newQ(), qa = [q.a].concat(q.alt || []), k = __t.factKey(q);
+        if (A.slice(-3).some(r => r.some(x => qa.indexOf(x) >= 0))) ans++; if (k && K.slice(-10).indexOf(k) >= 0) fact++; A.push(qa); if (k) K.push(k) } o[d] = { ans, fact } });
+    c.diff = d0; return o });
+  ok(["easyp", "mix", "easy"].every(d => st[d].ans === 0 && st[d].fact === 0), "2000 questions in a row in each easy mode: never an answer of the last 3, never a fact of the last 10", st);
+
+  /* 17 · the live connection lost (28 Dec 12:58 and 20:03: the phone's internet dropped): the game waits, and goes on when it is back */
+  const pz = () => p.evaluate(() => ({ why: __t.paused(), overlay: !document.getElementById("pause").hidden, text: document.getElementById("pause").textContent,
+    left: Math.round((__R.end - performance.now()) / 1000), st: __R.st, q: __R.q && __R.q.t, tour: Math.round((__t.TOUR.end - Date.now()) / 1000) }));
+  await p.evaluate(() => { const c = __t.cfg(); c.voz = "off"; c.tour = 10; __t.TOUR.end = Date.now() + 600000; __R.forceKind = ""; __t.startRound(); __t.onEvent({ type: "status", ok: false, text: "Buscando el directo" }) });
+  await p.clock.runFor(20000);
+  st = await pz();
+  ok(st.why === "" && !st.overlay, "before the connection has ever worked, a lost connection pauses nothing (practice without a live)", st);
+  await p.evaluate(() => { __t.startRound(); __t.onEvent({ type: "status", ok: true, text: "Conectado" }); __t.onEvent({ type: "viewers", count: 120, total: 500 });
+    __t.onEvent({ type: "status", ok: false, text: "Sin conexión: Unable to resolve host" }) });
+  const z0 = await pz(); await p.clock.runFor(6000); const z6 = await pz(); await p.clock.runFor(8000); const z14 = await pz();
+  await p.clock.runFor(60000); const z74 = await pz();
+  await p.evaluate(() => __t.onEvent({ type: "status", ok: true, text: "Conectado" })); const zb = await pz();
+  ok(z6.why === "" && z14.why === "net" && z14.overlay && /Reconnecting/.test(z14.text) && z74.why === "net" && z74.st === "ask" && z74.q === z14.q,
+    "the connection lost and nothing from the live for 12 s: the game waits on the same question («Reconnecting»), a minute offline moves nothing", { z6: z6.why, z14, z74 });
+  ok(zb.why === "" && !zb.overlay && zb.st === "ask" && zb.q === z14.q && zb.left >= 15 && z0.tour - zb.tour >= 10 && z0.tour - zb.tour <= 20,
+    "the connection back: the same question goes on (at least 15 s left) and the tournament clock lost only the time before the pause", { zb, tourBefore: z0.tour });
+  await p.evaluate(() => __t.onEvent({ type: "status", ok: false, text: "Sin conexión" }));
+  for (let i = 0; i < 6; i++) { await p.clock.runFor(4000); await p.evaluate(() => __t.onEvent({ type: "viewers", count: 100, total: 600 })) }
+  st = await pz();
+  ok(st.why === "", "the normal connection says it is lost but the live keeps sending (through the web reader): no pause", st);
+  await p.clock.runFor(14000); const zc0 = await pz(); await say("Back1", "7"); const zc1 = await pz();
+  await p.evaluate(() => __t.onEvent({ type: "status", ok: false, text: "Sin conexión" })); await p.clock.runFor(14000); const zt0 = await pz();
+  await p.mouse.click(200, 300); const zt1 = await pz(); await p.clock.runFor(30000); const zt2 = await pz();
+  await p.evaluate(() => __t.onEvent({ type: "status", ok: true, text: "Conectado" }));
+  st = await p.evaluate(() => ({ log: __SES.dbg.filter(l => /⏸ Paused|▶️ Resumed/.test(l)).map(l => l.replace(/^.*?(⏸|▶️)/, "$1").replace(/\d+ s/g, "N s")),
+    ev: __SES.ev.filter(e => e.k === "pause" || e.k === "resume").length, sum: __t.stSummary(__SES).split("\n").filter(l => /waited/.test(l)) }));
+  ok(zc0.why === "net" && zc1.why === "" && zt0.why === "net" && zt1.why === "" && zt2.why === "" && st.log.length === 6 && st.ev === 6 && /^The game waited 3 times while the live connection was lost \(\d+ s in all\)$/.test(st.sum[0] || ""),
+    "it also goes on with the first comment or a touch of the host (then no new wait while still offline); each pause is in the log, the events and the summary", { zc: [zc0.why, zc1.why], zt: [zt0.why, zt1.why, zt2.why], st });
+
+  /* 18 · the summary says which connection brought the comments and TikTok's notice (counted by TikTokLive.java) */
+  st = await p.evaluate(() => { const S = JSON.parse(JSON.stringify(__SES)); S.dbg = S.dbg.concat(["8:00:00 PM  conn: 20:00:00  Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios",
+      "8:02:00 PM  conn: 20:02:00  Comentarios por conexión (desde el inicio): 100 por las dos · 3 solo por la conexión normal · 40 solo por el lector web",
+      "8:07:00 PM  conn: 20:07:00  Comentarios por conexión (desde el inicio): 900 por las dos · 12 solo por la conexión normal · 88 solo por el lector web",
+      "8:15:00 PM  conn: 20:15:00  El aviso de TikTok llegó por el lector web (tu sesión)", "8:15:01 PM  conn: 20:15:01  El aviso de TikTok llegó también por la conexión normal"]);
+    const T = JSON.parse(JSON.stringify(__SES)); T.dbg = T.dbg.concat(["9:00:00 PM  conn: 21:00:00  Usuario @someone, sin clave Euler",
+      "9:05:00 PM  conn: 21:05:00  Comentarios por conexión (desde el inicio): 0 por las dos · 750 solo por la conexión normal · 0 solo por el lector web"]);
+    /* a long live: the log kept only its last 600 lines, the record still knows the reader ran and where the notice came from */
+    const U = JSON.parse(JSON.stringify(__SES)); U.dbg = U.dbg.filter(l => !/Lector web|Sesión de TikTok|El aviso de TikTok/.test(l)).concat(["10:00:00 PM  conn: 22:00:00  Comentarios por conexión (desde el inicio): 5 por las dos · 1 solo por la conexión normal · 0 solo por el lector web"]);
+    U.reader = true; U.notSrc = ["22:10:00  El aviso de TikTok llegó por la conexión normal"];
+    const f = x => __t.stSummary(x).split("\n").filter(l => /^(Connection|Comments by connection|TikTok's notice came)/.test(l));
+    return [f(S), f(T), f(U), { reader: __SES.reader, notSrc: __SES.notSrc, np: __SES.np }] });
+  ok(JSON.stringify(st[0]) === JSON.stringify(["Connection: normal (guest) + web reader (your TikTok login)",
+      "Comments by connection: 1000 in all · by both 900 · only by the normal connection 12 · only by the web reader 88 (the web reader alone brought 9%)",
+      "TikTok's notice came by the web reader (your login), also by the normal connection"])
+    && JSON.stringify(st[1]) === JSON.stringify(["Connection: normal (guest) only, the web reader was off", "Comments by connection: 750 in all · by both 0 · only by the normal connection 750 · only by the web reader 0 (the web reader alone brought 0%)"])
+    && JSON.stringify(st[2]) === JSON.stringify(["Connection: normal (guest) + web reader (your TikTok login)", "Comments by connection: 6 in all · by both 5 · only by the normal connection 1 · only by the web reader 0 (the web reader alone brought 0%)", "TikTok's notice came by the normal connection"])
+    && st[3].np === 3,
+    "the summary: the connection used, the comments each one brought (the last count), where TikTok's notice came from", st);
   await p.clock.runFor(3000);
   ok(!errs.length, "no errors in the page", errs.slice(0, 3));
 

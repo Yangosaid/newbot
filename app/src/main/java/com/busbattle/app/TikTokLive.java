@@ -369,23 +369,55 @@ public final class TikTokLive implements LiveSource {
 
     /** A comment read from the chat list of TikTok's web page (only when its socket frames cannot be read). */
     public void webChat(String nick, String text) {
+        synchronized (this) { chatDom++; }
         try { out.onEvent(new JSONObject().put("type", "chat").put("user", nick).put("nick", nick).put("text", text).toString()); } catch (Exception ignored) {}
     }
 
-    // the same message can arrive from the guest connection and from the web page: each id is handled once
-    private final Map<Long, Boolean> seenIds = new LinkedHashMap<Long, Boolean>(512, .75f, false) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, Boolean> e) { return size() > 6000; }
+    // the same message can arrive from the guest connection and from the web page: each id is handled once.
+    // The value says which connection brought it (1: the guest connection, 2: the web page of the reader, 3: both)
+    private final Map<Long, Integer> seenIds = new LinkedHashMap<Long, Integer>(512, .75f, false) {
+        @Override protected boolean removeEldestEntry(Map.Entry<Long, Integer> e) { return size() > 6000; }
     };
+    /* what each connection adds (measurement only, nothing is read differently): comments since the start, brought only
+       by the guest connection, only by the web reader (the host's login), by both, and read from the page's list.
+       Written in the log after 2 min and then every 5 min; TikTok's notice says which connection brought it */
+    private int chatGuest, chatWeb, chatBoth, chatDom, srcReports;
+    private long srcAt;
+    private static String srcName(int src) { return src == 1 ? "la conexión normal" : "el lector web (tu sesión)"; }
+    private static boolean tracked(String method) { return "WebcastPerceptionMessage".equals(method) || "WebcastOecLiveManagerMessage".equals(method); }
+    private static String trackedName(String method) { return "WebcastPerceptionMessage".equals(method) ? "El aviso de TikTok" : method; }
+    private void reportSources(long now) {
+        if (srcAt == 0) srcAt = now;
+        if (now - srcAt < (srcReports == 0 ? 120000 : 300000) || chatGuest + chatWeb + chatBoth + chatDom == 0) return;
+        srcAt = now;
+        srcReports++;
+        log("Comentarios por conexión (desde el inicio): " + chatBoth + " por las dos · " + chatGuest + " solo por la conexión normal · "
+            + chatWeb + " solo por el lector web" + (chatDom > 0 ? " · " + chatDom + " de la lista de la página" : ""));
+    }
 
     /** id of the message being handled (0 if unknown): passed to the game so it never counts one gift twice, even across restarts */
     private long curId = 0;
 
     private synchronized void dispatch(Fetch f, WebSocket w, String[] why) {
+        int src = w != null ? 1 : 2;
         for (Object[] m : f.messages) {
             String method = (String) m[0];
             byte[] body = (byte[]) m[1];
             long id = (Long) m[2];
-            if (id != 0 && seenIds.put(id, Boolean.TRUE) != null) continue;
+            if (id != 0) {
+                Integer had = seenIds.get(id);
+                if (had != null) {
+                    if ((had & src) == 0) {   // the same message, now by the other connection too
+                        seenIds.put(id, had | src);
+                        if ("WebcastChatMessage".equals(method)) { if (src == 2) chatGuest--; else chatWeb--; chatBoth++; }
+                        if (tracked(method)) log(trackedName(method) + " llegó también por " + srcName(src));
+                    }
+                    continue;
+                }
+                seenIds.put(id, src);
+            }
+            if ("WebcastChatMessage".equals(method)) { if (src == 1) chatGuest++; else chatWeb++; }
+            if (tracked(method)) log(trackedName(method) + " llegó por " + srcName(src));
             curId = id;
             try {
                 if ("WebcastGiftMessage".equals(method)) onGift(body);
@@ -405,6 +437,7 @@ public final class TikTokLive implements LiveSource {
             } catch (Exception e) { log(method + " no leído: " + e.getMessage()); }
             curId = 0;
         }
+        reportSources(System.currentTimeMillis());
     }
 
     /** A notice TikTok sends to the room (seen just before several lives ended): its readable text is shown to the

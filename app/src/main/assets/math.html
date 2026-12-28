@@ -911,8 +911,23 @@ function qTime(q){return +cfg.time>0?+cfg.time:({1:25,2:35,3:45,4:35,5:50,6:50,7
    The final ×3 in the easy modes: no trick question (the 3 so far: 49 %, 64 % and 75 % right) and no answer over 150
    (44 × 11: 33 % right, the most common answer 444): it crowns the champion, so it tests speed, not a trap */
 function sameAsPrev(c){var P=R.prev;if(!P||!c)return false;var A=[P.a].concat(P.alt||[]);return [c.a].concat(c.alt||[]).some(function(x){return A.indexOf(x)>=0})}
+/* …and, since the lives of 28 Dec 12:50–20:03, not the answer of any of the last 3 questions, nor the same fact within the
+   last 10 (4 × 5 = ? and two questions later 5 × 4 = ?: half the right answers in 3.2 s). A fact is its kind of sign
+   (+ − or × ÷) and all its numbers with the answer, so 4 × 5, 5 × 4, ? × 4 = 20 and 20 ÷ 4 are one fact */
+var RECENT={a:[],f:[]};
+function factKey(c){if(!c||c.h)return null;var t=String(c.t||""),n=t.match(/\d+/g),m=/[×÷]/.test(t),p=/[+−]/.test(t);if(!n||!(m||p))return null;
+  return (m&&p?"m":m?"x":"p")+"|"+n.map(Number).concat([c.a]).sort(function(a,b){return a-b}).join(",")}
+function recentClash(c){if(sameAsPrev(c))return true;var A=[c.a].concat(c.alt||[]);if(RECENT.a.some(function(r){return r.some(function(x){return A.indexOf(x)>=0})}))return true;var k=factKey(c);return !!k&&RECENT.f.indexOf(k)>=0}
+function noteRecent(q){RECENT.a.push([q.a].concat(q.alt||[]));if(RECENT.a.length>3)RECENT.a.shift();var k=factKey(q);if(k){RECENT.f.push(k);if(RECENT.f.length>10)RECENT.f.shift()}}
 function easyDiff(){return /^(easyp|e3m1|mix|easy)$/.test(cfg.diff)}
-function newQ(){var lvl=R.forceKind&&MAKERS[R.forceKind]?R.forceKind:plan(),q=null,c,strict=cfg.diff==="easyp",big=R.final&&easyDiff();for(var i=0;i<60;i++){c=pick(MAKERS[lvl])();if(!c)continue;if(strict&&i<50&&weakKind(c))continue;if(i<55&&(sameAsPrev(c)||big&&c.a>150))continue;q=c;if(q.a>=0&&q.a<10000&&q.a===Math.round(q.a)&&!seen.has(q.k))break}if(!q)q=MAKERS.easy[0]();seen.add(q.k);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a)}saveSeen();return q}
+/* the first question that fits everything; else one asked in an earlier live that fits the rest; only then one that repeats
+   a recent answer or fact (before, when the questions never asked ran out, the last tries skipped that rule) */
+function newQ(){var lvl=R.forceKind&&MAKERS[R.forceKind]?R.forceKind:plan(),q=null,c,strict=cfg.diff==="easyp",big=R.final&&easyDiff(),asked=null,clash=null,odd=null;
+  for(var i=0;i<60;i++){c=pick(MAKERS[lvl])();if(!c)continue;if(strict&&i<50&&weakKind(c))continue;
+    if(!(c.a>=0&&c.a<10000&&c.a===Math.round(c.a))){odd=odd||c;continue}
+    if(recentClash(c)||big&&c.a>150){clash=clash||c;continue}
+    if(!seen.has(c.k)){q=c;break}asked=asked||c}
+  q=q||asked||clash||odd||MAKERS.easy[0]();seen.add(q.k);noteRecent(q);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a)}saveSeen();return q}
 
 /* ---------- reading answers from comments ---------- */
 var DIG={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9,"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};
@@ -1686,7 +1701,7 @@ mix.addEventListener("load",mixCfg);setInterval(mixCfg,2000);setTimeout(mixCfg,3
 
 /* ---------- events ---------- */
 var mon={g:0,l:0,c:0};
-function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
+function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;if(/^(chat|like|gift|join|follow|share|viewers)$/.test(e.type))netAlive();
   if(e.type==="viewers"){if(e.count>0)ST.v=+e.count;if(e.total>0)ST.vt=+e.total;return}
   if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
   if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,2000)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,1000));warnShow(String(e.text||""));return}
@@ -1695,7 +1710,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;
   else if(e.type==="join"){W.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   else if(e.type==="share"){W.sh++;stEv("share",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   if(e.type==="golive"){onGoLive(e);return}
-  if(e.type==="status"){setStatus(e.ok,e.text);stEv("status",{ok:!!e.ok,text:String(e.text||"").slice(0,80)});return}
+  if(e.type==="status"){setStatus(e.ok,e.text);netStatus(!!e.ok);stEv("status",{ok:!!e.ok,text:String(e.text||"").slice(0,80)});return}
   if(e.type==="remove"){if(e.user){P.delete(String(e.user));paintRank()}return}
   if(e.type==="gift"&&cfg.safe){mon.g+=Math.max(1,e.count|0);monSoon();return}
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(VZ.gAt===undefined)VZ.gAt={};var gk=String(e.user||e.nick||"");if(VZ.gAt[gk]===undefined||now()-VZ.gAt[gk]>20000){VZ.gAt[gk]=now();vzN("gift",{nick:e.nick,id:e.user},null,2)}if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});if(!cfg.safe)showHint(String(e.nick||e.user||""));monSoon();return}
@@ -1773,6 +1788,16 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   /* the hidden TikTok comment reader (WebTap.java) writes how long its page kept the shared thread */
   var rb=[0,0,0,0];(S.dbg||[]).forEach(function(l){var m=/página de TikTok ocupó el hilo (\d+) ms en (\d+) tareas largas \(la mayor (\d+) ms\) en (\d+) s/.exec(l);if(m){rb[0]+=+m[1];rb[1]+=+m[2];rb[2]=Math.max(rb[2],+m[3]);rb[3]+=+m[4]}});
   if(rb[1])L.push("The TikTok comment reader page (on the same thread as the game): "+(rb[0]/1000).toFixed(1)+" s in "+rb[1]+" long tasks over "+Math.round(rb[3]/60)+" min (the longest "+rb[2]+" ms)");
+  /* which connection brought what (TikTokLive.java counts it, measurement only): the normal connection is a guest, the web
+     reader uses the host's TikTok login. In the lives of 21–28 Dec TikTok's notice came only in lives with the web reader on */
+  var D=S.dbg||[],rdOn=S.reader||D.some(function(l){return /Lector web|Sesión de TikTok guardada/.test(l)}),cs=null,nb=[];
+  D.forEach(function(l){var m=/Comentarios por conexión \(desde el inicio\): (\d+) por las dos · (\d+) solo por la conexión normal · (\d+) solo por el lector web(?: · (\d+) de la lista de la página)?/.exec(l);if(m)cs=m});
+  (S.notSrc||D).forEach(function(l){var n=/El aviso de TikTok llegó (también )?por (la conexión normal|el lector web)/.exec(l);if(n)nb.push((n[1]?"also by ":"by ")+(n[2]==="la conexión normal"?"the normal connection":"the web reader (your login)"))});
+  if(rdOn||D.some(function(l){return /conn:/.test(l)}))L.push("","Connection: "+(rdOn?"normal (guest) + web reader (your TikTok login)":"normal (guest) only, the web reader was off"));
+  if(cs){var c3=[+cs[1],+cs[2],+cs[3],+(cs[4]||0)],ct=c3[0]+c3[1]+c3[2]+c3[3];L.push("Comments by connection: "+ct+" in all · by both "+c3[0]+" · only by the normal connection "+c3[1]+" · only by the web reader "+c3[2]+(c3[3]?" · read from the page's list "+c3[3]:"")+(ct?" (the web reader alone brought "+Math.round(100*(c3[2]+c3[3])/ct)+"%)":""))}
+  if(nb.length)L.push("TikTok's notice came "+nb.join(", "));
+  var pz=S.np||D.filter(function(l){return /⏸ Paused: the live connection was lost/.test(l)}).length,pzs=0;if(S.np)pzs=Math.round((S.npMs||0)/1000);else D.forEach(function(l){var m=/▶️ Resumed after (\d+) s/.exec(l);if(m)pzs+=+m[1]});
+  if(pz)L.push("The game waited "+(pz===1?"once":pz+" times")+" while the live connection was lost ("+pzs+" s in all)");
   var ws=S.ev.filter(function(e){return e.k==="warn"});if(ws.length){L.push("","⚠️ TikTok notices:");ws.forEach(function(e){L.push("  "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+String(e.text).slice(0,500))})}
   var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
   return L.join("\n")}
@@ -1803,10 +1828,27 @@ $("stCsv").onclick=function(){logSave();saveFile("live_stats_"+stamp()+".csv","t
 $("stClr").onclick=function(){if(!confirm("Delete the statistics of the old lives?"))return;LIDX.forEach(function(t){if(t!==SES.start)try{localStorage.removeItem("mlog_"+t)}catch(e){}});
   LIDX=LIDX.filter(function(t){return t===SES.start});try{localStorage.setItem("mlog_idx",JSON.stringify(LIDX))}catch(e){}paintStats()};
 
-/* ---------- pause after 15 min without the host touching the screen ---------- */
-var PAUSED=false,lastHostTouch=now();
-document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED){PAUSED=false;$("pause").hidden=true;var d=Date.now()-PAUSED_AT;TOUR.end+=d;if(R.st==="break")R.next+=d;if(R.st==="ask")R.end=now()+R.dur*1000}},true);
-var PAUSED_AT=0;setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000){PAUSED=true;PAUSED_AT=Date.now();$("pause").hidden=false}},5000);
+/* ---------- pause: after 15 min without the host touching the screen (setting), and while the live connection is lost ----------
+   In the lives of 28 Dec the phone's internet dropped twice (12:58 for 1.5 min, 20:03): the final ×3 and a whole break
+   ran with nobody able to answer. Once the connection has worked, when the app says it is lost and nothing has come from
+   the live for 12 s, the game waits ("Reconnecting"); it goes on by itself as soon as the connection or anything from the
+   live is back, or when the host touches the screen. Every clock moves on by the time paused (the question keeps what it
+   had left, at least 15 s) */
+var PAUSED=false,PAUSE_WHY="",lastHostTouch=now(),PAUSED_AT=0,NET={ok:false,was:false,downAt:0,lastEv:now(),n:0,ms:0};
+function pauseGame(why){if(PAUSED)return;PAUSED=true;PAUSE_WHY=why;PAUSED_AT=Date.now();
+  $("pause").firstElementChild.innerHTML=why==="net"?"📡<br>Reconnecting…<br>Reconectando…<small>The game waits for the live<br>El juego espera al directo</small>":"🧮 Break · Pausa<small>Touch the screen · Toca la pantalla</small>";
+  $("pause").hidden=false;if(why==="net"){NET.n++;SES.np=(SES.np||0)+1;appLog("⏸ Paused: the live connection was lost (nothing from the live for "+Math.round((now()-NET.lastEv)/1000)+" s)");stEv("pause",{why:why,ph:R.st,r:G.n})}}
+function resumeGame(why){if(!PAUSED)return;var d=Date.now()-PAUSED_AT,was=PAUSE_WHY;PAUSED=false;PAUSE_WHY="";$("pause").hidden=true;TOUR.end+=d;
+  if(R.t0)R.t0+=d;if(R.catchAt)R.catchAt+=d;if(R.st==="ask")R.end=Math.max(R.end+d,now()+15000);else if(R.st==="catch")R.end=Math.max(R.end+d,now()+6000);
+  else if(R.st==="break"||R.st==="reveal"||R.st==="sup")R.next+=d;else if(R.st==="vote"&&R.vote)R.vote.end+=d;
+  /* the host chose to go on without the live: no new wait until the connection has worked again */
+  if(was==="net"){NET.ms+=d;SES.npMs=(SES.npMs||0)+d;if(why==="touch")NET.was=false;appLog("▶️ Resumed after "+Math.round(d/1000)+" s: "+(why==="touch"?"the host touched the screen (no new wait until the live connection works again)":"the live connection is back"));stEv("resume",{s:Math.round(d/1000),by:why})}}
+document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED)resumeGame("touch")},true);
+setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000)pauseGame("idle");
+  if(NET.was&&!NET.ok&&!PAUSED&&now()-NET.downAt>8000&&now()-NET.lastEv>12000)pauseGame("net")},1000);
+/* what the app says about the connection, and anything that comes from the live */
+function netStatus(ok){if(ok){NET.ok=true;NET.was=true;if(PAUSED&&PAUSE_WHY==="net")resumeGame("net")}else{if(NET.ok||!NET.downAt)NET.downAt=now();NET.ok=false}}
+function netAlive(){NET.lastEv=now();if(PAUSED&&PAUSE_WHY==="net")resumeGame("net")}
 
 /* ---------- settings ---------- */
 function fill(){$("oSafe").checked=!!cfg.safe;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx}
@@ -1853,7 +1895,10 @@ function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textCon
 var CM=[];function cmLog(e){var d=new Date(),h=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
   CM.push(h+"  "+AT+"  "+String(e.nick||e.user||"?").slice(0,24)+": "+String(e.text||"").slice(0,80));if(CM.length>150)CM.shift();
   if(!$("sheet").hidden)later("cm",300,function(){$("cmLog").textContent=CM.slice().reverse().join("\n")})}
-function appLog(l){try{dbg("conn: "+l)}catch(e){}var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
+/* kept in the live's record apart from the log, which keeps only its last 600 lines: whether the web reader ran,
+   and which connection brought TikTok's notice */
+function keepConn(l){if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó/.test(l)){(SES.notSrc=SES.notSrc||[]).push(l.slice(0,120));if(SES.notSrc.length>10)SES.notSrc.shift()}}
+function appLog(l){try{dbg("conn: "+l);keepConn(String(l))}catch(e){}var el=$("apLog");el.textContent+=(el.textContent?"\n":"")+l;var x=el.textContent.split("\n");if(x.length>200)el.textContent=x.slice(-200).join("\n");el.scrollTop=el.scrollHeight}
 if(YT){$("apUserL").textContent="Your YouTube channel or live";$("apUser").placeholder="@yourchannel or live link";$("apKeyRow").firstChild.textContent="YouTube API key";$("apKey").placeholder="optional · empty = web reader";$("apKey").style.webkitTextSecurity="disc"}
 $("lnNote").textContent=!APP?"Preview: open this page from the app to get real comments.":YT?"Enter your channel (@user) and, if you have one, your YouTube API key BEFORE the live starts. Without a key the web reader is used.":"Enter your TikTok username. The app connects by itself when your live starts.";
 /* ---------- going live on YouTube from the phone (YouTube editions) ---------- */
@@ -1931,7 +1976,7 @@ paintRank=timed("paintRank",paintRank);reveal=timed("reveal",reveal);startRound=
 paintBreak=timed("paintBreak",paintBreak);answer=timed("answer",answer);padPush=timed("padPush",padPush);paintStat=timed("paintStat",paintStat);suppSave=timed("suppSave",suppSave);
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,factKey:factKey,recent:function(){return RECENT},net:function(){return NET},paused:function(){return PAUSED?PAUSE_WHY:""},own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
 })();
