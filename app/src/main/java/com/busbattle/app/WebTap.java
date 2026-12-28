@@ -42,7 +42,10 @@ final class WebTap {
             + "W.prototype=O.prototype;W.CONNECTING=0;W.OPEN=1;W.CLOSING=2;W.CLOSED=3;window.WebSocket=W;"
             + "function scan(n){if(!n||n.nodeType!==1||Date.now()-lastWs<20000)return;var L=n.matches&&n.matches('[data-e2e=\"chat-message\"]')?[n]:n.querySelectorAll?n.querySelectorAll('[data-e2e=\"chat-message\"]'):[];"
             + "for(var i=0;i<L.length;i++){var el=L[i],o=el.querySelector('[data-e2e=\"message-owner-name\"]'),nick=o?o.textContent.trim():'',t=(el.innerText||el.textContent||'').trim();"
-            + "if(nick&&t.indexOf(nick)===0)t=t.slice(nick.length).replace(/^[\\s:：]+/,'');if(t)BusTap.chat(nick,t)}}"
+            /* the comment is the last line after the name's own line: badges such as a level ("16") or a rank ("N.º 2")
+               are lines of their own (28 Dec: "16 · Putra Part II · N.º 2 · 4" came as one comment) */
+            + "var ls=t.split(/\\n+/).map(function(x){return x.trim()}).filter(Boolean),k=nick?ls.indexOf(nick):-1;"
+            + "if(k>=0&&k<ls.length-1)t=ls[ls.length-1];else if(nick&&t.indexOf(nick)===0)t=t.slice(nick.length).replace(/^[\\s:：]+/,'');if(t)BusTap.chat(nick,t)}}"
             + "function obs(){if(!document.body){setTimeout(obs,500);return}new MutationObserver(function(m){m.forEach(function(r){for(var i=0;i<r.addedNodes.length;i++)scan(r.addedNodes[i])})}).observe(document.body,{childList:true,subtree:true})}obs();"
             /* the page's own long tasks (over 50 ms): this page runs on the same thread as the game page, so its long tasks
                freeze the game too. Only counted (BusTap.busy), never changes what the page does. Only in the top frame: the

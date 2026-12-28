@@ -21,6 +21,10 @@
    · the live connection lost (after it had worked) and nothing from the live for 12 s: the game waits («Reconnecting») and goes on
      by itself when the connection, a comment or a touch of the host comes back; the tournament clock waits too
    · the summary says which connection was used, how many comments each one brought and where TikTok's notice came from
+   And after the live of 28 Dec 2026 (21:33):
+   · a pause keeps each answer's seconds (an answer sent while paused counts as at the pause)
+   · the final ×3 in the easy modes is never «? − a = b»
+   · the summary also says the gift and tap messages each connection brought, and the page list's repeats not sent
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -280,14 +284,39 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     const U = JSON.parse(JSON.stringify(__SES)); U.dbg = U.dbg.filter(l => !/Lector web|Sesión de TikTok|El aviso de TikTok/.test(l)).concat(["10:00:00 PM  conn: 22:00:00  Comentarios por conexión (desde el inicio): 5 por las dos · 1 solo por la conexión normal · 0 solo por el lector web"]);
     U.reader = true; U.notSrc = ["22:10:00  El aviso de TikTok llegó por la conexión normal"];
     const f = x => __t.stSummary(x).split("\n").filter(l => /^(Connection|Comments by connection|TikTok's notice came)/.test(l));
-    return [f(S), f(T), f(U), { reader: __SES.reader, notSrc: __SES.notSrc, np: __SES.np }] });
+    /* 28 Dec 21:33 on: gifts and tap messages by connection, and the page list's repeats that were not sent */
+    const V = JSON.parse(JSON.stringify(__SES)); V.dbg = V.dbg.concat(["11:00:00 PM  conn: 23:00:00  Comentarios por conexión (desde el inicio): 10 por las dos · 2 solo por la conexión normal · 1 solo por el lector web · 3 de la lista de la página (11 repetidos no enviados)",
+      "11:00:00 PM  conn: 23:00:00  Regalos por conexión (desde el inicio, mensajes): 4 por las dos · 1 solo por la conexión normal · 0 solo por el lector web",
+      "11:00:00 PM  conn: 23:00:00  Toques por conexión (desde el inicio, mensajes): 50 por las dos · 30 solo por la conexión normal · 20 solo por el lector web"]);
+    const v = __t.stSummary(V).split("\n").filter(l => /^(Comments|Gift messages|Tap messages) by connection/.test(l));
+    return [f(S), f(T), f(U), { reader: __SES.reader, notSrc: __SES.notSrc, np: __SES.np }, v] });
   ok(JSON.stringify(st[0]) === JSON.stringify(["Connection: normal (guest) + web reader (your TikTok login)",
       "Comments by connection: 1000 in all · by both 900 · only by the normal connection 12 · only by the web reader 88 (the web reader alone brought 9%)",
       "TikTok's notice came by the web reader (your login), also by the normal connection"])
     && JSON.stringify(st[1]) === JSON.stringify(["Connection: normal (guest) only, the web reader was off", "Comments by connection: 750 in all · by both 0 · only by the normal connection 750 · only by the web reader 0 (the web reader alone brought 0%)"])
     && JSON.stringify(st[2]) === JSON.stringify(["Connection: normal (guest) + web reader (your TikTok login)", "Comments by connection: 6 in all · by both 5 · only by the normal connection 1 · only by the web reader 0 (the web reader alone brought 0%)", "TikTok's notice came by the normal connection"])
-    && st[3].np === 3,
+    && st[3].np === 3
+    && JSON.stringify(st[4]) === JSON.stringify(["Comments by connection: 16 in all · by both 10 · only by the normal connection 2 · only by the web reader 1 · read from the page's list 3, its repeats not sent 11 (the web reader alone brought 25%)",
+      "Gift messages by connection: 5 in all · by both 4 · only by the normal connection 1 · only by the web reader 0 (the web reader alone brought 0%)",
+      "Tap messages by connection: 100 in all · by both 50 · only by the normal connection 30 · only by the web reader 20 (the web reader alone brought 20%)"]),
     "the summary: the connection used, the comments each one brought (the last count), where TikTok's notice came from", st);
+  /* 19 · a pause keeps each answer's seconds (28 Dec 22:10: after an 18 s pause the first right answer read −13 s) */
+  st = await p.evaluate(() => { const c = __t.cfg(); c.voz = "off"; __t.TOUR.end = Date.now() + 600000; __R.forceKind = ""; __t.startRound(); return { a: __R.q.a, dur: __R.dur } });
+  const right = String(st.a), qdur = st.dur, r0 = await p.evaluate(() => __SES.rounds.length);
+  await p.clock.runFor(5000); await say("Pz1", right);
+  await p.evaluate(() => __t.pause("idle")); await p.clock.runFor(4000); await say("Pz2", right);   // while paused: counts as at the pause
+  await p.clock.runFor(14000); await p.evaluate(() => __t.resume("touch")); await p.clock.runFor(2000); await say("Pz3", right);
+  for (let i = 0; i < 6 && await p.evaluate(r0 => __SES.rounds.length === r0, r0); i++) await p.clock.runFor(5000);
+  st = await p.evaluate(r0 => { const r = __SES.rounds[r0]; return r && { first: r.first, p50: r.p50, p90: r.p90, ok: r.ok, secs: r.secs } }, r0);
+  ok(st && st.ok === 3 && st.first >= 4.8 && st.first <= 5.3 && st.p50 >= 4.8 && st.p50 <= 5.3 && st.p90 >= 6.8 && st.p90 <= 7.4 && st.secs <= qdur + 1,
+    "an 18 s pause in a question: the answers keep their seconds (5, 5 for the one sent while paused, 7) and the question's time leaves the pause out", Object.assign({ questionTime: qdur }, st));
+
+  /* 20 · the final ×3 in the easy modes: no "? − a = b" (28 Dec 22:04: 37 of 92 answered 3 to "? − 6 = 3") */
+  st = await p.evaluate(() => { const c = __t.cfg(), d0 = c.diff, o = { finals: 0, minusQ: 0, normal: 0, normalMinusQ: 0 }; c.diff = "easyp";
+    for (let i = 0; i < 1500; i++) { __R.forceKind = "mid"; __R.final = true; __R.prev = null; const q = __t.newQ(); o.finals++; if (/^\? − \d+ = \d+$/.test(q.t)) o.minusQ++ }
+    for (let i = 0; i < 1500; i++) { __R.forceKind = "mid"; __R.final = false; __R.prev = null; const q = __t.newQ(); o.normal++; if (/^\? − \d+ = \d+$/.test(q.t)) o.normalMinusQ++ }
+    __R.forceKind = ""; __R.final = false; c.diff = d0; return o });
+  ok(st.minusQ === 0 && st.normalMinusQ > 0, "1500 finals of the medium kind in the easy+ mode: never «? − a = b» (it still comes in ordinary questions)", st);
   await p.clock.runFor(3000);
   ok(!errs.length, "no errors in the page", errs.slice(0, 3));
 

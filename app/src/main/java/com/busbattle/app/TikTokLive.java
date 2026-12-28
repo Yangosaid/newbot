@@ -367,32 +367,64 @@ public final class TikTokLive implements LiveSource {
         } catch (Exception e) { log("Lector web: mensaje no leído: " + e.getMessage()); }
     }
 
-    /** A comment read from the chat list of TikTok's web page (only when its socket frames cannot be read). */
+    /** A comment read from the chat list of TikTok's web page (only when its socket frames cannot be read).
+        The page draws its list again after a reload or a lost connection, old comments included (28 Dec, 22:10: 11 answers
+        sent half a minute earlier came again, each under the display name, so each person became a second player). So a comment
+        a connection already brought (same name and text in the last 5 min) is not sent again, and the display name is
+        matched to the id that person has on the connections (two people with the same display name: the one seen last). */
     public void webChat(String nick, String text) {
-        synchronized (this) { chatDom++; }
-        try { out.onEvent(new JSONObject().put("type", "chat").put("user", nick).put("nick", nick).put("text", text).toString()); } catch (Exception ignored) {}
+        String t = text == null ? "" : text.trim().replaceAll("\\s+", " "), user;
+        synchronized (this) {
+            long now = System.currentTimeMillis();
+            String k = nick + "\n" + t;
+            Long at = recentChats.get(k);
+            if (at != null && now - at < 300000) { chatDomDup++; return; }
+            recentChats.put(k, now);
+            chatDom++;
+            String u = nickUser.get(nick);
+            user = u != null ? u : nick;
+        }
+        try { out.onEvent(new JSONObject().put("type", "chat").put("user", user).put("nick", nick).put("text", t).put("dom", true).toString()); } catch (Exception ignored) {}
     }
+
+    // what the connections brought, for the page's list above: each comment (name and text → when) and each display name's id
+    private final Map<String, Long> recentChats = new LinkedHashMap<String, Long>(512, .75f, false) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Long> e) { return size() > 4000; }
+    };
+    private final Map<String, String> nickUser = new LinkedHashMap<String, String>(512, .75f, false) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > 6000; }
+    };
 
     // the same message can arrive from the guest connection and from the web page: each id is handled once.
     // The value says which connection brought it (1: the guest connection, 2: the web page of the reader, 3: both)
     private final Map<Long, Integer> seenIds = new LinkedHashMap<Long, Integer>(512, .75f, false) {
         @Override protected boolean removeEldestEntry(Map.Entry<Long, Integer> e) { return size() > 6000; }
     };
-    /* what each connection adds (measurement only, nothing is read differently): comments since the start, brought only
-       by the guest connection, only by the web reader (the host's login), by both, and read from the page's list.
-       Written in the log after 2 min and then every 5 min; TikTok's notice says which connection brought it */
-    private int chatGuest, chatWeb, chatBoth, chatDom, srcReports;
+    /* what each connection adds (measurement only, nothing is read differently): comments, gifts and tap messages since
+       the start, brought only by the guest connection, only by the web reader (the host's login), by both; and comments
+       read from the page's list. Written in the log after 2 min and then every 5 min; TikTok's notice says which
+       connection brought it. In the live of 28 Dec 21:33 the notice came only by the web reader */
+    private final int[] cGuest = new int[3], cWeb = new int[3], cBoth = new int[3];
+    private int chatDom, chatDomDup, srcReports;
     private long srcAt;
+    private static int kindOf(String method) {
+        return "WebcastChatMessage".equals(method) ? 0 : "WebcastGiftMessage".equals(method) ? 1 : "WebcastLikeMessage".equals(method) ? 2 : -1;
+    }
+    private String bySource(int k) { return cBoth[k] + " por las dos · " + cGuest[k] + " solo por la conexión normal · " + cWeb[k] + " solo por el lector web"; }
     private static String srcName(int src) { return src == 1 ? "la conexión normal" : "el lector web (tu sesión)"; }
     private static boolean tracked(String method) { return "WebcastPerceptionMessage".equals(method) || "WebcastOecLiveManagerMessage".equals(method); }
     private static String trackedName(String method) { return "WebcastPerceptionMessage".equals(method) ? "El aviso de TikTok" : method; }
     private void reportSources(long now) {
         if (srcAt == 0) srcAt = now;
-        if (now - srcAt < (srcReports == 0 ? 120000 : 300000) || chatGuest + chatWeb + chatBoth + chatDom == 0) return;
+        int any = chatDom + chatDomDup;
+        for (int k = 0; k < 3; k++) any += cGuest[k] + cWeb[k] + cBoth[k];
+        if (now - srcAt < (srcReports == 0 ? 120000 : 300000) || any == 0) return;
         srcAt = now;
         srcReports++;
-        log("Comentarios por conexión (desde el inicio): " + chatBoth + " por las dos · " + chatGuest + " solo por la conexión normal · "
-            + chatWeb + " solo por el lector web" + (chatDom > 0 ? " · " + chatDom + " de la lista de la página" : ""));
+        log("Comentarios por conexión (desde el inicio): " + bySource(0)
+            + (chatDom + chatDomDup > 0 ? " · " + chatDom + " de la lista de la página (" + chatDomDup + " repetidos no enviados)" : ""));
+        if (cGuest[1] + cWeb[1] + cBoth[1] > 0) log("Regalos por conexión (desde el inicio, mensajes): " + bySource(1));
+        if (cGuest[2] + cWeb[2] + cBoth[2] > 0) log("Toques por conexión (desde el inicio, mensajes): " + bySource(2));
     }
 
     /** id of the message being handled (0 if unknown): passed to the game so it never counts one gift twice, even across restarts */
@@ -404,19 +436,20 @@ public final class TikTokLive implements LiveSource {
             String method = (String) m[0];
             byte[] body = (byte[]) m[1];
             long id = (Long) m[2];
+            int kind = kindOf(method);
             if (id != 0) {
                 Integer had = seenIds.get(id);
                 if (had != null) {
                     if ((had & src) == 0) {   // the same message, now by the other connection too
                         seenIds.put(id, had | src);
-                        if ("WebcastChatMessage".equals(method)) { if (src == 2) chatGuest--; else chatWeb--; chatBoth++; }
+                        if (kind >= 0) { if (src == 2) cGuest[kind]--; else cWeb[kind]--; cBoth[kind]++; }
                         if (tracked(method)) log(trackedName(method) + " llegó también por " + srcName(src));
                     }
                     continue;
                 }
                 seenIds.put(id, src);
             }
-            if ("WebcastChatMessage".equals(method)) { if (src == 1) chatGuest++; else chatWeb++; }
+            if (kind >= 0) { if (src == 1) cGuest[kind]++; else cWeb[kind]++; }
             if (tracked(method)) log(trackedName(method) + " llegó por " + srcName(src));
             curId = id;
             try {
@@ -613,6 +646,9 @@ public final class TikTokLive implements LiveSource {
         if (user != null) { try { who = Who.parse(user); } catch (Exception e) { log("Perfil no leído en un comentario: " + e.getMessage()); } }
         if (who == null) { who = new Who(); log("Comentario sin usuario: " + cut(text, 40)); }
         if (chats++ == 0) log("Primer comentario recibido");
+        // remembered for the page's list (webChat): this comment came, and this display name is this id
+        recentChats.put(who.nick + "\n" + text.trim().replaceAll("\\s+", " "), System.currentTimeMillis());
+        if (!who.nick.isEmpty() && !who.user.isEmpty()) nickUser.put(who.nick, who.user);
         try {
             JSONObject o = who.json().put("type", "chat").put("text", text);
             if (curId != 0) o.put("id", String.valueOf(curId));
