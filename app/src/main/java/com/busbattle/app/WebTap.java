@@ -43,7 +43,12 @@ final class WebTap {
             + "function scan(n){if(!n||n.nodeType!==1||Date.now()-lastWs<20000)return;var L=n.matches&&n.matches('[data-e2e=\"chat-message\"]')?[n]:n.querySelectorAll?n.querySelectorAll('[data-e2e=\"chat-message\"]'):[];"
             + "for(var i=0;i<L.length;i++){var el=L[i],o=el.querySelector('[data-e2e=\"message-owner-name\"]'),nick=o?o.textContent.trim():'',t=(el.innerText||el.textContent||'').trim();"
             + "if(nick&&t.indexOf(nick)===0)t=t.slice(nick.length).replace(/^[\\s:：]+/,'');if(t)BusTap.chat(nick,t)}}"
-            + "function obs(){if(!document.body){setTimeout(obs,500);return}new MutationObserver(function(m){m.forEach(function(r){for(var i=0;i<r.addedNodes.length;i++)scan(r.addedNodes[i])})}).observe(document.body,{childList:true,subtree:true})}obs()})();";
+            + "function obs(){if(!document.body){setTimeout(obs,500);return}new MutationObserver(function(m){m.forEach(function(r){for(var i=0;i<r.addedNodes.length;i++)scan(r.addedNodes[i])})}).observe(document.body,{childList:true,subtree:true})}obs();"
+            /* the page's own long tasks (over 50 ms): this page runs on the same thread as the game page, so its long tasks
+               freeze the game too. Only counted (BusTap.busy), never changes what the page does. Only in the top frame: the
+               hook also runs in the page's frames, and the top frame already sees their long tasks */
+            + "try{if(window.top===window)new PerformanceObserver(function(l){var s=0,m=0,n=0;l.getEntries().forEach(function(e){s+=e.duration;n++;if(e.duration>m)m=e.duration});BusTap.busy(Math.round(s),Math.round(m),n)}).observe({type:'longtask'})}catch(e){}"
+            + "})();";
 
     private final Activity act;
     private final Sink sink;
@@ -52,11 +57,19 @@ final class WebTap {
     private String user = "";
     private volatile long lastFrame, startedAt;
     private volatile int frames, chats;
+    /* how long the TikTok page kept the thread (its long tasks), written in the log 60 s after each load and every 5 min */
+    private final Object busyLock = new Object();
+    private long busyMs, busyFrom;
+    private int busyN, busyMax;
+    private boolean loadReported;
     private final Runnable watchdog = new Runnable() {
         @Override public void run() {
             if (w == null) return;
             long quiet = System.currentTimeMillis() - Math.max(lastFrame, startedAt);
             if (quiet > 45000) { sink.log("Lector web: sin datos de TikTok, recargando la página del directo"); load(); }
+            long t = System.currentTimeMillis();
+            if (!loadReported && t - startedAt >= 60000) { loadReported = true; reportBusy(t); }
+            else if (t - busyFrom >= 300000) reportBusy(t);
             ui.postDelayed(this, 10000);
         }
     };
@@ -88,6 +101,9 @@ final class WebTap {
                 } catch (Exception ignored) {}
             }
             @JavascriptInterface public void opened(String url) { sink.log("Lector web: la página abrió el canal del directo"); }
+            @JavascriptInterface public void busy(int ms, int max, int n) {
+                synchronized (busyLock) { busyMs += ms; busyN += n; if (max > busyMax) busyMax = max; }
+            }
             @JavascriptInterface public void chat(String nick, String text) {
                 lastFrame = System.currentTimeMillis();
                 if (chats++ == 0) sink.log("Lector web: leyendo los comentarios de la lista de la página");
@@ -130,8 +146,20 @@ final class WebTap {
     private void load() {
         if (w == null) return;
         ui.removeCallbacks(retry);
+        if (busyFrom > 0) reportBusy(System.currentTimeMillis());
         startedAt = System.currentTimeMillis();
+        busyFrom = startedAt;
+        loadReported = false;
         w.loadUrl("https://www.tiktok.com/@" + user + "/live");
+    }
+
+    /** One line in the log: how much of the shared thread the TikTok page took since the last line (nothing if it took none). */
+    private void reportBusy(long t) {
+        long ms; int n, mx;
+        synchronized (busyLock) { ms = busyMs; n = busyN; mx = busyMax; busyMs = 0; busyN = 0; busyMax = 0; }
+        long span = Math.max(1, (t - busyFrom) / 1000);
+        busyFrom = t;
+        if (n > 0) sink.log("Lector web: la página de TikTok ocupó el hilo " + ms + " ms en " + n + " tareas largas (la mayor " + mx + " ms) en " + span + " s");
     }
 
     boolean active() { return w != null && System.currentTimeMillis() - lastFrame < 60000; }

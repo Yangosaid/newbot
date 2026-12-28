@@ -178,6 +178,14 @@ body.inline #last{right:3px}
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
+/* 🛠 inside the math game this frame shares the game's thread: its own time (timers, frames, messages) goes to the game
+   every 5 s, so the game's freeze log can tell this frame apart from what is outside both */
+var OWNMS=0;(function(){if(window.parent===window)return;var sT=window.setTimeout,sI=window.setInterval,rA=window.requestAnimationFrame,
+  w=function(f){return function(){var t=performance.now();try{return f.apply(this,arguments)}finally{OWNMS+=performance.now()-t}}};
+  window.setTimeout=function(f,ms){return typeof f==="function"?sT.call(window,w(f),ms):sT.apply(window,arguments)};
+  window.setInterval=function(f,ms){return typeof f==="function"?sI.call(window,w(f),ms):sI.apply(window,arguments)};
+  if(rA)window.requestAnimationFrame=function(f){return rA.call(window,w(f))};
+  window.__ownWrap=w;sI.call(window,function(){try{window.parent.postMessage({floatMs:Math.round(OWNMS)},"*")}catch(e){}},5000)})();
 var cfg={taps:true,gifts:true,join:false,wall:true,size:1,mode:"all",yt:false};
 function isCard(){return cfg.mode==="last"||cfg.mode==="taps"||cfg.mode==="duo"||cfg.mode==="mix"}
 window.__floatCfg=function(o){if(o)for(var k in o)cfg[k]=o[k];var L=isCard();$("wall").hidden=!cfg.wall||L;$("cards").hidden=L;$("bub").hidden=L;$("last").hidden=!L;if(!cfg.gifts)$("cards").innerHTML="";if(L)slots()};
@@ -313,7 +321,7 @@ window.__bus=function(e){try{if(!e||!e.type)return;
   else if(e.type==="join"){if(cfg.join)bubble(e,true)}
   else if(e.type==="chat"&&e.yt){if(cfg.taps)bubble(e,false)}}catch(x){}};   /* YouTube: comments stand in for taps */
 /* embedded in a game page (an iframe): settings and live events arrive as messages */
-window.addEventListener("message",function(m){var d=m.data;if(!d)return;try{if(d.floatCfg){window.__floatCfg(d.floatCfg);document.body.classList.toggle("inline",!!d.floatCfg.inline)}if(d.bus)window.__bus(d.bus)}catch(x){}});
+window.addEventListener("message",(window.__ownWrap||function(f){return f})(function(m){var d=m.data;if(!d)return;try{if(d.floatCfg){window.__floatCfg(d.floatCfg);document.body.classList.toggle("inline",!!d.floatCfg.inline)}if(d.bus)window.__bus(d.bus)}catch(x){}}));
 window.__floatTest=function(){var n=["PRUEBA 1","PRUEBA 2","PRUEBA 3","PRUEBA 4","PRUEBA 5","PRUEBA 6"],i=0;
   var t=setInterval(function(){window.__bus({type:"like",user:"u"+(i%6),nick:n[i%6],count:1+(i*3)%14});if(i%4===0)window.__bus({type:"gift",user:"g"+(i%3),nick:n[(i+2)%6],coins:[1,30,500][i%3],count:1});if(++i>24)clearInterval(t)},350)};
 })();

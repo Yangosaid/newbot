@@ -81,6 +81,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .pd .nm .fire{margin-left:3px}
 #qcard.trick #qLab{color:#ff9cc4;animation:tick 1.2s ease-in-out infinite}
 #rTrap{position:relative;z-index:2;margin-bottom:1vh;direction:ltr;font:800 clamp(13px,1.9vh,20px)/1.2 var(--display);color:#ffd0c8;background:rgba(0,0,0,.25);border-radius:99px;padding:3px 12px}
+#rWhy{position:relative;z-index:2;max-width:96%;direction:ltr;font:800 clamp(13px,1.9vh,20px)/1.25 var(--display);color:#dff6ff;background:rgba(0,0,0,.28);border-radius:14px;padding:3px 12px;text-wrap:balance}#rWhy span{white-space:nowrap}
+#rWhy small{display:block;font:700 clamp(11px,1.45vh,15px)/1.25 var(--body);color:#9fe3ff}
 /* tables and drawings inside the question */
 .gd{border-collapse:collapse;margin:0 auto;font-size:1em}
 .gd td{border:2px solid rgba(220,230,255,.7);width:1.5em;height:1.22em;text-align:center;vertical-align:middle;line-height:1}
@@ -378,7 +380,7 @@ input[type=range]{flex:1}
     <div id="qLab">Solve it · Resuélvelo</div>
     <div id="qTxt"></div>
     <div id="qStat"></div><div id="qHint" hidden></div><div id="qAsk">✍️ Write your answer in the comments · <b>Escribe tu respuesta en los comentarios</b></div>
-    <div id="brk" hidden><div id="bChamp"></div><div id="bHall" hidden></div><div id="bSup" hidden></div><div id="bGift" hidden></div></div><div id="reveal" hidden><div id="rAns"><span>✅ Answer · Respuesta</span><b id="rA"></b></div><div id="rWin"></div><div id="rTrap" hidden></div><div id="rNone" hidden>❌ Nobody got it this time<small>Nadie acertó esta vez</small></div></div>
+    <div id="brk" hidden><div id="bChamp"></div><div id="bHall" hidden></div><div id="bSup" hidden></div><div id="bGift" hidden></div></div><div id="reveal" hidden><div id="rAns"><span>✅ Answer · Respuesta</span><b id="rA"></b></div><div id="rWhy" hidden></div><div id="rWin"></div><div id="rTrap" hidden></div><div id="rNone" hidden>❌ Nobody got it this time<small>Nadie acertó esta vez</small></div></div>
   </div>
   <div id="tbar"><div id="tfill"></div></div>
   <div id="sup" aria-hidden="true"></div>
@@ -503,6 +505,19 @@ input[type=range]{flex:1}
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
+/* 🛠 this page's own share of each long frame. The phone's WebView gives no script names for this page (it is a file://
+   page: tested in Chromium, a 200 ms timer on a file:// page has an empty "scripts" list, on http:// it is named), so in the
+   lives of 28 Dec every "Slow frame" said "no script", even the one with a 170 ms reveal in it. So every timer, frame
+   callback and app event of this page is timed here (4 ms or more is kept), and a long frame says how much of it was this
+   page, by name, and how much was outside it (another web page of the app on the same thread, memory clean-up, Android).
+   The app sends the comments in batches (up to 400 every 60 ms, one after the other): calls of the same kind less than 1 ms
+   apart are joined into one, so a batch of small ones counts as this page's time too */
+var OWN=[],OWNi=0;function ownRun(lab,fn,self,args){var t=performance.now();try{return fn.apply(self,args)}finally{var e=performance.now(),l=OWN[(OWNi+499)%500];
+  if(l&&l[2]===lab&&t-l[1]<1)l[1]=e;else if(e-t>=.5){OWN[OWNi]=[t,e,lab];OWNi=(OWNi+1)%500}}}
+(function(){var sT=window.setTimeout,sI=window.setInterval,rA=window.requestAnimationFrame,sl=Array.prototype.slice;
+  window.setTimeout=function(f,ms){if(typeof f!=="function")return sT.apply(window,arguments);var a=sl.call(arguments,2);return sT.call(window,function(){return ownRun(f.name||"timer",f,this,a)},ms)};
+  window.setInterval=function(f,ms){if(typeof f!=="function")return sI.apply(window,arguments);var a=sl.call(arguments,2);return sI.call(window,function(){return ownRun(f.name||"interval",f,this,a)},ms)};
+  if(rA)window.requestAnimationFrame=function(f){return rA.call(window,function(ts){return ownRun(f.name||"frame",f,this,[ts])})}})();
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{if(localStorage.getItem("game")==="throne"){location.replace("throne.html")}else localStorage.setItem("game","math")}catch(e){}
@@ -891,7 +906,13 @@ function plan(){var d=cfg.diff;if(d==="easyp")return Math.random()<.55?"easyc":"
   return pick(W[(G.n-1)%W.length])}
 /* time per question: by difficulty (Auto) or the fixed time chosen in the settings */
 function qTime(q){return +cfg.time>0?+cfg.time:({1:25,2:35,3:45,4:35,5:50,6:50,7:30,8:30})[q.lv]||35}
-function newQ(){var lvl=R.forceKind&&MAKERS[R.forceKind]?R.forceKind:plan(),q=null,c,strict=cfg.diff==="easyp";for(var i=0;i<60;i++){c=pick(MAKERS[lvl])();if(!c)continue;if(strict&&i<50&&weakKind(c))continue;q=c;if(q.a>=0&&q.a<10000&&q.a===Math.round(q.a)&&!seen.has(q.k))break}if(!q)q=MAKERS.easy[0]();seen.add(q.k);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a)}saveSeen();return q}
+/* never the same answer as the question just before: in the lives of 26–28 Dec it happened 7 times in 425 questions, and then
+   the late copies of the old answer scored as right at once (16 ÷ 4 after 8 − 8 ÷ 2: first "right" answer at −0.3 s).
+   The final ×3 in the easy modes: no trick question (the 3 so far: 49 %, 64 % and 75 % right) and no answer over 150
+   (44 × 11: 33 % right, the most common answer 444): it crowns the champion, so it tests speed, not a trap */
+function sameAsPrev(c){var P=R.prev;if(!P||!c)return false;var A=[P.a].concat(P.alt||[]);return [c.a].concat(c.alt||[]).some(function(x){return A.indexOf(x)>=0})}
+function easyDiff(){return /^(easyp|e3m1|mix|easy)$/.test(cfg.diff)}
+function newQ(){var lvl=R.forceKind&&MAKERS[R.forceKind]?R.forceKind:plan(),q=null,c,strict=cfg.diff==="easyp",big=R.final&&easyDiff();for(var i=0;i<60;i++){c=pick(MAKERS[lvl])();if(!c)continue;if(strict&&i<50&&weakKind(c))continue;if(i<55&&(sameAsPrev(c)||big&&c.a>150))continue;q=c;if(q.a>=0&&q.a<10000&&q.a===Math.round(q.a)&&!seen.has(q.k))break}if(!q)q=MAKERS.easy[0]();seen.add(q.k);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a)}saveSeen();return q}
 
 /* ---------- reading answers from comments ---------- */
 var DIG={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9,"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};
@@ -1315,7 +1336,7 @@ function isFinalQ(){if(!tourMs())return false;var left=TOUR.end-Date.now();retur
 function bossIn(){var w=cfg.diff==="mix"||cfg.diff==="e3m1"?12:10;return w-G.n%w}
 function startRound(){BQ.length=0;$("skip").classList.remove("wait");
   if(R.q)R.prev={a:R.q.a,alt:R.q.alt,round:G.n,until:now()+15000,got:R.got,ans:R.ans||{}};$("brk").hidden=true;
-  G.n++;R.v0=ST.v;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);if(R.final){TOUR.warned=true;if(!R.forceKind&&/^(easyp|e3m1|mix|easy)$/.test(cfg.diff))R.forceKind=pick(["mid","mid","easyc","trick"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
+  G.n++;R.v0=ST.v;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);if(R.final){TOUR.warned=true;if(!R.forceKind&&easyDiff())R.forceKind=pick(["mid","mid","easyc"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
   R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.ans={};R.bad=0;R.echo=0;R.stale=0;R.altn=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
   $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("final",!!R.final);
   var qr=!R.boss&&!R.final&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.final)vz("final",null,3);else if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
@@ -1395,6 +1416,7 @@ function reveal(){stRound();R.st="reveal";
   if(qs.length>1&&qs.length===ds.length)Array.prototype.forEach.call(qs,function(q,i){q.textContent=ds[i];q.classList.add("sol")});else if(qs.length){qs[0].textContent=ds;qs[0].classList.add("sol")}
   $("rWin").innerHTML="";$("rA").textContent=R.q.a+(R.q.alt&&R.q.alt.length?" · "+R.q.alt.join(" · "):"");$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;
   $("rTrap").hidden=tc<2;if(tc>=2)$("rTrap").innerHTML="😈 "+tc+" said <b>"+esc(top)+"</b> ❌ · "+tc+" dijeron "+esc(top);
+  var wy=R.bad>=2?why(R.q):null;$("rWhy").hidden=!wy;if(wy)$("rWhy").innerHTML="🧮 "+wy.s.split(" = ").map(function(x,i){return "<span>"+(i?"= ":"")+esc(x)+"</span>"}).join(" ")+(wy.r?"<small>"+wy.r+"</small>":"");
   $("reveal").hidden=false;$("qcard").classList.add(hits.length?"solved":"unsolved");$("qStat").className="res";
   $("qStat").innerHTML=hits.length?"✅ "+hits.length+(R.who.size>=3?" · "+Math.min(100,Math.round(hits.length/R.who.size*100))+"%":"")+" · 🥇 "+nm(hits[0].p)+" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s +"+res[0].g:"❌ Nobody got it · Nadie acertó";
   $("qHint").hidden=true;fitQ();
@@ -1404,6 +1426,29 @@ function reveal(){stRound();R.st="reveal";
   R.rv0=now();R.next=now()+(R.boss||R.final?4000:3000);R.big=Math.min(8,hits.length);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
   hits.slice(8).forEach(function(h,j){BQ.push([h,res[j+8]])})}
+/* 🧮 the working, on the reveal when 2 or more got it wrong (the question itself is under the reveal). Most wrong answers in
+   the lives of 26–28 Dec were the order of operations, the same mistake again and again: 10 − 2 + 2 → 6 (10), 12 − 2 + 2 →
+   8 (12), 24 − 9 − 3 → 18 (12), 8 − 8 ÷ 2 → 0 (4), 72 ÷ 4 × 2 → 9 (36). So: each step, and the rule when the order changes
+   the answer. The missing number gets the sum that gives it (? + 9 = 21 → 21 − 9 = 12). Only plain numbers, 2 or 3 signs */
+function why(q){if(!q||q.h||(q.alt&&q.alt.length))return null;var t=String(q.t).trim(),m,x,
+    f=function(a,o,b){return o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:b?a/b:NaN},inv={"+":"−","−":"+","×":"÷","÷":"×"};
+  if((m=/^\? ([+−×÷]) (\d+) = (\d+)$/.exec(t))){x=f(+m[3],inv[m[1]],+m[2]);return x===q.a?{s:m[3]+" "+inv[m[1]]+" "+m[2]+" = "+x,r:""}:null}
+  if((m=/^(\d+) ([+−×÷]) \? = (\d+)$/.exec(t))){var u=/[+×]/.test(m[2])?[m[3],inv[m[2]],m[1]]:[m[1],m[2],m[3]];x=f(+u[0],u[1],+u[2]);return x===q.a?{s:u.join(" ")+" = "+x,r:""}:null}
+  if(!/^[\d +−×÷()]+ = \?$/.test(t))return null;
+  var tk=t.slice(0,-4).match(/\d+|[+−×÷()]/g)||[],ops=tk.filter(function(c){return /[+−×÷]/.test(c)}).length;if(ops<2||ops>3)return null;
+  var hi=function(o){return o==="×"||o==="÷"},
+    /* one step: the innermost brackets first; in them (or without them) × and ÷ before + and −; then from the left.
+       how: 0 the rules · 1 always from the left (no × ÷ first) · 2 always from the right */
+    step=function(a,how){var L=-1,E=a.length;for(var i=0;i<a.length;i++){if(a[i]==="(")L=i;else if(a[i]===")"){E=i;break}}
+      var lo=L+1,k=-1,j;if(how===2){for(j=E-2;j>lo;j-=2)if(hi(a[j])){k=j;break}if(k<0)k=E-2}
+      else{if(!how)for(j=lo+1;j<E;j+=2)if(hi(a[j])){k=j;break}if(k<0)k=lo+1}
+      var o=a.slice(0,k-1).concat([f(+a[k-1],a[k],+a[k+1])],a.slice(k+2));
+      for(i=0;i<o.length-2;i++)if(o[i]==="("&&o[i+2]===")"){o.splice(i+2,1);o.splice(i,1)}return o},
+    run=function(how){var a=tk.slice(),n=0,L=[];while(a.length>1&&n++<9){a=step(a,how);L.push(a)}return L},
+    S=run(0),end=S.length?+S[S.length-1][0]:NaN,show=function(a){return a.join(" ").replace(/\( /g,"(").replace(/ \)/g,")")};
+  if(end!==q.a||S.some(function(a){return a.some(function(c){return typeof c==="number"&&(c<0||c!==Math.round(c))})}))return null;
+  var r1=run(1),r2=run(2),e1=r1.length?+r1[r1.length-1][0]:NaN,e2=r2.length?+r2[r2.length-1][0]:NaN;
+  return {s:[show(tk)].concat(S.map(show)).join(" = "),r:e1!==end?"× ÷ first · primero × ÷":e2!==end?"left → right · de izquierda a derecha":""}}
 /* what the announcer says at the end of a question: one thing, the most interesting first */
 function vzReveal(hits,tc,top,lead0){var r=ranked(),L=r[0];VZ.lead=L&&L.pts>0?L.id:"";if(teamCheck())return;if(hits.length&&teamVoice())return;
   var trap=tc>=4&&tc>=R.bad*.4&&G.n-(VZ.trapN||-9)>=3;if(trap)VZ.trapN=G.n;
@@ -1724,6 +1769,10 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   var fz=(S.dbg||[]).map(function(l){var m=/Screen froze (\d+) ms/.exec(l);return m?+m[1]:0}).filter(Boolean),sl=S.slow||{},sk=Object.keys(sl).sort(function(a,b){return sl[b][2]-sl[a][2]});
   if(fz.length||sk.length)L.push("",(fz.length?"The screen froze "+(fz.length===1?"once":fz.length+" times")+" over 150 ms (the longest "+Math.max.apply(null,fz)+" ms)":"The screen did not freeze over 150 ms")
     +(sk.length?" · slow steps (over 50 ms): "+sk.slice(0,6).map(function(k){return k+" "+sl[k][0]+"× (max "+sl[k][1]+" ms)"}).join(", "):""));
+  var lf=S.lf;if(lf&&lf.n){var sec=function(x){return (x/1000).toFixed(1)+" s"};L.push("Long frames (over 50 ms): "+lf.n+", "+sec(lf.ms)+" in all · this page's code "+sec(lf.own)+" · drawing "+sec(lf.draw)+" · outside this page "+sec(lf.out)+(lf.float?" · the floating card's code (all the live, not only long frames) "+sec(lf.float):"")+(lf.out>lf.own+lf.draw?" (the most: something else had the thread, such as another web page of the app like the TikTok comment reader, memory clean-up, or Android)":""))}
+  /* the hidden TikTok comment reader (WebTap.java) writes how long its page kept the shared thread */
+  var rb=[0,0,0,0];(S.dbg||[]).forEach(function(l){var m=/página de TikTok ocupó el hilo (\d+) ms en (\d+) tareas largas \(la mayor (\d+) ms\) en (\d+) s/.exec(l);if(m){rb[0]+=+m[1];rb[1]+=+m[2];rb[2]=Math.max(rb[2],+m[3]);rb[3]+=+m[4]}});
+  if(rb[1])L.push("The TikTok comment reader page (on the same thread as the game): "+(rb[0]/1000).toFixed(1)+" s in "+rb[1]+" long tasks over "+Math.round(rb[3]/60)+" min (the longest "+rb[2]+" ms)");
   var ws=S.ev.filter(function(e){return e.k==="warn"});if(ws.length){L.push("","⚠️ TikTok notices:");ws.forEach(function(e){L.push("  "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+String(e.text).slice(0,500))})}
   var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
   return L.join("\n")}
@@ -1832,8 +1881,8 @@ if(APP&&YT&&BusApp.goLive){$("goLive").hidden=false;
   setInterval(function(){if(GLV.state==="live"&&!$("sheet").hidden)lvPaint()},1000)}
 if(APP){try{$("apUser").value=BusApp.getUser();$("apKey").value=BusApp.getKey()}catch(e){}
   $("apGo").onclick=function(){var u=$("apUser").value.trim();if(!YT)u=u.replace(/^@/,"");$("apUser").value=u;$("apLog").textContent="";try{BusApp.connect(u,$("apKey").value.trim())}catch(e){}};
-  window.__bus=function(e){try{onEvent(e)}catch(x){try{appLog("⚠ "+x.message+" · "+JSON.stringify(e).slice(0,120))}catch(y){}}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
-else window.__bus=function(e){try{onEvent(e)}catch(x){}};
+  window.__bus=function(e){try{ownRun("event",onEvent,null,[e])}catch(x){try{appLog("⚠ "+x.message+" · "+JSON.stringify(e).slice(0,120))}catch(y){}}};window.__busLog=appLog;try{BusApp.ready()}catch(e){}}
+else window.__bus=function(e){try{ownRun("event",onEvent,null,[e])}catch(x){}};
 
 /* ---------- floating stars over any app (native window, see FloatOverlay.java) ---------- */
 function flOpts(){return JSON.stringify({taps:cfg.flTaps,gifts:cfg.flGifts,wall:cfg.flWall,join:cfg.flJoin,size:+cfg.flSize||1,mode:cfg.flMode||"all"})}
@@ -1860,12 +1909,21 @@ var SLOW=SES.slow={};
 function slowNote(name,d,x){d=Math.round(d);if(d<=50)return;var s=SLOW[name]||(SLOW[name]=[0,0,0]);s[0]++;if(d>s[1])s[1]=d;s[2]+=d;
   if(d>150)try{dbg("Slow "+name+" "+d+" ms ("+phase()+", round "+G.n+", "+P.size+" players"+(x||"")+")")}catch(e){}}
 function timed(name,fn){return function(){var t=performance.now();try{return fn.apply(this,arguments)}finally{slowNote(name,performance.now()-t)}}}
-/* the long frames with what ran in them (Chrome 123+; the phone's WebView is newer): which function, and how much was layout */
-try{var LF=0;new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration<150||LF>=200)return;LF++;
-  var sc=(e.scripts||[]).slice().sort(function(a,b){return b.duration-a.duration})[0],end=e.startTime+e.duration;
-  dbg("Slow frame "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+"): "+(sc?"script "+Math.round(sc.duration)+" ms "+(sc.invoker||"")+" "+(sc.sourceFunctionName||"?")+"@"+(sc.sourceCharPosition|0)
-    +(sc.forcedStyleAndLayoutDuration>5?", forced layout "+Math.round(sc.forcedStyleAndLayoutDuration)+" ms":""):"no script")
-    +(e.renderStart?" · drawing "+Math.round(end-e.renderStart)+" ms (style and layout "+Math.round(e.styleAndLayoutStart?end-e.styleAndLayoutStart:0)+" ms)":""))})}).observe({type:"long-animation-frame"})}catch(e){}
+/* the long frames (Chrome 123+; the phone's WebView is newer), each split in three: this page's own code (timed above, the
+   biggest by name), the drawing of the page (style, layout, paint), and the rest, outside this page. All frames over
+   50 ms are added up for the summary (SES.lf); the ones over 150 ms are written in the log (the first 200) */
+var LFS=SES.lf={n:0,ms:0,own:0,draw:0,out:0,float:0};
+/* the floating card (float.html, in this page) sends its own time every 5 s: all of it, not only in long frames */
+window.addEventListener("message",function(m){var d=m.data;if(d&&typeof d.floatMs==="number"&&m.source===mixWin())LFS.float=d.floatMs});
+function mixWin(){var f=document.getElementById("mix");return f&&f.contentWindow}
+function ownIn(a,b){var t=0,by={};for(var i=0;i<OWN.length;i++){var o=OWN[i];if(!o||o[1]<=a||o[0]>=b)continue;var d=Math.min(b,o[1])-Math.max(a,o[0]);t+=d;by[o[2]]=(by[o[2]]||0)+d}return {t:t,by:by}}
+try{var LF=0;new PerformanceObserver(function(l){l.getEntries().forEach(function(e){var s0=e.startTime,end=s0+e.duration,rs=e.renderStart||end,
+    own=ownIn(s0,end),ownR=ownIn(rs,end).t,draw=Math.max(0,end-rs-ownR),out=Math.max(0,e.duration-own.t-draw);
+  LFS.n++;LFS.ms+=e.duration;LFS.own+=own.t;LFS.draw+=draw;LFS.out+=out;
+  if(e.duration<150||LF>=200)return;LF++;
+  var names=Object.keys(own.by).sort(function(a,b){return own.by[b]-own.by[a]}).slice(0,3).map(function(k){return k+" "+Math.round(own.by[k])}).join(", ");
+  dbg("Slow frame "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+"): this page "+Math.round(own.t)+" ms"+(names?" ("+names+")":"")
+    +" · drawing "+Math.round(draw)+" ms (style and layout "+Math.round(e.styleAndLayoutStart?end-e.styleAndLayoutStart:0)+" ms) · outside this page "+Math.round(out)+" ms")})}).observe({type:"long-animation-frame"})}catch(e){}
 try{var LS=0,LX=(localStorage.getItem("math_xp")||"").length;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);LS+=k.length+(localStorage.getItem(k)||"").length}
   dbg("Saved on this phone: levels of "+Object.keys(XP).length+" players ("+Math.round(LX/1024)+" KB), "+LIDX.length+" lives, "+Math.round(LS/1024)+" KB in all")}catch(e){}
 saveXP=timed("saveXP",saveXP);saveRank=timed("saveRank",saveRank);saveSeen=timed("saveSeen",saveSeen);logSave=timed("logSave",logSave);
@@ -1873,7 +1931,7 @@ paintRank=timed("paintRank",paintRank);reveal=timed("reveal",reveal);startRound=
 paintBreak=timed("paintBreak",paintBreak);answer=timed("answer",answer);padPush=timed("padPush",padPush);paintStat=timed("paintStat",paintStat);suppSave=timed("suppSave",suppSave);
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
 })();

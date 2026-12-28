@@ -19,7 +19,7 @@
 | الملف | الطريقة |
 |---|---|
 | `TikTokLive.java` | اتصال websocket بخدمة webcast، موقَّع عبر EulerStream (`api.eulerstream.com`)، وفك protobuf |
-| `WebTap.java` | WebView مخفي يفتح `tiktok.com/@user/live` ويلتقط رسائل الـ websocket |
+| `WebTap.java` | WebView مخفي يفتح `tiktok.com/@user/live` ويلتقط رسائل الـ websocket. منذ 28 ديسمبر يكتب في السجل كم أخذت صفحته من الخيط المشترك مع اللعبة (قياس فقط، `docs/math-live/README.md` القسم 7) |
 
 يعمل حالياً، لكنه ليس «طريقة مسموحاً بها» بالمعنى الذي طلبته: لا تيك توك وثّقه ولا وافق عليه. قد يتوقف في أي وقت. ولا أعرف إن كان يعرّض الحساب لخطر، فلا يوجد ما يثبت ذلك أو ينفيه.
 

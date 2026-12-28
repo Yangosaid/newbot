@@ -11,6 +11,11 @@
    · the announcer is a digital voice: "🤖 AI voice" shows while it talks
    · the stats: the sheet has every live with a "live" column and the new question columns; with no data in this live,
      Stats and the export use the last live that has data
+   And after the lives of 28 Dec 2026 (01:13 and 03:16):
+   · the reveal shows the working when 2 or more got it wrong (10 − 2 + 2 = 8 + 2 = 10, left → right)
+   · never the same answer as the question before; the final ×3 in the easy modes has no trick and no answer over 150
+   · a long frame is split in this page's own code (by name), the drawing and the rest outside the page; the summary adds the
+     floating card's own time and the hidden TikTok comment reader's long tasks
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -184,7 +189,80 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   await p.waitForTimeout(2500);
   st = await p.evaluate(() => ({ froze: __SES.dbg.filter(l => /Screen froze \d+ ms \(\w+, round \d+, \d+ players\)/.test(l)), frame: __SES.dbg.filter(l => /Slow frame \d+ ms/.test(l)), sum: __t.stSummary(__SES).split("\n").filter(l => /froze|slow steps/.test(l)) }));
   ok(st.froze.length >= 1 && st.frame.length >= 1 && st.sum.length === 1 && /^The screen froze (once|\d+ times) over 150 ms \(the longest \d+ ms\) · slow steps \(over 50 ms\): testStep 2× \(max 170 ms\)/.test(st.sum[0]), "a real freeze of the page: written with its length and what ran; the summary counts it", { froze: st.froze.slice(-1), frame: st.frame.slice(-1), sum: st.sum });
+  /* 12 · the working on the reveal (the lives of 28 Dec: most wrong answers were the order of operations) */
+  st = await p.evaluate(() => { const W = __t.why, f = (t, a) => { const w = W({ t, a }); return w ? w.s + (w.r ? " | " + w.r : "") : null };
+    return [f("10 − 2 + 2 = ?", 10), f("24 − 9 − 3 = ?", 12), f("8 − 8 ÷ 2 = ?", 4), f("72 ÷ 4 × 2 = ?", 36), f("(3 + 5) × 3 = ?", 24), f("? + 9 = 21", 12), f("30 − ? = 23", 7), f("44 × 11 = ?", 484), f("🕖 + 🕗 = ?", 15), f("1 + 1 + 1 + 1 + 1 × 0 = ?", 4)] });
+  ok(JSON.stringify(st) === JSON.stringify(["10 − 2 + 2 = 8 + 2 = 10 | left → right · de izquierda a derecha", "24 − 9 − 3 = 15 − 3 = 12 | left → right · de izquierda a derecha",
+    "8 − 8 ÷ 2 = 8 − 4 = 4 | × ÷ first · primero × ÷", "72 ÷ 4 × 2 = 18 × 2 = 36 | left → right · de izquierda a derecha", "(3 + 5) × 3 = 8 × 3 = 24", "21 − 9 = 12", "30 − 23 = 7", null, null, null]),
+    "the working: each step, the rule when the order changes the answer, the sum that gives a missing number; nothing for one sign, emoji or 4+ signs", st);
+  st = await p.evaluate(() => { const ev = x => Function("return " + x.replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/"))(); let n = 0, shown = 0; const bad = [];
+    for (const kind of Object.keys(__makers)) __makers[kind].forEach(f => { for (let i = 0; i < 300; i++) { const q = f(); if (!q) continue; n++; const w = __t.why(q); if (!w) continue; shown++;
+      const parts = w.s.split(" = "); if (+parts[parts.length - 1] !== q.a) bad.push(q.t + " → " + w.s);
+      parts.slice(/\?/.test(q.t.replace(/ = \?$/, "")) ? 0 : 1).forEach(x => { if (/\?/.test(x)) return; const v = ev(x); if (!(v >= 0) || v !== Math.round(v)) bad.push(q.t + " → " + w.s) });
+      if (!/\?/.test(q.t.replace(/ = \?$/, "")) && ev(q.t.replace(/ = \?$/, "")) !== q.a) bad.push("answer " + q.t) } });
+    return { n, shown, bad: bad.slice(0, 3), nbad: bad.length } });
+  ok(st.n > 20000 && st.shown > 5000 && !st.nbad, "the working of 300 questions from every maker: always ends at the answer, every step a whole number ≥ 0", st);
+  const roundWith = async (t, a, answers) => { await p.evaluate(([t, a]) => { __t.startRound(); __R.prev = null; __R.q = { t, a, lv: 1, k: "why-" + t + Math.random() }; __t.paintQ() }, [t, a]);
+    await p.clock.runFor(1500); let i = 0; for (const x of answers) { await say("Ana Ben Cleo Dani Eli".split(" ")[i] + (t.length + i++), x); await p.clock.runFor(400) } await p.evaluate(() => __t.reveal());
+    return p.evaluate(() => { const e = document.getElementById("rWhy"); return { hidden: e.hidden, text: e.textContent, fits: e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= document.getElementById("reveal").getBoundingClientRect().right } }) };
+  st = await roundWith("12 − 2 + 2 = ?", 12, ["12", "8", "8", "12", "8"]);
+  ok(!st.hidden && st.text === "🧮 12 − 2 + 2 = 10 + 2 = 12left → right · de izquierda a derecha" && st.fits, "the reveal shows the working when 2 or more got it wrong, inside the card", st);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "/math-why.png" });
+  await p.clock.runFor(15000);
+  st = await roundWith("9 − 4 + 3 = ?", 8, ["8", "8", "2", "8"]);
+  ok(st.hidden, "with fewer than 2 wrong answers it is not shown", st);
+  await p.clock.runFor(15000);
+
+  /* 13 · never the same answer as the question just before; the final ×3 in the easy modes: no trick, no answer over 150 */
+  st = await p.evaluate(() => { const c = __t.cfg(), d0 = c.diff, o = {}; ["easyp", "mix", "easy"].forEach(d => { c.diff = d; __R.final = false; let same = 0, prev = null;
+      for (let i = 0; i < 1500; i++) { __R.prev = prev; const q = __t.newQ(); if (prev && [q.a].concat(q.alt || []).some(x => [prev.a].concat(prev.alt || []).indexOf(x) >= 0)) same++; prev = { a: q.a, alt: q.alt } } o[d] = same });
+    c.diff = d0; return o });
+  ok(st.easyp === 0 && st.mix === 0 && st.easy === 0, "1500 questions in a row in each easy mode: never the answer of the one before", st);
+  st = await p.evaluate(() => { const c = __t.cfg(), d0 = c.diff, r = { n: 0, trick: 0, big: 0, lv: {}, notFinal: 0 }; c.diff = "easyp"; c.voz = "off";
+    for (let i = 0; i < 80; i++) { __t.TOUR.end = Date.now() + 5000; __R.forceKind = ""; __t.startRound(); if (!__R.final) { r.notFinal++; continue } r.n++; const q = __R.q; r.lv[q.lv] = (r.lv[q.lv] || 0) + 1; if (q.lv === 4) r.trick++; if (q.a > 150) r.big++ }
+    c.diff = d0; __t.TOUR.end = Date.now() + 600000; return r });
+  ok(st.n === 80 && st.trick === 0 && st.big === 0 && st.lv[2] > 0, "80 finals in the easy+ mode: no trick question, no answer over 150", st);
+  await p.clock.runFor(3000);
   ok(!errs.length, "no errors in the page", errs.slice(0, 3));
+
+  /* 14 · the long frames on a page with the real clock: this page's own code by name, the rest outside it */
+  const q2 = await b.newPage({ viewport: { width: 393, height: 852 } }); const errs2 = []; q2.on("pageerror", e => errs2.push(e.message));
+  await q2.addInitScript(() => { localStorage.clear(); localStorage.setItem("math1", JSON.stringify({ v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, safe: true, hostLed: false, voz: "off", diff: "easyp", time: 30, wait: -1, tour: 10, brk: 5, gcard: true, gthx: true, vote: false, sup: false, autoPause: false, teams: false })) });
+  await q2.goto(URL); await q2.waitForTimeout(1500);
+  await q2.evaluate(() => { setTimeout(function busyTimer() { let x = 0; for (let i = 0; i < 1.2e8; i++) x = (x + i) % 1000003; window.__b1 = x }, 0) });
+  await q2.waitForTimeout(1500);
+  /* a task that is not one of this page's timers, frames or app events (here a message; on the phone: the TikTok reader page,
+     memory clean-up, Android): counted outside */
+  await q2.evaluate(() => { const ch = new MessageChannel(); ch.port1.onmessage = function () { let x = 0; for (let i = 0; i < 1.2e8; i++) x = (x + i) % 1000003; window.__b2 = x }; ch.port2.postMessage(0) });
+  await q2.waitForTimeout(1500);
+  /* a batch of 300 small app events one after the other (the app sends comments like this, every 60 ms): this page's time */
+  await q2.evaluate(() => { const ch = new MessageChannel(); ch.port1.onmessage = function () { for (let i = 0; i < 300; i++) window.__bus({ type: "chat", user: "b" + i, nick: "b" + i, text: "hola " + i });
+    let x = 0; for (let i = 0; i < 4e5; i++) x += i; }; ch.port2.postMessage(0) });
+  await q2.waitForTimeout(1500);
+  st = await q2.evaluate(() => { const L = __SES.dbg.filter(l => /Slow frame/.test(l)), m = L.map(l => /Slow frame (\d+) ms .*: this page (\d+) ms(?: \(([^)]*)\))? · drawing (\d+) ms .* · outside this page (\d+) ms/.exec(l)).filter(Boolean).map(x => ({ d: +x[1], own: +x[2], names: x[3] || "", out: +x[5] }));
+    const E = __t.own().filter(o => o[2] === "event"), ev = { entries: E.length, ms: Math.round(E.reduce((a, o) => a + o[1] - o[0], 0) * 10) / 10 };
+    return { lines: L.slice(-4), ev, mine: m.filter(x => /busyTimer/.test(x.names) && x.own >= 0.7 * x.d), outside: m.filter(x => x.out >= 0.7 * x.d && x.d >= 300), lf: __SES.lf } });
+  ok(st.mine.length >= 1 && st.outside.length >= 1, "a slow frame from this page's timer says its name and time; a busy thread outside the page's code is counted outside", st);
+  ok(st.ev.entries >= 1 && st.ev.entries <= 3 && st.ev.ms >= 1, "300 small app events one after the other are kept as one stretch of this page's time (not dropped one by one)", st.ev);
+  /* the floating card's time comes only from its frame (a message from anywhere else is ignored); read at once, before its
+     own report every 5 s comes in */
+  st = await q2.evaluate(() => { const f = document.getElementById("mix").contentWindow;
+    __SES.dbg.push("3:20:00 AM  conn: 03:20:00  Lector web: la página de TikTok ocupó el hilo 4200 ms en 31 tareas largas (la mayor 640 ms) en 300 s");
+    const t = Date.now(); [t - 60000, t - 30000, t].forEach((x, i) => __SES.rows.push({ t: x, v: 10 + i, vt: 20, act: 5, c: 3, a: 2, ok: 1, l: 0, g: 0, coins: 0, j: 1, f: 0, sh: 0, ph: "question", phs: "question", r: 1, tour: 1, cat: "easy" }));
+    return new Promise(r => { window.addEventListener("message", function h(m) { if (!m.data || m.data.floatMs !== 99999) return; window.removeEventListener("message", h);
+        r({ float: __SES.lf.float, sum: __t.stSummary(__SES).split("\n").filter(l => /Long frames|comment reader/.test(l)) }) });
+      f.eval('parent.postMessage({floatMs:1234},"*")'); window.postMessage({ floatMs: 99999 }, "*") }) });
+  ok(st.float === 1234 && st.sum.length === 2 && /^Long frames \(over 50 ms\): \d+, [\d.]+ s in all · this page's code [\d.]+ s · drawing [\d.]+ s · outside this page [\d.]+ s/.test(st.sum[0]) && /floating card's code .* 1\.2 s/.test(st.sum[0])
+    && st.sum[1] === "The TikTok comment reader page (on the same thread as the game): 4.2 s in 31 long tasks over 5 min (the longest 640 ms)", "the summary: long frames split in three, the floating card's own time (only from that frame), the comment reader's long tasks", st);
+  ok(!errs2.length, "no errors in the second page", errs2.slice(0, 3));
+
+  /* 15 · as on the phone: the page opened as a file (file://), where Chromium names no script in a long frame */
+  const q3 = await b.newPage({ viewport: { width: 361, height: 781 } }); const errs3 = []; q3.on("pageerror", e => errs3.push(e.message));
+  await q3.goto("file://" + require("path").resolve(__dirname, "../../app/src/main/assets/math.html")); await q3.waitForTimeout(6500);
+  await q3.evaluate(() => { setTimeout(function busyTimer() { let x = 0; for (let i = 0; i < 1.2e8; i++) x = (x + i) % 1000003; window.__b = x }, 0) });
+  await q3.waitForTimeout(1500);
+  st = await q3.evaluate(() => ({ line: __SES.dbg.filter(l => /Slow frame/.test(l) && /busyTimer/.test(l)).slice(-1)[0] || "", floatFromFrame: __SES.lf.float >= 0 && typeof __SES.lf.float === "number", round: __math().st }));
+  ok(/this page (\d+) ms \(busyTimer \1\)/.test(st.line) && st.round === "ask" && !errs3.length, "opened as a file like on the phone: the game runs, and a slow frame says which of its functions ran", { st, errs: errs3.slice(0, 3) });
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
   process.exit(fails ? 1 : 0);
