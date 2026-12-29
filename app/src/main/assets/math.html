@@ -1807,8 +1807,9 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   if(S.bgAfter&&S.bgAfter.length)L.push("After TikTok's notice the app went to the background "+S.bgAfter.join(" s, ")+" s later");
   if(blk)L.push("Android blocked this app's internet "+(blk===1?"once":blk+" times")+" while the phone was online");
   if(rl)L.push("The web reader reloaded TikTok's page "+(rl===1?"once":rl+" times")+" because the page sent no data");
-  var pz=S.np||D.filter(function(l){return /⏸ Paused: the live connection was lost/.test(l)}).length,pzs=0;if(S.np)pzs=Math.round((S.npMs||0)/1000);else D.forEach(function(l){var m=/▶️ Resumed after (\d+) s/.exec(l);if(m)pzs+=+m[1]});
+  var pz=S.np||D.filter(function(l){return /⏸ Paused: the live connection was lost/.test(l)}).length,pzs=0;if(S.np)pzs=Math.round((S.npMs||0)/1000);else D.forEach(function(l){var m=/▶️ Resumed after (\d+) s: (the live connection is back|the host touched the screen \(no new wait)/.exec(l);if(m)pzs+=+m[1]});
   if(pz)L.push("The game waited "+(pz===1?"once":pz+" times")+" while the live connection was lost ("+pzs+" s in all)");
+  if(S.ap)L.push("The game waited while the app was off screen: "+(S.ap===1?"once":S.ap+" times")+" ("+Math.round((S.apMs||0)/1000)+" s in all)");
   var ws=S.ev.filter(function(e){return e.k==="warn"});if(ws.length){L.push("","⚠️ TikTok notices:");ws.forEach(function(e){L.push("  "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+String(e.text).slice(0,500))})}
   var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
   return L.join("\n")}
@@ -1847,8 +1848,9 @@ $("stClr").onclick=function(){if(!confirm("Delete the statistics of the old live
    had left, at least 15 s) */
 var PAUSED=false,PAUSE_WHY="",lastHostTouch=now(),PAUSED_AT=0,PAUSED_NOW=0,NET={ok:false,was:false,downAt:0,lastEv:now(),n:0,ms:0};
 function pauseGame(why){if(PAUSED)return;PAUSED=true;PAUSE_WHY=why;PAUSED_AT=Date.now();PAUSED_NOW=now();
-  $("pause").firstElementChild.innerHTML=why==="net"?"📡<br>Reconnecting…<br>Reconectando…<small>The game waits for the live<br>El juego espera al directo</small>":"🧮 Break · Pausa<small>Touch the screen · Toca la pantalla</small>";
-  $("pause").hidden=false;if(why==="net"){NET.n++;SES.np=(SES.np||0)+1;appLog("⏸ Paused: the live connection was lost (nothing from the live for "+Math.round((now()-NET.lastEv)/1000)+" s)");stEv("pause",{why:why,ph:R.st,r:G.n})}}
+  $("pause").firstElementChild.innerHTML=why==="net"?"📡<br>Reconnecting…<br>Reconectando…<small>The game waits for the live<br>El juego espera al directo</small>":why==="away"?"⏸<br>Paused · Pausa<small>The game waits for the host<br>El juego espera al anfitrión</small>":"🧮 Break · Pausa<small>Touch the screen · Toca la pantalla</small>";
+  $("pause").hidden=false;if(why==="net"){NET.n++;SES.np=(SES.np||0)+1;appLog("⏸ Paused: the live connection was lost (nothing from the live for "+Math.round((now()-NET.lastEv)/1000)+" s)");stEv("pause",{why:why,ph:R.st,r:G.n})}
+  if(why==="away"){SES.ap=(SES.ap||0)+1;appLog("⏸ Paused: the app left the screen");stEv("pause",{why:why,ph:R.st,r:G.n})}}
 function resumeGame(why){if(!PAUSED)return;var d=Date.now()-PAUSED_AT,dn=now()-PAUSED_NOW,was=PAUSE_WHY;PAUSED=false;PAUSE_WHY="";$("pause").hidden=true;TOUR.end+=d;
   /* the question's clock starts later by the time paused, so the answers already in move with it and keep their seconds
      (28 Dec 22:10: they did not, and the first right answer read −13 s); an answer that came while paused counts as at the pause */
@@ -1856,13 +1858,26 @@ function resumeGame(why){if(!PAUSED)return;var d=Date.now()-PAUSED_AT,dn=now()-P
   if(R.t0)R.t0+=dn;if(R.catchAt)R.catchAt+=dn;if(R.pageAt)R.pageAt+=dn;if(R.st==="ask")R.end=Math.max(R.end+dn,now()+15000);else if(R.st==="catch")R.end=Math.max(R.end+dn,now()+6000);
   else if(R.st==="break"||R.st==="reveal"||R.st==="sup")R.next+=dn;else if(R.st==="vote"&&R.vote)R.vote.end+=dn;
   /* the host chose to go on without the live: no new wait until the connection has worked again */
-  if(was==="net"){NET.ms+=d;SES.npMs=(SES.npMs||0)+d;if(why==="touch")NET.was=false;appLog("▶️ Resumed after "+Math.round(d/1000)+" s: "+(why==="touch"?"the host touched the screen (no new wait until the live connection works again)":"the live connection is back"));stEv("resume",{s:Math.round(d/1000),by:why})}}
+  if(was==="net"){NET.ms+=d;SES.npMs=(SES.npMs||0)+d;if(why==="touch")NET.was=false;appLog("▶️ Resumed after "+Math.round(d/1000)+" s: "+(why==="touch"?"the host touched the screen (no new wait until the live connection works again)":"the live connection is back"));stEv("resume",{s:Math.round(d/1000),by:why})}
+  if(was==="away"){SES.apMs=(SES.apMs||0)+d;appLog("▶️ Resumed after "+Math.round(d/1000)+" s: "+(why==="touch"?"the host touched the screen":"the app is back on screen"));stEv("resume",{s:Math.round(d/1000),by:why})}}
 document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED)resumeGame("touch")},true);
 setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000)pauseGame("idle");
   if(NET.was&&!NET.ok&&!PAUSED&&now()-NET.downAt>8000&&now()-NET.lastEv>12000)pauseGame("net")},1000);
 /* what the app says about the connection, and anything that comes from the live */
-function netStatus(ok){if(ok){NET.ok=true;NET.was=true;if(PAUSED&&PAUSE_WHY==="net")resumeGame("net")}else{if(NET.ok||!NET.downAt)NET.downAt=now();NET.ok=false}}
-function netAlive(){NET.lastEv=now();if(PAUSED&&PAUSE_WHY==="net")resumeGame("net")}
+function netStatus(ok){if(ok){NET.ok=true;NET.was=true;if(PAUSED&&PAUSE_WHY==="net"&&!AWAY)resumeGame("net")}else{if(NET.ok||!NET.downAt)NET.downAt=now();NET.ok=false}}
+function netAlive(){NET.lastEv=now();if(PAUSED&&PAUSE_WHY==="net"&&!AWAY)resumeGame("net")}
+/* ---------- the app off screen ----------
+   29 Dec 20:25: the app left the screen 4 s after TikTok's notice and came back 12 min later. The question had run on
+   meanwhile (729 s) and the tournament's 10 min were over too. While the app is off screen nobody sees the game, so it
+   waits like a pause: the question keeps what it had left (at least 15 s) and the tournament its minutes, and it goes on
+   by itself when the app is back on screen (if the live connection is lost by then, it waits for it as above). The app
+   says when it leaves and comes back; the page also sees it when it is hidden. A pause for another reason stays as it was
+   (a wait for the live connection does not end while the app is off screen) */
+var AWAY=false;
+function appAway(on){on=!!on;if(on===AWAY)return;AWAY=on;
+  if(on){if(!PAUSED)pauseGame("away")}else{lastHostTouch=now();if(PAUSED&&PAUSE_WHY==="away")resumeGame("back");else if(PAUSED&&PAUSE_WHY==="net"&&NET.ok)resumeGame("net")}}
+window.__appAway=appAway;
+document.addEventListener("visibilitychange",function(){appAway(document.hidden)});
 
 /* ---------- settings ---------- */
 function fill(){$("oSafe").checked=!!cfg.safe;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx}
@@ -1997,7 +2012,7 @@ paintRank=timed("paintRank",paintRank);reveal=timed("reveal",reveal);startRound=
 paintBreak=timed("paintBreak",paintBreak);answer=timed("answer",answer);padPush=timed("padPush",padPush);paintStat=timed("paintStat",paintStat);suppSave=timed("suppSave",suppSave);
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,factKey:factKey,pause:pauseGame,resume:resumeGame,appLog:appLog,recent:function(){return RECENT},net:function(){return NET},paused:function(){return PAUSED?PAUSE_WHY:""},own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__endTour=function(){TOUR.end=Date.now()};window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,factKey:factKey,pause:pauseGame,resume:resumeGame,appLog:appLog,away:function(){return AWAY},recent:function(){return RECENT},net:function(){return NET},paused:function(){return PAUSED?PAUSE_WHY:""},own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
 })();

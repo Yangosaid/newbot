@@ -899,6 +899,10 @@ public class MainActivity extends Activity {
         stopped = true;
         bgAt = System.currentTimeMillis();
         log("La app pasó a segundo plano");
+        /* nobody sees the game now: it waits (the question keeps its time) until the app is back on screen. And the time
+           off screen does not count in the 5 min within which the reader's page list may not send a comment again */
+        TikTokLive.away(true);
+        js("window.__appAway&&window.__appAway(1)");
         if (bgm != null) bgm.play("", 0f);
     }
 
@@ -907,6 +911,8 @@ public class MainActivity extends Activity {
         super.onStart();
         stopped = false;
         if (bgAt > 0) { log("La app volvió a la pantalla tras " + Math.round((System.currentTimeMillis() - bgAt) / 1000.0) + " s"); bgAt = 0; }
+        TikTokLive.away(false);
+        js("window.__appAway&&window.__appAway(0)");
         if (bgm != null && !bgmName.isEmpty()) bgm.play(bgmName, bgmVol);
     }
 

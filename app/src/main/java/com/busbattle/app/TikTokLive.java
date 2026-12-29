@@ -375,7 +375,7 @@ public final class TikTokLive implements LiveSource {
     public void webChat(String nick, String text) {
         String t = text == null ? "" : text.trim().replaceAll("\\s+", " "), user;
         synchronized (this) {
-            long now = System.currentTimeMillis();
+            long now = screenClock();
             String k = nick + "\n" + t;
             Long at = recentChats.get(k);
             if (at != null && now - at < 300000) { chatDomDup++; return; }
@@ -387,7 +387,25 @@ public final class TikTokLive implements LiveSource {
         try { out.onEvent(new JSONObject().put("type", "chat").put("user", user).put("nick", nick).put("text", t).put("dom", true).toString()); } catch (Exception ignored) {}
     }
 
-    // what the connections brought, for the page's list above: each comment (name and text → when) and each display name's id
+    /* The 5 min above leave out the time the app was off screen. On 29 Dec (20:25) the app left the screen 4 s after
+       TikTok's notice and came back 12 min later; TikTok's page then drew the 9 comments it had received in the seconds
+       before, and as the 5 min had passed they went to the game a second time. MainActivity says when the app leaves the
+       screen and comes back; "wall" is the clock (a test sets its own) */
+    static java.util.function.LongSupplier wall = System::currentTimeMillis;
+    private static long awayMs, awaySince;
+    static synchronized void away(boolean on) {
+        long t = wall.getAsLong();
+        if (on) { if (awaySince == 0) awaySince = t; }
+        else if (awaySince > 0) { awayMs += Math.max(0, t - awaySince); awaySince = 0; }
+    }
+    /** Milliseconds on a clock that stands still while the app is off screen. */
+    static synchronized long screenClock() {
+        long t = wall.getAsLong();
+        return t - awayMs - (awaySince > 0 ? Math.max(0, t - awaySince) : 0);
+    }
+
+    // what the connections brought, for the page's list above: each comment (name and text → when, on screenClock) and
+    // each display name's id
     private final Map<String, Long> recentChats = new LinkedHashMap<String, Long>(512, .75f, false) {
         @Override protected boolean removeEldestEntry(Map.Entry<String, Long> e) { return size() > 4000; }
     };
@@ -647,7 +665,7 @@ public final class TikTokLive implements LiveSource {
         if (who == null) { who = new Who(); log("Comentario sin usuario: " + cut(text, 40)); }
         if (chats++ == 0) log("Primer comentario recibido");
         // remembered for the page's list (webChat): this comment came, and this display name is this id
-        recentChats.put(who.nick + "\n" + text.trim().replaceAll("\\s+", " "), System.currentTimeMillis());
+        recentChats.put(who.nick + "\n" + text.trim().replaceAll("\\s+", " "), screenClock());
         if (!who.nick.isEmpty() && !who.user.isEmpty()) nickUser.put(who.nick, who.user);
         try {
             JSONObject o = who.json().put("type", "chat").put("text", text);

@@ -28,6 +28,7 @@
    And after the lives of 29 Dec 2026:
    · the summary says when the app was in the background (and how soon after TikTok's notice), when Android blocked the
      app's internet, and how often the web reader reloaded TikTok's page
+   · the game waits while the app is off screen (and goes on by itself when it is back)
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -339,6 +340,48 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   ok(st.bg === 2 && st.bgMs === 50000 && st.bgMax === 30000 && JSON.stringify(st.bgAfter) === "[23]" && st.blk === 1 && st.rl === 2
     && JSON.stringify(st.f) === JSON.stringify(want21) && JSON.stringify(st.old) === JSON.stringify([want21[0], want21[2], want21[3]]),
     "the app in the background (23 s after TikTok's notice), Android blocking its internet, the reader's reloads: in the live's record and the summary", st);
+  /* 22 · 29 Dec 20:25: the app left the screen 4 s after TikTok's notice and came back 12 min later; the question had run
+     on (729 s) and so had the tournament. Now the game waits while the app is off screen and goes on when it is back */
+  const aw = () => p.evaluate(() => ({ why: __t.paused(), away: __t.away(), overlay: !document.getElementById("pause").hidden, text: document.getElementById("pause").textContent,
+    left: Math.round((__R.end - performance.now()) / 1000), st: __R.st, q: __R.q && __R.q.t, tour: Math.round((__t.TOUR.end - Date.now()) / 1000) }));
+  st = await p.evaluate(() => { const c = __t.cfg(); c.voz = "off"; c.tour = 10; __t.TOUR.end = Date.now() + 600000; __R.forceKind = ""; delete __SES.ap; delete __SES.apMs;
+    __t.onEvent({ type: "status", ok: true, text: "Conectado" }); __t.onEvent({ type: "viewers", count: 150, total: 600 }); __t.startRound(); return { a: String(__R.q.a), r0: __SES.rounds.length, dur: __R.dur } });
+  const a22 = st.a, r22 = st.r0, q22dur = st.dur;
+  await p.clock.runFor(5000); await say("Aw1", a22);
+  const w0 = await aw();
+  await p.evaluate(() => window.__appAway(1));                     // what MainActivity says in onStop
+  const w1 = await aw();
+  await p.clock.runFor(3000); await say("Aw2", a22);                 // still reaches the game in the seconds before Android cuts the app's internet
+  await p.evaluate(() => __t.onEvent({ type: "status", ok: false, text: "Sin conexión: WebSocket: Software caused connection abort" }));
+  await p.clock.runFor(120000); const w2 = await aw();
+  await p.evaluate(() => window.__appAway(0));                     // onStart: back on screen, but the connection is still lost
+  const w3 = await aw(); await p.clock.runFor(1500); const w4 = await aw();
+  await p.evaluate(() => __t.onEvent({ type: "status", ok: true, text: "Conectado" })); const w5 = await aw();
+  await p.clock.runFor(2000); await say("Aw3", a22);
+  ok(w0.why === "" && w1.why === "away" && w1.overlay && /waits for the host/.test(w1.text) && w2.why === "away" && w2.st === w0.st && w2.q === w0.q,
+    "the app off screen: the game waits on the same question, in the same step", { w0, w1, w2 });
+  ok(w3.why === "" && w3.st === w0.st && w3.q === w0.q && w3.left >= w0.left - 1 && w3.tour >= w0.tour - 2 && w4.why === "net" && /Reconnecting/.test(w4.text) && w5.why === "" && w5.q === w0.q,
+    "back on screen it goes on with the time it had left, and the tournament clock lost none of the 2 min; with the live connection still lost it waits for it, and goes on when it is back", { w3, w4, w5 });
+  for (let i = 0; i < 8 && await p.evaluate(r0 => __SES.rounds.length === r0, r22); i++) await p.clock.runFor(5000);
+  st = await p.evaluate(r0 => { const r = __SES.rounds[r0]; return r && { ok: r.ok, first: r.first, p50: r.p50, p90: r.p90, secs: r.secs, ap: __SES.ap, apMs: __SES.apMs,
+    log: __SES.dbg.filter(l => /the app left the screen|the app is back on screen/.test(l)).map(l => l.replace(/^.*?(⏸|▶️)/, "$1")),
+    sum: __t.stSummary(__SES).split("\n").filter(l => /off screen|while the live connection was lost/.test(l)) } }, r22);
+  ok(st && st.ok === 3 && st.first >= 4.8 && st.first <= 5.3 && st.p50 >= 4.8 && st.p50 <= 5.3 && st.p90 >= 6.8 && st.p90 <= 8.3 && st.secs <= q22dur + 1 && st.ap === 1 && st.apMs >= 122000 && st.apMs <= 124000
+    && JSON.stringify(st.log) === JSON.stringify(["⏸ Paused: the app left the screen", "▶️ Resumed after 123 s: the app is back on screen"])
+    && /^The game waited while the app was off screen: once \(123 s in all\)$/.test(st.sum[st.sum.length - 1] || ""),
+    "the answers keep their seconds (5; 5 for the one sent off screen, as at the pause; 7 to 8 after), the 123 s off screen are left out of the question's time; the log, the record and the summary say it", Object.assign({ questionTime: q22dur }, st));
+  /* the page also pauses when it is hidden (the WebView tells it when the app leaves the screen); other pauses stay as they were */
+  st = await p.evaluate(() => { const vis = h => { Object.defineProperty(document, "hidden", { configurable: true, get: () => h }); document.dispatchEvent(new Event("visibilitychange")) };
+    __t.startRound(); const o = {}; vis(true); o.hid = __t.paused(); vis(false); o.shown = __t.paused();
+    __t.pause("idle"); vis(true); o.idleHid = __t.paused(); vis(false); o.idleShown = __t.paused(); __t.resume("touch");
+    __t.onEvent({ type: "status", ok: false, text: "Sin conexión" }); o.net0 = __t.paused(); return o });
+  await p.clock.runFor(14000);
+  st = Object.assign(st, await p.evaluate(() => { const o = {}; o.net = __t.paused(); window.__appAway(1); o.netAway = __t.paused();
+    __t.onEvent({ type: "status", ok: true, text: "Conectado" }); o.netBackWhileAway = __t.paused(); window.__appAway(0); o.netBack = __t.paused();
+    delete document.hidden; return o }));
+  ok(st.hid === "away" && st.shown === "" && st.idleHid === "idle" && st.idleShown === "idle" && st.net === "net" && st.netAway === "net" && st.netBackWhileAway === "net" && st.netBack === "",
+    "the page hidden and shown: the same wait; a pause for another reason stays as it was, and a wait for the connection does not end while the app is off screen", st);
+
   await p.clock.runFor(3000);
   ok(!errs.length, "no errors in the page", errs.slice(0, 3));
 
