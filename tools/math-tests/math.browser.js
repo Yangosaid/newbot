@@ -31,6 +31,8 @@
    · the game waits while the app is off screen (and goes on by itself when it is back)
    And the new look (build 283), at the host's phone size: the winners board (the fastest big, the others beside it, nothing on
    top of anything), the clock stays on screen in the break, «Top levels» is never cut off
+   And the web reader switch (build 284): the login stays and the reader is off, on again with one tap, an older app shows no
+   switch; the stats say the live had no reader (and so cannot show TikTok's notices) and when the switch was used
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -458,6 +460,46 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     return { shown: !h.hidden, rows: h.querySelectorAll(".hr").length, fits: h.scrollHeight <= h.clientHeight + 1, title: r(h.querySelector("h2")).top >= K.top + 2, foot: r(h.querySelector(".ft")).bottom <= K.bottom - 2 } });
   ok(st.shown && st.rows >= 3 && st.fits && st.title && st.foot, "«Top levels» in the break: the title, every row and the note under them inside the card (until build 282 the title and the note were cut off)", st);
   ok(!errs4.length, "no errors in the page at the phone's size", errs4.slice(0, 3));
+
+  /* 24. the web reader switch (build 284): the login stays, the reader is off; on again with one tap; the stats say so.
+     The page talks to a stand-in for the app (BusApp) set after it loaded, as the app's own bridge would answer */
+  const q5 = await b.newPage({ viewport: { width: 361, height: 781 } }); const errs5 = []; q5.on("pageerror", e => errs5.push(e.message));
+  await q5.addInitScript(() => { localStorage.clear(); localStorage.setItem("math1", JSON.stringify({ v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, safe: true, hostLed: false, voz: "off", diff: "easyp", time: 30, wait: -1, tour: 10, brk: 5, gcard: true, gthx: true, vote: false, sup: false, autoPause: false, teams: false, mus: 0, vol: 0 })) });
+  await q5.goto(URL); await q5.waitForTimeout(1200);
+  const login = () => q5.evaluate(() => { const g = id => document.getElementById(id);
+    return { shown: !g("ttLogin").hidden, row: !g("ttUseRow").hidden, note: !g("ttUseN").hidden, checked: g("ttUse").checked, st: g("ttSt").textContent, cls: g("ttSt").className, calls: (window.__rd || {}).calls } });
+  await q5.evaluate(() => { window.__rd = { off: false, calls: [] };
+    window.BusApp = { tiktokSession: () => true, readerOff: () => window.__rd.off, setReaderOff: v => { window.__rd.calls.push(v); window.__rd.off = !!v }, tiktokLogin() {}, tiktokLogout() {} }; window.__busLogin() });
+  let lg = await login();
+  ok(lg.shown && lg.row && lg.note && lg.checked && lg.st === "✅ Logged in" && lg.cls === "ok", "logged in: the switch shows and is on (the reader reads as before)", lg);
+  await q5.evaluate(() => document.getElementById("ttUse").click()); await q5.waitForTimeout(450); lg = await login();
+  ok(JSON.stringify(lg.calls) === "[true]" && !lg.checked && lg.st === "⏸ Reader off" && lg.cls === "", "turned off: the app is told once, the login stays, the status says the reader is off", lg);
+  await q5.evaluate(() => document.getElementById("ttUse").click()); await q5.waitForTimeout(450); lg = await login();
+  ok(JSON.stringify(lg.calls) === "[true,false]" && lg.checked && lg.st === "✅ Logged in", "on again with one tap", lg);
+  await q5.evaluate(() => { window.BusApp = { tiktokSession: () => true, tiktokLogin() {}, tiktokLogout() {} }; window.__busLogin() }); lg = await login();
+  ok(lg.shown && !lg.row && !lg.note && lg.st === "✅ Logged in", "an app without the switch (an older version): no switch, the rest as before", lg);
+  await q5.evaluate(() => { window.BusApp = { tiktokSession: () => false, readerOff: () => true, setReaderOff() {}, tiktokLogin() {}, tiktokLogout() {} }; window.__busLogin() }); lg = await login();
+  ok(!lg.row && lg.st === "⚠️ Not logged in" && lg.cls === "bad", "not logged in: no switch", lg);
+  /* the app's lines (MainActivity.startLive): with the reader, and with the switch off */
+  const OPEN = "Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios",
+    OFF = "Lectura con tu sesión apagada (interruptor en Ajustes): solo la conexión normal; tu sesión sigue guardada en el teléfono";
+  const live = (lines, more) => q5.evaluate(([lines, more]) => { const S = window.__SES, t = window.__t;
+    lines.forEach(l => t.appLog("21:00:00  " + l)); const a = { reader: !!S.reader, sw: (S.rdSw || []).map(x => x[1]).join(",") };
+    t.onEvent({ type: "viewers", count: 25 }); window.__stRow(); window.__stRow(); a.sum = t.stSummary();
+    if (more) { more.forEach(l => t.appLog("21:10:00  " + l)); a.sw2 = (S.rdSw || []).map(x => x[1]).join(","); a.sum2 = t.stSummary() }
+    return a }, [lines, more || null]);
+  const conn = s => (/Connection: [^\n]*/.exec(s) || [""])[0], swl = s => (/The web reader \(your login\), by the switch[^\n]*/.exec(s) || [""])[0];
+  let lv = await live([OPEN, OFF, OFF], [OPEN]);
+  ok(lv.reader && lv.sw === "0" && conn(lv.sum) === "Connection: normal (guest) only, the web reader was off" && /^The web reader \(your login\), by the switch in Settings: off at \d\d:\d\d · TikTok's notices reach the app only through the web reader/.test(swl(lv.sum)),
+    "the reader opened when the app started, then off before the first viewer: the live is «normal (guest) only», and the stats say they cannot show TikTok's notices (a second start while off adds nothing)", { conn: conn(lv.sum), sw: swl(lv.sum) });
+  ok(lv.sw2 === "0,1" && conn(lv.sum2) === "Connection: normal (guest) + web reader (your TikTok login)" && /: off at \d\d:\d\d · on at \d\d:\d\d$/.test(swl(lv.sum2)), "on again: both times, and the reader counts again", { conn: conn(lv.sum2), sw: swl(lv.sum2) });
+  await q5.reload(); await q5.waitForTimeout(1200);
+  lv = await live([OFF]);
+  ok(!lv.reader && lv.sw === "0" && conn(lv.sum) === "Connection: normal (guest) only, the web reader was off" && /off at/.test(swl(lv.sum)), "the app started with the switch off: its line is not taken for the reader", { reader: lv.reader, conn: conn(lv.sum), sw: swl(lv.sum) });
+  await q5.reload(); await q5.waitForTimeout(1200);
+  lv = await live([OPEN, "Lector web conectado: leyendo los comentarios con tu sesión de TikTok"]);
+  ok(lv.reader && lv.sw === "" && conn(lv.sum) === "Connection: normal (guest) + web reader (your TikTok login)" && !swl(lv.sum), "never switched: the stats as before (no switch line)", { conn: conn(lv.sum), sw: swl(lv.sum) });
+  ok(!errs5.length, "no errors in the page with the switch", errs5.slice(0, 3));
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
   process.exit(fails ? 1 : 0);

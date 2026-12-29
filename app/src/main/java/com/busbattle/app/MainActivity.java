@@ -285,8 +285,11 @@ public class MainActivity extends Activity {
             final TikTokLive tt = new TikTokLive(user, key, l);
             live = tt;
             final String who = TikTokLive.normalize(user);
-            final boolean logged = !prefs.getString("tts", "").isEmpty();
+            // the host can turn the web reader off and keep the login (the math page's switch): then only the guest connection runs
+            final boolean saved = !prefs.getString("tts", "").isEmpty();
+            final boolean logged = saved && !prefs.getBoolean("tapOff", false);
             if (logged) log("Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios");
+            else if (saved) log("Lectura con tu sesión apagada (interruptor en Ajustes): solo la conexión normal; tu sesión sigue guardada en el teléfono");
             ui.post(() -> {
                 if (tap != null) tap.stop();
                 if (!logged || live != tt) { tap = null; return; }
@@ -331,7 +334,8 @@ public class MainActivity extends Activity {
             String c = cm.getCookie("https://www.tiktok.com");
             String sid = cookieVal(c, "sessionid");
             if (!sid.isEmpty()) {
-                prefs.edit().putString("tts", sid).putString("ttidc", cookieVal(c, "tt-target-idc")).apply();
+                // a new login means the host wants the reader: it comes back on even if it had been turned off
+                prefs.edit().putString("tts", sid).putString("ttidc", cookieVal(c, "tt-target-idc")).remove("tapOff").apply();
                 cm.flush();
                 d.dismiss();
                 log("Sesión de TikTok iniciada");
@@ -755,6 +759,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public boolean tiktokSession() { return !prefs.getString("tts", "").isEmpty(); }
+        /** The web reader turned off by the host, the login kept: the connection restarts without it (or with it again). */
+        @JavascriptInterface public boolean readerOff() { return prefs.getBoolean("tapOff", false); }
+        @JavascriptInterface public void setReaderOff(boolean off) {
+            if (off == prefs.getBoolean("tapOff", false)) return;
+            prefs.edit().putBoolean("tapOff", off).apply();
+            ui.post(MainActivity.this::startLive);
+        }
         @JavascriptInterface public void tiktokLogin() { ui.post(MainActivity.this::tiktokLogin); }
         @JavascriptInterface public void tiktokLogout() {
             prefs.edit().remove("tts").remove("ttidc").apply();

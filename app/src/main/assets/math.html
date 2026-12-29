@@ -568,6 +568,8 @@ input[type=range]{flex:1}
         <div class="ln"><b>🔑 Read every comment</b><span id="ttSt"></span></div>
         <p class="note">Without logging in, TikTok sends the app the taps and gifts but holds back most comments. Log in here, on this phone, with a TikTok account (not Google: use phone, email or username). The app then opens your live on the TikTok website, hidden behind the game and without the video, and reads the comments the way that account sees them. The login stays on this phone and goes only to TikTok.</p>
         <div class="ln"><button class="btn go" id="ttIn">Log in to TikTok</button><button class="btn" id="ttOut">Log out</button></div>
+        <label class="ln" id="ttUseRow" hidden><input type="checkbox" id="ttUse"><span>Read the comments with this login</span></label>
+        <p class="note" id="ttUseN" hidden>Off: the login stays on this phone, but the app does not open your live on the TikTok website. It reads only through the normal connection, so a few comments may be missed (3 to 7 in 100 in your lives of 29 Dec), and the app cannot see TikTok's notices (TikTok's own app still shows them to you). One tap turns it back on; a new login turns it on too.</p>
       </div>
       <pre id="apLog"></pre>
       <div class="ln"><b>💬 Every comment the app received</b><button class="btn" id="cmClr">Clear</button></div>
@@ -1880,7 +1882,11 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   var gs=null,ks=null;D.forEach(function(l){var m=/Comentarios por conexión \(desde el inicio\): (\d+) por las dos · (\d+) solo por la conexión normal · (\d+) solo por el lector web(?: · (\d+) de la lista de la página(?: \((\d+) repetidos no enviados\))?)?/.exec(l);if(m)cs=m;
     var g=/(Regalos|Toques) por conexión \(desde el inicio(?:, mensajes)?\): (\d+) por las dos · (\d+) solo por la conexión normal · (\d+) solo por el lector web/.exec(l);if(g){if(g[1]==="Regalos")gs=g;else ks=g}});
   (S.notSrc||D).forEach(function(l){var n=/El aviso de TikTok llegó (también )?por (la conexión normal|el lector web)/.exec(l);if(n)nb.push((n[1]?"also by ":"by ")+(n[2]==="la conexión normal"?"the normal connection":"the web reader (your login)"))});
-  if(rdOn||D.some(function(l){return /conn:/.test(l)}))L.push("","Connection: "+(rdOn?"normal (guest) + web reader (your TikTok login)":"normal (guest) only, the web reader was off"));
+  /* turned off with the switch before the first viewer came: the whole live without the reader (the reader may have
+     opened when the app started, before the host turned it off) */
+  var sw=S.rdSw||[],swl=sw.length?sw[sw.length-1]:null,v1=(S.rows||[]).filter(function(r){return r.v>0})[0];if(swl&&!swl[1]&&(!v1||swl[0]<=v1.t))rdOn=false;
+  if(rdOn||sw.length||D.some(function(l){return /conn:/.test(l)}))L.push("","Connection: "+(rdOn?"normal (guest) + web reader (your TikTok login)":"normal (guest) only, the web reader was off"));
+  if(sw.length)L.push("The web reader (your login), by the switch in Settings: "+sw.map(function(x){return (x[1]?"on":"off")+" at "+hm(x[0])}).join(" · ")+(swl[1]?"":" · TikTok's notices reach the app only through the web reader, so after it went off these stats cannot show them (TikTok's own app still does)"));
   if(cs){var c3=[+cs[1],+cs[2],+cs[3],+(cs[4]||0)],ct=c3[0]+c3[1]+c3[2]+c3[3];L.push("Comments by connection: "+ct+" in all · by both "+c3[0]+" · only by the normal connection "+c3[1]+" · only by the web reader "+c3[2]+(c3[3]||+cs[5]?" · read from the page's list "+c3[3]+(+cs[5]?", its repeats not sent "+cs[5]:""):"")+(ct?" (the web reader alone brought "+Math.round(100*(c3[2]+c3[3])/ct)+"%)":""))}
   [[gs,"Gift messages"],[ks,"Tap messages"]].forEach(function(x){var g=x[0];if(!g)return;var b=+g[2],o=+g[3],w=+g[4],t=b+o+w;L.push(x[1]+" by connection: "+t+" in all · by both "+b+" · only by the normal connection "+o+" · only by the web reader "+w+(t?" (the web reader alone brought "+Math.round(100*w/t)+"%)":""))});
   if(nb.length)L.push("TikTok's notice came "+nb.join(", "));
@@ -1982,8 +1988,13 @@ $("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
 function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;$("talk").hidden=o;if(o){fill();paintStats();paintMon();paintLogin();$("cmLog").textContent=CM.slice().reverse().join("\n")}}
-function paintLogin(){try{if(!window.BusApp||YT)return;$("ttLogin").hidden=false;var on=BusApp.tiktokSession();$("ttSt").textContent=on?"✅ Logged in":"⚠️ Not logged in";$("ttSt").className=on?"ok":"bad";$("ttIn").textContent=on?"Log in again":"Log in to TikTok";$("ttOut").hidden=!on}catch(e){}}
+/* the switch keeps the login but leaves the web reader off (the app restarts the connection without it): for a live
+   without the reader, without logging out and in again. On by default; an app without the switch shows nothing */
+function paintLogin(){try{if(!window.BusApp||YT)return;$("ttLogin").hidden=false;var on=BusApp.tiktokSession(),sw=on&&typeof BusApp.readerOff==="function",off=sw&&!!BusApp.readerOff();
+  $("ttSt").textContent=!on?"⚠️ Not logged in":off?"⏸ Reader off":"✅ Logged in";$("ttSt").className=!on?"bad":off?"":"ok";$("ttIn").textContent=on?"Log in again":"Log in to TikTok";$("ttOut").hidden=!on;
+  $("ttUseRow").hidden=$("ttUseN").hidden=!sw;$("ttUse").checked=!off}catch(e){}}
 $("ttIn").onclick=function(){try{BusApp.tiktokLogin()}catch(e){}};$("ttOut").onclick=function(){try{BusApp.tiktokLogout()}catch(e){}setTimeout(paintLogin,300)};
+$("ttUse").onchange=function(){try{BusApp.setReaderOff(!this.checked)}catch(e){}setTimeout(paintLogin,300)};
 window.__busLogin=function(){paintLogin()};paintLogin();
 $("cmClr").onclick=function(){CM=[];$("cmLog").textContent=""};
 $("gear").onclick=function(){openSheet(true)};$("close").onclick=function(){openSheet(false)};
@@ -2013,6 +2024,9 @@ var CM=[];function cmLog(e){var d=new Date(),h=("0"+d.getHours()).slice(-2)+":"+
    TikTok's notice), Android blocking the app's internet, and the web reader reloading TikTok's page for lack of data */
 var NOTICE_AT=0;
 function keepConn(l){if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó por/.test(l))NOTICE_AT=Date.now();
+  /* the switch in Settings: [time, 0 off / 1 on again], only once it has been turned off */
+  var sw=SES.rdSw,last=sw&&sw.length?sw[sw.length-1][1]:1;if(/Lectura con tu sesión apagada/.test(l)&&last){(SES.rdSw=sw||[]).push([Date.now(),0])}
+  else if(/Sesión de TikTok guardada: abriendo el lector web/.test(l)&&!last){sw.push([Date.now(),1])}if(SES.rdSw&&SES.rdSw.length>10)SES.rdSw.shift();
   if(/El aviso de TikTok llegó/.test(l)){(SES.notSrc=SES.notSrc||[]).push(l.slice(0,120));if(SES.notSrc.length>10)SES.notSrc.shift()}
   if(/La app pasó a segundo plano/.test(l)){SES.bg=(SES.bg||0)+1;if(NOTICE_AT&&Date.now()-NOTICE_AT<600000){(SES.bgAfter=SES.bgAfter||[]).push(Math.round((Date.now()-NOTICE_AT)/1000));if(SES.bgAfter.length>10)SES.bgAfter.shift()}NOTICE_AT=0}
   var m=/La app volvió a la pantalla tras (\d+) s/.exec(l);if(m){SES.bgMs=(SES.bgMs||0)+1000*m[1];SES.bgMax=Math.max(SES.bgMax||0,1000*m[1])}
