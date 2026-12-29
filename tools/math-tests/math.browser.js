@@ -33,6 +33,8 @@
    top of anything), the clock stays on screen in the break, «Top levels» is never cut off
    And the web reader switch (build 284): the login stays and the reader is off, on again with one tap, an older app shows no
    switch; the stats say the live had no reader (and so cannot show TikTok's notices) and when the switch was used
+   And each TikTok live its own record (build 285): another room once the record has viewers starts a new one (the switch
+   carries over, the counts start again), and no lines with the last viewer count once TikTok says the live is over
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -500,6 +502,52 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   lv = await live([OPEN, "Lector web conectado: leyendo los comentarios con tu sesión de TikTok"]);
   ok(lv.reader && lv.sw === "" && conn(lv.sum) === "Connection: normal (guest) + web reader (your TikTok login)" && !swl(lv.sum), "never switched: the stats as before (no switch line)", { conn: conn(lv.sum), sw: swl(lv.sum) });
   ok(!errs5.length, "no errors in the page with the switch", errs5.slice(0, 3));
+
+  /* 25. each TikTok live has its own record (build 285): on 29 Dec at 23:58 two lives were one record (the second began
+     50 s after the first ended, the reader switched off in between) and the last viewer count went on after the end */
+  await q5.reload(); await q5.waitForTimeout(1200);
+  const two = await q5.evaluate(([OPEN, OFF]) => { const t = window.__t, a = {}, S1 = window.__SES, rows = S => S.rows.map(r => r.v).join(",");
+    t.appLog("23:59:03  Conectado a la sala 7724864180604111638"); t.appLog("23:59:03  " + OPEN);
+    t.onEvent({ type: "viewers", count: 154, total: 395 }); window.__stRow(); window.__stRow(); S1.rows.forEach(r => { r.t -= 60000 });
+    a.room1 = S1.room; a.rows1 = rows(S1);
+    t.appLog("00:07:01  El usuario no está en directo ahora · reintento en 15 s"); window.__stRow(); window.__stRow();
+    a.rowsAfterEnd = rows(S1);
+    t.appLog("00:07:05  " + OFF);
+    t.appLog("00:07:55  Conectado a la sala 7724864180604111638"); a.sameRoom = window.__SES === S1;
+    t.appLog("00:07:01  El usuario no está en directo ahora · reintento en 15 s");
+    t.appLog("00:07:55  Conectado a la sala 7724866456215931670"); const S2 = window.__SES;
+    a.split = S2 !== S1; a.room2 = S2.room; a.rowsNew = S2.rows.length; a.start = S2.start >= S1.start;
+    a.sw2 = JSON.stringify(S2.rdSw) === JSON.stringify(S1.rdSw.slice(-1)); a.reader2 = !!S2.reader; a.lf = S2.lf !== S1.lf && S2.lf.n === 0; a.slow = S2.slow !== S1.slow;
+    a.ended = S1.dbg.some(l => /The live ended \(TikTok room 7724864180604111638\)/.test(l)); a.began = S2.dbg.some(l => /A new live: TikTok room 7724866456215931670/.test(l)) && S2.dbg.some(l => /conn: .*Conectado a la sala 7724866456215931670/.test(l));
+    a.statsOld = t.lastLive() === S1 || (t.lastLive().start === S1.start);
+    window.__stRow(); t.onEvent({ type: "viewers", count: 4, total: 4 }); window.__stRow(); window.__stRow();
+    a.rows2 = rows(S2); a.statsNew = t.lastLive() === S2;
+    a.kept = t.livesWithData().map(S => S.room || "").join(",");
+    a.sum2 = t.stSummary(S2); a.sum1 = t.stSummary(S1);
+    const csv = t.csvOf(t.livesWithData()), lv = S => new Date(S.start).toLocaleString(); a.csvBoth = lv(S1) !== lv(S2) && csv.includes(lv(S1)) && csv.includes(lv(S2));
+    return a }, [OPEN, OFF]);
+  ok(two.room1 === "7724864180604111638" && two.rows1 === "154,154" && two.rowsAfterEnd === "154,154", "TikTok says the live is over and nothing comes: no more lines with the old viewer count", { rows: two.rowsAfterEnd });
+  ok(two.sameRoom, "the connection back to the same room: still the same record");
+  ok(two.split && two.room2 === "7724866456215931670" && two.rowsNew === 0 && two.start && two.ended && two.began, "another room once the record has viewers: the record closes and a new one begins, both say so in their log", two);
+  ok(two.rows2 === "0,4,4", "the new live starts from 0 viewers, not the last live's 154", { rows: two.rows2 });
+  ok(two.sw2 && !two.reader2 && conn(two.sum2) === "Connection: normal (guest) only, the web reader was off" && conn(two.sum1) === "Connection: normal (guest) + web reader (your TikTok login)",
+    "the switch carries over: the new live is «normal (guest) only», the first one had the reader", { c1: conn(two.sum1), c2: conn(two.sum2) });
+  ok(two.lf && two.slow, "long frames and slow steps start again for the new live");
+  ok(two.statsOld && two.statsNew && /7724864180604111638/.test(two.kept) && /7724866456215931670/.test(two.kept) && two.csvBoth, "Stats show the first live until the new one has data; both are kept and both are in the sheet", { kept: two.kept, csvBoth: two.csvBoth });
+  /* with the reader on, the new live's record has it once the reader writes its own line again (it reloads for the new live) */
+  await q5.reload(); await q5.waitForTimeout(800);
+  const on = await q5.evaluate(OPEN => { const t = window.__t, a = {}, S1 = window.__SES;
+    t.appLog("10:00:00  " + OPEN); t.appLog("10:00:04  Conectado a la sala 111"); t.appLog("10:00:09  Lector web conectado: leyendo los comentarios con tu sesión de TikTok");
+    t.onEvent({ type: "viewers", count: 30, total: 40 }); window.__stRow();
+    t.appLog("10:09:01  El usuario no está en directo ahora · reintento en 15 s"); t.appLog("10:09:40  Conectado a la sala 222"); const S2 = window.__SES;
+    a.split = S2 !== S1; a.kept1 = t.livesWithData().some(S => S.room === "111" && S.rows.length === 1); a.before = !!S2.reader; a.sw = S2.rdSw === undefined;
+    t.appLog("10:09:41  Lector web: la conexión volvió, recargando la página del directo"); a.after = !!S2.reader;
+    t.onEvent({ type: "viewers", count: 5, total: 5 }); window.__stRow(); window.__stRow();
+    a.c2 = (/Connection: [^\n]*/.exec(t.stSummary(S2)) || [""])[0]; return a }, OPEN);
+  ok(on.split && !on.before && on.sw && on.after && on.c2 === "Connection: normal (guest) + web reader (your TikTok login)",
+    "reader on: the new live has no reader until the reader's own line comes (it reloads for the new live), then «+ web reader»", on);
+  ok(on.kept1, "a first live of one line with viewers (under a minute) is kept too");
+  ok(!errs5.length, "no errors in the page with two lives", errs5.slice(0, 3));
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
   process.exit(fails ? 1 : 0);

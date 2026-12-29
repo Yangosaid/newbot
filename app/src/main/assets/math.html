@@ -1823,7 +1823,7 @@ window.addEventListener("error",function(e){dbg("JS error: "+e.message+" @"+(e.l
 window.addEventListener("unhandledrejection",function(e){dbg("Promise: "+(e.reason&&e.reason.message||e.reason))});
 try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>150)dbg("Screen froze "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+", "+P.size+" players)")})}).observe({entryTypes:["longtask"]})}catch(e){}
 (function(){var lim=Date.now()-14*864e5,keep=[];LIDX.forEach(function(t,i){if(t>lim&&i>=LIDX.length-39)keep.push(t);else try{localStorage.removeItem("mlog_"+t)}catch(e){}});LIDX=keep})();
-function logSave(){if(SES.rows.length<2&&!SES.rounds.length)return;if(LIDX.indexOf(SES.start)<0){LIDX.push(SES.start);try{localStorage.setItem("mlog_idx",JSON.stringify(LIDX))}catch(e){}}
+function logSave(){if(SES.rows.length<2&&!SES.rounds.length&&!(SES.rows[0]&&SES.rows[0].v>0))return;if(LIDX.indexOf(SES.start)<0){LIDX.push(SES.start);try{localStorage.setItem("mlog_idx",JSON.stringify(LIDX))}catch(e){}}
   try{localStorage.setItem("mlog_"+SES.start,JSON.stringify(SES))}catch(e){/* storage full: drop the oldest live and try once more */
     var o=LIDX.shift();if(o!==undefined&&o!==SES.start){try{localStorage.removeItem("mlog_"+o);localStorage.setItem("mlog_idx",JSON.stringify(LIDX));localStorage.setItem("mlog_"+SES.start,JSON.stringify(SES))}catch(x){}}}}
 function oldLives(){var out=[];LIDX.forEach(function(t){if(t===SES.start)return;try{var x=JSON.parse(localStorage.getItem("mlog_"+t)||"null");if(x)out.push(x)}catch(e){}});return out}
@@ -1831,6 +1831,9 @@ function phase(){return PAUSED?"paused":R.st==="break"?"break":R.st==="sup"?"sup
 function stEv(k,o){o=o||{};o.t=Date.now();o.k=k;SES.ev.push(o);if(SES.ev.length>3000)SES.ev.splice(0,300)}
 function catOf(q){return !q?"":R.final?"final":R.boss?"boss":["","easy","medium","hard","trick","logic","figures","look","fun"][q.lv]||"?"}
 function stRow(){var w=ST.win,ph="",m=0;for(var k in w.ph)if(w.ph[k]>m){m=w.ph[k];ph=k}
+  /* TikTok says the live is over (or has not begun) and nothing came: no line, so the last viewer count is not repeated
+     (29 Dec 00:07: two lines of 159 viewers after the live had ended) */
+  if(NOLIVE&&!w.c&&!w.l&&!w.g&&!w.j&&!w.f&&!w.sh){ST.win=stWin();return}
   SES.rows.push({t:Date.now(),v:ST.v,vt:ST.vt,act:w.who.size,c:w.c,a:w.a,ok:w.ok,l:w.l,g:w.g,coins:w.coins,j:w.j,f:w.f,sh:w.sh,ph:ph,phs:Object.keys(w.ph).join("+"),
     r:G.n,tour:TOUR.no,cat:catOf(R.q)});
   if(SES.rows.length>2000)SES.rows.shift();ST.win=stWin();if(SES.rows.length%4===0)(window.requestIdleCallback||setTimeout)(logSave)}
@@ -1922,7 +1925,7 @@ function paintStats(){var S=lastLive();$("stSum").textContent=(S!==SES?"(The las
   var ws=SES.ev.filter(function(e){return e.k==="warn"});if(S!==SES)ws=(S.ev||[]).filter(function(e){return e.k==="warn"}).concat(ws);
   $("stWarn").hidden=!ws.length;$("stWarn").textContent=ws.map(function(e){return "⚠️ TikTok "+new Date(e.t).toLocaleString()+" · minute "+Math.round((e.t-(S.ev.indexOf(e)>=0?S.start:SES.start))/60000)+"\n"+e.text}).join("\n\n");
   $("stOld").textContent=oldLives().slice(-8).reverse().map(function(x){var p=0;x.rows.forEach(function(r){p=Math.max(p,r.v||r.act)});
-    return new Date(x.start).toLocaleString()+" · "+Math.round((x.rows[x.rows.length-1].t-x.start)/60000)+" min · peak "+p+" · "+x.rounds.length+" questions"}).join("\n")||"—"}
+    return new Date(x.start).toLocaleString()+" · "+Math.round(((x.rows.length?x.rows[x.rows.length-1].t:x.start)-x.start)/60000)+" min · peak "+p+" · "+x.rounds.length+" questions"}).join("\n")||"—"}
 $("stJson").onclick=function(){logSave();var o={exported:new Date().toISOString(),app:SES.app,version:SES.ver,device:SES.ua,screen:SES.screen,settings:cfg,
     summary:stSummary(lastLive()),appLog:SES.dbg,lastComments:CM.slice(-150),sessions:oldLives().concat([SES])};saveFile("live_stats_"+stamp()+".json","application/json",JSON.stringify(o),true)};
 $("stCsv").onclick=function(){logSave();saveFile("live_stats_"+stamp()+".csv","text/csv",csvOf(livesWithData()),false)};
@@ -2022,8 +2025,20 @@ var CM=[];function cmLog(e){var d=new Date(),h=("0"+d.getHours()).slice(-2)+":"+
    and which connection brought TikTok's notice */
 /* kept in the live's record, since its log keeps only the last 600 lines: the app in the background (and how soon after
    TikTok's notice), Android blocking the app's internet, and the web reader reloading TikTok's page for lack of data */
-var NOTICE_AT=0;
-function keepConn(l){if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó por/.test(l))NOTICE_AT=Date.now();
+var NOTICE_AT=0,NOLIVE=false;
+/* each TikTok live has its own record: another room (a new live) once this record has viewers closes it and starts a new
+   one. On 29 Dec at 23:58 two lives were one record: the second began under a minute after the first ended, the app open.
+   The reader's switch carries over (the reader itself, when on, writes its own lines again: it reloads for the new live),
+   and the counts that belong to a live start again (viewers, long frames, slow steps) */
+function newLive(room,line){var o=SES,sw=o.rdSw&&o.rdSw.length?o.rdSw[o.rdSw.length-1]:null;
+  stRow();dbg("The live ended (TikTok room "+o.room+"): the next one has its own record");logSave();
+  SES={start:Date.now(),src:o.src,app:o.app,ver:o.ver,ua:o.ua,screen:o.screen,rows:[],rounds:[],ev:[],dbg:[],room:room};
+  if(sw&&!sw[1])SES.rdSw=[[sw[0],0]];
+  SLOW=SES.slow={};FLOAT0=FLOATMS;LFS=SES.lf={n:0,ms:0,own:0,draw:0,out:0,float:0};LF=0;
+  ST.v=0;ST.vt=0;ST.win=stWin();NOTICE_AT=0;window.__SES=SES;dbg("conn: "+line);dbg("A new live: TikTok room "+room)}
+function keepConn(l){var rm=/Conectado a la sala (\d+)/.exec(l);
+  if(rm){if(SES.room&&SES.room!==rm[1]&&SES.rows.some(function(r){return r.v>0}))newLive(rm[1],l);else SES.room=rm[1];NOLIVE=false}
+  if(/El usuario no está en directo ahora/.test(l))NOLIVE=true;if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó por/.test(l))NOTICE_AT=Date.now();
   /* the switch in Settings: [time, 0 off / 1 on again], only once it has been turned off */
   var sw=SES.rdSw,last=sw&&sw.length?sw[sw.length-1][1]:1;if(/Lectura con tu sesión apagada/.test(l)&&last){(SES.rdSw=sw||[]).push([Date.now(),0])}
   else if(/Sesión de TikTok guardada: abriendo el lector web/.test(l)&&!last){sw.push([Date.now(),1])}if(SES.rdSw&&SES.rdSw.length>10)SES.rdSw.shift();
@@ -2092,7 +2107,7 @@ function timed(name,fn){return function(){var t=performance.now();try{return fn.
    50 ms are added up for the summary (SES.lf); the ones over 150 ms are written in the log (the first 200) */
 var LFS=SES.lf={n:0,ms:0,own:0,draw:0,out:0,float:0};
 /* the floating card (float.html, in this page) sends its own time every 5 s: all of it, not only in long frames */
-window.addEventListener("message",function(m){var d=m.data;if(d&&typeof d.floatMs==="number"&&m.source===mixWin())LFS.float=d.floatMs});
+var FLOATMS=0,FLOAT0=0;window.addEventListener("message",function(m){var d=m.data;if(d&&typeof d.floatMs==="number"&&m.source===mixWin()){FLOATMS=d.floatMs;LFS.float=FLOATMS-FLOAT0}});
 function mixWin(){var f=document.getElementById("mix");return f&&f.contentWindow}
 function ownIn(a,b){var t=0,by={};for(var i=0;i<OWN.length;i++){var o=OWN[i];if(!o||o[1]<=a||o[0]>=b)continue;var d=Math.min(b,o[1])-Math.max(a,o[0]);t+=d;by[o[2]]=(by[o[2]]||0)+d}return {t:t,by:by}}
 try{var LF=0;new PerformanceObserver(function(l){l.getEntries().forEach(function(e){var s0=e.startTime,end=s0+e.duration,rs=e.renderStart||end,
