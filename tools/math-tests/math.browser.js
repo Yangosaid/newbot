@@ -29,6 +29,8 @@
    · the summary says when the app was in the background (and how soon after TikTok's notice), when Android blocked the
      app's internet, and how often the web reader reloaded TikTok's page
    · the game waits while the app is off screen (and goes on by itself when it is back)
+   And the new look (build 283), at the host's phone size: the winners board (the fastest big, the others beside it, nothing on
+   top of anything), the clock stays on screen in the break, «Top levels» is never cut off
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -423,6 +425,39 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   await q3.waitForTimeout(1500);
   st = await q3.evaluate(() => ({ line: __SES.dbg.filter(l => /Slow frame/.test(l) && /busyTimer/.test(l)).slice(-1)[0] || "", floatFromFrame: __SES.lf.float >= 0 && typeof __SES.lf.float === "number", round: __math().st }));
   ok(/this page (\d+) ms \(busyTimer \1\)/.test(st.line) && st.round === "ask" && !errs3.length, "opened as a file like on the phone: the game runs, and a slow frame says which of its functions ran", { st, errs: errs3.slice(0, 3) });
+  /* 23 · the new look (build 283), at the size of the host's phone (361 × 781): the winners board in the announcement (the
+     fastest big, the next 7 beside it, nothing on top of anything, nothing outside the card, then pages of names for the rest),
+     the clock and the tournament number stay on screen in the break, and «Top levels» is never cut off */
+  const q4 = await b.newPage({ viewport: { width: 361, height: 781 } }); const errs4 = []; q4.on("pageerror", e => errs4.push(e.message));
+  await q4.addInitScript(() => { localStorage.clear(); localStorage.setItem("math1", JSON.stringify({ v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, safe: true, hostLed: false, voz: "off", diff: "easyp", time: 30, wait: -1, tour: 10, brk: 5, gcard: true, gthx: true, vote: false, sup: false, autoPause: false, teams: false, mus: 0, vol: 0 })) });
+  const T4 = Date.parse("2026-12-29T21:00:00Z");
+  await q4.clock.install({ time: T4 }); await q4.goto(URL); await q4.clock.pauseAt(T4 + 2000); await q4.clock.runFor(500);
+  const until4 = async (want, max) => { for (let i = 0; i < max && await q4.evaluate(w => __R.st !== w, want); i++) await q4.clock.runFor(500) };
+  const NICKS = ["Valentina_Lopez_2026", "Mateo", "Sofía 🌸", "J", "Camila Rodríguez", "Lucas10", "Ana", "Benjamín_mx", "Isa", "Tomás", "Emma", "Leo"];
+  const board = () => q4.evaluate(() => { const w = document.getElementById("rWin"), R0 = w.getBoundingClientRect(), wb = w.querySelector(".wb");
+    const els = [...w.querySelectorAll(".wh,.wk")].map(e => { const r = e.getBoundingClientRect(); return { k: e.className, x: r.left, y: r.top, r: r.right, b: r.bottom, nm: (e.querySelector(".nm") || {}).textContent || "", nmW: (e.querySelector(".nm") || {}).clientWidth || 0 } });
+    const inside = els.every(e => e.x >= R0.left - 1 && e.r <= R0.right + 1 && e.y >= R0.top - 1 && e.b <= R0.bottom + 1);
+    let overlap = 0; for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) { const a = els[i], c = els[j]; if (a.x < c.r - 1 && c.x < a.r - 1 && a.y < c.b - 1 && c.y < a.b - 1) overlap++ }
+    return { cls: wb ? wb.className : "", hero: els.filter(e => e.k === "wh").map(e => e.nm), chips: els.filter(e => /^wk/.test(e.k)).map(e => e.nm), minNameW: Math.min(...els.map(e => e.nmW)), inside, overlap, wall: (w.querySelector(".wall") || {}).textContent || "" } });
+  const play = async n => { const a = await q4.evaluate(() => { __t.startRound(); return String(__R.q.a) });
+    for (let i = 0; i < n; i++) { await q4.evaluate(([u, t]) => __t.onEvent({ type: "chat", user: "w" + u, nick: t[0], text: t[1] }), [i, [NICKS[i], a]]); await q4.clock.runFor(150) }
+    await until4("reveal", 80); await q4.waitForTimeout(1900); return board() };
+  await q4.evaluate(() => { __t.onEvent({ type: "status", ok: true, text: "Conectado" }); __t.onEvent({ type: "viewers", count: 120, total: 300 }) });
+  const B = {}; for (const n of [1, 3, 8, 12]) { B[n] = await play(n); if (n === 12) { await q4.clock.runFor(3200); B.wall = await board() } await until4("ask", 60) }
+  ok(B[1].cls === "wb n1" && B[1].hero.length === 1 && /Valentina_Lopez_2026/.test(B[1].hero[0]) && !B[1].chips.length && B[1].inside, "one right answer: alone and big on the winners board", B[1]);
+  ok(B[3].cls === "wb n3" && /🥇/.test(B[3].hero[0]) && B[3].chips.length === 2 && /🥈 Mateo/.test(B[3].chips[0]) && /🥉 Sofía/.test(B[3].chips[1]) && B[3].inside && !B[3].overlap, "three: the fastest big with 🥇, then 🥈 and 🥉 beside it in one column", B[3]);
+  ok(B[8].cls === "wb n5" && B[8].chips.length === 7 && B[8].inside && !B[8].overlap && B[8].minNameW >= 44, "eight: the fastest and 7 more in two columns, all inside the card, none on top of another, every name at least 44 px wide", B[8]);
+  ok(B[12].chips.length === 7 && B[12].inside && !B[12].overlap && ["Isa", "Tomás", "Emma", "Leo"].every(x => B.wall.wall.indexOf(x) >= 0), "twelve: 8 on the board, then a page with the other 4", { board: B[12], wall: B.wall.wall });
+  for (let k = 0; k < 4; k++) await play(12);
+  await q4.evaluate(() => window.__endTour()); await until4("break", 200); await q4.clock.runFor(1000);
+  st = await q4.evaluate(() => ({ W: innerWidth, top: [...document.querySelectorAll("#top .pill")].filter(e => !e.hidden && e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [e.id, e.textContent, Math.round(r.left), Math.round(r.right)] }) }));
+  ok(st.top.length >= 2 && st.top.every(x => x[2] >= 0 && x[3] <= st.W) && st.top.some(x => x[0] === "timer" && /^\d+:\d\d$/.test(x[1])) && st.top.some(x => x[0] === "round" && /Next tournament/.test(x[1]) && /Próximo torneo/.test(x[1])), "the break: «Next tournament / Próximo torneo», the tournament and the clock all on screen (until build 282 the clock was pushed off the right edge)", st);
+  for (let i = 0; i < 90 && await q4.evaluate(() => document.getElementById("bHall").hidden); i++) await q4.clock.runFor(1000);
+  await q4.waitForTimeout(400);
+  st = await q4.evaluate(() => { const h = document.getElementById("bHall"), K = document.getElementById("brk").getBoundingClientRect(), r = e => e.getBoundingClientRect();
+    return { shown: !h.hidden, rows: h.querySelectorAll(".hr").length, fits: h.scrollHeight <= h.clientHeight + 1, title: r(h.querySelector("h2")).top >= K.top + 2, foot: r(h.querySelector(".ft")).bottom <= K.bottom - 2 } });
+  ok(st.shown && st.rows >= 3 && st.fits && st.title && st.foot, "«Top levels» in the break: the title, every row and the note under them inside the card (until build 282 the title and the note were cut off)", st);
+  ok(!errs4.length, "no errors in the page at the phone's size", errs4.slice(0, 3));
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
   process.exit(fails ? 1 : 0);

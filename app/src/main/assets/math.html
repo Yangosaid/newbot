@@ -113,20 +113,35 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #pEnt.ok{background:#1f8a4c;box-shadow:0 0 16px rgba(74,222,128,.8)}#pEnt.bad{background:#a8302a}
 #pBulb.lit{background:#5a4a10;box-shadow:0 0 18px rgba(255,210,60,.9);animation:beat 1.2s ease-in-out infinite}
 .pgrid{flex:2;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:.8vh}
-/* bubbles (inside the announcement): everyone who answered right floats up with their photo and name */
-.bb{position:absolute;bottom:-40%;display:flex;flex-direction:column;align-items:center;gap:2px;animation:bbUp 2.2s cubic-bezier(.3,.5,.5,1) both;transform-origin:50% 100%}
-.bb .in{display:flex;flex-direction:column;align-items:center;gap:3px;animation:bbSway 1.4s ease-in-out infinite}
-.bb .av{position:relative;width:min(13vw,6.6vh);height:min(13vw,6.6vh);border-radius:50%;overflow:hidden;border:3px solid #7dffb0;display:grid;place-items:center;font:800 4vh/1 var(--display);
-  box-shadow:0 0 18px rgba(125,255,176,.8),inset 0 0 14px rgba(255,255,255,.5)}
-.bb .av img{width:100%;height:100%;object-fit:cover}
-.bb .av:after{content:"";position:absolute;left:16%;top:10%;width:34%;height:22%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1px);transform:rotate(-30deg)}
-.bb.first .av{width:min(18vw,8.8vh);height:min(18vw,8.8vh);border-color:var(--gold);box-shadow:0 0 26px rgba(255,201,60,.95),inset 0 0 14px rgba(255,255,255,.5)}
-.bb .nm{font:800 clamp(11px,1.6vh,17px)/1.1 var(--display);background:rgba(0,0,0,.55);padding:2px 9px;border-radius:99px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bb .pt{font:800 clamp(12px,1.8vh,19px)/1 var(--display);color:#7dffb0;text-shadow:0 0 8px rgba(0,0,0,.8)}
-.bb.first .pt{color:var(--gold)}
-.bb .pt small{color:#e6ecff;font-size:.8em}
-@keyframes bbUp{0%{bottom:-40%;opacity:0;transform:scale(.3)}14%{opacity:1;transform:scale(1.12)}24%{transform:scale(1)}80%{opacity:1}100%{bottom:80%;opacity:0}}
-@keyframes bbSway{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+/* the winners board (inside the announcement): the fastest right answer big on the left, the next 7 in tidy rows beside it.
+   Until build 282 they floated up as bubbles that crossed each other and gathered under the title; now each one pops in
+   at its own place and stays for the whole announcement, so everyone can find their own name */
+#rWin .wb{position:absolute;inset:.3vh .5vh;display:flex;align-items:center;gap:1.2vh}
+#rWin .wh{flex:0 0 38%;min-width:0;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35vh;
+  animation:wIn .5s cubic-bezier(.2,.9,.3,1.25) both}
+#rWin .wb.n1 .wh{flex:1}#rWin .wb.n1 .wks{display:none}
+#rWin .wh .aw{margin-top:.6vh}
+#rWin .wh .av{width:min(15vw,6.6vh);height:min(15vw,6.6vh);border-radius:50%;overflow:hidden;display:grid;place-items:center;font:800 3.6vh/1 var(--display);
+  border:3px solid var(--gold);box-shadow:0 0 0 4px rgba(255,201,60,.18),0 0 22px rgba(255,201,60,.75)}
+#rWin .wh .av img{width:100%;height:100%;object-fit:cover}
+#rWin .wh .nm{max-width:100%;font:800 clamp(12px,1.75vh,18px)/1.1 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:.25vh .9vh;border-radius:99px;background:rgba(0,0,0,.38);border:1px solid rgba(255,214,120,.45)}
+#rWin .wh .pt{font:800 clamp(14px,2.1vh,22px)/1 var(--display);color:var(--gold);text-shadow:0 0 10px rgba(255,201,60,.55)}
+#rWin .wh .pt small{color:#e6ecff;font-size:.72em}
+#rWin .wh .aw .lv{transform:translate(-50%,-92%)}
+#rWin .wb.sh .wh .av{width:min(12vw,5.2vh);height:min(12vw,5.2vh);font-size:2.9vh}#rWin .wb.sh .wh .lvup{display:none}#rWin .wb.sh .wh{gap:.2vh}
+#rWin .wks{flex:1;min-width:0;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,3vh);gap:.55vh .6vh;align-content:center}
+#rWin .wb.n5 .wks{grid-template-columns:repeat(2,minmax(0,1fr))}#rWin .wb.n5 .wh{flex-basis:33%}#rWin .wb.n5 .wk{gap:4px;padding:0 5px 0 2px}#rWin .wb.n5 .wk b{font-size:.9em}
+#rWin .wk{display:flex;align-items:center;gap:5px;min-width:0;padding:0 7px 0 3px;border-radius:99px;background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(0,0,0,.22));
+  border:1px solid rgba(125,255,176,.45);font:800 clamp(11px,1.55vh,16px)/1 var(--display);animation:wIn .45s cubic-bezier(.2,.9,.3,1.25) both}
+#rWin .wk .av{width:2.4vh;height:2.4vh;min-width:18px;min-height:18px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:.8em;flex:none}
+#rWin .wk .av img{width:100%;height:100%;object-fit:cover}
+#rWin .wk .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#rWin .wk b{color:#7dffb0;flex:none}#rWin .wk i{font-style:normal;font-size:.85em;flex:none}#rWin .wk .md{font-size:1em}
+#rWin .wk.k1{border-color:#e6edf7;box-shadow:inset 0 0 0 1px rgba(230,237,247,.25)}#rWin .wk.k1 b{color:#f2f6ff}
+#rWin .wk.k2{border-color:#f0b27a;box-shadow:inset 0 0 0 1px rgba(240,178,122,.25)}#rWin .wk.k2 b{color:#ffd2a8}
+#rWin .wb.n5 .wk .md,#rWin .wb.n5 .wk.k3 b,#rWin .wb.n5 .wk .up{display:none}
+@keyframes wIn{0%{opacity:0;transform:translateY(1vh) scale(.6)}60%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:none}}
 #qTxt .q.sol{color:#7dffb0;text-shadow:0 0 22px rgba(125,255,176,.95);animation:qin .5s cubic-bezier(.2,.9,.3,1.3)}
 #qcard.solved{border-color:#7dffb0;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(80,255,160,.5)}
 #qcard.unsolved{border-color:#ff9a8a}
@@ -230,15 +245,15 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 /* ⭐ the champion's star above the photo, for 6 hours */
 .aw{position:relative;display:inline-flex;flex:none}
 .aw .star{position:absolute;left:50%;bottom:72%;transform:translateX(-50%);line-height:1;font-style:normal;z-index:3;pointer-events:none;filter:drop-shadow(0 0 3px rgba(255,200,40,.95));font-size:1.5vh}
-.pd .aw .star{font-size:2.3vh;bottom:80%}.bb .aw .star{font-size:3.2vh;bottom:82%}.r .aw .star{bottom:38%;left:85%;font-size:1.3vh}.fc .aw .star{bottom:40%;left:85%;font-size:1.2vh}
+.pd .aw .star{font-size:2.3vh;bottom:80%}.wh .aw .star{font-size:2.6vh;bottom:84%}.wk .aw .star{bottom:40%;left:85%;font-size:1.2vh}.r .aw .star{bottom:38%;left:85%;font-size:1.3vh}.fc .aw .star{bottom:40%;left:85%;font-size:1.2vh}
 #pWho .aw .star{bottom:40%;left:85%;font-size:1.2vh}#bChamp .aw .star{font-size:3.6vh;bottom:84%}
 /* 🎓 the level badge under the photo (levels carry over from one live to the next); only where the photo is big enough */
 .aw .lv{display:none;position:absolute;left:50%;top:100%;transform:translate(-50%,-72%);z-index:3;font:800 1.2vh/1 var(--display);font-style:normal;padding:.22vh .55vh;border-radius:99px;color:#0d1220;background:var(--lc);border:1px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none}
-.pd .aw .lv,.bb .aw .lv,#bChamp .aw .lv{display:block}.pd .aw .lv{font-size:1.25vh}.bb .aw .lv{font-size:1.5vh}#bChamp .aw .lv{font-size:1.9vh}
+.pd .aw .lv,.wh .aw .lv,#bChamp .aw .lv{display:block}.pd .aw .lv{font-size:1.25vh}.wh .aw .lv{font-size:1.4vh}#bChamp .aw .lv{font-size:1.9vh}
 .lt1{--lc:#c3cede}.lt2{--lc:#7ad3ff}.lt3{--lc:#7dffb0}.lt4{--lc:#ffc93c}.lt5{--lc:#ff9a62}.lt6{--lc:#e2a8ff}
 .lv.lt6,.lvp.lt6{background:linear-gradient(90deg,#c18cff,#ff7ab0)}
 .lvp{display:inline-block;font:800 .8em/1 var(--display);font-style:normal;padding:.14em .36em;border-radius:99px;color:#0d1220;background:var(--lc);margin-right:.32em;vertical-align:.06em}
-.bb .lvup{font:800 clamp(10px,1.45vh,16px)/1 var(--display);color:#0d1220;background:linear-gradient(90deg,#ffe066,#7dffb0);padding:2px 8px;border-radius:99px;box-shadow:0 0 12px rgba(125,255,176,.85);white-space:nowrap;animation:lvPop .5s cubic-bezier(.3,1.6,.5,1) .35s both}
+.wh .lvup{font:800 clamp(10px,1.45vh,16px)/1 var(--display);color:#0d1220;background:linear-gradient(90deg,#ffe066,#7dffb0);padding:2px 8px;border-radius:99px;box-shadow:0 0 12px rgba(125,255,176,.85);white-space:nowrap;animation:lvPop .5s cubic-bezier(.3,1.6,.5,1) .35s both}
 @keyframes lvPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 /* 🎓 the best levels among today's players (in the break) */
 #bHall{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:.55vh;width:100%;height:100%}
@@ -258,7 +273,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #top #round.final,#top #round.boss{flex:none}
 #round.final{color:#fff;background:linear-gradient(90deg,#ff5e9a,#a46bff);border-color:#ffc2dc;animation:tick 1.1s ease-in-out infinite}
 #rWin .wall{position:absolute;inset:.4vh 0 2.6vh;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.5vh .6vh;animation:qin .35s ease}
-#rWin .wc{display:flex;align-items:center;gap:5px;min-width:0;padding:0 6px 0 3px;border-radius:99px;background:rgba(0,0,0,.32);border:1px solid rgba(125,255,176,.45);font:800 clamp(11px,1.55vh,16px)/1 var(--display)}
+#rWin .wc{display:flex;align-items:center;gap:5px;min-width:0;max-height:3.4vh;align-self:center;height:100%;box-sizing:border-box;padding:0 6px 0 3px;border-radius:99px;background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(0,0,0,.22));border:1px solid rgba(125,255,176,.45);font:800 clamp(11px,1.55vh,16px)/1 var(--display)}
 #rWin .wc .av{width:2.7vh;height:2.7vh;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:.8em;flex:none}#rWin .wc .av img{width:100%;height:100%;object-fit:cover}
 #rWin .wc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rWin .wc b{color:#7dffb0}
 #rWin .wc .aw .star{bottom:40%;left:85%;font-size:1.2vh}
@@ -281,9 +296,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #bGift .sx b{font:800 clamp(10px,1.45vh,16px)/1.05 var(--display);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:.3vh}
 #bGift .sx em{font:800 clamp(10px,1.35vh,15px)/1 var(--display);font-style:normal;color:#ffd1e3}
 #bGift.has .gro{display:none}#bGift.has .gln b{font-size:clamp(14px,2.2vh,23px)}#bGift.has .gln span{font-size:clamp(12px,1.8vh,19px)}#bGift.has .gtop{display:flex;flex-direction:column;align-items:center;gap:1.5vh;width:100%;max-width:100%;white-space:normal;overflow:visible}#bGift .gsh{font:800 clamp(11px,1.5vh,16px)/1.1 var(--display);color:#ffd1e3;letter-spacing:.02em;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}#bGift .gsh bdi{font-family:"Cairo",var(--body)}
-.bb .lvup.lst{background:linear-gradient(90deg,#7ad3ff,#c18cff)}
+.wh .lvup.lst{background:linear-gradient(90deg,#7ad3ff,#c18cff)}
 #rWin .wn{position:absolute;left:0;right:0;bottom:0;font:800 clamp(11px,1.5vh,16px)/2.4vh var(--display);color:#cfe}
-.bb.sm .av{width:min(9vw,4.6vh);height:min(9vw,4.6vh);border-width:2px;font-size:2.6vh;box-shadow:none}.bb.sm .av:after{display:none}.bb.sm .in{animation:none}.bb.sm{animation-duration:2.4s}.bb.sm .nm{font-size:clamp(10px,1.35vh,14px);max-width:24vw}.bb.sm .pt{font-size:clamp(10px,1.4vh,15px)}
 /* 🙏 support line (Arabic, English, Spanish, one at a time) */
 #sup{position:absolute;top:45.4%;left:3%;right:3%;height:2.9%;min-height:22px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:99px;
   background:linear-gradient(90deg,rgba(255,61,139,.25),rgba(255,201,60,.22));border:1px solid rgba(255,201,60,.35);font:800 clamp(12px,1.75vh,19px)/1 var(--display);white-space:nowrap;padding:0 10px}
@@ -370,6 +384,70 @@ input[type=range]{flex:1}
 #apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
 #stSum,#stOld{white-space:pre-wrap;font:12px/1.45 monospace;color:#dfe6ff;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:6px 0 0;max-height:46vh;overflow:auto}
 #monC{display:flex;gap:14px;font:800 20px/1 var(--display);margin:6px 0}
+
+/* ---------- the look (build 283): a quiz-show stage on graph paper, gold frames, keys that look like keys ----------
+   All of it is drawn once (gradients, borders, shadows; no blur filters, nothing that repaints the screen by itself).
+   The only movement it adds is transform and opacity: the champion's rays and the winners popping in */
+#stage:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 85% at 50% 42%,transparent 50%,rgba(0,0,0,.5) 100%),
+    radial-gradient(75% 30% at 50% -3%,rgba(255,236,190,.17),transparent 72%),
+    conic-gradient(from 146deg at 50% -6%,transparent 0deg,rgba(255,236,196,.06) 8deg,transparent 16deg 26deg,rgba(255,236,196,.05) 34deg,transparent 42deg 52deg,rgba(255,236,196,.06) 60deg,transparent 68deg),
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 50% 0/26px 26px,
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 50% 0/26px 26px}
+#bgNums{opacity:.2}
+#bgNums span{color:transparent;-webkit-text-stroke:1.5px var(--num)}
+.pill{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 14px rgba(0,0,0,.35)}
+#top #timer{color:#ffe7a6;border-color:rgba(255,201,60,.6)}
+#top #timer.low{color:#ff8a7a;border-color:#ff8a7a}
+/* the break: «Next tournament» over «Próximo torneo», so the clock and the tournament number stay on screen */
+#top #round.nx{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:2px 12px;font-size:clamp(12px,1.75vh,18px);line-height:1}
+#top #round.nx small{font:700 clamp(10px,1.35vh,14px)/1 var(--body);color:var(--ink-dim);letter-spacing:.02em}
+/* the question card: a framed panel, a gold line inside the border and gold corners */
+#qcard{border-color:rgba(255,214,120,.42);box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 6px rgba(0,0,0,.1),inset 0 0 0 7px rgba(255,214,120,.14)}
+#qcard:after,#reveal:after,#brk:after{content:"";position:absolute;inset:7px;border-radius:15px;pointer-events:none;opacity:.8;background-repeat:no-repeat;
+  background-image:linear-gradient(var(--fr),var(--fr)),linear-gradient(var(--fr),var(--fr)),linear-gradient(var(--fr),var(--fr)),linear-gradient(var(--fr),var(--fr)),
+    linear-gradient(var(--fr),var(--fr)),linear-gradient(var(--fr),var(--fr)),linear-gradient(var(--fr),var(--fr)),linear-gradient(var(--fr),var(--fr));
+  background-size:18px 2px,2px 18px,18px 2px,2px 18px,18px 2px,2px 18px,18px 2px,2px 18px;
+  background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+#qcard,#brk{--fr:#ffc93c}#reveal{--fr:#7dffb0}#reveal.none{--fr:#ff9a8a}
+#qLab{color:#ffe2a0}
+#qLab:after{content:"";display:block;width:3.4em;height:2px;margin:.45em auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#qTxt{text-shadow:0 2px 0 rgba(0,0,0,.28),0 8px 24px rgba(0,0,0,.55)}
+#qCall{background:radial-gradient(circle at 50% 40%,var(--c1),var(--c2) 75%),var(--night)}
+#tbar{background:rgba(0,0,0,.38);box-shadow:inset 0 1px 1px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.1)}
+#tfill{box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+/* the leaderboard */
+#rank{border-color:rgba(255,214,120,.24);box-shadow:0 12px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.1)}
+#rank h4{color:#ffe9b8}
+.r{background:linear-gradient(90deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-color:rgba(255,255,255,.09)}
+.r .md{background:rgba(255,214,120,.16);color:#ffe2a0}
+.fc{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border-color:rgba(255,255,255,.16)}
+/* the keypad takes the colours of the tournament; keys with a light top edge and a shadow under them */
+#pad{background:linear-gradient(180deg,var(--c1),var(--c2));border-color:rgba(255,214,120,.24);box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+#pAns{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.12)}
+.pk{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 0 rgba(0,0,0,.35)}
+.pk.on{background:rgba(255,214,120,.35)}
+#pEnt:not(.on):not(.ok):not(.bad){background:linear-gradient(180deg,rgba(255,214,120,.3),rgba(255,214,120,.1));border-color:rgba(255,214,120,.42);color:#fff3d6}
+/* the announcement */
+#reveal{background:radial-gradient(90% 55% at 50% 0%,rgba(125,255,176,.22),transparent 70%),linear-gradient(160deg,#145a3c,#0a2424);
+  box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 6px rgba(125,255,176,.2)}
+#reveal.none{background:radial-gradient(90% 55% at 50% 0%,rgba(255,154,138,.2),transparent 70%),linear-gradient(160deg,#5a1e28,#280e1e);
+  box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 6px rgba(255,154,138,.2)}
+/* the break: slow golden rays behind the champion's photo */
+#brk{box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 6px rgba(255,214,120,.22)}
+#bChamp .aw:before{content:"";position:absolute;left:50%;top:50%;width:24vh;height:24vh;margin:-12vh 0 0 -12vh;border-radius:50%;pointer-events:none;z-index:-1;
+  background:repeating-conic-gradient(rgba(255,214,120,.24) 0deg 7deg,transparent 7deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,#000 22%,transparent 68%);mask-image:radial-gradient(circle,#000 22%,transparent 68%);animation:spin 30s linear infinite}
+/* «Top levels»: the rows share the height of the card, so the title and the note under them are never cut off */
+#bHall{gap:.35vh}
+#bHall h2{flex:none;margin:0}
+#bHall .hr{flex:0 1 3.6vh;min-height:0;overflow:hidden;padding-top:0;padding-bottom:0}
+#bHall .av{width:2.5vh;height:2.5vh}
+#bHall .ft{flex:none;font-size:clamp(9px,1.2vh,13px);line-height:1.2;margin-top:0}
+/* the pause: a card in the middle of the dimmed screen */
+#pause{background:radial-gradient(circle at 50% 45%,rgba(18,22,56,.55),rgba(3,4,14,.88))}
+#pause>div{padding:2.4vh 8vw;border-radius:22px;background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid rgba(255,214,120,.45);
+  box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 6px rgba(0,0,0,.1)}
 </style>
 </head>
 <body>
@@ -410,7 +488,7 @@ input[type=range]{flex:1}
         <p class="note">TikTok penalises "non-creator-centred games": games driven by gifts, taps or comments without the creator playing (avatars or characters chosen by gifts, endless automatic loops). With both options on, you lead the quiz: you read each question, comment the answers and press ▶ for the next one. Gifts are shown only by TikTok itself. Keep the 🗣️ announcer off on TikTok and talk yourself. Don't use the Throne war, the Printer or the games with avatars on TikTok.</p>
       </div>
       <div class="grp"><h3>🧮 Number duel</h3>
-        <p class="note">A maths puzzle appears and viewers answer in the comments; the app reads every answer by itself (also ١٢٣ and numbers in words: «quince», «fifteen», «خمسة عشر»). «Mix» plays waves of 12 questions from easy (25 s) to hard, shuffled every time, with tricks 😈 and logic 🧩; the last one of each wave is the 👑 boss question (double points). After the first right answer the question stays open a few seconds for the others, then the answer is announced and everyone right floats up in a bubble. Points: 1st +10, 2nd +6, 3rd +4, the rest +2; the same winner twice in a row +2; 3 right answers in a row and more 🔥 +1 each. Guessing does not pay: after 3 wrong answers a right one is worth +1, and a comment with more than 3 numbers is ignored.</p>
+        <p class="note">A maths puzzle appears and viewers answer in the comments; the app reads every answer by itself (also ١٢٣ and numbers in words: «quince», «fifteen», «خمسة عشر»). «Mix» plays waves of 12 questions from easy (25 s) to hard, shuffled every time, with tricks 😈 and logic 🧩; the last one of each wave is the 👑 boss question (double points). After the first right answer the question stays open a few seconds for the others, then the answer is announced and everyone right appears on the winners board. Points: 1st +10, 2nd +6, 3rd +4, the rest +2; the same winner twice in a row +2; 3 right answers in a row and more 🔥 +1 each. Guessing does not pay: after 3 wrong answers a right one is worth +1, and a comment with more than 3 numbers is ignored.</p>
         <p class="note">🏆 Tournaments: the leaderboard starts from zero every 10 minutes (or what you choose). When the time is up the question being played is finished, the champion is celebrated and wears a ⭐ over their photo for 6 hours, the final standings stay on screen, and the next tournament starts when you press ▶ (TikTok-safe mode) or after the break you choose. The colours change with every tournament.</p>
         <div class="ln"><label for="oDiff">Difficulty</label><select id="oDiff"><option value="e3m1">🔁 3 easy + 1 medium (repeats)</option><option value="mix">🎯 Mix: waves from easy to hard, always shuffled</option><option value="easyp">🙂✨ Easy + a little challenge</option><option value="fun">🎉 Fun puzzles (dice, legs, arrows, magic…)</option><option value="easy">🙂 Easy</option><option value="mid">🤔 Medium</option><option value="hard">🧠 Hard (still simple)</option><option value="trick">😈 Lots of tricks</option><option value="logic">🧩 Logic (find the rule)</option><option value="fig">🔷 Figures (numbers in shapes)</option><option value="look">👀 Look and count (quick)</option></select></div>
         <div class="ln"><label for="oTime">Time per question</label><select id="oTime"><option value="0">⚡ Auto: easy 25 s, harder ones longer</option><option value="25">25 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
@@ -1356,7 +1434,7 @@ function startRound(){BQ.length=0;$("skip").classList.remove("wait");
   if(R.q)R.prev={a:R.q.a,alt:R.q.alt,round:G.n,until:now()+15000,got:R.got,ans:R.ans||{}};$("brk").hidden=true;
   G.n++;R.v0=ST.v;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);if(R.final){TOUR.warned=true;if(!R.forceKind&&easyDiff())R.forceKind=pick(["mid","mid","easyc"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
   R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.ans={};R.bad=0;R.echo=0;R.stale=0;R.altn=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
-  $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("final",!!R.final);
+  $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("final",!!R.final);$("round").classList.remove("nx");
   var qr=!R.boss&&!R.final&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.final)vz("final",null,3);else if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
   var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&!R.final&&b<=3?" · 👑 "+b:"");
   var c=$("qcard");c.classList.remove("solved","unsolved","pop");c.classList.toggle("trick",R.q.lv===4);c.classList.toggle("boss",R.boss);c.classList.toggle("final",!!R.final);
@@ -1424,7 +1502,7 @@ function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R
   $("qHint").innerHTML=(who?"🎁 "+esc(who)+": ":"")+"💡 "+esc(en)+" · "+esc(es);$("qHint").hidden=false;fitQ();$("pBulb").classList.add("lit");sfx("sparkle",.7);vz("hint",null,1)}
 
 /* the announcement: 1st +10, 2nd +6, 3rd +4, then +2 (late guessers +1); ×2 on the boss question; the same winner
-   twice in a row +2; 3 right answers in a row and more 🔥 +1. Everyone right floats up in a bubble for 3 s. */
+   twice in a row +2; 3 right answers in a row and more 🔥 +1. Everyone right appears on the winners board (3 s, longer for a big crowd). */
 function reveal(){stRound();R.st="reveal";
   var hits=R.hits.filter(function(h){return !h.late}).concat(R.hits.filter(function(h){return h.late})),mult=R.final?3:R.boss?2:1;
   var res=hits.map(function(h,i){var g=(h.late?1:i<3?[10,6,4][i]:2)*mult,again=i===0&&!h.late&&R.lastWinner===h.p.id?2*mult:0;return credit(h.p,g+again,G.n)});
@@ -1440,7 +1518,7 @@ function reveal(){stRound();R.st="reveal";
   $("qHint").hidden=true;fitQ();
   sfx("hit",.7);if(hits.length){setTimeout(function(){sfx("tada",.9)},120);confetti();if(hits.length>=8||R.boss||R.final)setTimeout(function(){sfx("crowd",.55)},350)}else if(tc>=2)setTimeout(function(){sfx("aww",.6)},200);else sfx("fail",.6);
   var lead0=VZ.lead;paintRank();saveRank();vzReveal(hits,tc,top,lead0);
-  /* everyone right floats up: the first 8 big, the others smaller one after the other (up to 12 s for a big crowd) */
+  /* everyone right appears: the first 8 on the winners board, then pages of names (a big crowd makes the announcement 20–32 s) */
   R.rv0=now();R.next=now()+(R.boss||R.final?4000:3000);R.big=Math.min(8,hits.length);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
   hits.slice(8).forEach(function(h,j){BQ.push([h,res[j+8]])})}
@@ -1499,10 +1577,15 @@ setInterval(function(){if(R.st!=="reveal"||!BQ.length)return;var t=now();if(t-R.
     +'</div><div class="wn">✅ '+(done+R.big+1)+'–'+(BN+R.big)+' / '+R.hits.length+(BQ.length?' · ⏭ '+Math.max(1,Math.round((cap-t)/1000))+'s':'')+'</div>';
   R.pageAt=t+pt;R.next=Math.min(cap,Math.max(R.next,R.pageAt+400));slowNote("nameWall",now()-t,", "+it.length+" names")},100);
 var MEDAL=["🥇 ","🥈 ","🥉 "];
-function bubble(h,c,ord){var box=$("rWin"),p=h.p,d=document.createElement("div"),sm=ord>=8,o=sm?0:ord;
-  d.className="bb"+(ord===0?" first":"")+(sm?" sm":"");d.style.left=(ord===0?40:sm?[3,67,35,19,83,51][ord%6]+Math.random()*3:[6,74,22,58,12,66,30,82,2][(ord-1)%9]+Math.random()*5)+"%";d.style.animationDelay=(o*0.16)+"s";d.style.opacity="0";
-  d.innerHTML='<div class="in">'+avh(p)+'<div class="nm">'+(MEDAL[ord]||"✅ ")+nm(p)+(c.back?" 👋":c.nw?" 🆕":"")+'</div><div class="pt">+'+c.g+(p.run>=3?" 🔥"+p.run:"")+(LASTPOS[p.id]!==undefined?' <small>#'+(LASTPOS[p.id]+1)+'</small>':"")+'</div>'+(c.up>1?'<div class="lvup">⬆️ Level '+c.up+'</div>':'')+(c.st>=2?'<div class="lvup lst">📺×'+c.st+'</div>':'')+'</div>';
-  box.appendChild(d);setTimeout(function(){d.remove()},(sm?2450:2300)+o*160);sfx("pop",sm?.3:.6,1+o*0.08);if(p.run===3&&c.fire)sfx("fire",.6)}
+/* the first 8 right answers on the winners board: the fastest one big (photo, name, points, a new level), the others beside it
+   in the order they answered; each pops in 0.16 s after the one before and stays until the announcement ends */
+function bubble(h,c,ord){var w=$("rWin"),box=w.firstElementChild,p=h.p,d=document.createElement("div");
+  if(!box||!box.classList.contains("wb")){w.innerHTML='<div class="wb n'+Math.min(R.big||1,5)+(w.clientHeight<innerHeight*.155?" sh":"")+'"><div class="wh"></div><div class="wks"></div></div>';box=w.firstElementChild}
+  var tag=nm(p)+(c.back?" 👋":c.nw?" 🆕":"");d.style.animationDelay=(ord*0.16)+"s";
+  if(!ord){d.className="wh";d.innerHTML=avh(p)+'<div class="nm">'+MEDAL[0]+tag+'</div><div class="pt">+'+c.g+(p.run>=3?" 🔥"+p.run:"")+(LASTPOS[p.id]!==undefined?' <small>#'+(LASTPOS[p.id]+1)+'</small>':"")+'</div>'
+      +(c.up>1?'<div class="lvup">⬆️ Level '+c.up+'</div>':c.st>=2?'<div class="lvup lst">📺×'+c.st+'</div>':'');box.replaceChild(d,box.firstElementChild)}
+  else{d.className="wk k"+Math.min(ord,3);d.innerHTML=avh(p)+'<span class="nm">'+(ord<3?'<i class="md">'+MEDAL[ord]+'</i>':'')+tag+'</span><b>+'+c.g+'</b>'+(p.run>=3?'<i class="fi">🔥'+p.run+'</i>':'')+(c.up>1?'<i class="up">⬆️</i>':'');box.lastElementChild.appendChild(d)}
+  sfx("pop",.6,1+ord*0.08);if(p.run===3&&c.fire)sfx("fire",.6)}
 
 function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
   if(PAUSED)return;
@@ -1551,7 +1634,7 @@ function endTour(){
   stEv("tour_end",{tour:TOUR.no,players:ranked().length,champ:FINAL[0]?FINAL[0].nick||FINAL[0].id:"",pts:FINAL[0]?FINAL[0].pts:0});
   var c=FINAL[0];if(c){var o=STARS[c.id],n=o&&o.u>Date.now()?(o.n||1)+1:1;STARS[c.id]={u:Date.now()+6*3600e3,n:n};saveStars()}
   $("reveal").hidden=true;$("brk").hidden=false;$("qcard").classList.remove("trick","boss","final","solved","unsolved");$("qTxt").innerHTML="";$("qStat").textContent="";$("qAsk").innerHTML="";padClear();$("feed").innerHTML="";CHIPS.length=0;
-  $("round").textContent="🔁 Next tournament · Próximo torneo";$("round").classList.remove("boss","final");$("supP").hidden=true;$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
+  $("round").innerHTML="🔁 Next tournament<small>Próximo torneo</small>";$("round").classList.remove("boss","final");$("round").classList.add("nx");$("supP").hidden=true;$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
   $("bChamp").innerHTML=c?'<h2>🏆 Champion · Campeón · <bdi><b>البطل</b></bdi></h2>'+avh(c)+'<div class="nm"><bdi>'+nm(c)+'</bdi></div><div class="pt">'+c.pts+' pts · ✔ '+c.ok+'</div><div class="pt">⭐ 6 h · 6 horas · <bdi><b>نجمة لمدة 6 ساعات</b></bdi></div>'
     :'<h2>🏁 Tournament '+TOUR.no+' · Torneo '+TOUR.no+'</h2><div class="pt">Nobody scored · Nadie puntuó · <b>لا أحد</b></div>';
   paintBreak();paintRank();saveRank();
