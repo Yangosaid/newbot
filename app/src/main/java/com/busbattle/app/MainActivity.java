@@ -37,7 +37,11 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private LiveSource live;
     /* the phone's internet: when it comes back after a cut, the connection and the web reader start again at once */
-    private volatile boolean netLost, wasLive;
+    private volatile boolean netLost, wasLive, netBlocked;
+    /* when the app left the screen (0: on screen). Written in the log, with Android blocking the app's own internet: in 5 of
+       the 11 lives with TikTok's notice the connection broke 6 to 91 s after it ("Software caused connection abort") while
+       Android never said the phone lost its internet. Maybe the app was in the background then: these lines will tell */
+    private long bgAt;
     private android.net.ConnectivityManager.NetworkCallback netCb;
     private WebTap tap;
     static final boolean YOUTUBE = "youtube".equals(BuildConfig.FLAVOR) || "mathyt".equals(BuildConfig.FLAVOR);
@@ -225,6 +229,12 @@ public class MainActivity extends Activity {
                 @Override public void onLost(android.net.Network n) {
                     android.net.Network a = cm.getActiveNetwork();
                     if (a == null || a.equals(n)) { netLost = true; log("Internet del teléfono perdido: esperando a que vuelva"); }
+                }
+                // Android 10 and later: the phone is online but this app may not use it (for example in the background)
+                @Override public void onBlockedStatusChanged(android.net.Network n, boolean blocked) {
+                    if (blocked == netBlocked) return;
+                    netBlocked = blocked;
+                    log(blocked ? "Android bloqueó la red de esta app (el teléfono sigue con internet)" : "Android devolvió la red a esta app");
                 }
                 @Override public void onAvailable(android.net.Network n) {
                     if (!netLost) return;
@@ -887,6 +897,8 @@ public class MainActivity extends Activity {
     protected void onStop() {
         super.onStop();
         stopped = true;
+        bgAt = System.currentTimeMillis();
+        log("La app pasó a segundo plano");
         if (bgm != null) bgm.play("", 0f);
     }
 
@@ -894,6 +906,7 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         stopped = false;
+        if (bgAt > 0) { log("La app volvió a la pantalla tras " + Math.round((System.currentTimeMillis() - bgAt) / 1000.0) + " s"); bgAt = 0; }
         if (bgm != null && !bgmName.isEmpty()) bgm.play(bgmName, bgmVol);
     }
 

@@ -25,6 +25,9 @@
    · a pause keeps each answer's seconds (an answer sent while paused counts as at the pause)
    · the final ×3 in the easy modes is never «? − a = b»
    · the summary also says the gift and tap messages each connection brought, and the page list's repeats not sent
+   And after the lives of 29 Dec 2026:
+   · the summary says when the app was in the background (and how soon after TikTok's notice), when Android blocked the
+     app's internet, and how often the web reader reloaded TikTok's page
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -317,6 +320,25 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     for (let i = 0; i < 1500; i++) { __R.forceKind = "mid"; __R.final = false; __R.prev = null; const q = __t.newQ(); o.normal++; if (/^\? − \d+ = \d+$/.test(q.t)) o.normalMinusQ++ }
     __R.forceKind = ""; __R.final = false; c.diff = d0; return o });
   ok(st.minusQ === 0 && st.normalMinusQ > 0, "1500 finals of the medium kind in the easy+ mode: never «? − a = b» (it still comes in ordinary questions)", st);
+  /* 21 · 29 Dec: the app in the background (and how soon after TikTok's notice), Android blocking the app's internet and
+     the web reader reloading TikTok's page: kept in the live's record and shown in the summary */
+  await p.evaluate(() => { ["bg", "bgMs", "bgMax", "bgAfter", "blk", "rl"].forEach(k => delete __SES[k]); __t.appLog("19:40:10  El aviso de TikTok llegó por el lector web (tu sesión)") });
+  await p.clock.runFor(23000);
+  await p.evaluate(() => { __t.appLog("19:40:33  La app pasó a segundo plano"); __t.appLog("19:40:33  Android bloqueó la red de esta app (el teléfono sigue con internet)") });
+  await p.clock.runFor(30000);
+  st = await p.evaluate(() => {
+    ["19:41:03  La app volvió a la pantalla tras 30 s", "19:41:03  Android devolvió la red a esta app", "19:41:30  Lector web: sin datos de TikTok, recargando la página del directo",
+     "19:43:00  Lector web: sin datos de TikTok, recargando la página del directo (2 veces seguidas; si sigue sin datos, la próxima dentro de 180 s)",
+     "19:50:00  La app pasó a segundo plano", "19:50:20  La app volvió a la pantalla tras 20 s"].forEach(l => __t.appLog(l));
+    const S = __SES, f = x => __t.stSummary(x).split("\n").filter(l => /^(The app was in the background|After TikTok's notice|Android blocked|The web reader reloaded)/.test(l));
+    /* an older record without the counters: the same lines, from its log */
+    const O = JSON.parse(JSON.stringify(S)); ["bg", "bgMs", "bgMax", "bgAfter", "blk", "rl"].forEach(k => delete O[k]);
+    return { bg: S.bg, bgMs: S.bgMs, bgMax: S.bgMax, bgAfter: S.bgAfter, blk: S.blk, rl: S.rl, f: f(S), old: f(O) } });
+  const want21 = ["The app was in the background 2 times (50 s in all, the longest 30 s)", "After TikTok's notice the app went to the background 23 s later",
+    "Android blocked this app's internet once while the phone was online", "The web reader reloaded TikTok's page 2 times because the page sent no data"];
+  ok(st.bg === 2 && st.bgMs === 50000 && st.bgMax === 30000 && JSON.stringify(st.bgAfter) === "[23]" && st.blk === 1 && st.rl === 2
+    && JSON.stringify(st.f) === JSON.stringify(want21) && JSON.stringify(st.old) === JSON.stringify([want21[0], want21[2], want21[3]]),
+    "the app in the background (23 s after TikTok's notice), Android blocking its internet, the reader's reloads: in the live's record and the summary", st);
   await p.clock.runFor(3000);
   ok(!errs.length, "no errors in the page", errs.slice(0, 3));
 

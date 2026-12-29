@@ -60,6 +60,11 @@ final class WebTap {
     private String user = "";
     private volatile long lastFrame, startedAt;
     private volatile int frames, chats;
+    /* reloads in a row after which TikTok's page still sent no socket frame. On 29 Dec (00:48) the page sent almost none
+       for 49 minutes and was reloaded 33 times then, every 50 s; after 8 of the 18 reloads with measured frames the game stuttered
+       for 3.7 to 6.8 s. Now each reload that brings no frame doubles the wait: 45 s, 90 s, 180 s, then every 5 min */
+    private volatile int dryReloads;
+    static long quietLimit(int dry) { return Math.min(300000L, 45000L << Math.min(dry, 3)); }
     /* how long the TikTok page kept the thread (its long tasks), written in the log 60 s after each load and every 5 min */
     private final Object busyLock = new Object();
     private long busyMs, busyFrom;
@@ -69,7 +74,12 @@ final class WebTap {
         @Override public void run() {
             if (w == null) return;
             long quiet = System.currentTimeMillis() - Math.max(lastFrame, startedAt);
-            if (quiet > 45000) { sink.log("Lector web: sin datos de TikTok, recargando la página del directo"); load(); }
+            if (quiet > quietLimit(dryReloads)) {
+                int n = ++dryReloads;
+                sink.log("Lector web: sin datos de TikTok, recargando la página del directo"
+                    + (n > 1 ? " (" + n + " veces seguidas; si sigue sin datos, la próxima dentro de " + quietLimit(n) / 1000 + " s)" : ""));
+                load();
+            }
             long t = System.currentTimeMillis();
             if (!loadReported && t - startedAt >= 60000) { loadReported = true; reportBusy(t); }
             else if (t - busyFrom >= 300000) reportBusy(t);
@@ -85,6 +95,7 @@ final class WebTap {
     void start(String user) {
         stop();
         this.user = user;
+        dryReloads = 0;
         w = new WebView(act);
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
@@ -99,6 +110,7 @@ final class WebTap {
                 try {
                     byte[] b = Base64.decode(b64, Base64.DEFAULT);
                     lastFrame = System.currentTimeMillis();
+                    dryReloads = 0;
                     if (frames++ == 0) sink.log("Lector web conectado: leyendo los comentarios con tu sesión de TikTok");
                     sink.frame(b);
                 } catch (Exception ignored) {}
