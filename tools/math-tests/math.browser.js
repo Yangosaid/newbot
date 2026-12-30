@@ -36,6 +36,9 @@
    And each TikTok live its own record (build 285): another room once the record has viewers starts a new one (the switch
    carries over, the counts start again), and no lines with the last viewer count once TikTok says the live is over
    And off screen the record is saved 2 s after each new log line and with each sheet line (build 286)
+   And new viewers that stop arriving are written in the record, never on screen, and what TikTok sends the host's session
+   is kept, read only (build 288), and the winter look: snow on one canvas, frost and sky, off with ❄️, no falling snow
+   with «reduce motion», nothing of any holiday (build 288)
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -577,6 +580,91 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   ok(hid.row, "hidden: each sheet line is saved at once");
   ok(hid.backNoSave && hid.rowOnScreen && hid.every4, "back on screen: no extra saving (the 4th line saves when the page is idle, as before)");
   ok(!errs5.length, "no errors in the page off screen", errs5.slice(0, 3));
+
+  /* 27. build 288: new viewers that stop arriving are written in the record (TikTok's restriction stops them; this works
+     with the reader off, when no notice reaches the app), and what TikTok sends the host's session is kept, read only */
+  await q5.reload(); await q5.waitForTimeout(800);
+  const dr = await q5.evaluate(() => { const t = window.__t, S = window.__SES, a = {}, now = Date.now(),
+      row = (ago, j, c, v) => ({ t: now - ago * 1000, v, vt: v, act: 10, c, a: 0, ok: 0, l: 0, g: 0, coins: 0, j, f: 0, sh: 0, ph: "question", phs: "question", r: 1, tour: 1, cat: "easy" }),
+      fill = (from, step) => { S.rows.length = 0; for (let i = 0; i < 10; i++) S.rows.push(row(from - i * step, 20, 60, 150)) },
+      drops = () => S.ev.filter(e => e.k === "drop").length;
+    t.onEvent({ type: "viewers", count: 150, total: 400 });
+    // a lost connection: everything stops, the comments too
+    fill(330, 30); S.rows.push(row(30, 0, 0, 150)); window.__stRow(); a.loss = drops() === 0;
+    // the same fall in the first minutes of a live: not counted
+    fill(170, 15); S.rows.push(row(20, 2, 50, 150)); t.onEvent({ type: "join", user: "j1" }); t.onEvent({ type: "join", user: "j2" });
+    for (let i = 0; i < 50; i++) t.onEvent({ type: "chat", user: "d" + i, nick: "d" + i, text: "hola " + i });
+    window.__stRow(); a.early = drops() === 0;
+    // 6 minutes in: joins 20 -> 2 a line while 150 viewers keep commenting
+    fill(360, 30); S.rows.push(row(30, 2, 50, 150)); t.onEvent({ type: "join", user: "j3" }); t.onEvent({ type: "join", user: "j4" });
+    for (let i = 0; i < 50; i++) t.onEvent({ type: "chat", user: "e" + i, nick: "e" + i, text: "hola " + i });
+    window.__stRow(); const d = S.ev.filter(e => e.k === "drop")[0] || {};
+    a.drop = drops() === 1 && d.jb === 20 && d.jn === 2 && d.v === 150 && d.notice === false;
+    window.__stRow(); window.__stRow(); a.once = drops() === 1;
+    a.log = S.dbg.some(l => /New viewers stopped: 20\.0 → 2\.0 every 30 s while 150 viewers/.test(l) && /no notice reached the app/.test(l));
+    a.toast = !/viewers stopped|📉/.test(document.getElementById("toast").textContent);
+    t.onEvent({ type: "note", m: "AISummary", text: "A maths quiz where viewers answer in the comments", hex: "" });
+    t.onEvent({ type: "note", m: "OecLiveManager", text: "", hex: "0a0b08" });
+    const notes = S.ev.filter(e => e.k === "note"); a.notes = notes.length === 2 && notes[1].hex === "0a0b08";
+    const sum = t.stSummary(S), csv = t.csvOf([S]);
+    a.sum = /📉 New viewers stopped at .* 20 → 2 every 30 s, 150 viewers stayed and kept commenting\. TikTok's restriction is the likely reason \(no notice reached the app\)/.test(sum);
+    a.sumNote = /TikTok's messages to the host \(read only\):\n.*AISummary: A maths quiz where viewers answer/.test(sum) && !/OecLiveManager/.test(sum);
+    a.csv = csv.includes('New viewers stopped,"20 -> 2 every 30 s, 150 viewers, no notice"') && csv.includes("TikTok to the host: AISummary,A maths quiz") && csv.includes("TikTok to the host: OecLiveManager,bytes 0a0b08");
+    a.screen = !document.body.innerText.includes("A maths quiz where viewers") || !!document.getElementById("sheet").hidden;
+    return a });
+  ok(dr.loss && dr.early, "a lost connection (comments stop too) and a fall in the first 4 minutes are not counted", dr);
+  ok(dr.drop && dr.once, "joins 20 → 2 a line while 150 viewers keep commenting: one «new viewers stopped» in the record, with «no notice reached the app»", dr);
+  ok(dr.log && dr.toast, "it goes in the log, never on screen (no toast)", dr);
+  ok(dr.notes && dr.sumNote, "TikTok's messages to the host's session are kept; the summary lists the ones with words", dr);
+  ok(dr.sum && dr.csv, "the summary and the sheet say when the new viewers stopped; the sheet has the host messages (bytes when there are no words)", dr);
+  ok(!errs5.length, "no errors in the page with the new records", errs5.slice(0, 3));
+
+  /* 28. the winter look (build 288): on by default, snow and sky move by transform (and opacity) only, off with the ❄️
+     switch and still with «reduce motion»; nothing of any holiday anywhere in the page */
+  await q5.reload(); await q5.waitForTimeout(800);
+  const wi = await q5.evaluate(async () => { const a = {}, st = document.getElementById("stage"), disp = id => getComputedStyle(document.getElementById(id)).display,
+      props = el => el.getAnimations().map(x => x.effect.getKeyframes().flatMap(k => Object.keys(k).filter(p => !["offset", "easing", "composite", "computedOffset"].includes(p)))).flat();
+    a.on = st.classList.contains("winter") && disp("wSky") === "block" && disp("wCap1") === "block" && disp("wCap2") === "block";
+    const cv = document.getElementById("wSnow"), aur = document.querySelector("#wSky .aur"), lit = () => { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n };
+    const f0 = __snow.frames; await new Promise(r => setTimeout(r, 1000)); const f1 = __snow.frames;
+    a.flakes = __snow.n.join(); a.fps = f1 - f0; a.lit = lit();
+    a.snow = __snow.run && a.flakes === "30,18,8" && a.fps >= 20 && a.fps <= 40 && a.lit > 100;
+    a.sky = aur.getAnimations().length === 1 && [...new Set(props(aur))].sort().join() === "opacity,transform";
+    /* all that moves is behind the cards: the sky comes before them on the stage and has no z-index of its own */
+    const sky = document.getElementById("wSky"), q = document.getElementById("qcard"), rk = document.getElementById("rank");
+    a.behind = getComputedStyle(sky).zIndex === "auto" && getComputedStyle(sky).pointerEvents === "none" && !!(sky.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING) && sky.contains(cv);
+    /* the frost is in the cards' own background (under the writing); the snow strips lie on the top edges */
+    a.frost = /webp/.test(getComputedStyle(q).backgroundImage) && /webp/.test(getComputedStyle(rk).backgroundImage) && /webp/.test(getComputedStyle(document.getElementById("pad")).backgroundImage);
+    const c1 = document.getElementById("wCap1").getBoundingClientRect(), c2 = document.getElementById("wCap2").getBoundingClientRect();
+    a.caps = [Math.round(c1.top + 11 - q.getBoundingClientRect().top), Math.round(c2.top + 11 - rk.getBoundingClientRect().top)]; a.capsOn = a.caps.every(v => Math.abs(v) <= 1);
+    /* the cards' own states keep their colours in winter */
+    q.classList.add("final"); a.final = /96, 14, 64/.test(getComputedStyle(q).backgroundImage); q.classList.remove("final");
+    q.classList.add("solved"); a.solved = getComputedStyle(q).borderTopColor === "rgb(125, 255, 176)"; q.classList.remove("solved");
+    const sw = document.getElementById("oWinter"); a.box = sw.checked; sw.click();
+    const g0 = __snow.frames; await new Promise(r => setTimeout(r, 400));
+    a.off = !st.classList.contains("winter") && disp("wSky") === "none" && disp("wCap1") === "none" && disp("wCap2") === "none" && !/webp/.test(getComputedStyle(q).backgroundImage) && JSON.parse(localStorage.getItem("math1")).winter === false
+      && !__snow.run && __snow.frames === g0 && lit() === 0;
+    const html = document.documentElement.outerHTML;
+    a.clean = !/christmas|navidad|xmas|new year|año nuevo|santa claus|papá noel|🎄|🎅|🤶|⛄|☃|🔔|🕯|🎆|🎇|🧨/i.test(html);
+    return a });
+  ok(wi.on && wi.box, "winter is on by default: the snow, the sky, the snow on the two cards; the ❄️ switch is checked", wi);
+  ok(wi.snow && wi.sky, "56 flakes at three distances (30 far, 18 middle, 8 near) drawn on one canvas about 30 times a second; the sky moves by transform and opacity only", wi);
+  ok(wi.behind, "all the snow falls behind the cards: nothing crosses the question or the names, nothing takes a touch", wi);
+  ok(wi.frost && wi.capsOn, "frost in the top corners of the question card, the leaderboard and the keypad (under the writing); the snow lies exactly on the two top edges", wi);
+  ok(wi.final && wi.solved, "in winter the ×3 final keeps its colours and a solved question its green frame", wi);
+  ok(wi.off, "❄️ off: no snow (nothing drawn any more), no sky, no frost, no snow on the cards, and it is saved", wi);
+  ok(wi.clean, "nothing of any holiday in the page (no trees, figures, bells, candles, fireworks or greetings)", wi);
+  /* a page with nothing set beforehand (the pages above start from fixed settings at every load) */
+  const q6 = await b.newPage({ viewport: { width: 361, height: 781 }, reducedMotion: "reduce" }); const errs6 = []; q6.on("pageerror", e => errs6.push(e.message));
+  await q6.goto(URL); await q6.waitForTimeout(800);
+  const rm = await q6.evaluate(() => ({ on: document.getElementById("stage").classList.contains("winter"),
+    still: !__snow.run && __snow.frames === 0 && getComputedStyle(document.getElementById("wSnow")).display === "none" && document.querySelector("#wSky .aur").getAnimations().length === 0 }));
+  ok(rm.on && rm.still, "with the phone's «reduce motion» no flakes fall and the sky stands still (the frost and the snow on the cards stay)", rm);
+  await q6.evaluate(() => document.getElementById("oWinter").click()); await q6.reload(); await q6.waitForTimeout(800);
+  const wi2 = await q6.evaluate(() => { const st = document.getElementById("stage"), a = { stillOff: !st.classList.contains("winter") && !document.getElementById("oWinter").checked };
+    document.getElementById("oWinter").click(); a.backOn = st.classList.contains("winter") && JSON.parse(localStorage.getItem("math1")).winter === true && !__snow.run; return a });
+  ok(wi2.stillOff && wi2.backOn, "after a restart it stays off; one tap turns it back on", wi2);
+  ok(!errs5.length && !errs6.length, "no errors in the page with the winter look", errs5.concat(errs6).slice(0, 3));
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
   process.exit(fails ? 1 : 0);

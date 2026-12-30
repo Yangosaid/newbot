@@ -484,6 +484,7 @@ public final class TikTokLive implements LiveSource {
                     while (c.next()) { if (c.field == 2 && c.wire == 0) action = c.varint(); else c.skip(); }
                     if ((action == 3 || action == 4) && w != null) { why[0] = "El directo ha terminado"; w.close(1000, null); }
                 }
+                else if (HOST_NOTES.contains(method)) onHostNote(method, body);
                 else if (unknown.add(method)) log("Tipo de mensaje no usado: " + method + " (" + body.length + " B)");
             } catch (Exception e) { log(method + " no leído: " + e.getMessage()); }
             curId = 0;
@@ -501,6 +502,34 @@ public final class TikTokLive implements LiveSource {
         String text = cut(all.toString(), 2000);
         log("⚠️ Aviso de TikTok: " + (text.isEmpty() ? "(sin texto legible, " + body.length + " B)" : text));
         try { out.onEvent(new JSONObject().put("type", "warn").put("text", text).toString()); } catch (Exception ignored) {}
+    }
+
+    /* Messages TikTok sends only to the host's own session (so they come by the reader): their readable words go in the
+       log, never on screen, so the record shows what TikTok's own tools said about the live (its AI summary, the LIVE
+       Center status bar, the real-time performance page, the live manager). They are only read: nothing is sent back.
+       30 Dec: the 65 B live-manager message came 0-4 s before every restriction notice, also on 21, 22 and 24 Dec, when
+       the app logged the notice (1328 B) only as an unused type; its bytes are kept too when it is that small. */
+    private static final java.util.Set<String> HOST_NOTES = new java.util.HashSet<>(java.util.Arrays.asList(
+        "WebcastAISummaryMessage", "WebcastLiveCenterStatusBarMessage", "WebcastRealTimePerformancePageMessage",
+        "WebcastOecLiveManagerMessage"));
+    private final java.util.Map<String, Long> noteAt = new java.util.HashMap<>();
+
+    private void onHostNote(String method, byte[] body) {
+        long now = System.currentTimeMillis();
+        Long at = noteAt.get(method);
+        if (at != null && now - at < 120000) return;   // at most one line per kind every 2 minutes
+        noteAt.put(method, now);
+        java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
+        collectText(body, seen, 0);
+        StringBuilder all = new StringBuilder();
+        for (String t : seen) { if (all.length() > 0) all.append(" · "); all.append(t); }
+        StringBuilder hex = new StringBuilder();
+        if (body.length <= 160) for (byte b : body) hex.append(String.format("%02x", b & 0xff));
+        String name = method.replace("Webcast", "").replace("Message", ""), text = cut(all.toString(), 1500);
+        log("Mensaje para el anfitrión " + name + " (" + body.length + " B)" + (text.isEmpty() ? ", sin texto legible" : ": " + cut(text, 160)));
+        // the whole text (and the bytes of a small one) go to the stats record, which keeps more than a log line
+        try { out.onEvent(new JSONObject().put("type", "note").put("m", name).put("text", text).put("hex", hex.toString()).toString()); }
+        catch (Exception ignored) {}
     }
 
     /** Readable strings inside a protobuf message, looking into nested messages too. */
