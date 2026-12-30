@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- A TikTok photo post for the math quiz LIVE: 4 photos, 1080×1920 each (540×960 here, drawn at 2×).
+     Each photo is a <section class="s">; render.js saves them as JPEG. The game's own look: its colours, its
+     font (Barlow Condensed, the app's own copy, SIL Open Font License) and its two languages, English and Spanish.
+     Text stays out of TikTok's own buttons and caption: nothing important below 72 % of the height or in the
+     right-hand 16 % (the like, comment and share buttons) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TikTok post: math quiz (4 photos)</title>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url("../../app/src/main/assets/fonts/BarlowCondensed-Bold.ttf")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url("../../app/src/main/assets/fonts/BarlowCondensed-SemiBold.ttf")}
+:root{--gold:#ffc93c;--hot:#ff3d8b;--ink:#f5f7ff;--mut:#a9cbd6;--ok:#3ddc84;--bad:#ff6b5e;
+  --c1:rgba(16,96,116,.94);--c2:rgba(8,44,64,.94);--line:rgba(160,230,255,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:"Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);font-weight:600}
+.s{position:relative;width:540px;height:960px;overflow:hidden;margin-bottom:20px;
+  background:radial-gradient(110% 70% at 15% 8%,#12707f 0%,#0b3d5a 48%,#03141c 100%)}
+.s:before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 40px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 40px)}
+.s:after{content:"";position:absolute;inset:0;background:radial-gradient(90% 50% at 85% 100%,rgba(255,61,139,.16),transparent 70%)}
+.d{position:absolute;font-weight:700;color:rgba(255,255,255,.055);line-height:1;z-index:0}
+.in{position:absolute;left:40px;right:84px;top:86px;bottom:270px;display:flex;flex-direction:column;z-index:1}
+.k{font-size:17px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+h1{font-size:68px;line-height:.92;margin-top:12px;font-weight:700;letter-spacing:-.005em}
+h2{font-size:38px;line-height:1;color:var(--gold);margin-top:10px}
+.card{margin-top:26px;border-radius:22px;padding:20px 22px;background:linear-gradient(160deg,var(--c1),var(--c2));
+  border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.lab{font-size:14px;letter-spacing:.2em;color:var(--mut);text-transform:uppercase}
+.eq{font-size:76px;font-weight:700;line-height:1;margin-top:10px;white-space:nowrap}
+.eq b{color:var(--gold)}
+.bar{height:9px;border-radius:9px;margin-top:16px;background:linear-gradient(90deg,var(--bad),var(--gold) 45%,var(--ok))}
+.row{display:flex;justify-content:space-between;margin-top:8px;font-size:18px;color:var(--mut)}
+.en{font-size:27px;line-height:1.05}
+.es{font-size:21px;line-height:1.1;color:var(--mut);margin-top:3px}
+.next{margin-top:24px}
+.next .en{font-size:28px}
+.steps{margin-top:26px;display:flex;flex-direction:column;gap:14px}
+.st{display:flex;gap:16px;align-items:center;border-radius:18px;padding:14px 16px;background:linear-gradient(160deg,var(--c1),var(--c2));
+  border:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.n{flex:0 0 46px;height:46px;border-radius:50%;background:var(--gold);color:#13202a;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.note{margin-top:20px;font-size:22px;color:var(--ink)}
+.note span{color:var(--mut)}
+.list{margin-top:22px;display:flex;flex-direction:column;gap:9px}
+.it{display:flex;gap:14px;align-items:center;border-radius:16px;padding:10px 14px;background:rgba(8,44,64,.72);border:1px solid var(--line)}
+.ic{flex:0 0 40px;font-size:30px;text-align:center}
+.it .en{font-size:24px}
+.it .es{font-size:18px}
+.big{font-size:200px;font-weight:700;line-height:.9;color:var(--gold);margin-top:6px;text-shadow:0 0 40px rgba(255,201,60,.35)}
+.ok{display:inline-flex;align-items:center;gap:10px;font-size:22px;color:var(--ok);margin-top:4px}
+.steps2{font-size:56px;font-weight:700;line-height:1.12;margin-top:12px}
+.lab.es2{color:rgba(169,203,214,.75);margin-top:4px}
+.st .en{font-size:28px}
+.steps2 b{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<!-- 1: the question -->
+<section class="s" id="p1">
+  <div class="d" style="font-size:300px;left:330px;top:40px">7</div>
+  <div class="d" style="font-size:180px;left:-30px;top:700px">3</div>
+  <div class="d" style="font-size:150px;left:380px;top:760px">◇</div>
+  <div class="d" style="font-size:120px;left:300px;top:560px">□</div>
+  <div class="in">
+    <div class="k">Math quiz · Quiz de matemáticas</div>
+    <h1>Can you<br>solve it?</h1>
+    <h2>¿Puedes resolverlo?</h2>
+    <div class="card">
+      <div class="lab">Solve it · Resuélvelo</div>
+      <div class="eq">8 + 8 ÷ 2 = <b>?</b></div>
+      <div class="bar"></div>
+      <div class="row"><span>⏱ 30 seconds</span><span>30 segundos</span></div>
+    </div>
+    <div class="next">
+      <div class="en">Answer on the last photo →</div>
+      <div class="es">Respuesta en la última foto →</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2: how to play in the LIVE -->
+<section class="s" id="p2">
+  <div class="d" style="font-size:260px;left:320px;top:30px">5</div>
+  <div class="d" style="font-size:160px;left:-20px;top:720px">9</div>
+  <div class="d" style="font-size:140px;left:390px;top:740px">□</div>
+  <div class="in">
+    <div class="k">In my LIVE · En mi directo</div>
+    <h1>How to play</h1>
+    <h2>Cómo jugar</h2>
+    <div class="steps">
+      <div class="st"><div class="n">1</div><div><div class="en">Join my LIVE</div><div class="es">Entra a mi directo</div></div></div>
+      <div class="st"><div class="n">2</div><div><div class="en">Comment your answer</div><div class="es">Comenta tu respuesta</div></div></div>
+      <div class="st"><div class="n">3</div><div><div class="en">Right answers show on screen</div><div class="es">Los aciertos salen en pantalla</div></div></div>
+    </div>
+    <div class="note">✍️ Just the number <span>· Solo el número</span></div>
+  </div>
+</section>
+
+<!-- 3: what the LIVE has (all of it on in the game's current settings) -->
+<section class="s" id="p3">
+  <div class="d" style="font-size:240px;left:340px;top:20px">×</div>
+  <div class="d" style="font-size:170px;left:-30px;top:730px">4</div>
+  <div class="d" style="font-size:130px;left:400px;top:770px">◇</div>
+  <div class="in">
+    <div class="k">What's in the LIVE · Qué hay en el directo</div>
+    <h1>More than a quiz</h1>
+    <h2>Más que un quiz</h2>
+    <div class="list">
+      <div class="it"><div class="ic">🏆</div><div><div class="en">Tournaments with a champion</div><div class="es">Torneos con campeón</div></div></div>
+      <div class="it"><div class="ic">👑</div><div><div class="en">Boss question: points ×2</div><div class="es">Pregunta jefe: puntos ×2</div></div></div>
+      <div class="it"><div class="ic">🏁</div><div><div class="en">Final question: points ×3</div><div class="es">Pregunta final: puntos ×3</div></div></div>
+      <div class="it"><div class="ic">⭐</div><div><div class="en">Your level stays from LIVE to LIVE</div><div class="es">Tu nivel se guarda de un directo a otro</div></div></div>
+      <div class="it"><div class="ic">🌎</div><div><div class="en">Country battle: your flag in a comment</div><div class="es">Batalla de países: tu bandera en un comentario</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4: the answer -->
+<section class="s" id="p4">
+  <div class="d" style="font-size:280px;left:300px;top:40px">÷</div>
+  <div class="d" style="font-size:170px;left:-20px;top:720px">8</div>
+  <div class="d" style="font-size:140px;left:380px;top:760px">□</div>
+  <div class="in">
+    <div class="k">Answer · Respuesta</div>
+    <div class="big">12</div>
+    <div class="card">
+      <div class="lab">Divide first, then add</div>
+      <div class="lab es2">Primero se divide, luego se suma</div>
+      <div class="steps2">8 ÷ 2 = <b>4</b><br>8 + 4 = <b>12</b></div>
+    </div>
+    <div class="next">
+      <div class="en">Got it right? Play with us in the LIVE</div>
+      <div class="es">¿Acertaste? Juega con nosotros en el directo</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
