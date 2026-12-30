@@ -35,6 +35,7 @@
    switch; the stats say the live had no reader (and so cannot show TikTok's notices) and when the switch was used
    And each TikTok live its own record (build 285): another room once the record has viewers starts a new one (the switch
    carries over, the counts start again), and no lines with the last viewer count once TikTok says the live is over
+   And off screen the record is saved 2 s after each new log line and with each sheet line (build 286)
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
@@ -548,6 +549,34 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     "reader on: the new live has no reader until the reader's own line comes (it reloads for the new live), then «+ web reader»", on);
   ok(on.kept1, "a first live of one line with viewers (under a minute) is kept too");
   ok(!errs5.length, "no errors in the page with two lives", errs5.slice(0, 3));
+
+  /* 26. off screen the record is saved more often (build 286): on 30 Dec at 10:18 it ends as the page was hidden, before
+     the app wrote that it had left the screen, and Android closed the app later. Hidden: 2 s after each new log line and
+     with each sheet line; on screen as before */
+  await q5.reload(); await q5.waitForTimeout(800);
+  const hid = await q5.evaluate(async () => { const t = window.__t, S = window.__SES, key = "mlog_" + S.start, a = {}, rec = () => JSON.parse(localStorage.getItem(key) || "null"),
+      wait = ms => new Promise(r => setTimeout(r, ms)), vis = h => { for (const [k, v] of [["hidden", h], ["visibilityState", h ? "hidden" : "visible"]]) Object.defineProperty(document, k, { configurable: true, get: () => v });
+        document.dispatchEvent(new Event("visibilitychange")) };
+    t.appLog("10:12:11  Conectado a la sala 7725022045226208022"); t.onEvent({ type: "viewers", count: 152, total: 305 }); window.__stRow(); window.__stRow();
+    a.onScreen = rec() === null; a.cfg0 = !!S.cfg0 && S.cfg0.voz === t.cfg().voz && S.cfg0.diff === t.cfg().diff && S.cfg0 !== t.cfg();
+    vis(true); const r0 = rec(); a.atOnce = !!r0 && r0.rows.length === 2;
+    a.awayNow = S.dbg.some(l => /Paused: the app left the screen/.test(l)) && !r0.dbg.some(l => /Paused: the app left the screen/.test(l));
+    t.appLog("10:18:50  La app pasó a segundo plano"); t.appLog("10:18:55  Android bloqueó la red de esta app (el teléfono sigue con internet)");
+    a.notYet = !rec().dbg.some(l => /segundo plano/.test(l));
+    await wait(2400); const r1 = rec();
+    a.lines = ["Paused: the app left the screen", "segundo plano", "bloqueó la red"].every(x => r1.dbg.some(l => l.includes(x)));
+    window.__stRow(); a.row = rec().rows.length === 3 && S.rows.length === 3;
+    vis(false); await wait(50); t.appLog("10:19:30  La app volvió a la pantalla tras 40 s"); await wait(2400);
+    a.backNoSave = !rec().dbg.some(l => /volvió a la pantalla/.test(l)) && S.dbg.some(l => /volvió a la pantalla/.test(l));
+    window.__stRow(); a.rowOnScreen = rec().rows.length === 3; window.__stRow(); await wait(1000); a.every4 = rec().rows.length === 5;
+    delete document.hidden; delete document.visibilityState; return a });
+  ok(hid.onScreen, "on screen with 2 lines: nothing written yet (every 4 lines, as before)", hid);
+  ok(hid.cfg0, "the live's record keeps the settings it began with (a copy: the announcer, the questions…)");
+  ok(hid.atOnce && hid.awayNow, "hidden: saved at once, before the game writes its pause (what the phone saved on 30 Dec)");
+  ok(hid.notYet && hid.lines, "the lines written after that (the pause, «La app pasó a segundo plano», Android blocking the network) are saved within 2 s");
+  ok(hid.row, "hidden: each sheet line is saved at once");
+  ok(hid.backNoSave && hid.rowOnScreen && hid.every4, "back on screen: no extra saving (the 4th line saves when the page is idle, as before)");
+  ok(!errs5.length, "no errors in the page off screen", errs5.slice(0, 3));
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
   process.exit(fails ? 1 : 0);

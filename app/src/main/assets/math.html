@@ -1816,9 +1816,16 @@ ST.win=stWin();
 try{localStorage.removeItem("math_log")}catch(e){}
 var LIDX=(function(){try{return JSON.parse(localStorage.getItem("mlog_idx")||"[]")||[]}catch(e){return []}})();
 var SES={start:Date.now(),src:SRC,app:APP&&BusApp.edition?String(BusApp.edition()):"web",ver:APP&&BusApp.version?String(BusApp.version()):"",ua:navigator.userAgent,
-  screen:innerWidth+"x"+innerHeight+"@"+(window.devicePixelRatio||1),rows:[],rounds:[],ev:[],dbg:[]};
+  screen:innerWidth+"x"+innerHeight+"@"+(window.devicePixelRatio||1),rows:[],rounds:[],ev:[],dbg:[],cfg0:JSON.parse(JSON.stringify(cfg))};
+/* cfg0: the settings as the live began (a change is an event, 3 s after it): so each live says what was on, the announcer
+   among them (30 Dec: whether TikTok's notice comes with the announcer on or off could be told only from the changes) */
 /* 🛠 the app's own log, for fixing problems: errors, the connection log, freezes of the screen (over 150 ms) */
-function dbg(l){SES.dbg.push(new Date().toLocaleTimeString()+"  "+String(l).slice(0,300));if(SES.dbg.length>600)SES.dbg.splice(0,100)}
+/* off screen, Android may close the app at any moment, without warning: on 30 Dec at 10:18 the record ends 13 s after
+   TikTok's notice (saved as the page was hidden, before the app wrote that it had left the screen), and the app was gone
+   20 min later. So while the page is hidden the record is saved 2 s after each new line of its log (at most once in 2 s)
+   and with each line of the sheet; on screen it stays as before (every 4 lines, and when the page is hidden or closed) */
+var HSAVE=0;function hiddenSave(){if(HSAVE||!document.hidden)return;HSAVE=setTimeout(function(){HSAVE=0;logSave()},2000)}
+function dbg(l){SES.dbg.push(new Date().toLocaleTimeString()+"  "+String(l).slice(0,300));if(SES.dbg.length>600)SES.dbg.splice(0,100);hiddenSave()}
 window.addEventListener("error",function(e){dbg("JS error: "+e.message+" @"+(e.lineno||"")+":"+(e.colno||""))});
 window.addEventListener("unhandledrejection",function(e){dbg("Promise: "+(e.reason&&e.reason.message||e.reason))});
 try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>150)dbg("Screen froze "+Math.round(e.duration)+" ms ("+phase()+", round "+G.n+", "+P.size+" players)")})}).observe({entryTypes:["longtask"]})}catch(e){}
@@ -1836,7 +1843,7 @@ function stRow(){var w=ST.win,ph="",m=0;for(var k in w.ph)if(w.ph[k]>m){m=w.ph[k
   if(NOLIVE&&!w.c&&!w.l&&!w.g&&!w.j&&!w.f&&!w.sh){ST.win=stWin();return}
   SES.rows.push({t:Date.now(),v:ST.v,vt:ST.vt,act:w.who.size,c:w.c,a:w.a,ok:w.ok,l:w.l,g:w.g,coins:w.coins,j:w.j,f:w.f,sh:w.sh,ph:ph,phs:Object.keys(w.ph).join("+"),
     r:G.n,tour:TOUR.no,cat:catOf(R.q)});
-  if(SES.rows.length>2000)SES.rows.shift();ST.win=stWin();if(SES.rows.length%4===0)(window.requestIdleCallback||setTimeout)(logSave)}
+  if(SES.rows.length>2000)SES.rows.shift();ST.win=stWin();if(document.hidden)logSave();else if(SES.rows.length%4===0)(window.requestIdleCallback||setTimeout)(logSave)}
 setInterval(stRow,30000);
 function stRound(){var ts=R.hits.map(function(h){return (h.at-R.t0)/1000}).sort(function(x,y){return x-y}),pc=function(f){return ts.length?+ts[Math.min(ts.length-1,Math.floor(ts.length*f))].toFixed(1):null};
   var wt=null,wn=0;for(var k in R.wc)if(R.wc[k]>wn){wn=R.wc[k];wt=+k}
@@ -2032,7 +2039,7 @@ var NOTICE_AT=0,NOLIVE=false;
    and the counts that belong to a live start again (viewers, long frames, slow steps) */
 function newLive(room,line){var o=SES,sw=o.rdSw&&o.rdSw.length?o.rdSw[o.rdSw.length-1]:null;
   stRow();dbg("The live ended (TikTok room "+o.room+"): the next one has its own record");logSave();
-  SES={start:Date.now(),src:o.src,app:o.app,ver:o.ver,ua:o.ua,screen:o.screen,rows:[],rounds:[],ev:[],dbg:[],room:room};
+  SES={start:Date.now(),src:o.src,app:o.app,ver:o.ver,ua:o.ua,screen:o.screen,rows:[],rounds:[],ev:[],dbg:[],room:room,cfg0:JSON.parse(JSON.stringify(cfg))};
   if(sw&&!sw[1])SES.rdSw=[[sw[0],0]];
   SLOW=SES.slow={};FLOAT0=FLOATMS;LFS=SES.lf={n:0,ms:0,own:0,draw:0,out:0,float:0};LF=0;
   ST.v=0;ST.vt=0;ST.win=stWin();NOTICE_AT=0;window.__SES=SES;dbg("conn: "+line);dbg("A new live: TikTok room "+room)}

@@ -291,18 +291,39 @@ public class MainActivity extends Activity {
             if (logged) log("Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios");
             else if (saved) log("Lectura con tu sesión apagada (interruptor en Ajustes): solo la conexión normal; tu sesión sigue guardada en el teléfono");
             ui.post(() -> {
-                if (tap != null) tap.stop();
-                if (!logged || live != tt) { tap = null; return; }
-                tap = new WebTap(MainActivity.this, new WebTap.Sink() {
-                    @Override public void frame(byte[] data) { tt.feedFrame(data); }
-                    @Override public void chat(String nick, String text) { tt.webChat(nick, text); }
-                    @Override public void log(String line) { MainActivity.this.log(line); }
-                });
-                tap.start(who);
+                if (!logged || live != tt) { if (tap != null) { tap.stop(); tap = null; } return; }
+                openTap(tt, who);
             });
         }
         if (YOUTUBE) ui.post(() -> { if (tap != null) { tap.stop(); tap = null; } });
         live.start();
+    }
+
+    /** The hidden web reader (the host's login) for this connection: what TikTok's page gets goes into the connection. */
+    private void openTap(final TikTokLive tt, String who) {
+        if (tap != null) tap.stop();
+        tap = new WebTap(MainActivity.this, new WebTap.Sink() {
+            @Override public void frame(byte[] data) { tt.feedFrame(data); }
+            @Override public void chat(String nick, String text) { tt.webChat(nick, text); }
+            @Override public void log(String line) { MainActivity.this.log(line); }
+        });
+        tap.start(who);
+    }
+
+    /* the reader's switch (in the math page): only the web reader opens or closes, the normal connection goes on as it is.
+       Builds 284 and 285 restarted both: on 30 Dec at 10:12 that looked the room up again 4 s after the first time,
+       TikTok gave no answer ("captcha?"), and the live was lost for 19 s at its start. The log lines are the same as at
+       a start. */
+    private synchronized void applyReader() {
+        if (YOUTUBE || !(live instanceof TikTokLive)) { startLive(); return; }
+        boolean saved = !prefs.getString("tts", "").isEmpty();
+        if (saved && !prefs.getBoolean("tapOff", false)) {
+            log("Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios");
+            openTap((TikTokLive) live, TikTokLive.normalize(prefs.getString("user", "")));
+        } else {
+            if (tap != null) { tap.stop(); tap = null; }
+            if (saved) log("Lectura con tu sesión apagada (interruptor en Ajustes): solo la conexión normal; tu sesión sigue guardada en el teléfono");
+        }
     }
 
     /* TikTok login in a full-screen web page: once TikTok sets its session cookie, it is saved on the phone and the
@@ -759,12 +780,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public boolean tiktokSession() { return !prefs.getString("tts", "").isEmpty(); }
-        /** The web reader turned off by the host, the login kept: the connection restarts without it (or with it again). */
+        /** The web reader turned off by the host, the login kept: only the reader closes (or opens again), the normal
+            connection goes on. */
         @JavascriptInterface public boolean readerOff() { return prefs.getBoolean("tapOff", false); }
         @JavascriptInterface public void setReaderOff(boolean off) {
             if (off == prefs.getBoolean("tapOff", false)) return;
             prefs.edit().putBoolean("tapOff", off).apply();
-            ui.post(MainActivity.this::startLive);
+            ui.post(MainActivity.this::applyReader);
         }
         @JavascriptInterface public void tiktokLogin() { ui.post(MainActivity.this::tiktokLogin); }
         @JavascriptInterface public void tiktokLogout() {
