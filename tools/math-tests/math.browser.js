@@ -39,16 +39,33 @@
    And new viewers that stop arriving are written in the record, never on screen, and what TikTok sends the host's session
    is kept, read only (build 288), and the winter look: snow on one canvas, frost and sky, off with ❄️, no falling snow
    with «reduce motion», nothing of any holiday (build 288)
+   And build 289: «444…» for 4 is right and a phone number is no answer; the list of lives in Stats (TikTok's notice with the web
+   reader on and off, and what the host says); the true text at the login; the snow in a thread of its own, or on the page
    Needs Playwright with Chromium and the assets served locally:
-     (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (under a minute)
+     (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (about 2 minutes)
+   It runs in five parts (a to e), each in its own browser, three at the same time; PART=c runs only that one.
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
 "use strict";
 const { chromium } = require("playwright");
 const URL = process.env.MATH_URL || "http://127.0.0.1:8765/math.html";
+/* no PART given: every part in a process of its own, three at a time (more than that slows the parts that measure time),
+   the longest ones first; each part's lines are printed when it ends */
+if (!process.env.PART) {
+  const { spawn } = require("child_process"), t0 = Date.now(), todo = ["b", "c", "d", "a", "e"], sec = () => Math.round((Date.now() - t0) / 1000); let left = todo.length, bad = 0, n = 0;
+  const next = () => { const part = todo.shift(); if (!part) return; const c = spawn(process.execPath, [__filename], { env: { ...process.env, PART: part } }); let out = "";
+    c.stdout.on("data", d => out += d); c.stderr.on("data", d => out += d);
+    c.on("close", code => { n += (out.match(/^[✔✘] /gm) || []).length; if (code) bad++;
+      console.log("── part " + part + " · ended at " + sec() + " s" + (code ? " · FAILED (" + code + ")" : "") + "\n" + out.trimEnd());
+      if (!--left) { console.log("\n" + n + " checks in " + sec() + " s: " + (bad ? bad + " part(s) FAILED" : "ALL PASSED")); process.exit(bad ? 1 : 0) } next() }) };
+  next(); next(); next();
+  return;
+}
+const PART = process.env.PART;
 let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") + m + (extra !== undefined ? "  → " + JSON.stringify(extra) : "")); if (!c) fails++ };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(); let st;
+  if (PART === "a" || PART === "b" || PART === "c") {
   const p = await b.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: +process.env.SCALE || 1 });
   const errs = []; p.on("pageerror", e => errs.push(e.message));
   const T0 = Date.parse("2026-12-27T20:00:00Z"), OLD = T0 - 2 * 3600e3;
@@ -66,6 +83,9 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   await p.clock.pauseAt(T0 + 3000);
   await p.clock.runFor(500);
   ok(await p.evaluate(() => typeof window.__math === "function" && !!window.__R && !!window.__makers), "the page loaded");
+  const say = (u, text) => p.evaluate(([u, text]) => __t.onEvent({ type: "chat", user: u, nick: u, text }), [u, text]);
+
+  if (PART === "a") {
 
   /* 1 · the question makers: 300 of each */
   const mk = await p.evaluate(() => {
@@ -100,12 +120,11 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   ok(JSON.stringify(ra) === "[15,3,15,7,3,15]", "readAns: 15, 3, «son las 15», 7, «15 o 3», no alt", ra);
 
   /* 3 · a round where 15 and 3 are both right */
-  const say = (u, text) => p.evaluate(([u, text]) => __t.onEvent({ type: "chat", user: u, nick: u, text }), [u, text]);
   await p.evaluate(() => { __t.startRound(); __R.prev = null;   /* the question before was a random one: its answer could be one of the numbers below */
     __R.q = { t: "🕖 + 🕗 = ?", a: 15, alt: [3], lv: 7, k: "test-alt", lab: "🕐 Add the hours · Suma las horas" }; __t.paintQ() });
   await p.clock.runFor(2000);
   for (const [u, t] of [["u1", "15"], ["u2", "3"], ["u3", "4"], ["u7", "15"], ["u8", "3"], ["u9", "15"], ["u10", "son las 3"], ["u11", "12"], ["u12", "16"], ["u13", "16"], ["u14", "16"]]) { await say(u, t); await p.clock.runFor(700) }
-  let st = await p.evaluate(() => ({ hits: __R.hits.length, bad: __R.bad, who: __R.who.size, altn: __R.altn }));
+  st = await p.evaluate(() => ({ hits: __R.hits.length, bad: __R.bad, who: __R.who.size, altn: __R.altn }));
   ok(st.hits === 6 && st.bad === 5 && st.who === 11 && st.altn === 3, "6 right (3 of them with 3, the other answer), 5 wrong (4, 12, and 16 three times)", st);
   await p.evaluate(() => __t.reveal());
   st = await p.evaluate(() => ({ rA: document.getElementById("rA").textContent, last: __SES.rounds[__SES.rounds.length - 1] }));
@@ -192,6 +211,8 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   ok(await p.evaluate(() => document.getElementById("aiV").hidden && !document.getElementById("lvl").hidden), "and goes when it stops (the level comes back)");
   ok(await p.evaluate(() => { __t.VZ.busy = 0; __t.vz("welcome", null, 3); return document.getElementById("aiV").hidden }), "with the announcer off it never shows");
 
+  }
+  if (PART === "b") {
   /* 10 · a crowd plays for 4 minutes (the page's own test crowd, 40 people, 1-minute tournaments): the game keeps going */
   st = await p.evaluate(() => { const c = __t.cfg(); c.tour = 1; c.voz = "mucho"; __t.TOUR.end = Date.now() + 60000; const r0 = __SES.rounds.length, e0 = __SES.ev.filter(e => e.k === "tour_end").length;
     document.querySelector('[data-sim="40"]').onclick(); return { r0, e0 } });
@@ -201,6 +222,8 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
       finalSecs: R.filter(r => r.cat === "final").map(r => r.secs), withTimes: R.filter(r => r.p50 != null).length, hits: R.reduce((s, r) => s + r.ok, 0), bad: R.reduce((s, r) => s + r.bad, 0), st: __R.st } }, [st.r0, st.e0]);
   ok(soak.rounds >= 5 && soak.tours >= 2 && soak.finals >= 2 && soak.withTimes >= 3 && soak.hits > 0, "a crowd plays 4 minutes: questions, finals and tournament ends go on", soak);
   ok(soak.finalSecs.every(x => x <= 31), "every final lasts the question time (30 s)", soak.finalSecs);
+  }
+  if (PART === "a") {
   /* 11 · finding the freezes on the phone: the heavy steps are timed, long frames are written with what ran in them, the saved size once */
   st = await p.evaluate(() => { const f = __t.timed("testStep", function (a, b) { return this.k + a + b }); const r = f.call({ k: 1 }, 2, 3);
     __t.slowNote("testStep", 40); __t.slowNote("testStep", 60); __t.slowNote("testStep", 170, ", test");
@@ -258,6 +281,8 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     c.diff = d0; return o });
   ok(["easyp", "mix", "easy"].every(d => st[d].ans === 0 && st[d].fact === 0), "2000 questions in a row in each easy mode: never an answer of the last 3, never a fact of the last 10", st);
 
+  }
+  if (PART === "c") {
   /* 17 · the live connection lost (28 Dec 12:58 and 20:03: the phone's internet dropped): the game waits, and goes on when it is back */
   const pz = () => p.evaluate(() => ({ why: __t.paused(), overlay: !document.getElementById("pause").hidden, text: document.getElementById("pause").textContent,
     left: Math.round((__R.end - performance.now()) / 1000), st: __R.st, q: __R.q && __R.q.t, tour: Math.round((__t.TOUR.end - Date.now()) / 1000) }));
@@ -392,9 +417,12 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   ok(st.hid === "away" && st.shown === "" && st.idleHid === "idle" && st.idleShown === "idle" && st.net === "net" && st.netAway === "net" && st.netBackWhileAway === "net" && st.netBack === "",
     "the page hidden and shown: the same wait; a pause for another reason stays as it was, and a wait for the connection does not end while the app is off screen", st);
 
+  }
   await p.clock.runFor(3000);
   ok(!errs.length, "no errors in the page", errs.slice(0, 3));
+  }
 
+  if (PART === "d") {
   /* 14 · the long frames on a page with the real clock: this page's own code by name, the rest outside it */
   const q2 = await b.newPage({ viewport: { width: 393, height: 852 } }); const errs2 = []; q2.on("pageerror", e => errs2.push(e.message));
   await q2.addInitScript(() => { localStorage.clear(); localStorage.setItem("math1", JSON.stringify({ v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, safe: true, hostLed: false, voz: "off", diff: "easyp", time: 30, wait: -1, tour: 10, brk: 5, gcard: true, gthx: true, vote: false, sup: false, autoPause: false, teams: false })) });
@@ -466,7 +494,9 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     return { shown: !h.hidden, rows: h.querySelectorAll(".hr").length, fits: h.scrollHeight <= h.clientHeight + 1, title: r(h.querySelector("h2")).top >= K.top + 2, foot: r(h.querySelector(".ft")).bottom <= K.bottom - 2 } });
   ok(st.shown && st.rows >= 3 && st.fits && st.title && st.foot, "«Top levels» in the break: the title, every row and the note under them inside the card (until build 282 the title and the note were cut off)", st);
   ok(!errs4.length, "no errors in the page at the phone's size", errs4.slice(0, 3));
+  }
 
+  if (PART === "e") {
   /* 24. the web reader switch (build 284): the login stays, the reader is off; on again with one tap; the stats say so.
      The page talks to a stand-in for the app (BusApp) set after it loaded, as the app's own bridge would answer */
   const q5 = await b.newPage({ viewport: { width: 361, height: 781 } }); const errs5 = []; q5.on("pageerror", e => errs5.push(e.message));
@@ -625,9 +655,11 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   const wi = await q5.evaluate(async () => { const a = {}, st = document.getElementById("stage"), disp = id => getComputedStyle(document.getElementById(id)).display,
       props = el => el.getAnimations().map(x => x.effect.getKeyframes().flatMap(k => Object.keys(k).filter(p => !["offset", "easing", "composite", "computedOffset"].includes(p)))).flat();
     a.on = st.classList.contains("winter") && disp("wSky") === "block" && disp("wCap1") === "block" && disp("wCap2") === "block";
-    const cv = document.getElementById("wSnow"), aur = document.querySelector("#wSky .aur"), lit = () => { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n };
-    const f0 = __snow.frames; await new Promise(r => setTimeout(r, 1000)); const f1 = __snow.frames;
-    a.flakes = __snow.n.join(); a.fps = f1 - f0; a.lit = lit();
+    const cv = document.getElementById("wSnow"), aur = document.querySelector("#wSky .aur"), lit = () => { const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; const g = c.getContext("2d"); g.drawImage(cv, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n };
+    /* its count comes from the worker every 15 drawings: from one step to the next that comes at least 2 s later */
+    const step = after => new Promise(r => { const f = __snow.frames, h = () => __snow.frames > f && performance.now() >= after ? r([__snow.frames, performance.now()]) : setTimeout(h, 5); h() });
+    const s0 = await step(0), s1 = await step(s0[1] + 2000);
+    a.flakes = __snow.n.join(); a.fps = Math.round((s1[0] - s0[0]) / (s1[1] - s0[1]) * 1000); a.lit = lit(); a.mode = __snow.mode;
     a.snow = __snow.run && a.flakes === "30,18,8" && a.fps >= 20 && a.fps <= 40 && a.lit > 100;
     a.sky = aur.getAnimations().length === 1 && [...new Set(props(aur))].sort().join() === "opacity,transform";
     /* all that moves is behind the cards: the sky comes before them on the stage and has no z-index of its own */
@@ -641,7 +673,7 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     q.classList.add("final"); a.final = /96, 14, 64/.test(getComputedStyle(q).backgroundImage); q.classList.remove("final");
     q.classList.add("solved"); a.solved = getComputedStyle(q).borderTopColor === "rgb(125, 255, 176)"; q.classList.remove("solved");
     const sw = document.getElementById("oWinter"); a.box = sw.checked; sw.click();
-    const g0 = __snow.frames; await new Promise(r => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, 200)); const g0 = __snow.frames; await new Promise(r => setTimeout(r, 700));
     a.off = !st.classList.contains("winter") && disp("wSky") === "none" && disp("wCap1") === "none" && disp("wCap2") === "none" && !/webp/.test(getComputedStyle(q).backgroundImage) && JSON.parse(localStorage.getItem("math1")).winter === false
       && !__snow.run && __snow.frames === g0 && lit() === 0;
     const html = document.documentElement.outerHTML;
@@ -665,6 +697,83 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     document.getElementById("oWinter").click(); a.backOn = st.classList.contains("winter") && JSON.parse(localStorage.getItem("math1")).winter === true && !__snow.run; return a });
   ok(wi2.stillOff && wi2.backOn, "after a restart it stays off; one tap turns it back on", wi2);
   ok(!errs5.length && !errs6.length, "no errors in the page with the winter look", errs5.concat(errs6).slice(0, 3));
+
+  /* 29. build 289 · a long run of digits: the right answer written again and again is that answer, any other is no answer
+     (30 Dec 13:27: "444…", 22 digits, was the most common «wrong answer» to "12 ÷ 3") */
+  const q7 = await b.newPage({ viewport: { width: 361, height: 781 } }); const errs7 = []; q7.on("pageerror", e => errs7.push(e.message));
+  const CFG7 = { v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, safe: true, hostLed: false, voz: "off", diff: "easyp", time: 30, wait: -1, tour: 10, brk: 5, gcard: true, gthx: true, vote: false, sup: false, autoPause: false, teams: false, mus: 0, vol: 0 };
+  await q7.goto(URL); await q7.evaluate(c => { localStorage.clear(); localStorage.setItem("math1", JSON.stringify(c)) }, CFG7); await q7.reload(); await q7.waitForTimeout(800);
+  const lg7 = await q7.evaluate(() => { const r = __readAns, a = {};
+    a.same = [r("4444444444444444444444", 4), r("15151515", 15), r("44444", 4), r("33333", 15, [3]), r("@ana_2024 4444444 !!", 4), r("00000", 0)];
+    a.none = [r("612345678", 4), r("4444444", 5), r("11112222333", 12)]; a.words = r("99999999 cuatro", 4);
+    a.rest = [r("4444", 4), r("12345", 7), r("123456", 7), r("12 4444444444", 12), r("7", 3)];
+    __t.startRound(); __R.prev = null; __R.q = { t: "12 ÷ 3 = ?", a: 4, lv: 1, k: "test-long" }; __t.paintQ();
+    [["z1", "4444444444444444444444"], ["z2", "4444444"], ["z3", "612345678"], ["z4", "5"]].forEach(([u, t]) => __t.onEvent({ type: "chat", user: u, nick: u, text: t }));
+    a.round = { hits: __R.hits.length, bad: __R.bad, who: __R.who.size }; return a });
+  ok(JSON.stringify(lg7.same) === "[4,15,4,3,4,0]" && JSON.stringify(lg7.none) === "[null,null,null]" && lg7.words === 4, "«444…» (22 digits) for 4, 15151515 for 15, 33333 for the other right answer: right; a phone number or any other run of 7 digits or more: no answer", lg7);
+  ok(JSON.stringify(lg7.rest) === "[4444,12345,123456,12,7]", "shorter numbers are read as before", lg7.rest);
+  ok(lg7.round.hits === 2 && lg7.round.bad === 1 && lg7.round.who === 3, "in a round: the two «444…» are right, the phone number is not an answer, 5 is wrong", lg7.round);
+
+  /* 30. build 289 · TikTok's notice, live by live: the web reader on and off, the minute of the notice, and with the reader
+     off (no notice can reach the app) the host says with one tap whether TikTok showed it */
+  await q7.evaluate(c => { const M = 60000, day = n => { const d = new Date(Date.now() - n * 864e5); d.setHours(20, 0, 0, 0); return +d };
+    const rec = (start, min, v, more) => { const rows = []; for (let i = 0; i <= min * 2; i++) rows.push({ t: start + 30000 * (i + 1), v, vt: v, act: 5, c: 9, a: 8, ok: 6, l: 0, g: 0, coins: 0, j: 2, f: 0, sh: 0, ph: "question", phs: "question", r: i + 1, tour: 1, cat: "easy" });
+      return Object.assign({ start, src: "tiktok", app: "math", ver: "test", rows, rounds: [{}, {}].map((x, i) => ({ t: start + 60000 * i, r: i + 1, tour: 1, cat: "easy", lv: 1, q: "1 + 1 = ?", a: 2, secs: 30, who: 3, ok: 3, bad: 0, v0: 1, v1: 1 })), ev: [], dbg: [] }, more) };
+    const mid = new Date(Date.now() - 6 * 864e5); mid.setHours(23, 50, 0, 0);
+    const L = { old: rec(+mid, 20, 60, { dbg: ["11:49:00 PM  conn: 23:50:05  Lector web conectado: leyendo los comentarios con tu sesión de TikTok", "12:05:30 AM  conn: 00:05:30  Tipo de mensaje no usado: WebcastPerceptionMessage (1328 bytes)"] }),
+      part: rec(day(5), 20, 70, { reader: true, rdSw: [[day(5) + 5 * M, 0]] }), clean: rec(day(4), 30, 80, { reader: true, cfg0: { safe: true, hostLed: true, voz: "off" } }),
+      short: rec(day(3), 3, 40, { rdSw: [[day(3) - 1000, 0]] }), off: rec(day(2), 20, 90, { rdSw: [[day(2) - 1000, 0]], cfg0: { safe: true, hostLed: false, voz: "mucho" } }) };
+    L.on = rec(day(1), 9, 100, { reader: true, cfg0: { safe: true, hostLed: false, voz: "mucho" }, ev: [{ t: day(1) + 30000 + 8 * M, k: "warn", text: "Your LIVE is not eligible for recommendation" }] });
+    localStorage.clear(); localStorage.setItem("math1", JSON.stringify(c)); localStorage.setItem("mlog_idx", JSON.stringify(Object.values(L).map(x => x.start)));
+    for (const k in L) localStorage.setItem("mlog_" + L[k].start, JSON.stringify(L[k])) }, CFG7);
+  await q7.reload(); await q7.waitForTimeout(800);
+  const nl = () => q7.evaluate(() => { const g = id => document.getElementById(id); return { tot: [...g("nlT").children].map(e => e.textContent), rows: [...document.querySelectorAll("#nlL .nr")].map(e => ({ res: e.querySelector(".n1").children[1].textContent, info: e.querySelector(".n2").textContent, btn: [...e.querySelectorAll("button")].map(b => b.textContent) })), old: !document.getElementById("stOld") } });
+  await q7.evaluate(() => { document.getElementById("gear").click(); document.querySelector('.tab[data-p="pStat"]').click() });
+  let n1 = await nl();
+  ok(n1.rows.length === 6 && /notice at minute 8/.test(n1.rows[0].res) && /9 min · 👥 100 · 2 questions · 🔑 reader on · questions by timer · 🤖 voice/.test(n1.rows[0].info) && /not known/.test(n1.rows[1].res) && /⏸ reader off/.test(n1.rows[1].info) && n1.rows[1].btn.length === 2
+    && /no notice came/.test(n1.rows[3].res) && /▶ you led · no voice/.test(n1.rows[3].info) && !n1.rows[3].btn.length && /reader on for part of it/.test(n1.rows[4].info) && n1.rows[4].btn.length === 2 && /notice at minute 15/.test(n1.rows[5].res),
+    "every live of the last 14 days, newest first: length, viewers, reader, who led, voice, and the notice's minute (also from the log of the lives before 25 Dec, past midnight); buttons only where the app cannot know", n1.rows);
+  ok(/on: notice in 2 of 3 lives · one every 27 min of live · 1 live for you to answer below/.test(n1.tot[0]) && /off: not known yet · 1 live for you to answer below/.test(n1.tot[1]), "the two totals: with the reader and without it (a live of 3 minutes is not counted)", n1.tot);
+  const press = async (row, k) => { await q7.locator("#nlL .nr").nth(row).locator("button").nth(k).click(); return nl() };
+  n1 = await press(1, 1); const sawA = await q7.evaluate(() => JSON.parse(localStorage.getItem("mlog_idx")).map(t => JSON.parse(localStorage.getItem("mlog_" + t)).saw));
+  ok(/no notice \(you said so\)/.test(n1.rows[1].res) && n1.rows[1].btn.length === 1 && /^⏸ Web reader off: notice in 0 of 1 live · 20 min of live in all$/.test(n1.tot[1]) && JSON.stringify(sawA) === "[null,null,null,null,0,null]", "«No»: kept in that live's record, the total without the reader says 0 of 1", { res: n1.rows[1].res, tot: n1.tot[1], sawA });
+  n1 = await press(1, 0);
+  const ex7 = await q7.evaluate(() => { const L = __t.livesWithData(), csv = __t.csvOf(L), S = L.filter(x => x.saw === 1)[0]; return { csv: csv.slice(csv.indexOf("live,minutes,peak_viewers")).split("\n").map(x => x.replace(/^"[^"]*",/, "")), sum: S ? __t.stSummary(S).split("\n").filter(l => /TikTok's notice in this live/.test(l)) : [] } });
+  ok(/notice \(you said so\)/.test(n1.rows[1].res) && /⚠️/.test(n1.rows[1].res) && /^⏸ Web reader off: notice in 1 of 1 live · one every 20 min of live$/.test(n1.tot[1]), "the other button changes the answer", { res: n1.rows[1].res, tot: n1.tot[1] });
+  ok(ex7.csv[0] === "live,minutes,peak_viewers,questions,web_reader,questions_led_by,announcer,tiktok_notice,notice_minute" && ex7.csv.includes("20.0,90,2,off,auto,on,yes (the host said),") && ex7.csv.includes("9.0,100,2,on,auto,on,yes,8.0") && ex7.csv.includes("30.0,80,2,on,host,off,no,") && ex7.csv.includes("20.0,70,2,part,?,?,not known,") && ex7.sum.length === 1 && /shown \(the host said so/.test(ex7.sum[0]),
+    "the sheet has the same list, the summary says what the host said", ex7);
+  /* the live being played, with the reader off */
+  const now7 = await q7.evaluate(() => { const t = __t, S = __SES; t.appLog("20:00:01  Lectura con tu sesión apagada (interruptor en Ajustes): solo la conexión normal; tu sesión sigue guardada en el teléfono"); t.appLog("20:00:03  Conectado a la sala 777");
+    t.onEvent({ type: "viewers", count: 30, total: 40 }); __stRow(); __stRow(); t.paintStats(); const r = document.querySelector("#nlL .nr"), a = { txt: r.innerText }; r.querySelector('button[data-v="0"]').click();
+    a.saw = S.saw; a.kept = (JSON.parse(localStorage.getItem("mlog_" + S.start)) || {}).saw; a.txt2 = document.querySelector("#nlL .nr").innerText; return a });
+  ok(/this live/.test(now7.txt) && /reader off/.test(now7.txt) && now7.saw === 0 && now7.kept === 0 && /you said so/.test(now7.txt2), "the live being played can be answered too, and it is saved at once", now7);
+
+  /* 31. build 289 · the login's text says what the reader really adds (until build 288 it said that TikTok holds back most
+     comments without a login: the normal connection brought 98 in 100 of them and every gift) */
+  const tx7 = await q7.evaluate(() => { const e = document.getElementById("ttLogin"); return { t: e.textContent, rtl: !!e.querySelector('[dir="rtl"]'), all: document.documentElement.outerHTML.includes("holds back most") } });
+  ok(/The game does not need this login/.test(tx7.t) && /all 11 gifts, 34,822 of 35,654 comments/.test(tx7.t) && /الهدايا/.test(tx7.t) && tx7.rtl && !tx7.all && /Nobody outside TikTok knows whether this reader is the reason/.test(tx7.t), "the text at the login: gifts, taps and 98 of 100 comments come without it (in English and Arabic); nothing says that comments are held back", { ok: true });
+  const yt7 = await b.newPage({ viewport: { width: 361, height: 781 } }); yt7.on("pageerror", e => errs7.push("yt: " + e.message));
+  await yt7.addInitScript(() => { window.BusApp = { getSource: () => "youtube", getUser: () => "", getKey: () => "", ready() {}, connect() {} } }); await yt7.goto(URL); await yt7.waitForTimeout(600);
+  const y7 = await yt7.evaluate(() => { __SES.rows.length = 0; __t.onEvent({ type: "viewers", count: 9, total: 9 }); __stRow(); __stRow(); __t.paintStats(); const g = id => document.getElementById(id); return { h: g("nlH").textContent, hid: g("nlN").hidden && g("nlT").hidden, row: g("nlL").innerText || g("nlL").textContent, csv: /tiktok_notice/.test(__csv()) } });
+  ok(y7.h === "Previous lives" && y7.hid && !/reader|notice|TikTok/.test(y7.row) && /👥 9/.test(y7.row) && !y7.csv, "the YouTube edition: only the list of lives, nothing about TikTok", y7); await yt7.close();
+
+  /* 32. build 289 · the snow in a thread of its own; where the phone cannot do it, on the game's thread as in build 288 */
+  const snowOn = async (url, init) => { const p7 = await b.newPage({ viewport: { width: 361, height: 781 } }); p7.on("pageerror", e => errs7.push("snow: " + e.message)); await p7.addInitScript(c => { localStorage.setItem("math1", JSON.stringify(c)) }, CFG7); if (init) await p7.addInitScript(init); await p7.goto(url); return p7 };
+  const LIT = () => { const cv = document.getElementById("wSnow"), c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; const g = c.getContext("2d"); g.drawImage(cv, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n };
+  const FILE7 = "file://" + require("path").resolve(__dirname, "../../app/src/main/assets/math.html"), state = () => ({ mode: __snow.mode, run: __snow.run, frames: __snow.frames, why: __SES.dbg.filter(l => /Snow drawn/.test(l)).map(l => l.replace(/^.*?Snow/, "Snow")), one: document.querySelectorAll("#wSnow").length, w: document.getElementById("wSnow").width });
+  const kinds = { http: [URL], file: [FILE7], noOffscreen: [URL, () => { delete window.OffscreenCanvas }], refused: [URL, () => { window.Worker = function () { throw new Error("blocked") } }],
+    broken: [URL, () => { const W = window.Worker; window.Worker = function () { return new W(window.URL.createObjectURL(new Blob(["throw new Error('boom')"]))) } }],
+    silent: [URL, () => { const W = window.Worker; window.Worker = function () { return new W(window.URL.createObjectURL(new Blob(["onmessage=function(){}"]))) } }] }, sn7 = {};
+  await Promise.all(Object.keys(kinds).map(async k => { const p7 = await snowOn(kinds[k][0], kinds[k][1]); await p7.waitForFunction(page => __snow.frames >= 30 && (!page || __snow.mode === "page"), k !== "http" && k !== "file", { timeout: 25000, polling: 100 }).catch(() => {}); const a = await p7.evaluate(state); if (k !== "file") a.lit = await p7.evaluate(LIT);
+    if (k === "http") { await p7.setViewportSize({ width: 412, height: 860 }); await p7.waitForFunction(() => document.getElementById("wSnow").width === 412, null, { timeout: 10000, polling: 100 }).catch(() => {}); a.size = (await p7.evaluate(state)).w; a.own = await p7.evaluate(() => __t.own().filter(o => o[2] === "snow").length);
+      a.sum = await p7.evaluate(() => { const t = Date.now(); [2, 1, 0].forEach(i => __SES.rows.push({ t: t - i * 30000, v: 10, vt: 10, act: 1, c: 1, a: 1, ok: 1, l: 0, g: 0, coins: 0, j: 0, f: 0, sh: 0, ph: "question", phs: "question", r: 1, tour: 1, cat: "easy" })); return __sum().split("\n").filter(l => /^Snow:/.test(l))[0] || "" }) }
+    sn7[k] = a; await p7.close() }));
+  ok(sn7.http.mode === "worker" && sn7.http.frames >= 30 && sn7.http.lit > 100 && !sn7.http.own && sn7.http.size === 412 && sn7.file.mode === "worker" && sn7.file.frames >= 30 && !sn7.http.why.length,
+    "the snow is drawn in a worker (also when the page is opened as a file, as on the phone), nothing of it on the game's thread, and it follows the size of the screen", { http: sn7.http, file: sn7.file });
+  ok(/^Snow: [\d,]+ drawings, [\d.]+ ms each \(the longest [\d.]+ ms\), in a thread of its own, not the game's$/.test(sn7.http.sum), "the summary says where the snow is drawn and what a drawing takes", sn7.http.sum);
+  ok(["noOffscreen", "refused", "broken", "silent"].every(k => sn7[k].mode === "page" && sn7[k].run && sn7[k].frames >= 15 && sn7[k].lit > 100 && sn7[k].one === 1 && sn7[k].why.length === 1), "no OffscreenCanvas, a refused worker, one that fails, one that draws nothing for 6 s: the snow goes on, drawn on the game's thread, and the log says why", { noOffscreen: sn7.noOffscreen, refused: sn7.refused, broken: sn7.broken, silent: sn7.silent });
+  ok(!errs7.length, "no errors in the pages of build 289", errs7.slice(0, 3));
+  }
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
   process.exit(fails ? 1 : 0);

@@ -299,6 +299,21 @@ public class MainActivity extends Activity {
         live.start();
     }
 
+    /** «Save and connect» again with the same name and key: a connection that works (or is just being made) goes on, one that
+        waits after a failure tries now, and the hidden web reader loads its page again only if it brings nothing. False: start
+        over, as with another name or key. */
+    private synchronized boolean connectAgain() {
+        if (!(live instanceof TikTokLive)) return false;
+        final TikTokLive t = (TikTokLive) live;
+        TikTokLive.Again a = t.again(System.currentTimeMillis());
+        if (a == TikTokLive.Again.RESTART) return false;
+        log(a == TikTokLive.Again.KICK ? "Conectar: probando otra vez" : "Conectar: la conexión ya está en marcha, sigue como está");
+        js("window.__bus&&window.__bus(" + safe(lastStatus) + ")");
+        if (a == TikTokLive.Again.KICK) t.tryNow();
+        ui.post(() -> { if (tap != null) tap.reload("se pidió conectar de nuevo"); });
+        return true;
+    }
+
     /** The hidden web reader (the host's login) for this connection: what TikTok's page gets goes into the connection. */
     private void openTap(final TikTokLive tt, String who) {
         if (tap != null) tap.stop();
@@ -326,8 +341,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    /* TikTok login in a full-screen web page: once TikTok sets its session cookie, it is saved on the phone and the
-       connection restarts with it. The cookie never goes anywhere but TikTok. */
+    /* TikTok login in a full-screen web page: once TikTok sets its session cookie, it is saved on the phone and the web
+       reader opens with it (the normal connection never uses the login, so it goes on as it is). The cookie never goes
+       anywhere but TikTok. */
     private void tiktokLogin() {
         final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         final WebView w = new WebView(this);
@@ -361,7 +377,7 @@ public class MainActivity extends Activity {
                 d.dismiss();
                 log("Sesión de TikTok iniciada");
                 js("window.__busLogin&&window.__busLogin(1)");
-                startLive();
+                applyReader();
             } else ui.postDelayed(poll[0], 1000);
         };
         close.setOnClickListener(v -> d.dismiss());
@@ -791,11 +807,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void tiktokLogin() { ui.post(MainActivity.this::tiktokLogin); }
         @JavascriptInterface public void tiktokLogout() {
             prefs.edit().remove("tts").remove("ttidc").apply();
-            ui.post(() -> { android.webkit.CookieManager.getInstance().removeAllCookies(null); log("Sesión de TikTok cerrada"); startLive(); });
+            // only the web reader used the login: it closes, the normal connection goes on
+            ui.post(() -> { applyReader(); android.webkit.CookieManager.getInstance().removeAllCookies(null); log("Sesión de TikTok cerrada"); });
         }
 
         @JavascriptInterface public void connect(String user, String key) {
-            prefs.edit().putString("user", YOUTUBE ? user.trim() : TikTokLive.normalize(user)).putString("key", key == null ? "" : key.trim()).apply();
+            String u = YOUTUBE ? user.trim() : TikTokLive.normalize(user), k = key == null ? "" : key.trim();
+            boolean same = u.equals(prefs.getString("user", "")) && k.equals(prefs.getString("key", ""));
+            prefs.edit().putString("user", u).putString("key", k).apply();
+            if (same && connectAgain()) return;
             synchronized (logLines) { logLines.clear(); }
             startLive();
         }

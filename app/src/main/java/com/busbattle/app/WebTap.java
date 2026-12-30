@@ -20,11 +20,12 @@ import java.io.ByteArrayInputStream;
 import java.util.Collections;
 
 /**
- * Reads the live's comments through TikTok's own web page, opened hidden behind the game with the viewer's login.
- * TikTok holds back most comments from a guest connection and refuses a login on the signed guest connection
- * ("illegal secret key"), but its own page connects as the logged-in viewer. A small script in the page copies the
- * frames of the page's live socket to the app, which reads them with the same decoder as the guest connection
- * (messages seen twice are dropped by id). The video is blocked so the page costs almost no data.
+ * Reads the live through TikTok's own web page, opened hidden behind the game with the host's login (a switch in the math
+ * page's Settings turns it off; TikTok refuses a login on the signed guest connection: "illegal secret key"). A small script
+ * in the page copies the frames of the page's live socket to the app, which reads them with the same decoder as the guest
+ * connection (messages seen twice are dropped by id). The video is blocked so the page costs almost no data.
+ * What it adds to the guest connection, counted in the host's lives of 28 to 30 Dec 2026: 832 of 35,654 comments (2 in 100),
+ * no gift (all 11 came by the guest connection too) and TikTok's messages to the host, such as the restriction notice.
  */
 final class WebTap {
     interface Sink {

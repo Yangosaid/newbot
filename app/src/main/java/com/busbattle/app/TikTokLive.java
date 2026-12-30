@@ -55,8 +55,10 @@ public final class TikTokLive implements LiveSource {
     private static final String[] SESSION_COOKIES = {"sessionid", "sessionid_ss", "sid_tt", "sid_guard", "tt-target-idc"};
 
     private final String user, key;
-    /* The viewer's own TikTok login (optional, kept only on the phone, sent only to TikTok): TikTok sends a guest
-       connection the taps and gifts but holds back most comments, so with a login the app sees them as that account does. */
+    /* The host's own TikTok login (optional, kept only on the phone, sent only to TikTok). Not used by this connection (see
+       useSession): WebTap opens TikTok's page with it. What it adds, counted in the host's lives of 28 to 30 Dec 2026: the
+       guest connection brought 34,822 of 35,654 comments (98 in 100) and all 11 gifts; 832 comments came only by the page.
+       (Until build 288 this comment said that a guest gets few comments: wrong.) */
     private final String sessionId, targetIdc;
     private volatile boolean useSession;
     private volatile int chats;
@@ -70,6 +72,9 @@ public final class TikTokLive implements LiveSource {
     private volatile WebSocket ws;
     private volatile long lastMsg;
     private final Object nap = new Object();
+    private volatile boolean up, napping;   // the live's socket is open; waiting for the next try after a failure
+    private volatile long tryAt, napUntil;  // when the current (or last) try began; when that wait ends
+    private volatile long openAt, lastLive; // when this socket opened; when the live itself last sent something (lastMsg: any frame)
     private Thread thread;
     private boolean seenGift;
     private final java.util.Set<String> unknown = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -112,8 +117,26 @@ public final class TikTokLive implements LiveSource {
     public void kick(boolean dropDead) {
         WebSocket w = ws;
         if (dropDead && w != null && System.currentTimeMillis() - lastMsg > 5000) { log("La red cambió: reconectando ya"); w.cancel(); }
-        synchronized (nap) { nap.notifyAll(); }
+        synchronized (nap) { napUntil = 0; nap.notifyAll(); }
     }
+
+    /** What «Save and connect», pressed again with the same name and key, does to this connection. */
+    enum Again { KEEP, KICK, RESTART }
+
+    /** KEEP: it works, or is just being made. KICK: it waits after a failure, so try again (tryNow). RESTART: start over
+        (silent, stuck, or open for a minute and more while the live itself sends nothing: it may be the room of a live that
+        ended). Until build 288 every press, and every TikTok login, started over: on the host's phone that cut a working
+        connection 17 times (12 logins, 5 presses), and twice TikTok then refused to say the room again ("captcha?"), so the
+        live had no normal connection for 41 s (22 Dec 23:20) and 32 s (29 Dec 19:32). */
+    Again again(long now) {
+        if (!running) return Again.RESTART;
+        if (napping) return Again.KICK;
+        if (up) return now - lastMsg < 20000 && (now - openAt < 60000 || now - lastLive < 20000) ? Again.KEEP : Again.RESTART;
+        return now - tryAt < 25000 ? Again.KEEP : Again.RESTART;
+    }
+
+    /** Ends the wait after a failure, but no sooner than 5 s after the last try began: TikTok refuses look-ups in a row. */
+    void tryNow() { synchronized (nap) { napUntil = Math.min(napUntil, tryAt + 5000); nap.notifyAll(); } }
 
     @Override public synchronized void stop() {
         running = false;
@@ -128,6 +151,8 @@ public final class TikTokLive implements LiveSource {
         int fails = 0;
         while (running) {
             String why;
+            up = false;
+            tryAt = System.currentTimeMillis();
             try {
                 status(false, "Buscando el directo de @" + user);
                 String roomId = roomId();
@@ -148,7 +173,13 @@ public final class TikTokLive implements LiveSource {
             log(why + " · reintento en " + wait + " s");
             hint(why);
             status(false, "Sin conexión: " + cut(why, 140));
-            try { synchronized (nap) { nap.wait(wait * 1000L); } } catch (InterruptedException e) { break; }
+            try {
+                synchronized (nap) {
+                    napUntil = System.currentTimeMillis() + wait * 1000L;
+                    napping = true;
+                    for (long left; running && (left = napUntil - System.currentTimeMillis()) > 0; ) nap.wait(left);
+                }
+            } catch (InterruptedException e) { break; } finally { napping = false; }
         }
     }
 
@@ -293,6 +324,8 @@ public final class TikTokLive implements LiveSource {
                     byte[] beat = new Proto.Writer().varint(1, Long.parseLong(roomFinal)).varint(2, seq[0]++).toBytes();
                     w.send(ByteString.of(frame(0, "hb", beat)));
                 }, 10, 10, TimeUnit.SECONDS);
+                openAt = System.currentTimeMillis();
+                up = true;
                 log("Conectado a la sala " + roomFinal);
                 status(true, "Conectado al directo de @" + user);
             }
@@ -322,6 +355,7 @@ public final class TikTokLive implements LiveSource {
                 log("TikTok no aceptó la sesión en esta conexión: sigo como invitado. Vuelve a iniciar sesión si persiste.");
             }
             hb.shutdownNow();
+            up = false;
             WebSocket w = ws;
             ws = null;
             if (w != null) w.cancel();
@@ -345,6 +379,7 @@ public final class TikTokLive implements LiveSource {
         if (payload.length > 2 && (payload[0] & 0xff) == 31 && (payload[1] & 0xff) == 139 && payload[2] == 8) payload = gunzip(payload);
         if ("im_enter_room_resp".equals(type)) log("TikTok confirmó la entrada a la sala");
         Fetch f = Fetch.parse(payload);
+        if (!f.messages.isEmpty()) lastLive = System.currentTimeMillis();
         if (f.needAck && logId != 0 && !f.internalExt.isEmpty())
             w.send(ByteString.of(frame(logId, "ack", f.internalExt.getBytes(StandardCharsets.UTF_8))));
         dispatch(f, w, why);

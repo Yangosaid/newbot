@@ -382,7 +382,13 @@ input[type=range]{flex:1}
 #st.ok,#ttSt.ok{color:var(--ok)}#st.bad,#ttSt.bad{color:var(--bad)}
 #cmLog{max-height:40vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:4px 0 0}
 #apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
-#stSum,#stOld{white-space:pre-wrap;font:12px/1.45 monospace;color:#dfe6ff;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:6px 0 0;max-height:46vh;overflow:auto}
+#nlT{font-size:14px;line-height:1.5;margin:6px 0 8px}#nlT div{margin:4px 0}
+#nlL{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.nr{flex:none;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5}
+.nr .n1{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.nr .n1 b{font-weight:700}.nr .n2{color:var(--ink-dim)}
+.nr .w{color:var(--bad);font-weight:700}.nr .g{color:var(--ok);font-weight:700}
+.nr .n3{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.nr .n3 .btn{padding:9px 10px;font-size:13px;text-transform:none;letter-spacing:0}
+#stSum{white-space:pre-wrap;font:12px/1.45 monospace;color:#dfe6ff;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:6px 0 0;max-height:46vh;overflow:auto}
 #monC{display:flex;gap:14px;font:800 20px/1 var(--display);margin:6px 0}
 
 /* ---------- the look (build 283): a quiz-show stage on graph paper, gold frames, keys that look like keys ----------
@@ -608,7 +614,10 @@ input[type=range]{flex:1}
         <pre id="stWarn" hidden></pre>
         <pre id="stSum"></pre>
       </div>
-      <div class="grp"><h3>Previous lives</h3><pre id="stOld"></pre></div>
+      <div class="grp"><h3 id="nlH">⚠️ TikTok's notice, live by live</h3>
+        <p class="note" id="nlN">«Not eligible for recommendation… suspicious activity»: TikTok does not say which activity. This list compares your lives with the web reader on and off (the switch is in Connection). In them the notice never came before minute 6, so shorter lives are not counted.</p>
+        <div id="nlT"></div>
+        <div id="nlL"></div></div>
     </div>
     <div class="pane" id="pLink" hidden>
       <div class="grp" id="goLive" hidden><h3>🔴 Go live on YouTube from this phone</h3>
@@ -628,11 +637,13 @@ input[type=range]{flex:1}
       <div class="ln" id="apKeyRow"><label for="apKey">Euler Stream key</label><input type="text" id="apKey" class="grow" placeholder="optional" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
       <div class="ln"><button class="btn go" id="apGo">Save and connect</button></div>
       <div id="ttLogin" hidden>
-        <div class="ln"><b>🔑 Read every comment</b><span id="ttSt"></span></div>
-        <p class="note">Without logging in, TikTok sends the app the taps and gifts but holds back most comments. Log in here, on this phone, with a TikTok account (not Google: use phone, email or username). The app then opens your live on the TikTok website, hidden behind the game and without the video, and reads the comments the way that account sees them. The login stays on this phone and goes only to TikTok.</p>
+        <div class="ln"><b>🔑 Web reader (optional)</b><span id="ttSt"></span></div>
+        <p class="note">The game does not need this login. The normal connection already brings the gifts, the taps and about 98 of every 100 comments (counted in the lives of 28 to 30 Dec 2026: all 11 gifts, 34,822 of 35,654 comments).</p>
+        <p class="note" dir="rtl">🎁 الهدايا والضغطات وحوالي 98 من كل 100 تعليق تصل بدون هذا القارئ.</p>
+        <p class="note">With a login the app also opens your live on the TikTok website with your account, hidden behind the game and without the video. That adds the other 2 comments in 100, and TikTok's notices appear in ⚙️ › Stats. Log in on this phone (not with Google: use phone, email or username). The login stays on this phone and goes only to TikTok.</p>
         <div class="ln"><button class="btn go" id="ttIn">Log in to TikTok</button><button class="btn" id="ttOut">Log out</button></div>
-        <label class="ln" id="ttUseRow" hidden><input type="checkbox" id="ttUse"><span>Read the comments with this login</span></label>
-        <p class="note" id="ttUseN" hidden>Off: the login stays on this phone, but the app does not open your live on the TikTok website. It reads only through the normal connection, so a few comments may be missed (3 to 7 in 100 in your lives of 29 Dec), and the app cannot see TikTok's notices (TikTok's own app still shows them to you). One tap turns it back on; a new login turns it on too.</p>
+        <label class="ln" id="ttUseRow" hidden><input type="checkbox" id="ttUse"><span>Web reader on (opens your live on tiktok.com with this login)</span></label>
+        <p class="note" id="ttUseN" hidden>Off: the login stays on this phone and the app does not open your live on the TikTok website. Gifts and taps keep coming; 2 to 7 comments in 100 may be missed, and the app cannot see TikTok's notices (TikTok's own app still shows them to you). One tap turns it back on; a new login turns it on too.<br><br>TikTok's notice speaks of «suspicious activity». Nobody outside TikTok knows whether this reader is the reason: some lives with it on had no notice. A few lives with it off would tell; ⚙️ › Stats compares them, live by live.</p>
       </div>
       <pre id="apLog"></pre>
       <div class="ln"><b>💬 Every comment the app received</b><button class="btn" id="cmClr">Clear</button></div>
@@ -1097,7 +1108,12 @@ function wordsNum(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u0
     if(w[i+1]==="y"||w[i+1]==="and")i++}return n}
 function readAns(t,a,alt){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(/[٠-٩۰-۹]/g,function(c){return DIG[c]}).replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296});
   t=t.replace(/@[^\s@]+/g," ");   /* "@name_2024 15": the digits in a mention are not the answer */
-  var nums=(t.match(/\d+/g)||[]).map(function(x){return parseInt(x,10)});
+  /* the answer written again and again without spaces ("4444444" for 4, "151515" for 15) is that answer; any other run of
+     7 digits or more is no answer at all. On 30 Dec at 13:27 the most common «wrong answer» to "12 ÷ 3" was 4.4e21: three
+     times a 22-digit "444…", the right answer */
+  var again=function(d,v){v=String(v);return d.length%v.length===0&&d===v.repeat(d.length/v.length)};
+  var nums=(t.match(/\d+/g)||[]).map(function(d){if(d.length>=5){if(again(d,a))return a;for(var i=0;alt&&i<alt.length;i++)if(again(d,alt[i]))return alt[i]}
+    return d.length>6?null:parseInt(d,10)}).filter(function(x){return x!==null});
   if(!nums.length){var wn=wordsNum(t);return wn!==null?wn:arNum(t)}
   var digitsOnly=t.match(/\d/g).join("");
   if(nums.every(function(x){return x<10})&&nums.length>=2&&nums.length<=4&&+digitsOnly===a)return a;
@@ -1848,26 +1864,52 @@ var mix=$("mix");
 function applyWinter(){var on=cfg.winter!==false;$("stage").classList.toggle("winter",on);if(on)snowGo();else snowStop()}
 /* the snow: 56 flakes at three distances (far: small, dim, slow; near: big, soft, fast), a light breeze for all, a sway
    of their own; drawn about 30 times a second from three soft dots made once. Stops with ❄️ off, with «reduce motion»
-   and while the page is hidden (no frames are drawn then) */
-var SNOW={run:false,raf:0,frames:0,fl:[],n:[0,0,0]};
-function snowGo(){if(SNOW.run||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
-  var cv=$("wSnow"),cx=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,1.5),W=0,H=0,last=0,t0=performance.now();
+   and while the page is hidden (no frames are drawn then).
+   Build 289: drawn in a thread of its own (a worker with the canvas handed over), so it takes nothing from the game's
+   thread: on the host's phone each drawing took 1 to 4 ms there, 30 times a second (30 Dec 13:48). Where the phone cannot do
+   that, or it says nothing for 6 s, the same code draws on the game's thread as in build 288. snowDraw uses nothing of the
+   page: it is also the worker's whole program */
+function snowDraw(mk,raf,tell){
   var D=[[30,1.5,2.6,26,36,.32,.55,12,3],[18,2.6,3.8,17,24,.55,.85,24,6],[8,5,7.5,11,15,.5,.75,44,10]];  /* count, size, fall s, brightness, breeze px, sway px */
-  var spr=D.map(function(d,k){var s=Math.ceil(d[2]*dpr*2)+2,c=document.createElement("canvas"),g=c.getContext("2d"),r=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
-    c.width=c.height=s;r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(k===2?.16:.3,"rgba(255,255,255,"+(k===2?.85:1)+")");
+  var cv=null,cx=null,dpr=1,W=0,H=0,last=0,t0=0,on=false,fl=[],spr=null,n=0,ms=0,mx=0;
+  function size(w,h,d){if(!cv||!(w>0&&h>0)||(w===W&&h===H&&d===dpr))return;W=w;H=h;dpr=d;cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr))}
+  function dots(){spr=D.map(function(d,k){var s=Math.ceil(d[2]*dpr*2)+2,c=mk(s,s),g=c.getContext("2d"),r=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+    r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(k===2?.16:.3,"rgba(255,255,255,"+(k===2?.85:1)+")");
     r.addColorStop(k===2?.42:.5,"rgba(236,248,255,"+(k===2?.45:.7)+")");r.addColorStop(.72,"rgba(225,244,255,0)");g.fillStyle=r;g.fillRect(0,0,s,s);return c});
-  function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr))}
-  size();if(!SNOW.fl.length)D.forEach(function(d,k){for(var i=0;i<d[0];i++){var fall=d[3]+Math.random()*(d[4]-d[3]);
-    SNOW.fl.push({k:k,x:Math.random(),y:Math.random(),sz:d[1]+Math.random()*(d[2]-d[1]),sp:1/fall,a:d[5]+Math.random()*(d[6]-d[5]),br:d[7],sw:d[8]*(.6+Math.random()*.4),
-      w:2*Math.PI/(5.2+Math.random()*5.6),ph:Math.random()*6.28})}SNOW.n[k]=d[0]});
-  addEventListener("resize",size);SNOW.run=true;
-  function frame(now){if(!SNOW.run)return;SNOW.raf=requestAnimationFrame(frame);if(now-last<31)return;var dt=Math.min(.1,(now-(last||now))/1000);last=now;
-    if(cv.clientWidth!==W||cv.clientHeight!==H)size();var t=(now-t0)/1000;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
-    for(var i=0;i<SNOW.fl.length;i++){var f=SNOW.fl[i],m=H*1.08;f.y+=f.sp*dt;if(f.y>1){f.y-=1;f.x=Math.random()}
+    D.forEach(function(d,k){for(var i=0;i<d[0];i++){var fall=d[3]+Math.random()*(d[4]-d[3]);
+      fl.push({k:k,x:Math.random(),y:Math.random(),sz:d[1]+Math.random()*(d[2]-d[1]),sp:1/fall,a:d[5]+Math.random()*(d[6]-d[5]),br:d[7],sw:d[8]*(.6+Math.random()*.4),
+        w:2*Math.PI/(5.2+Math.random()*5.6),ph:Math.random()*6.28})}})}
+  function snow(now){if(!on)return;raf(snow);if(now-last<31)return;var b=performance.now(),dt=Math.min(.1,(now-(last||now))/1000),t=(now-t0)/1000;last=now;
+    cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+    for(var i=0;i<fl.length;i++){var f=fl[i],m=H*1.08;f.y+=f.sp*dt;if(f.y>1){f.y-=1;f.x=Math.random()}
       var x=(f.x*(W+60)-30+f.br*f.y+f.sw*Math.sin(f.w*t+f.ph)),y=f.y*m-H*.04,r=f.sz;cx.globalAlpha=f.a;cx.drawImage(spr[f.k],x-r,y-r,r*2,r*2)}
-    cx.globalAlpha=1;SNOW.frames++}
-  SNOW.raf=requestAnimationFrame(frame)}
-function snowStop(){SNOW.run=false;cancelAnimationFrame(SNOW.raf);var cv=$("wSnow");if(cv&&cv.width)cv.getContext("2d").clearRect(0,0,cv.width,cv.height)}
+    cx.globalAlpha=1;var e=performance.now()-b;n++;ms+=e;if(e>mx)mx=e;if(n===1||n%15===0)tell({n:n,ms:ms,mx:mx})}
+  return {n:D.map(function(d){return d[0]}),size:size,canvas:function(c,w,h,d){cv=c;cx=c.getContext("2d");W=H=0;dpr=d;size(w,h,d);if(!spr)dots()},
+    go:function(){if(on)return;on=true;last=0;t0=performance.now();raf(snow)},stop:function(){on=false;if(cx){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height)}tell({n:n,ms:ms,mx:mx})}}}
+var SNOW={run:false,frames:0,n:[30,18,8],mode:"",ms:0,mx:0,w:null,d:null,wait:0};
+function snowDpr(){return Math.min(window.devicePixelRatio||1,1.5)}
+/* what the drawing took, in the live's record: mode "worker" or "page", frames, ms in all, the longest */
+function snowTell(o){SNOW.frames=o.n;SNOW.ms=o.ms;SNOW.mx=o.mx;clearTimeout(SNOW.wait);SES.sn={m:SNOW.mode,n:o.n-(SNOW.n0||0),ms:Math.round(o.ms-(SNOW.ms0||0)),mx:+o.mx.toFixed(1)}}
+/* on the game's thread, as in build 288; a canvas already handed over cannot be drawn on, so a new one takes its place */
+function snowPage(why){if(SNOW.w){try{SNOW.w.terminate()}catch(e){}SNOW.w=null;var o=$("wSnow"),c=o.cloneNode(false);o.replaceWith(c);snowSee(c)}
+  SNOW.mode="page";if(why)dbg("Snow drawn on the game's thread: "+why);var cv=$("wSnow");
+  if(!SNOW.d)SNOW.d=snowDraw(function(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c},function(f){return requestAnimationFrame(f)},snowTell);
+  SNOW.d.canvas(cv,cv.clientWidth,cv.clientHeight,snowDpr());if(SNOW.run)SNOW.d.go()}
+function snowWorker(){var cv=$("wSnow"),src="var S=("+snowDraw.toString()+")(function(w,h){return new OffscreenCanvas(w,h)},function(f){return self.requestAnimationFrame(f)},function(o){postMessage(o)});"
+    +"onmessage=function(e){var m=e.data;if(m.cv)S.canvas(m.cv,m.w,m.h,m.d);if(m.size)S.size(m.w,m.h,m.d);if(m.go)S.go();if(m.stop)S.stop()}";
+  var w=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));SNOW.w=w;SNOW.mode="worker";
+  w.onmessage=function(e){if(SNOW.w===w)snowTell(e.data)};w.onerror=function(e){if(e.preventDefault)e.preventDefault();if(SNOW.w===w)snowPage("the worker failed ("+(e.message||"no reason given")+")")};
+  var off=cv.transferControlToOffscreen();w.postMessage({cv:off,w:cv.clientWidth,h:cv.clientHeight,d:snowDpr()},[off])}
+function snowSize(){var cv=$("wSnow"),w=cv.clientWidth,h=cv.clientHeight;if(!(w&&h))return;if(SNOW.w)SNOW.w.postMessage({size:1,w:w,h:h,d:snowDpr()});else if(SNOW.d)SNOW.d.size(w,h,snowDpr())}
+function snowSee(cv){try{if(SNOW.ro)SNOW.ro.disconnect();SNOW.ro=new ResizeObserver(snowSize);SNOW.ro.observe(cv)}catch(e){addEventListener("resize",snowSize)}}
+function snowGo(){if(SNOW.run||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;SNOW.run=true;
+  if(!SNOW.mode){snowSee($("wSnow"));
+    if(window.Worker&&window.OffscreenCanvas&&$("wSnow").transferControlToOffscreen&&!/[?&]snow=page/.test(location.search)){try{snowWorker()}catch(e){snowPage(String(e&&e.message||e))}}else snowPage("this phone cannot hand the canvas over")}
+  if(!SNOW.w){SNOW.d.go();return}
+  SNOW.w.postMessage({go:1});
+  /* nothing drawn within 6 s while the page is on screen: back to the game's thread */
+  var f0=SNOW.frames,chk=function(){if(!SNOW.run||!SNOW.w||SNOW.frames>f0)return;if(document.hidden){SNOW.wait=setTimeout(chk,6000);return}snowPage("the worker drew nothing for 6 s")};clearTimeout(SNOW.wait);SNOW.wait=setTimeout(chk,6000)}
+function snowStop(){SNOW.run=false;clearTimeout(SNOW.wait);if(SNOW.w)SNOW.w.postMessage({stop:1});else if(SNOW.d)SNOW.d.stop()}
 function applySafe(){var on=!!cfg.safe,was=$("stage").classList.contains("safe");$("stage").classList.toggle("safe",on);if(was!==on&&R.q&&(R.st==="ask"||R.st==="catch"))paintQ();mix.hidden=on;$("grpThrone").hidden=on;$("tabFloat").hidden=on;$("grpSupOpts").hidden=on;
   if(on){try{if(APP&&BusApp.floatShow&&flState()==="on")BusApp.floatShow(false,"{}")}catch(e){}}
   supNext();if(!on||!cfg.hostLed)$("skip").classList.remove("wait")}
@@ -1988,6 +2030,7 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   if(fz.length||sk.length)L.push("",(fz.length?"The screen froze "+(fz.length===1?"once":fz.length+" times")+" over 150 ms (the longest "+Math.max.apply(null,fz)+" ms)":"The screen did not freeze over 150 ms")
     +(sk.length?" · slow steps (over 50 ms): "+sk.slice(0,6).map(function(k){return k+" "+sl[k][0]+"× (max "+sl[k][1]+" ms)"}).join(", "):""));
   var lf=S.lf;if(lf&&lf.n){var sec=function(x){return (x/1000).toFixed(1)+" s"};L.push("Long frames (over 50 ms): "+lf.n+", "+sec(lf.ms)+" in all · this page's code "+sec(lf.own)+" · drawing "+sec(lf.draw)+" · outside this page "+sec(lf.out)+(lf.float?" · the floating card's code (all the live, not only long frames) "+sec(lf.float):"")+(lf.out>lf.own+lf.draw?" (the most: something else had the thread, such as another web page of the app like the TikTok comment reader, memory clean-up, or Android)":""))}
+  var sn=S.sn;if(sn&&sn.n)L.push("Snow: "+sn.n.toLocaleString("en")+" drawings, "+(sn.ms/sn.n).toFixed(1)+" ms each (the longest "+sn.mx+" ms), "+(sn.m==="worker"?"in a thread of its own, not the game's":"on the game's thread"));
   /* the hidden TikTok comment reader (WebTap.java) writes how long its page kept the shared thread */
   var rb=[0,0,0,0];(S.dbg||[]).forEach(function(l){var m=/página de TikTok ocupó el hilo (\d+) ms en (\d+) tareas largas \(la mayor (\d+) ms\) en (\d+) s/.exec(l);if(m){rb[0]+=+m[1];rb[1]+=+m[2];rb[2]=Math.max(rb[2],+m[3]);rb[3]+=+m[4]}});
   if(rb[1])L.push("The TikTok comment reader page (on the same thread as the game): "+(rb[0]/1000).toFixed(1)+" s in "+rb[1]+" long tasks over "+Math.round(rb[3]/60)+" min (the longest "+rb[2]+" ms)");
@@ -2015,6 +2058,7 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   if(pz)L.push("The game waited "+(pz===1?"once":pz+" times")+" while the live connection was lost ("+pzs+" s in all)");
   if(S.ap)L.push("The game waited while the app was off screen: "+(S.ap===1?"once":S.ap+" times")+" ("+Math.round((S.apMs||0)/1000)+" s in all)");
   var ws=S.ev.filter(function(e){return e.k==="warn"});if(ws.length){L.push("","⚠️ TikTok notices:");ws.forEach(function(e){L.push("  "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+String(e.text).slice(0,500))})}
+  if(S.saw===1||S.saw===0)L.push("","TikTok's notice in this live: "+(S.saw?"shown":"not shown")+" (the host said so in ⚙️ › Stats)");
   var dr=S.ev.filter(function(e){return e.k==="drop"});dr.forEach(function(e){L.push("","📉 New viewers stopped at "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+e.jb+" → "+e.jn+" every 30 s, "+e.v+" viewers stayed and kept commenting. TikTok's restriction is the likely reason"+(e.notice?" (its notice came)":" (no notice reached the app)"))});
   var ns=S.ev.filter(function(e){return e.k==="note"&&e.text});if(ns.length){L.push("","TikTok's messages to the host (read only):");ns.slice(-12).forEach(function(e){L.push("  "+hm(e.t)+" "+e.m+": "+String(e.text).slice(0,300))})}
   var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
@@ -2029,19 +2073,53 @@ function csvOf(L){L=[].concat(L);var q=function(v){v=v==null?"":String(v);return
   L.forEach(function(S){(S.ev||[]).forEach(function(e){if(e.k==="warn")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok notice",e.text].map(q).join(","));
     else if(e.k==="drop")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"New viewers stopped",e.jb+" -> "+e.jn+" every 30 s, "+e.v+" viewers"+(e.notice?", notice came":", no notice")].map(q).join(","));
     else if(e.k==="note")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok to the host: "+e.m,e.text||(e.hex?"bytes "+e.hex:"")].map(q).join(","))})});
+  if(!YT){out.push("","live,minutes,peak_viewers,questions,web_reader,questions_led_by,announcer,tiktok_notice,notice_minute");
+    L.forEach(function(S){var x=noticeOf(S),s=noticeState(x);out.push([lv(S),x.min.toFixed(1),x.pk,(S.rounds||[]).length,x.rd||"?",x.led||"?",x.voz||"?",s===null?"not known":(s?"yes":"no")+(!x.at&&x.saw!==null?" (the host said)":""),x.at?x.atMin.toFixed(1):""].map(q).join(","))})}
   return "﻿"+out.join("\n")}
 /* the live shown in Stats and exported as the summary: this one, or the last one with data (a live that never went on
    air has no lines: the export of 27 Dec 21:25 had an empty sheet because of that) */
 function livesWithData(){return oldLives().concat([SES]).filter(function(S){return (S.rows||[]).length||(S.rounds||[]).length})}
-function lastLive(){var L=oldLives().concat([SES]);for(var i=L.length-1;i>=0;i--)if((L[i].rows||[]).length>=2)return L[i];return SES}
+function lastLive(OL){var L=(OL||oldLives()).concat([SES]);for(var i=L.length-1;i>=0;i--)if((L[i].rows||[]).length>=2)return L[i];return SES}
 function stamp(){var d=new Date(SES.start);return d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"_"+("0"+d.getHours()).slice(-2)+("0"+d.getMinutes()).slice(-2)}
 function saveFile(name,mime,text,share){if(APP&&BusApp.saveText){try{BusApp.saveText(name,mime,text,share)}catch(e){}return}
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
-function paintStats(){var S=lastLive();$("stSum").textContent=(S!==SES?"(The last live with data)\n":"")+stSummary(S);
+/* ⚠️ TikTok's notice, live by live (build 289). For every live kept on this phone: whether the web reader was on, who led the
+   questions, the announcer, and the minute TikTok's notice came (from the first viewer). With the reader off no notice can
+   reach the app, so the host says with one tap whether TikTok showed it (kept in that live's record: saw 1 or 0). It is there
+   to answer one question that the lives of 21-30 Dec could not: does the notice come without the reader too? */
+function noticeOf(S){var R=S.rows||[],D=S.dbg||[],v1=null,pk=0;R.forEach(function(r){if(r.v>0){if(!v1)v1=r;pk=Math.max(pk,r.v)}});
+  var t0=v1?v1.t:S.start,end=R.length?R[R.length-1].t:S.start,w=(S.ev||[]).filter(function(e){return e.k==="warn"})[0],at=w?w.t:0;
+  /* the lives before 25 Dec: the app did not read the notice yet, it only wrote its type in the log */
+  if(!at)D.some(function(l){var m=/(\d\d):(\d\d):(\d\d)\s+Tipo de mensaje no usado: WebcastPerceptionMessage/.exec(l);if(!m)return false;
+    var d=new Date(S.start);d.setHours(+m[1],+m[2],+m[3],0);at=+d;if(at<S.start-36e5)at+=864e5;return true});
+  /* the reader: on, off, or both (switched after the first viewer came) */
+  var sw=S.rdSw||[],on=!!S.reader||D.some(function(l){return /Lector web|Sesión de TikTok guardada/.test(l)}),st=on||sw.length?1:0,mix=false;
+  sw.forEach(function(x){if(v1&&x[0]>v1.t){if(+x[1]!==st)mix=true}st=+x[1]});
+  var rd=mix?"part":st?"on":sw.length||D.some(function(l){return /conn: .*Conectado a la sala/.test(l)})?"off":"";
+  var sv=(S.ev||[]).filter(function(e){return e.k==="settings"&&e.cfg})[0],c=S.cfg0||(sv&&sv.cfg)||null;
+  return {S:S,t0:t0,min:(end-t0)/6e4,pk:pk,at:at,atMin:at?Math.max(0,(at-t0)/6e4):null,rd:rd,led:c?(c.safe!==false&&c.hostLed?"host":"auto"):"",voz:c?(c.voz==="off"?"off":"on"):"",
+    saw:S.saw===1||S.saw===0?S.saw:null}}
+/* shown: 1 the notice came, 0 it did not, null not known (the reader was off and the host has not said) */
+function noticeState(x){return x.at?1:x.saw!==null?x.saw:x.rd==="on"?0:null}
+function sawSet(t,v){var S=t===SES.start?SES:null;if(!S)try{S=JSON.parse(localStorage.getItem("mlog_"+t)||"null")}catch(e){}if(!S)return;
+  if(v===null)delete S.saw;else S.saw=v;if(S===SES)logSave();else try{localStorage.setItem("mlog_"+t,JSON.stringify(S))}catch(e){}paintStats()}
+function paintNotices(L){var X=L.filter(function(S){return (S.rows||[]).length>=2}).map(noticeOf).reverse();
+  var tot=function(rd){var n=0,w=0,m=0,q=0;X.forEach(function(x){if((x.rd==="off")!==(rd==="off")||!x.rd)return;if(x.min<6&&!x.at&&x.saw!==1)return;var s=noticeState(x);if(s===null){q++;return}n++;m+=x.at?Math.min(x.atMin,x.min||x.atMin):x.min;w+=s});
+    return (n?"notice in <b>"+w+" of "+n+(n===1?" live":" lives")+"</b> · "+(w?"one every "+Math.round(m/w)+" min of live":Math.round(m)+" min of live in all"):q?"not known yet":"no live yet")+(q?" · "+q+(q===1?" live":" lives")+" for you to answer below":"")};
+  $("nlH").textContent=YT?"Previous lives":"⚠️ TikTok's notice, live by live";$("nlN").hidden=$("nlT").hidden=YT;
+  $("nlT").innerHTML="<div>🔑 Web reader on: "+tot("on")+"</div><div>⏸ Web reader off: "+tot("off")+"</div>";
+  $("nlL").innerHTML=X.map(function(x){var S=x.S,s=noticeState(x),d=new Date(S.start),
+      when=d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" "+hm(S.start),
+      res=YT?"":x.at?'<span class="w">⚠️ notice at minute '+x.atMin.toFixed(0)+'</span>':x.saw===1?'<span class="w">⚠️ notice (you said so)</span>':x.saw===0?'<span class="g">✅ no notice (you said so)</span>':x.rd==="on"?'<span class="g">✅ no notice came</span>':'<span>❔ not known</span>';
+    return '<div class="nr"><div class="n1"><b>'+when+(S===SES?" · this live":"")+'</b>'+res+'</div><div class="n2">'+Math.round(x.min)+' min · 👥 '+(x.pk||"—")+' · '+(S.rounds||[]).length+' questions'
+      +(YT?"":" · "+(x.rd==="on"?"🔑 reader on":x.rd==="off"?"⏸ reader off":x.rd==="part"?"🔑 reader on for part of it":"reader ?")+(x.led?" · "+(x.led==="host"?"▶ you led":"questions by timer"):"")+(x.voz?" · "+(x.voz==="on"?"🤖 voice":"no voice"):""))+'</div>'
+      +(!YT&&!x.at&&x.rd!=="on"?'<div class="n3">'+(x.saw===null?'<span>Did TikTok show its notice? · <bdi>هل ظهر إشعار تيك توك؟</bdi></span>':"")
+        +(x.saw!==1?'<button class="btn" data-t="'+S.start+'" data-v="1">⚠️ Yes · <bdi>ظهر</bdi></button>':"")+(x.saw!==0?'<button class="btn" data-t="'+S.start+'" data-v="0">✅ No · <bdi>لم يظهر</bdi></button>':"")+'</div>':"")+'</div>'}).join("")||'<div class="nr">—</div>'}
+$("nlL").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(b)sawSet(+b.dataset.t,+b.dataset.v)};
+function paintStats(){var OL=oldLives(),S=lastLive(OL);$("stSum").textContent=(S!==SES?"(The last live with data)\n":"")+stSummary(S);
   var ws=SES.ev.filter(function(e){return e.k==="warn"});if(S!==SES)ws=(S.ev||[]).filter(function(e){return e.k==="warn"}).concat(ws);
   $("stWarn").hidden=!ws.length;$("stWarn").textContent=ws.map(function(e){return "⚠️ TikTok "+new Date(e.t).toLocaleString()+" · minute "+Math.round((e.t-(S.ev.indexOf(e)>=0?S.start:SES.start))/60000)+"\n"+e.text}).join("\n\n");
-  $("stOld").textContent=oldLives().slice(-8).reverse().map(function(x){var p=0;x.rows.forEach(function(r){p=Math.max(p,r.v||r.act)});
-    return new Date(x.start).toLocaleString()+" · "+Math.round(((x.rows.length?x.rows[x.rows.length-1].t:x.start)-x.start)/60000)+" min · peak "+p+" · "+x.rounds.length+" questions"}).join("\n")||"—"}
+  paintNotices(OL.concat([SES]))}
 $("stJson").onclick=function(){logSave();var o={exported:new Date().toISOString(),app:SES.app,version:SES.ver,device:SES.ua,screen:SES.screen,settings:cfg,
     summary:stSummary(lastLive()),appLog:SES.dbg,lastComments:CM.slice(-150),sessions:oldLives().concat([SES])};saveFile("live_stats_"+stamp()+".json","application/json",JSON.stringify(o),true)};
 $("stCsv").onclick=function(){logSave();saveFile("live_stats_"+stamp()+".csv","text/csv",csvOf(livesWithData()),false)};
@@ -2150,13 +2228,14 @@ function newLive(room,line){var o=SES,sw=o.rdSw&&o.rdSw.length?o.rdSw[o.rdSw.len
   stRow();dbg("The live ended (TikTok room "+o.room+"): the next one has its own record");logSave();
   SES={start:Date.now(),src:o.src,app:o.app,ver:o.ver,ua:o.ua,screen:o.screen,rows:[],rounds:[],ev:[],dbg:[],room:room,cfg0:JSON.parse(JSON.stringify(cfg))};
   if(sw&&!sw[1])SES.rdSw=[[sw[0],0]];
+  SNOW.n0=SNOW.frames;SNOW.ms0=SNOW.ms;
   SLOW=SES.slow={};FLOAT0=FLOATMS;LFS=SES.lf={n:0,ms:0,own:0,draw:0,out:0,float:0};LF=0;
   ST.v=0;ST.vt=0;ST.win=stWin();NOTICE_AT=0;window.__SES=SES;dbg("conn: "+line);dbg("A new live: TikTok room "+room)}
 function keepConn(l){var rm=/Conectado a la sala (\d+)/.exec(l);
   if(rm){if(SES.room&&SES.room!==rm[1]&&SES.rows.some(function(r){return r.v>0}))newLive(rm[1],l);else SES.room=rm[1];NOLIVE=false}
   if(/El usuario no está en directo ahora/.test(l))NOLIVE=true;if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó por/.test(l))NOTICE_AT=Date.now();
   /* the switch in Settings: [time, 0 off / 1 on again], only once it has been turned off */
-  var sw=SES.rdSw,last=sw&&sw.length?sw[sw.length-1][1]:1;if(/Lectura con tu sesión apagada/.test(l)&&last){(SES.rdSw=sw||[]).push([Date.now(),0])}
+  var sw=SES.rdSw,last=sw&&sw.length?sw[sw.length-1][1]:1;if(/Lectura con tu sesión apagada|Sesión de TikTok cerrada/.test(l)&&last){(SES.rdSw=sw||[]).push([Date.now(),0])}
   else if(/Sesión de TikTok guardada: abriendo el lector web/.test(l)&&!last){sw.push([Date.now(),1])}if(SES.rdSw&&SES.rdSw.length>10)SES.rdSw.shift();
   if(/El aviso de TikTok llegó/.test(l)){(SES.notSrc=SES.notSrc||[]).push(l.slice(0,120));if(SES.notSrc.length>10)SES.notSrc.shift()}
   if(/La app pasó a segundo plano/.test(l)){SES.bg=(SES.bg||0)+1;if(NOTICE_AT&&Date.now()-NOTICE_AT<600000){(SES.bgAfter=SES.bgAfter||[]).push(Math.round((Date.now()-NOTICE_AT)/1000));if(SES.bgAfter.length>10)SES.bgAfter.shift()}NOTICE_AT=0}
