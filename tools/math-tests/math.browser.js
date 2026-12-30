@@ -41,9 +41,12 @@
    with «reduce motion», nothing of any holiday (build 288)
    And build 289: «444…» for 4 is right and a phone number is no answer; the list of lives in Stats (TikTok's notice with the web
    reader on and off, and what the host says); the true text at the login; the snow in a thread of its own, or on the page
+   And the look of build 291: every picture and the icon font load (also when the page is opened as a file), the question as large
+   as its card allows, the winners' names on a short card, the pause card and the messages in front of the country call, the call
+   once and not twice, no flakes over the writing after an answer, another view and another colour for each tournament
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (about 2 minutes)
-   It runs in five parts (a to e), each in its own browser, three at the same time; PART=c runs only that one.
+   It runs in six parts (a to f), each in its own browser, three at the same time; PART=c runs only that one.
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
 "use strict";
 const { chromium } = require("playwright");
@@ -51,7 +54,7 @@ const URL = process.env.MATH_URL || "http://127.0.0.1:8765/math.html";
 /* no PART given: every part in a process of its own, three at a time (more than that slows the parts that measure time),
    the longest ones first; each part's lines are printed when it ends */
 if (!process.env.PART) {
-  const { spawn } = require("child_process"), t0 = Date.now(), todo = ["b", "c", "d", "a", "e"], sec = () => Math.round((Date.now() - t0) / 1000); let left = todo.length, bad = 0, n = 0;
+  const { spawn } = require("child_process"), t0 = Date.now(), todo = ["b", "c", "d", "f", "a", "e"], sec = () => Math.round((Date.now() - t0) / 1000); let left = todo.length, bad = 0, n = 0;
   const next = () => { const part = todo.shift(); if (!part) return; const c = spawn(process.execPath, [__filename], { env: { ...process.env, PART: part } }); let out = "";
     c.stdout.on("data", d => out += d); c.stderr.on("data", d => out += d);
     c.on("close", code => { n += (out.match(/^[✔✘] /gm) || []).length; if (code) bad++;
@@ -654,8 +657,8 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   ok(dr.sum && dr.csv, "the summary and the sheet say when the new viewers stopped; the sheet has the host messages (bytes when there are no words)", dr);
   ok(!errs5.length, "no errors in the page with the new records", errs5.slice(0, 3));
 
-  /* 28. the winter look (build 288): on by default, snow and sky move by transform (and opacity) only, off with the ❄️
-     switch and still with «reduce motion»; nothing of any holiday anywhere in the page */
+  /* 28. the winter look (build 288, new pictures in build 291): on by default, only the snow and the sky move, off with the
+     ❄️ switch and still with «reduce motion»; nothing of any holiday anywhere in the page */
   await q5.reload(); await q5.waitForTimeout(800);
   const wi = await q5.evaluate(async () => { const a = {}, st = document.getElementById("stage"), disp = id => getComputedStyle(document.getElementById(id)).display,
       props = el => el.getAnimations().map(x => x.effect.getKeyframes().flatMap(k => Object.keys(k).filter(p => !["offset", "easing", "composite", "computedOffset"].includes(p)))).flat();
@@ -666,17 +669,19 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     const s0 = await step(0), s1 = await step(s0[1] + 2000);
     a.flakes = __snow.n.join(); a.fps = Math.round((s1[0] - s0[0]) / (s1[1] - s0[1]) * 1000); a.lit = lit(); a.mode = __snow.mode;
     a.snow = __snow.run && a.flakes === "30,18,8" && a.fps >= 20 && a.fps <= 40 && a.lit > 100;
-    a.sky = aur.getAnimations().length === 1 && [...new Set(props(aur))].sort().join() === "opacity,transform";
+    a.sky = aur.getAnimations().length === 1 && [...new Set(props(aur))].sort().join() === "opacity";
     /* all that moves is behind the cards: the sky comes before them on the stage and has no z-index of its own */
     const sky = document.getElementById("wSky"), q = document.getElementById("qcard"), rk = document.getElementById("rank");
     a.behind = getComputedStyle(sky).zIndex === "auto" && getComputedStyle(sky).pointerEvents === "none" && !!(sky.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING) && sky.contains(cv);
-    /* the frost is in the cards' own background (under the writing); the snow strips lie on the top edges */
+    /* the ice is the cards' own background (under the writing); the snow lies on the two top edges: 12 and 7.5 px of it stand
+       above the edge */
     a.frost = /webp/.test(getComputedStyle(q).backgroundImage) && /webp/.test(getComputedStyle(rk).backgroundImage) && /webp/.test(getComputedStyle(document.getElementById("pad")).backgroundImage);
     const c1 = document.getElementById("wCap1").getBoundingClientRect(), c2 = document.getElementById("wCap2").getBoundingClientRect();
-    a.caps = [Math.round(c1.top + 11 - q.getBoundingClientRect().top), Math.round(c2.top + 11 - rk.getBoundingClientRect().top)]; a.capsOn = a.caps.every(v => Math.abs(v) <= 1);
-    /* the cards' own states keep their colours in winter */
-    q.classList.add("final"); a.final = /96, 14, 64/.test(getComputedStyle(q).backgroundImage); q.classList.remove("final");
-    q.classList.add("solved"); a.solved = getComputedStyle(q).borderTopColor === "rgb(125, 255, 176)"; q.classList.remove("solved");
+    a.caps = [Math.round(c1.top + 12 - q.getBoundingClientRect().top), Math.round(c2.top + 7.5 - rk.getBoundingClientRect().top)]; a.capsOn = a.caps.every(v => Math.abs(v) <= 1);
+    /* the light in the ice (--gl) shows the state of the question: pink for the ×3 final, green once it is solved, and back */
+    const gl = () => getComputedStyle(q).getPropertyValue("--gl").trim(), wait = ms => new Promise(r => setTimeout(r, ms)), gl0 = gl();
+    q.classList.add("final"); await wait(650); a.final = gl() === "rgb(255, 74, 166)"; q.classList.remove("final");
+    q.classList.add("solved"); await wait(650); a.solved = gl() === "rgb(53, 226, 140)" && getComputedStyle(q).borderTopColor === "rgb(125, 255, 176)"; q.classList.remove("solved"); await wait(650); a.back = gl() === gl0 && gl0 !== "rgb(53, 226, 140)";
     const sw = document.getElementById("oWinter"); a.box = sw.checked; sw.click();
     await new Promise(r => setTimeout(r, 200)); const g0 = __snow.frames; await new Promise(r => setTimeout(r, 700));
     a.off = !st.classList.contains("winter") && disp("wSky") === "none" && disp("wCap1") === "none" && disp("wCap2") === "none" && !/webp/.test(getComputedStyle(q).backgroundImage) && JSON.parse(localStorage.getItem("math1")).winter === false
@@ -685,10 +690,10 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     a.clean = !/christmas|navidad|xmas|new year|año nuevo|santa claus|papá noel|🎄|🎅|🤶|⛄|☃|🔔|🕯|🎆|🎇|🧨/i.test(html);
     return a });
   ok(wi.on && wi.box, "winter is on by default: the snow, the sky, the snow on the two cards; the ❄️ switch is checked", wi);
-  ok(wi.snow && wi.sky, "56 flakes at three distances (30 far, 18 middle, 8 near) drawn on one canvas about 30 times a second; the sky moves by transform and opacity only", wi);
+  ok(wi.snow && wi.sky, "56 flakes at three distances (30 far, 18 middle, 8 near) drawn on one canvas about 30 times a second; the sky changes by opacity only", wi);
   ok(wi.behind, "all the snow falls behind the cards: nothing crosses the question or the names, nothing takes a touch", wi);
-  ok(wi.frost && wi.capsOn, "frost in the top corners of the question card, the leaderboard and the keypad (under the writing); the snow lies exactly on the two top edges", wi);
-  ok(wi.final && wi.solved, "in winter the ×3 final keeps its colours and a solved question its green frame", wi);
+  ok(wi.frost && wi.capsOn, "the question card, the leaderboard and the keypad are blocks of ice (a picture under the writing); the snow lies exactly on the two top edges", wi);
+  ok(wi.final && wi.solved && wi.back, "in winter the light in the ice shows the state: pink for the ×3 final, green for a solved question, then the tournament's colour again", wi);
   ok(wi.off, "❄️ off: no snow (nothing drawn any more), no sky, no frost, no snow on the cards, and it is saved", wi);
   ok(wi.clean, "nothing of any holiday in the page (no trees, figures, bells, candles, fireworks or greetings)", wi);
   /* a page with nothing set beforehand (the pages above start from fixed settings at every load) */
@@ -696,7 +701,7 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   await q6.goto(URL); await q6.waitForTimeout(800);
   const rm = await q6.evaluate(() => ({ on: document.getElementById("stage").classList.contains("winter"),
     still: !__snow.run && __snow.frames === 0 && getComputedStyle(document.getElementById("wSnow")).display === "none" && document.querySelector("#wSky .aur").getAnimations().length === 0 }));
-  ok(rm.on && rm.still, "with the phone's «reduce motion» no flakes fall and the sky stands still (the frost and the snow on the cards stay)", rm);
+  ok(rm.on && rm.still, "with the phone's «reduce motion» no flakes fall and the sky stands still (the ice and the snow on the cards stay)", rm);
   await q6.evaluate(() => document.getElementById("oWinter").click()); await q6.reload(); await q6.waitForTimeout(800);
   const wi2 = await q6.evaluate(() => { const st = document.getElementById("stage"), a = { stillOff: !st.classList.contains("winter") && !document.getElementById("oWinter").checked };
     document.getElementById("oWinter").click(); a.backOn = st.classList.contains("winter") && JSON.parse(localStorage.getItem("math1")).winter === true && !__snow.run; return a });
@@ -780,6 +785,91 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   ok(/^Snow: [\d,]+ drawings, [\d.]+ ms each \(the longest [\d.]+ ms\), in a thread of its own, not the game's$/.test(sn7.http.sum), "the summary says where the snow is drawn and what a drawing takes", sn7.http.sum);
   ok(["noOffscreen", "refused", "broken", "silent"].every(k => sn7[k].mode === "page" && sn7[k].run && sn7[k].frames >= 15 && sn7[k].lit > 100 && sn7[k].one === 1 && sn7[k].why.length === 1), "no OffscreenCanvas, a refused worker, one that fails, one that draws nothing for 6 s: the snow goes on, drawn on the game's thread, and the log says why", { noOffscreen: sn7.noOffscreen, refused: sn7.refused, broken: sn7.broken, silent: sn7.silent });
   ok(!errs7.length, "no errors in the pages of build 289", errs7.slice(0, 3));
+  }
+  if (PART === "f") {
+  /* 33. build 291 · the new look */
+  const errs8 = [], CFG8 = { v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, safe: true, hostLed: false, voz: "off", vozReg: "en-US", diff: "easyp", time: 30, wait: -1, tour: 10, brk: 5, gcard: true, gthx: true, vote: false, sup: false, autoPause: false, mus: 0, vol: 0 };
+  const open8 = async (o = {}) => { const p8 = await b.newPage({ viewport: { width: o.w || 361, height: o.h || 781 } }); p8.on("pageerror", e => errs8.push(e.message)); p8.on("response", r => { if (r.status() >= 400 && /127\.0\.0\.1/.test(r.url())) errs8.push(r.status() + " " + r.url()) });
+    await p8.addInitScript(c => { localStorage.clear(); localStorage.setItem("math1", JSON.stringify(c)) }, Object.assign({}, CFG8, o.cfg)); if (o.yt) await p8.addInitScript(() => { window.BusApp = { getSource: () => "youtube", getUser: () => "", getKey: () => "", ready() {}, connect() {} } });
+    await p8.goto(o.url || URL); await p8.waitForTimeout(700); return p8 };
+  const FILE8 = "file://" + require("path").resolve(__dirname, "../../app/src/main/assets/math.html");
+
+  /* the pictures and the icons: all there, read as pictures, and the signs of the game really drawn with the icon font */
+  const ART = async () => { const css = [...document.querySelectorAll("style")].map(s => s.textContent).join(""), urls = [...new Set((css.match(/url\(art\/[^)]+\)/g) || []).map(u => u.slice(4, -1)))], bad = [];
+    await Promise.all(urls.filter(u => !/ttf$/.test(u)).map(u => new Promise(r => { const i = new Image; i.onload = () => { if (i.naturalWidth < 40) bad.push(u); r() }; i.onerror = () => { bad.push(u); r() }; i.src = u })));
+    const loaded = (await document.fonts.load("40px MIcons", "🏆").catch(() => [])).length, g = document.createElement("canvas").getContext("2d"); g.font = "40px MIcons"; const odd = [..."⭐🏆👑🥇🥈🥉✅❌🔥⚡💡👥✍✏🔁🏁💬🎁❤💖🙏🎓🧮🌎🌍"].filter(c => Math.abs(g.measureText(c).width - 48.8) > .3);
+    const cs = e => getComputedStyle(e), v = (e, n) => cs(e).getPropertyValue(n);
+    return { n: urls.length, bad, font: loaded, odd, stage: /MIcons/.test(cs(document.getElementById("round")).fontFamily), sheet: !/MIcons/.test(v(document.getElementById("sheet"), "--body") + v(document.getElementById("sheet"), "--display")) } };
+  const [ah, af] = await Promise.all([URL, FILE8].map(async u => { const p8 = await open8({ url: u }), r = await p8.evaluate(ART); await p8.close(); return r }));
+  ok([ah, af].every(a => a.n >= 30 && !a.bad.length), "every picture of the look is there and is a picture, over http and when the page is opened as a file (as on the phone)", { http: ah, file: af });
+  ok([ah, af].every(a => a.font === 1 && !a.odd.length && a.stage && a.sheet), "the signs (star, cup, medals, tick, cross, flame…) are drawn with the game's own icon font; the settings keep the phone's signs", { http: ah, file: af });
+
+  /* the country call: once on the screen, and never in front of the pause card or of a message */
+  const pc = await open8(); await pc.waitForFunction(() => !document.getElementById("qCall").hidden, null, { timeout: 8000, polling: 50 }).catch(() => {});
+  const c1 = await pc.evaluate(() => { const g = id => document.getElementById(id), a = {}, seen = () => (document.getElementById("stage").innerText.match(/Write your country!/g) || []).length; a.call = !g("qCall").hidden; a.times = seen(); a.board = g("rankEmpty").innerText.replace(/\s+/g, " ").trim();
+    __t.pause(); const bx = g("pause").firstElementChild.getBoundingClientRect(), at = (x, y) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest("#pause")) }; a.pause = [[.5, .2], [.2, .5], [.8, .8]].every(k => at(bx.left + bx.width * k[0], bx.top + bx.height * k[1])) && at(180, 200); a.oneLine = g("pause").firstElementChild.firstChild.nodeType === 3 ? (() => { const r = document.createRange(); r.selectNode(g("pause").firstElementChild.firstChild); return r.getClientRects().length })() : 0; __t.resume();
+    const z = id => +getComputedStyle(g(id)).zIndex; a.z = [z("qCall"), z("toast"), z("pause")]; return a });
+  await pc.waitForFunction(() => document.getElementById("qCall").hidden, null, { timeout: 9000, polling: 100 }).catch(() => {});
+  const c2 = await pc.evaluate(() => ({ call: !document.getElementById("qCall").hidden, board: document.getElementById("rankEmpty").innerText.replace(/\s+/g, " ").trim() }));
+  ok(c1.call && c1.times === 1 && /^🏆 First right answer shows up here/.test(c1.board) && !c2.call && /Write your country!/.test(c2.board), "the country call stands on the question card first and on the empty leaderboard after it, never on both at once", { c1, c2 });
+  ok(c1.pause && c1.z[0] < c1.z[1] && c1.z[1] < c1.z[2] && c1.oneLine === 1, "«Break · Pausa» stands in front of the country call, on one line; the short messages too", c1);
+
+  /* a long message is written smaller, not cut, and stays inside the screen */
+  const ts = await pc.evaluate(() => { __t.TOUR.end = Date.now() + 5000; __t.startRound(); const e = document.getElementById("toast"), at = () => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(innerWidth - r.right)] }; return { final: !!__R.final, txt: e.textContent, cut: e.scrollWidth > e.clientWidth, at: at() } });
+  ok(ts.final && /Final question/.test(ts.txt) && !ts.cut && ts.at.every(x => x >= 6) && Math.abs(ts.at[0] - ts.at[1]) <= 1, "the longest message («Final question · ×3 points · …») is whole, in the middle from its first moment on, and does not touch the edges", ts); await pc.close();
+
+  /* the question: as large as the card allows, and nothing of the card's text over its edges, on three sizes of screen */
+  const TX = ["7 + ? = 10", "9 × 4 = ?", "10 − 3 + 7 = ?", "88 − 10 = ?", "100 − 45 + 38 = ?", "12 + 34 + 56 + 78 = ?", "2, 4, 8, 16, 32, ?", "🍎 + 🍎 = 10\n🍎 + 🍌 = 8\n🍌 = ?"];
+  const big = await Promise.all([[361, 781], [320, 640], [412, 915]].map(async ([w, h]) => { const p8 = await open8({ w, h, cfg: { teams: false } }); const r = await p8.evaluate(async TX => { await document.fonts.ready; return TX.map(t => { __R.prev = null; __R.q = { t, a: 1, lv: 1, k: "z" + t }; __t.paintQ(); const c = document.getElementById("qcard").getBoundingClientRect(), q = document.getElementById("qTxt"), rg = document.createRange(); rg.selectNodeContents(q); const x = rg.getBoundingClientRect(), top = document.getElementById("qLab").getBoundingClientRect().top, bot = document.getElementById("qAsk").getBoundingClientRect().bottom;
+      return { t: t.split("\n")[0], w: +(x.width / c.width).toFixed(2), px: Math.round(parseFloat(q.style.fontSize)), inside: x.left >= c.left + 4 && x.right <= c.right - 4 && top >= c.top + 6 && bot <= c.bottom - 6 } }) }, TX); await p8.close(); return { s: w + "×" + h, r } }));
+  ok(big.every(s => s.r.every(x => x.inside) && s.r.slice(0, 4).every(x => x.w >= .84)), "a short question takes at least 84 in 100 of the card's width («7 + ? = 10» took 60), a long one stays whole; label, question and «write your answer» inside the card, on three sizes of screen", big);
+
+  /* the lines in two languages: on one line with a dot between, or one language on each line; never a dot at the end or the
+     beginning of a line, never a break inside a phrase */
+  const two = await Promise.all([361, 320, 600].map(async w => { const p8 = await open8({ w, h: w === 320 ? 640 : 781 }); await p8.waitForFunction(() => document.getElementById("qCall").hidden, null, { timeout: 9000, polling: 100 }).catch(() => {});
+    const r = await p8.evaluate(async () => { await document.fonts.ready; const o = [], see = id => { const e = document.getElementById(id), s = e.querySelector("s"); if (!s) return; const fs = parseFloat(getComputedStyle(e).fontSize), side = n => { const g = document.createRange(); if (n) g.setStart(e, 0), g.setEndBefore(s); else g.setStartAfter(s), g.setEnd(e, e.childNodes.length); const b = g.getBoundingClientRect(); return { y: b.top, Y: b.bottom, one: b.height < 1.9 * fs } }, a = side(1), b = side(0), l2 = e.classList.contains("l2");
+        o.push({ id, t: e.textContent.slice(0, 26), l2, ok: a.one && b.one && (l2 ? s.getBoundingClientRect().height === 0 && b.Y > a.Y + .5 * fs : Math.abs(a.Y - b.Y) < .5 * fs) }) };
+      for (const q of [{ t: "7 + 3 = ?", a: 10, lv: 1 }, { t: "9 + 3 = ?", a: 12, lv: 6 }, { t: "9 + 4 = ?", a: 13, lv: 5 }, { t: "9 + 5 = ?", a: 14, lv: 7, lab: "🔺 How many triangles? · ¿Cuántos triángulos?" }]) { __makers.tst = [() => Object.assign({ k: q.t }, q)]; __R.forceKind = "tst"; __t.startRound(); see("qLab"); see("qAsk") }
+      const at = async ms => { __R.t0 = performance.now() - ms; __R.end = performance.now() + 12000; await new Promise(r => setTimeout(r, 400)) }; await at(5100); see("qAsk"); await at(10100); see("qAsk"); await at(17000); see("qHint"); __t.onEvent({ type: "chat", user: "u1", nick: "Camila", text: String(__R.q.a) }); see("qAsk"); return o }); await p8.close(); return { w, bad: r.filter(x => !x.ok), n: r.length, two: r.filter(x => x.l2).length } }));
+  ok(two.every(x => x.n >= 12 && !x.bad.length) && two[0].two > 3 && two[2].two < two[0].two, "the lines in two languages break between the languages or not at all: label, hint, «write your answer», «add your country», «champion's star in …», «still open» on three widths", two);
+
+  /* the call in the empty leaderboard is whole, with no country yet and with twelve; every count beside its own flag */
+  const calls = await Promise.all([{}, { yt: true, cfg: { safe: undefined } }, { w: 320, h: 640 }].map(async o => { const p8 = await open8(o); await p8.waitForFunction(() => document.getElementById("qCall").hidden, null, { timeout: 9000, polling: 100 }).catch(() => {});
+    const m = () => p8.evaluate(() => { const c = document.getElementById("rank").getBoundingClientRect(), e = document.getElementById("rankEmpty"), r = e.getBoundingClientRect(), h = document.querySelector("#rank h4"), q = h.getBoundingClientRect(), k = [...e.querySelectorAll(".cj div")].map(d => { const i = d.querySelector("i").getBoundingClientRect(), b = d.getBoundingClientRect(); return i.top >= b.top - 2 && i.bottom <= b.bottom + 2 && i.right <= b.right + 1 }), t = e.querySelector("b").getBoundingClientRect(), g = e.querySelector(".cg").getBoundingClientRect(), mid = (Math.min(t.left, g.left) + Math.max(t.right, g.right)) / 2;
+      return { low: Math.round(c.bottom - r.bottom), high: Math.round(r.top - q.bottom), flags: k.length, own: k.every(Boolean), px: Math.round(t.height), mid: Math.round(mid - (c.left + c.right) / 2), clock: Math.round(c.right - document.getElementById("rkT").getBoundingClientRect().right) } });
+    const a = await m(); await p8.evaluate(() => ["Mexico", "España", "Argentina", "Colombia", "مصر", "Morocco", "Peru", "Chile", "Germany", "USA", "France", "Brazil"].forEach((t, i) => __t.onEvent({ type: "chat", user: "c" + i, nick: "N" + i, text: t }))); await p8.waitForTimeout(150); const z = await m(); await p8.close(); return [a, z] }));
+  ok(calls.every(c => c.every(x => x.low >= 2 && x.high >= 0 && x.own && Math.abs(x.mid) <= 2 && x.px >= 16 && x.clock >= 4) && c[0].flags === 0 && c[1].flags === 10), "«Write your country!» in the empty leaderboard is whole and in the middle, alone and with ten flags, in both layouts and on a small phone; each count beside its own flag", calls);
+
+  /* two countries, all the points on one side: the swords stay on the rope, not on the other side's number */
+  { const p8 = await open8(); await p8.waitForFunction(() => document.getElementById("qCall").hidden, null, { timeout: 9000, polling: 100 }).catch(() => {}); const sw = await p8.evaluate(async () => { [["u0", "Mexico"], ["u1", "España"]].forEach(([u, t]) => __t.onEvent({ type: "chat", user: u, nick: u, text: t })); __t.onEvent({ type: "chat", user: "u0", nick: "u0", text: String(__R.q.a) }); __t.reveal(); await new Promise(r => setTimeout(r, 1200)); const b = e => document.querySelector("#tbat " + e).getBoundingClientRect(); return { shown: !document.getElementById("tbat").hidden, pts: [...document.querySelectorAll("#tbat .f b")].map(e => e.textContent), over: Math.round(b(".rope s").right - b(".rope").right) } });
+    ok(sw.shown && +sw.pts[0] > 0 && sw.pts[1] === "0" && sw.over <= 0, "all the points on one side: the swords stay on the rope", sw); await p8.close() }
+
+  /* the view covers the screen whatever its shape */
+  const cov = []; for (const [w, h] of [[361, 781], [412, 915], [360, 840], [320, 640], [800, 1280]]) { const p8 = await open8({ w, h }); cov.push(Object.assign({ s: w + "×" + h }, await p8.evaluate(() => { const r = document.querySelector("#wSky .sc").getBoundingClientRect(), a = document.querySelector("#wSky .aur").getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), over: [Math.round(r.right - innerWidth), Math.round(r.bottom - innerHeight)], ratio: +(r.width / r.height).toFixed(3), sky: Math.abs(a.width - r.width) < 1 && Math.abs(a.top - r.top) < 1 } }))); await p8.close() }
+  ok(cov.every(x => x.l <= 0 && x.t === 0 && x.over.every(v => v >= 0) && Math.abs(x.ratio - 722 / 1562) < .002 && x.sky), "the picture of the lake covers the whole screen on five shapes of screen, never stretched, and the northern lights lie on it exactly", cov);
+
+  /* a short card (the YouTube layout, a small phone) with the working and the common mistake: every name on the winners' board readable */
+  const board8 = await Promise.all([{ yt: true, cfg: { safe: undefined, teams: false } }, { w: 320, h: 640, cfg: { teams: false } }, { cfg: { teams: false } }].map(async o => { const p8 = await open8(o); await p8.evaluate(() => { __R.prev = null; __R.q = { t: "10 − 2 + 2 = ?", a: 10, lv: 1, k: "why" }; __t.paintQ(); for (let i = 0; i < 3; i++) __t.onEvent({ type: "chat", user: "w" + i, nick: "W" + i, text: "6" });
+      ["Camila", "Mateo", "Valentina", "Diego", "Omar", "Lucía", "Sofía", "Hamza"].forEach((n, i) => __t.onEvent({ type: "chat", user: "u" + i, nick: n, text: "10" })); __t.reveal() }); await p8.waitForTimeout(2300);
+    const r = await p8.evaluate(() => { const w = document.getElementById("rWin").getBoundingClientRect(), box = e => e.getBoundingClientRect(), nm = [...document.querySelectorAll("#rWin .nm")].map(e => ({ t: e.textContent.replace(/[^\p{L}]/gu, ""), h: Math.round(box(e).height), y: box(e).top, Y: box(e).bottom })), k = [...document.querySelectorAll("#rWin .wk")].map(box);
+      let over = 0; k.forEach((a, i) => k.slice(i + 1).forEach(c => { if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) over++ }));
+      return { n: nm.length, low: Math.min(...nm.map(x => x.h)), rows: Math.round(Math.min(...k.map(x => x.height))), inside: nm.every(x => x.y >= w.top - 1 && x.Y <= w.bottom + 1), over, why: document.getElementById("rWhy").innerText.replace(/\s+/g, " "), trap: !document.getElementById("rTrap").hidden, card: Math.round(box(document.getElementById("qcard")).height) } }); await p8.close(); return r }));
+  ok(board8.every(r => r.n === 8 && r.low >= 11 && r.rows >= 15 && r.inside && !r.over && r.trap && /10 − 2 \+ 2 = 8 \+ 2 = 10/.test(r.why)) && !/left/.test(board8[0].why) && /left → right/.test(board8[2].why),
+    "eight winners with the working and the common mistake: every name at least 11 px high and none over another, also on a short card (until build 290 names 6 px high there, cut through)", board8);
+
+  /* the joy after a right answer: powder snow off the ledge of the question card, never over the question, the answer or the names;
+     with ❄️ off the paper confetti as before */
+  const joy = async winter => { const p8 = await open8({ cfg: { teams: false, winter } }); const r = await p8.evaluate(async () => { const a = __R.q.a; __t.onEvent({ type: "chat", user: "u1", nick: "Camila", text: String(a) }); __t.reveal(); const fx = document.getElementById("fx"), g = fx.getContext("2d"), top = Math.round(document.getElementById("qcard").getBoundingClientRect().top), o = { above: 0, below: 0, n: 0 }, t0 = performance.now();
+      while (performance.now() - t0 < 2200) { await new Promise(r => requestAnimationFrame(r)); if (!fx.width || o.n++ % 4) continue; const d = g.getImageData(0, 0, fx.width, fx.height).data, cut = (top + 7) * fx.width * 4; let u = 0, v = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) i < cut ? u++ : v++; o.above = Math.max(o.above, u); o.below = Math.max(o.below, v) } return o }); await p8.close(); return r };
+  const [jw, jp] = await Promise.all([joy(true), joy(false)]);
+  ok(jw.above > 150 && jw.below === 0 && jp.below > 150, "after a right answer the powder snow stays above the question card (0 points of it over the writing); with ❄️ off the confetti falls as before", { winter: jw, off: jp });
+
+  /* one view of the lake and one colour of light per tournament; the next view is up within 2.5 s */
+  const pv = await open8({ cfg: { teams: false } }); const view = () => { const cs = getComputedStyle(document.querySelector("#wSky .sc")), m = /art\/([abc])\.webp/.exec(cs.backgroundImage); return { v: m && m[1], o: +cs.opacity, gl: getComputedStyle(document.getElementById("stage")).getPropertyValue("--gl").trim() } }; const views = [await pv.evaluate(view)];
+  for (let i = 0; i < 3; i++) { await pv.evaluate(() => { __endTour(); __t.reveal(); __R.next = 0 }); await pv.waitForFunction(() => __R.st === "break", null, { timeout: 9000, polling: 50 }).catch(() => {}); await pv.evaluate(() => { __R.next = 0 }); await pv.waitForFunction(() => __R.st === "ask", null, { timeout: 9000, polling: 50 }).catch(() => {}); await pv.waitForTimeout(2500); views.push(await pv.evaluate(view)) } await pv.close();
+  ok(views.map(x => x.v).join("") === "abca" && views.every(x => x.o === 1) && new Set(views.map(x => x.gl)).size === 4, "each tournament has its own light in the ice, and the view over the lake changes with it (three nights in turn)", views);
+
+  ok(!errs8.length, "no errors and no missing file in the pages of build 291", errs8.slice(0, 5));
   }
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");
