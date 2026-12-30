@@ -625,8 +625,12 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     fill(170, 15); S.rows.push(row(20, 2, 50, 150)); t.onEvent({ type: "join", user: "j1" }); t.onEvent({ type: "join", user: "j2" });
     for (let i = 0; i < 50; i++) t.onEvent({ type: "chat", user: "d" + i, nick: "d" + i, text: "hola " + i });
     window.__stRow(); a.early = drops() === 0;
-    // 6 minutes in: joins 20 -> 2 a line while 150 viewers keep commenting
-    fill(360, 30); S.rows.push(row(30, 2, 50, 150)); t.onEvent({ type: "join", user: "j3" }); t.onEvent({ type: "join", user: "j4" });
+    // build 290 · the app off screen for 145 s (30 Dec 15:15): its line has no joins, but the live had gone on as before
+    fill(445, 30); S.rows.push(Object.assign(row(145, 11, 100, 150), { phs: "question+reveal+paused" })); window.__stRow(); a.away = drops() === 0 && S.rows[S.rows.length - 1].t - S.rows[S.rows.length - 2].t > 100000;
+    // the wrong line that builds 288 and 289 wrote then stays in the record, and is not shown
+    S.ev.push({ t: Date.now(), k: "drop", jb: 20, jn: 5.5, v: 150, notice: false }); a.awayOld = !/New viewers stopped/.test(t.stSummary(S)) && !/New viewers stopped/.test(t.csvOf([S])); S.ev.pop();
+    // 5.5 minutes in: joins 20 -> 2 a line while 150 viewers keep commenting
+    fill(330, 30); S.rows.push(row(30, 2, 50, 150)); t.onEvent({ type: "join", user: "j3" }); t.onEvent({ type: "join", user: "j4" });
     for (let i = 0; i < 50; i++) t.onEvent({ type: "chat", user: "e" + i, nick: "e" + i, text: "hola " + i });
     window.__stRow(); const d = S.ev.filter(e => e.k === "drop")[0] || {};
     a.drop = drops() === 1 && d.jb === 20 && d.jn === 2 && d.v === 150 && d.notice === false;
@@ -643,6 +647,7 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     a.screen = !document.body.innerText.includes("A maths quiz where viewers") || !!document.getElementById("sheet").hidden;
     return a });
   ok(dr.loss && dr.early, "a lost connection (comments stop too) and a fall in the first 4 minutes are not counted", dr);
+  ok(dr.away && dr.awayOld, "a line that covers time off screen (145 s, 0 joins) is left out; the wrong line written that way before is not shown", dr);
   ok(dr.drop && dr.once, "joins 20 → 2 a line while 150 viewers keep commenting: one «new viewers stopped» in the record, with «no notice reached the app»", dr);
   ok(dr.log && dr.toast, "it goes in the log, never on screen (no toast)", dr);
   ok(dr.notes && dr.sumNote, "TikTok's messages to the host's session are kept; the summary lists the ones with words", dr);
@@ -722,7 +727,7 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     const mid = new Date(Date.now() - 6 * 864e5); mid.setHours(23, 50, 0, 0);
     const L = { old: rec(+mid, 20, 60, { dbg: ["11:49:00 PM  conn: 23:50:05  Lector web conectado: leyendo los comentarios con tu sesión de TikTok", "12:05:30 AM  conn: 00:05:30  Tipo de mensaje no usado: WebcastPerceptionMessage (1328 bytes)"] }),
       part: rec(day(5), 20, 70, { reader: true, rdSw: [[day(5) + 5 * M, 0]] }), clean: rec(day(4), 30, 80, { reader: true, cfg0: { safe: true, hostLed: true, voz: "off" } }),
-      short: rec(day(3), 3, 40, { rdSw: [[day(3) - 1000, 0]] }), off: rec(day(2), 20, 90, { rdSw: [[day(2) - 1000, 0]], cfg0: { safe: true, hostLed: false, voz: "mucho" } }) };
+      short: rec(day(3), 3, 40, { rdSw: [[day(3) - 1000, 0]], cfg0: { safe: true, hostLed: false, voz: "mucho" }, ev: [{ t: day(3) + 2 * M, k: "settings", cfg: { safe: true, hostLed: true, voz: "mucho" } }] }), off: rec(day(2), 20, 90, { rdSw: [[day(2) - 1000, 0]], cfg0: { safe: true, hostLed: false, voz: "mucho" }, ev: [{ t: day(2) + 12 * M, k: "pause", why: "away" }, { t: day(2) + 17 * M, k: "resume", s: 300, by: "back" }] }) };
     L.on = rec(day(1), 9, 100, { reader: true, cfg0: { safe: true, hostLed: false, voz: "mucho" }, ev: [{ t: day(1) + 30000 + 8 * M, k: "warn", text: "Your LIVE is not eligible for recommendation" }] });
     localStorage.clear(); localStorage.setItem("math1", JSON.stringify(c)); localStorage.setItem("mlog_idx", JSON.stringify(Object.values(L).map(x => x.start)));
     for (const k in L) localStorage.setItem("mlog_" + L[k].start, JSON.stringify(L[k])) }, CFG7);
@@ -734,13 +739,15 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     && /no notice came/.test(n1.rows[3].res) && /▶ you led · no voice/.test(n1.rows[3].info) && !n1.rows[3].btn.length && /reader on for part of it/.test(n1.rows[4].info) && n1.rows[4].btn.length === 2 && /notice at minute 15/.test(n1.rows[5].res),
     "every live of the last 14 days, newest first: length, viewers, reader, who led, voice, and the notice's minute (also from the log of the lives before 25 Dec, past midnight); buttons only where the app cannot know", n1.rows);
   ok(/on: notice in 2 of 3 lives · one every 27 min of live · 1 live for you to answer below/.test(n1.tot[0]) && /off: not known yet · 1 live for you to answer below/.test(n1.tot[1]), "the two totals: with the reader and without it (a live of 3 minutes is not counted)", n1.tot);
+  ok(n1.tot.length === 4 && /^▶ You started the questions: notice in 0 of 1 live · 30 min of live in all$/.test(n1.tot[2]) && /^⏱ Questions by the timer: notice in 1 of 1 live · one every 8 min of live · 1 live for you to answer below$/.test(n1.tot[3]) && /▶ you led part of it/.test(n1.rows[2].info),
+    "two more totals: the questions started by the host and by the timer (changed in the middle of a live: neither)", { tot: n1.tot.slice(2), short: n1.rows[2].info });
   const press = async (row, k) => { await q7.locator("#nlL .nr").nth(row).locator("button").nth(k).click(); return nl() };
   n1 = await press(1, 1); const sawA = await q7.evaluate(() => JSON.parse(localStorage.getItem("mlog_idx")).map(t => JSON.parse(localStorage.getItem("mlog_" + t)).saw));
-  ok(/no notice \(you said so\)/.test(n1.rows[1].res) && n1.rows[1].btn.length === 1 && /^⏸ Web reader off: notice in 0 of 1 live · 20 min of live in all$/.test(n1.tot[1]) && JSON.stringify(sawA) === "[null,null,null,null,0,null]", "«No»: kept in that live's record, the total without the reader says 0 of 1", { res: n1.rows[1].res, tot: n1.tot[1], sawA });
+  ok(/no notice \(you said so\)/.test(n1.rows[1].res) && n1.rows[1].btn.length === 1 && /^⏸ Web reader off: notice in 0 of 1 live · 15 min of live in all$/.test(n1.tot[1]) && JSON.stringify(sawA) === "[null,null,null,null,0,null]", "«No»: kept in that live's record, the total without the reader says 0 of 1 (its 5 minutes off screen are not counted)", { res: n1.rows[1].res, tot: n1.tot[1], sawA });
   n1 = await press(1, 0);
   const ex7 = await q7.evaluate(() => { const L = __t.livesWithData(), csv = __t.csvOf(L), S = L.filter(x => x.saw === 1)[0]; return { csv: csv.slice(csv.indexOf("live,minutes,peak_viewers")).split("\n").map(x => x.replace(/^"[^"]*",/, "")), sum: S ? __t.stSummary(S).split("\n").filter(l => /TikTok's notice in this live/.test(l)) : [] } });
-  ok(/notice \(you said so\)/.test(n1.rows[1].res) && /⚠️/.test(n1.rows[1].res) && /^⏸ Web reader off: notice in 1 of 1 live · one every 20 min of live$/.test(n1.tot[1]), "the other button changes the answer", { res: n1.rows[1].res, tot: n1.tot[1] });
-  ok(ex7.csv[0] === "live,minutes,peak_viewers,questions,web_reader,questions_led_by,announcer,tiktok_notice,notice_minute" && ex7.csv.includes("20.0,90,2,off,auto,on,yes (the host said),") && ex7.csv.includes("9.0,100,2,on,auto,on,yes,8.0") && ex7.csv.includes("30.0,80,2,on,host,off,no,") && ex7.csv.includes("20.0,70,2,part,?,?,not known,") && ex7.sum.length === 1 && /shown \(the host said so/.test(ex7.sum[0]),
+  ok(/notice \(you said so\)/.test(n1.rows[1].res) && /⚠️/.test(n1.rows[1].res) && /^⏸ Web reader off: notice in 1 of 1 live · one every 15 min of live$/.test(n1.tot[1]), "the other button changes the answer", { res: n1.rows[1].res, tot: n1.tot[1] });
+  ok(ex7.csv[0] === "live,minutes,peak_viewers,questions,web_reader,questions_led_by,announcer,tiktok_notice,notice_minute" && ex7.csv.includes("15.0,90,2,off,auto,on,yes (the host said),") && ex7.csv.includes("9.0,100,2,on,auto,on,yes,8.0") && ex7.csv.includes("30.0,80,2,on,host,off,no,") && ex7.csv.includes("20.0,70,2,part,?,?,not known,") && ex7.sum.length === 1 && /shown \(the host said so/.test(ex7.sum[0]),
     "the sheet has the same list, the summary says what the host said", ex7);
   /* the live being played, with the reader off */
   const now7 = await q7.evaluate(() => { const t = __t, S = __SES; t.appLog("20:00:01  Lectura con tu sesión apagada (interruptor en Ajustes): solo la conexión normal; tu sesión sigue guardada en el teléfono"); t.appLog("20:00:03  Conectado a la sala 777");
@@ -751,7 +758,7 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
   /* 31. build 289 · the login's text says what the reader really adds (until build 288 it said that TikTok holds back most
      comments without a login: the normal connection brought 98 in 100 of them and every gift) */
   const tx7 = await q7.evaluate(() => { const e = document.getElementById("ttLogin"); return { t: e.textContent, rtl: !!e.querySelector('[dir="rtl"]'), all: document.documentElement.outerHTML.includes("holds back most") } });
-  ok(/The game does not need this login/.test(tx7.t) && /all 11 gifts, 34,822 of 35,654 comments/.test(tx7.t) && /الهدايا/.test(tx7.t) && tx7.rtl && !tx7.all && /Nobody outside TikTok knows whether this reader is the reason/.test(tx7.t), "the text at the login: gifts, taps and 98 of 100 comments come without it (in English and Arabic); nothing says that comments are held back", { ok: true });
+  ok(/The game does not need this login/.test(tx7.t) && /all 11 gifts, 34,822 of 35,654 comments/.test(tx7.t) && /الهدايا/.test(tx7.t) && tx7.rtl && !tx7.all && /This reader is not the only reason: on 30 December 2026 a live with it off from beginning to end was restricted too/.test(tx7.t), "the text at the login: gifts, taps and 98 of 100 comments come without it (in English and Arabic); nothing says that comments are held back", { ok: true });
   const yt7 = await b.newPage({ viewport: { width: 361, height: 781 } }); yt7.on("pageerror", e => errs7.push("yt: " + e.message));
   await yt7.addInitScript(() => { window.BusApp = { getSource: () => "youtube", getUser: () => "", getKey: () => "", ready() {}, connect() {} } }); await yt7.goto(URL); await yt7.waitForTimeout(600);
   const y7 = await yt7.evaluate(() => { __SES.rows.length = 0; __t.onEvent({ type: "viewers", count: 9, total: 9 }); __stRow(); __stRow(); __t.paintStats(); const g = id => document.getElementById(id); return { h: g("nlH").textContent, hid: g("nlN").hidden && g("nlT").hidden, row: g("nlL").innerText || g("nlL").textContent, csv: /tiktok_notice/.test(__csv()) } });

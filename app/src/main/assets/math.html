@@ -615,7 +615,7 @@ input[type=range]{flex:1}
         <pre id="stSum"></pre>
       </div>
       <div class="grp"><h3 id="nlH">⚠️ TikTok's notice, live by live</h3>
-        <p class="note" id="nlN">«Not eligible for recommendation… suspicious activity»: TikTok does not say which activity. This list compares your lives with the web reader on and off (the switch is in Connection). In them the notice never came before minute 6, so shorter lives are not counted.</p>
+        <p class="note" id="nlN">«Not eligible for recommendation… suspicious activity»: TikTok does not say which activity. This list compares your lives with the web reader on and off (the switch is in Connection), and the lives whose questions you started yourself with those that went on by the timer (the ▶ box in Game). In them the notice never came before minute 6, so shorter lives are not counted. One ordinary live without this app tells the most: if the notice comes there too, the reason is not in the game.</p>
         <div id="nlT"></div>
         <div id="nlL"></div></div>
     </div>
@@ -643,7 +643,7 @@ input[type=range]{flex:1}
         <p class="note">With a login the app also opens your live on the TikTok website with your account, hidden behind the game and without the video. That adds the other 2 comments in 100, and TikTok's notices appear in ⚙️ › Stats. Log in on this phone (not with Google: use phone, email or username). The login stays on this phone and goes only to TikTok.</p>
         <div class="ln"><button class="btn go" id="ttIn">Log in to TikTok</button><button class="btn" id="ttOut">Log out</button></div>
         <label class="ln" id="ttUseRow" hidden><input type="checkbox" id="ttUse"><span>Web reader on (opens your live on tiktok.com with this login)</span></label>
-        <p class="note" id="ttUseN" hidden>Off: the login stays on this phone and the app does not open your live on the TikTok website. Gifts and taps keep coming; 2 to 7 comments in 100 may be missed, and the app cannot see TikTok's notices (TikTok's own app still shows them to you). One tap turns it back on; a new login turns it on too.<br><br>TikTok's notice speaks of «suspicious activity». Nobody outside TikTok knows whether this reader is the reason: some lives with it on had no notice. A few lives with it off would tell; ⚙️ › Stats compares them, live by live.</p>
+        <p class="note" id="ttUseN" hidden>Off: the login stays on this phone and the app does not open your live on the TikTok website. Gifts and taps keep coming; 2 to 7 comments in 100 may be missed, and the app cannot see TikTok's notices (TikTok's own app still shows them to you). One tap turns it back on; a new login turns it on too.<br><br>TikTok's notice speaks of «suspicious activity» and does not say which. This reader is not the only reason: on 30 December 2026 a live with it off from beginning to end was restricted too, and other lives with it on were not. ⚙️ › Stats compares them, live by live.</p>
       </div>
       <pre id="apLog"></pre>
       <div class="ln"><b>💬 Every comment the app received</b><button class="btn" id="cmClr">Clear</button></div>
@@ -1980,18 +1980,24 @@ setInterval(stRow,30000);
 /* 📉 new viewers stopped arriving. After TikTok's restriction notice they fall from about 20 to 0-5 every 30 s while the
    people already here keep commenting. The rule, checked on the 36 lives of 21-30 Dec: after 4 minutes, the joins of the
    last 60 s are at most 30% of the 3 minutes before (6+ a line on average), while comments go on (35%+, so a dropped
-   connection, where everything stops, does not count) and viewers stay (60%+). It fired after the notice in both lives
-   that went on long enough after it, once in a live with no reader (24 Dec 01:43, minute 16, right after a restricted
-   one) and never in the lives that were not restricted. It works with the reader off, when no notice can reach the app.
-   Kept in the record only: nothing on screen, no alert */
-function dropCheck(){var R=SES.rows,n=R.length;if(n<8||SES.drop)return;var t0=0;for(var i=0;i<n;i++)if(R[i].v>0){t0=R[i].t;break}
-  if(!t0||R[n-1].t-t0<240000)return;
-  var a=function(k,f,l){var s=0;for(var i=f;i<l;i++)s+=+R[i][k]||0;return s/(l-f)};
+   connection, where everything stops, does not count) and viewers stay (60%+). It fired after the notice in the three
+   lives that went on long enough after it, once in a live with no reader (24 Dec 01:43, minute 16, right after a
+   restricted one) and never in the lives that were not restricted. It works with the reader off, when no notice can reach
+   the app. Kept in the record only: nothing on screen, no alert.
+   Only whole lines count: on 30 Dec at 15:15:08 the line covered 145 s in which the app was off screen and heard nothing,
+   and its 0 joins read as «new viewers stopped» (19.7 → 5.5) though 21 had joined in the last whole line. So a line with
+   a pause in it (the app off screen or without the live connection) or longer than 45 s is left out; the summary and the
+   sheet leave out a line that builds 288 and 289 wrote that way */
+function dropOf(R){var W=R.filter(function(r,i){return !/paused/.test(r.phs||r.ph||"")&&(!i||r.t-R[i-1].t<=45000)}),n=W.length;if(n<8)return null;
+  var t0=0;for(var i=0;i<n;i++)if(W[i].v>0){t0=W[i].t;break}
+  if(!t0||W[n-1].t-t0<240000)return null;
+  var a=function(k,f,l){var s=0;for(var i=f;i<l;i++)s+=+W[i][k]||0;return s/(l-f)};
   var pj=a("j",n-8,n-2),nj=a("j",n-2,n),pc=a("c",n-8,n-2),nc=a("c",n-2,n),pv=a("v",n-8,n-2),nv=a("v",n-2,n);
-  if(!(pj>=6&&nj<=pj*.3&&nc>=pc*.35&&nv>=pv*.6))return;
-  var w=SES.ev.some(function(e){return e.k==="warn"});SES.drop=R[n-1].t;
-  stEv("drop",{jb:+pj.toFixed(1),jn:+nj.toFixed(1),v:Math.round(nv),notice:w});
-  dbg("📉 New viewers stopped: "+pj.toFixed(1)+" → "+nj.toFixed(1)+" every 30 s while "+Math.round(nv)+" viewers stay and keep commenting (TikTok's restriction is the likely reason; "+(w?"its notice came":"no notice reached the app")+")")}
+  return pj>=6&&nj<=pj*.3&&nc>=pc*.35&&nv>=pv*.6?{jb:+pj.toFixed(1),jn:+nj.toFixed(1),v:Math.round(nv)}:null}
+function dropCheck(){if(SES.drop)return;var d=dropOf(SES.rows);if(!d)return;
+  var w=SES.ev.some(function(e){return e.k==="warn"});SES.drop=SES.rows[SES.rows.length-1].t;d.notice=w;d.w=1;stEv("drop",d);
+  dbg("📉 New viewers stopped: "+d.jb.toFixed(1)+" → "+d.jn.toFixed(1)+" every 30 s while "+d.v+" viewers stay and keep commenting (TikTok's restriction is the likely reason; "+(w?"its notice came":"no notice reached the app")+")")}
+function dropsOf(S){return (S.ev||[]).filter(function(e){return e.k==="drop"&&(e.w||dropOf((S.rows||[]).filter(function(r){return r.t<=e.t})))})}
 function stRound(){var ts=R.hits.map(function(h){return (h.at-R.t0)/1000}).sort(function(x,y){return x-y}),pc=function(f){return ts.length?+ts[Math.min(ts.length-1,Math.floor(ts.length*f))].toFixed(1):null};
   var wt=null,wn=0;for(var k in R.wc)if(R.wc[k]>wn){wn=R.wc[k];wt=+k}
   SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,q:String(R.q.t).slice(0,70).replace(/\n/g," | "),a:R.q.a,alt:R.q.alt?R.q.alt.join("/"):"",
@@ -2059,7 +2065,7 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   if(S.ap)L.push("The game waited while the app was off screen: "+(S.ap===1?"once":S.ap+" times")+" ("+Math.round((S.apMs||0)/1000)+" s in all)");
   var ws=S.ev.filter(function(e){return e.k==="warn"});if(ws.length){L.push("","⚠️ TikTok notices:");ws.forEach(function(e){L.push("  "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+String(e.text).slice(0,500))})}
   if(S.saw===1||S.saw===0)L.push("","TikTok's notice in this live: "+(S.saw?"shown":"not shown")+" (the host said so in ⚙️ › Stats)");
-  var dr=S.ev.filter(function(e){return e.k==="drop"});dr.forEach(function(e){L.push("","📉 New viewers stopped at "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+e.jb+" → "+e.jn+" every 30 s, "+e.v+" viewers stayed and kept commenting. TikTok's restriction is the likely reason"+(e.notice?" (its notice came)":" (no notice reached the app)"))});
+  dropsOf(S).forEach(function(e){L.push("","📉 New viewers stopped at "+hm(e.t)+" (minute "+Math.round((e.t-S.start)/60000)+"): "+e.jb+" → "+e.jn+" every 30 s, "+e.v+" viewers stayed and kept commenting. TikTok's restriction is the likely reason"+(e.notice?" (its notice came)":" (no notice reached the app)"))});
   var ns=S.ev.filter(function(e){return e.k==="note"&&e.text});if(ns.length){L.push("","TikTok's messages to the host (read only):");ns.slice(-12).forEach(function(e){L.push("  "+hm(e.t)+" "+e.m+": "+String(e.text).slice(0,300))})}
   var ends=S.ev.filter(function(e){return e.k==="tour_end"});if(ends.length){L.push("","Tournaments:");ends.forEach(function(e){L.push("  #"+e.tour+" "+hm(e.t)+" · "+e.players+" players · champion "+(e.champ||"—")+" ("+(e.pts||0)+")"+(e.likes!=null?" · taps in the break "+e.likes:""))})}
   return L.join("\n")}
@@ -2070,8 +2076,8 @@ function csvOf(L){L=[].concat(L);var q=function(v){v=v==null?"":String(v);return
   out.push("","live,time,round,tournament,type,boss,question,answer,also_right,seconds,players,right,wrong,first_right_s,half_right_by_s,90pct_right_by_s,most_common_wrong,times,answers_to_previous_question,written_before_question,right_with_the_other_answer,viewers_start,viewers_end");
   L.forEach(function(S){(S.rounds||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.r,r.tour,r.cat,r.boss?1:0,r.q,r.a,r.alt,r.secs,r.who,r.ok,r.bad,r.first,r.p50,r.p90,r.wtop,r.wtopn||"",r.echo,r.stale,r.alt?r.altn||0:"",r.v0,r.v1].map(q).join(","))})});
   out.push("","live,time,event,text");
-  L.forEach(function(S){(S.ev||[]).forEach(function(e){if(e.k==="warn")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok notice",e.text].map(q).join(","));
-    else if(e.k==="drop")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"New viewers stopped",e.jb+" -> "+e.jn+" every 30 s, "+e.v+" viewers"+(e.notice?", notice came":", no notice")].map(q).join(","));
+  L.forEach(function(S){var dr=dropsOf(S);(S.ev||[]).forEach(function(e){if(e.k==="warn")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok notice",e.text].map(q).join(","));
+    else if(e.k==="drop"&&dr.indexOf(e)>=0)out.push([lv(S),new Date(e.t).toLocaleTimeString(),"New viewers stopped",e.jb+" -> "+e.jn+" every 30 s, "+e.v+" viewers"+(e.notice?", notice came":", no notice")].map(q).join(","));
     else if(e.k==="note")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok to the host: "+e.m,e.text||(e.hex?"bytes "+e.hex:"")].map(q).join(","))})});
   if(!YT){out.push("","live,minutes,peak_viewers,questions,web_reader,questions_led_by,announcer,tiktok_notice,notice_minute");
     L.forEach(function(S){var x=noticeOf(S),s=noticeState(x);out.push([lv(S),x.min.toFixed(1),x.pk,(S.rounds||[]).length,x.rd||"?",x.led||"?",x.voz||"?",s===null?"not known":(s?"yes":"no")+(!x.at&&x.saw!==null?" (the host said)":""),x.at?x.atMin.toFixed(1):""].map(q).join(","))})}
@@ -2085,10 +2091,14 @@ function saveFile(name,mime,text,share){if(APP&&BusApp.saveText){try{BusApp.save
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 /* ⚠️ TikTok's notice, live by live (build 289). For every live kept on this phone: whether the web reader was on, who led the
    questions, the announcer, and the minute TikTok's notice came (from the first viewer). With the reader off no notice can
-   reach the app, so the host says with one tap whether TikTok showed it (kept in that live's record: saw 1 or 0). It is there
-   to answer one question that the lives of 21-30 Dec could not: does the notice come without the reader too? */
+   reach the app, so the host says with one tap whether TikTok showed it (kept in that live's record: saw 1 or 0). It was
+   made to find out whether the notice comes without the reader too: it does (30 Dec 14:58, reader off all the time). What
+   no live had tried by then is the host starting the questions: in all 43 they went on by the timer. So the totals also
+   compare the two, and a live in which the host changed it after the first viewer came counts for neither */
 function noticeOf(S){var R=S.rows||[],D=S.dbg||[],v1=null,pk=0;R.forEach(function(r){if(r.v>0){if(!v1)v1=r;pk=Math.max(pk,r.v)}});
   var t0=v1?v1.t:S.start,end=R.length?R[R.length-1].t:S.start,w=(S.ev||[]).filter(function(e){return e.k==="warn"})[0],at=w?w.t:0;
+  /* the minutes the app was off screen do not count (29 Dec 20:25: 12 of 22; the last line covers them) */
+  var off=0,pa=0;(S.ev||[]).forEach(function(e){if(e.k==="pause"&&e.why==="away")pa=e.t;else if(e.k==="resume"&&pa){off+=Math.max(0,Math.min(e.t,end)-Math.max(pa,t0));pa=0}});
   /* the lives before 25 Dec: the app did not read the notice yet, it only wrote its type in the log */
   if(!at)D.some(function(l){var m=/(\d\d):(\d\d):(\d\d)\s+Tipo de mensaje no usado: WebcastPerceptionMessage/.exec(l);if(!m)return false;
     var d=new Date(S.start);d.setHours(+m[1],+m[2],+m[3],0);at=+d;if(at<S.start-36e5)at+=864e5;return true});
@@ -2096,23 +2106,27 @@ function noticeOf(S){var R=S.rows||[],D=S.dbg||[],v1=null,pk=0;R.forEach(functio
   var sw=S.rdSw||[],on=!!S.reader||D.some(function(l){return /Lector web|Sesión de TikTok guardada/.test(l)}),st=on||sw.length?1:0,mix=false;
   sw.forEach(function(x){if(v1&&x[0]>v1.t){if(+x[1]!==st)mix=true}st=+x[1]});
   var rd=mix?"part":st?"on":sw.length||D.some(function(l){return /conn: .*Conectado a la sala/.test(l)})?"off":"";
-  var sv=(S.ev||[]).filter(function(e){return e.k==="settings"&&e.cfg})[0],c=S.cfg0||(sv&&sv.cfg)||null;
-  return {S:S,t0:t0,min:(end-t0)/6e4,pk:pk,at:at,atMin:at?Math.max(0,(at-t0)/6e4):null,rd:rd,led:c?(c.safe!==false&&c.hostLed?"host":"auto"):"",voz:c?(c.voz==="off"?"off":"on"):"",
+  var sv=(S.ev||[]).filter(function(e){return e.k==="settings"&&e.cfg}),c=S.cfg0||(sv[0]&&sv[0].cfg)||null;
+  /* who started the questions: the host, the timer, or both (changed after the first viewer came) */
+  var by=function(c){return c.safe!==false&&c.hostLed?"host":"auto"},led=c?by(c):"";
+  sv.forEach(function(e){var l=by(e.cfg);if(l!==led&&led!=="part")led=v1&&e.t>v1.t?"part":l});
+  return {S:S,t0:t0,min:Math.max(0,end-t0-off)/6e4,pk:pk,at:at,atMin:at?Math.max(0,(at-t0)/6e4):null,rd:rd,led:led,voz:c?(c.voz==="off"?"off":"on"):"",
     saw:S.saw===1||S.saw===0?S.saw:null}}
 /* shown: 1 the notice came, 0 it did not, null not known (the reader was off and the host has not said) */
 function noticeState(x){return x.at?1:x.saw!==null?x.saw:x.rd==="on"?0:null}
 function sawSet(t,v){var S=t===SES.start?SES:null;if(!S)try{S=JSON.parse(localStorage.getItem("mlog_"+t)||"null")}catch(e){}if(!S)return;
   if(v===null)delete S.saw;else S.saw=v;if(S===SES)logSave();else try{localStorage.setItem("mlog_"+t,JSON.stringify(S))}catch(e){}paintStats()}
 function paintNotices(L){var X=L.filter(function(S){return (S.rows||[]).length>=2}).map(noticeOf).reverse();
-  var tot=function(rd){var n=0,w=0,m=0,q=0;X.forEach(function(x){if((x.rd==="off")!==(rd==="off")||!x.rd)return;if(x.min<6&&!x.at&&x.saw!==1)return;var s=noticeState(x);if(s===null){q++;return}n++;m+=x.at?Math.min(x.atMin,x.min||x.atMin):x.min;w+=s});
+  var tot=function(is){var n=0,w=0,m=0,q=0;X.forEach(function(x){if(!is(x))return;if(x.min<6&&!x.at&&x.saw!==1)return;var s=noticeState(x);if(s===null){q++;return}n++;m+=x.at?Math.min(x.atMin,x.min||x.atMin):x.min;w+=s});
     return (n?"notice in <b>"+w+" of "+n+(n===1?" live":" lives")+"</b> · "+(w?"one every "+Math.round(m/w)+" min of live":Math.round(m)+" min of live in all"):q?"not known yet":"no live yet")+(q?" · "+q+(q===1?" live":" lives")+" for you to answer below":"")};
   $("nlH").textContent=YT?"Previous lives":"⚠️ TikTok's notice, live by live";$("nlN").hidden=$("nlT").hidden=YT;
-  $("nlT").innerHTML="<div>🔑 Web reader on: "+tot("on")+"</div><div>⏸ Web reader off: "+tot("off")+"</div>";
+  $("nlT").innerHTML=[["🔑 Web reader on",function(x){return x.rd&&x.rd!=="off"}],["⏸ Web reader off",function(x){return x.rd==="off"}],
+    ["▶ You started the questions",function(x){return x.led==="host"}],["⏱ Questions by the timer",function(x){return x.led==="auto"}]].map(function(l){return "<div>"+l[0]+": "+tot(l[1])+"</div>"}).join("");
   $("nlL").innerHTML=X.map(function(x){var S=x.S,s=noticeState(x),d=new Date(S.start),
       when=d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" "+hm(S.start),
       res=YT?"":x.at?'<span class="w">⚠️ notice at minute '+x.atMin.toFixed(0)+'</span>':x.saw===1?'<span class="w">⚠️ notice (you said so)</span>':x.saw===0?'<span class="g">✅ no notice (you said so)</span>':x.rd==="on"?'<span class="g">✅ no notice came</span>':'<span>❔ not known</span>';
     return '<div class="nr"><div class="n1"><b>'+when+(S===SES?" · this live":"")+'</b>'+res+'</div><div class="n2">'+Math.round(x.min)+' min · 👥 '+(x.pk||"—")+' · '+(S.rounds||[]).length+' questions'
-      +(YT?"":" · "+(x.rd==="on"?"🔑 reader on":x.rd==="off"?"⏸ reader off":x.rd==="part"?"🔑 reader on for part of it":"reader ?")+(x.led?" · "+(x.led==="host"?"▶ you led":"questions by timer"):"")+(x.voz?" · "+(x.voz==="on"?"🤖 voice":"no voice"):""))+'</div>'
+      +(YT?"":" · "+(x.rd==="on"?"🔑 reader on":x.rd==="off"?"⏸ reader off":x.rd==="part"?"🔑 reader on for part of it":"reader ?")+(x.led?" · "+(x.led==="host"?"▶ you led":x.led==="part"?"▶ you led part of it":"questions by timer"):"")+(x.voz?" · "+(x.voz==="on"?"🤖 voice":"no voice"):""))+'</div>'
       +(!YT&&!x.at&&x.rd!=="on"?'<div class="n3">'+(x.saw===null?'<span>Did TikTok show its notice? · <bdi>هل ظهر إشعار تيك توك؟</bdi></span>':"")
         +(x.saw!==1?'<button class="btn" data-t="'+S.start+'" data-v="1">⚠️ Yes · <bdi>ظهر</bdi></button>':"")+(x.saw!==0?'<button class="btn" data-t="'+S.start+'" data-v="0">✅ No · <bdi>لم يظهر</bdi></button>':"")+'</div>':"")+'</div>'}).join("")||'<div class="nr">—</div>'}
 $("nlL").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(b)sawSet(+b.dataset.t,+b.dataset.v)};
