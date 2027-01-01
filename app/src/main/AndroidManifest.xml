@@ -47,5 +47,10 @@
             android:name=".LiveService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
+        <!-- the natural voice runs in a process of its own: if the speech engine fails, the game goes on with the phone's voice -->
+        <service
+            android:name=".VoiceService"
+            android:exported="false"
+            android:process=":voice" />
     </application>
 </manifest>

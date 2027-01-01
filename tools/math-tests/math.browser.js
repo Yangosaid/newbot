@@ -46,7 +46,7 @@
    once and not twice, no flakes over the writing after an answer, another view and another colour for each tournament
    Needs Playwright with Chromium and the assets served locally:
      (cd app/src/main/assets && python3 -m http.server 8765 --bind 127.0.0.1) &   node tools/math-tests/math.browser.js   (about 2 minutes)
-   It runs in six parts (a to f), each in its own browser, three at the same time; PART=c runs only that one.
+   It runs in seven parts (a to g), each in its own browser, three at the same time; PART=c runs only that one.
    SHOTS=dir also saves three screenshots (the reveal, the card, the question with the voice mark); SCALE=2 makes them sharp. */
 "use strict";
 const { chromium } = require("playwright");
@@ -54,7 +54,7 @@ const URL = process.env.MATH_URL || "http://127.0.0.1:8765/math.html";
 /* no PART given: every part in a process of its own, three at a time (more than that slows the parts that measure time),
    the longest ones first; each part's lines are printed when it ends */
 if (!process.env.PART) {
-  const { spawn } = require("child_process"), t0 = Date.now(), todo = ["b", "c", "d", "f", "a", "e"], sec = () => Math.round((Date.now() - t0) / 1000); let left = todo.length, bad = 0, n = 0;
+  const { spawn } = require("child_process"), t0 = Date.now(), todo = ["b", "c", "d", "f", "a", "e", "g"], sec = () => Math.round((Date.now() - t0) / 1000); let left = todo.length, bad = 0, n = 0;
   const next = () => { const part = todo.shift(); if (!part) return; const c = spawn(process.execPath, [__filename], { env: { ...process.env, PART: part } }); let out = "";
     c.stdout.on("data", d => out += d); c.stderr.on("data", d => out += d);
     c.on("close", code => { n += (out.match(/^[✔✘] /gm) || []).length; if (code) bad++;
@@ -206,13 +206,13 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
 
   /* 9 · the digital voice says it is one while it talks */
   await p.clock.runFor(8000);
-  st = await p.evaluate(() => { __t.startRound(); const before = document.getElementById("aiV").hidden; __t.VZ.busy = 0; __t.vz("welcome", null, 3); return { before, after: document.getElementById("aiV").hidden, text: document.getElementById("aiV").textContent, lvl: document.getElementById("lvl").hidden, w: document.getElementById("aiV").scrollWidth <= document.getElementById("aiV").clientWidth + 1 } });
+  st = await p.evaluate(() => { __t.startRound(); const before = document.getElementById("aiV").hidden; document.getElementById("bVoz").click(); return { before, after: document.getElementById("aiV").hidden, text: document.getElementById("aiV").textContent, lvl: document.getElementById("lvl").hidden, w: document.getElementById("aiV").scrollWidth <= document.getElementById("aiV").clientWidth + 1 } });
   ok(st.after === false && st.text === "🤖 AI voice" && st.lvl, "«🤖 AI voice» shows while the announcer talks, in the place of the level", st);
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "/math-voice.png" });
   await p.evaluate(() => { __t.cfg().voz = "off" });   /* no other line from now on */
   await p.clock.runFor(9000);
   ok(await p.evaluate(() => document.getElementById("aiV").hidden && !document.getElementById("lvl").hidden), "and goes when it stops (the level comes back)");
-  ok(await p.evaluate(() => { __t.VZ.busy = 0; __t.vz("welcome", null, 3); return document.getElementById("aiV").hidden }), "with the announcer off it never shows");
+  ok(await p.evaluate(() => { __t.VZ.busy = 0; for (let i = 0; i < 20; i++) { __t.vz("welcome", null, 3); __com.say("welcome", null, 4) } return document.getElementById("aiV").hidden }), "with the announcer off it never shows");
 
   }
   if (PART === "b") {
@@ -900,6 +900,47 @@ let fails = 0; const ok = (c, m, extra) => { console.log((c ? "✔ " : "✘ ") +
     ok(rows[0] >= 1 && rows[1] === 0 && rows[2] === 1, "once TikTok no longer finds the account and nothing comes, the last viewer count is not repeated in the record; a comment that still comes is kept", rows);
     await Promise.all([pn, p0, ps].map(p9 => p9.close())) }
   ok(!errs9.length, "no errors in the pages of builds 292 and 293", errs9.slice(0, 5));
+  }
+
+  if (PART === "g") {
+  /* 35. build 294 · the commentator: a sentence made at the moment it is said, out of what just happened (its words are
+     tested in commentator.test.js; here: the page feeds it the right things, at the right moment, to the right voice) */
+  const errs10 = [], open10 = async (o = {}) => { const g = await b.newPage({ viewport: { width: 361, height: 781 } }); g.on("pageerror", e => errs10.push(e.message)); await g.clock.install({ time: new Date("2027-01-02T20:00:00Z") });
+    await g.addInitScript(o => { localStorage.clear(); localStorage.setItem("math1", JSON.stringify(Object.assign({ v6: 1, v7: 1, v8: 1, v9: 1, v10: 1, v11: 1, safe: true, hostLed: false, voz: "mucho", vozReg: "en-US", vozVol: 100, diff: "easyp", time: 20, wait: -1, tour: 10, brk: 5, teams: false, vote: false, autoPause: false, mus: 0, vol: 0 }, o.cfg))); window.__vzLog = [];
+      const A = window.__app = { phone: [], nat: [], prep: [], hush: 0, get: [], load: [], clip: [] }; window.BusApp = { getSource: () => "tiktok", getUser: () => "someone", getKey: () => "", ready() {}, connect() {}, announce: (t, l) => A.phone.push([t, l]), clip: f => A.clip.push(f), clips: f => A.clip.push(f), hush: () => { A.hush++ } };
+      if (o.nat) Object.assign(window.BusApp, { natState: () => JSON.stringify({ st: o.nat, n: 0, msg: "" }), natGet: (l, v) => A.get.push([l, v]), natLoad: (l, v) => A.load.push([l, v]), natDel() {}, natSay: (id, t, l, v, s, vol) => A.nat.push([id, t, l, v, s, vol]), natPrep: (t, l, v) => A.prep.push([t, l, v]) }) }, o);
+    await g.goto(URL); await g.clock.runFor(3000); return g };
+  /* n questions: people answer at 3, 4, 5… s; the one named `first` is right first */
+  const play = async (g, n, first) => { const as = []; for (let i = 0; i < n; i++) { for (let k = 0; k < 80 && await g.evaluate(() => __R.st !== "ask"); k++) await g.clock.runFor(500); as.push(await g.evaluate(() => __R.q.a)); await g.clock.runFor(3000); await g.evaluate(([f, i]) => { const c = (u, n, t) => __t.onEvent({ type: "chat", user: u, nick: n, text: String(t) }), a = __R.q.a; c(f || "p" + i % 3, f || ["Omar", "Lucia", "Yuki"][i % 3], a); c("q1", "Mateo", a + 1); c("q2", "Sara", a + 1); c("q3", "Diego", a) }, [first, i]); await g.clock.runFor(17500) } return as };
+  const [pa, ps, pr] = await Promise.all([open10(), open10({ cfg: { vozReg: "es-US" } }), open10({ cfg: { vozReg: "en-ryan" } })]);
+  { const [as, es] = await Promise.all([play(pa, 9), play(ps, 5), play(pr, 3)]), st = g => g.evaluate(() => ({ log: window.__vzLog.slice(), app: window.__app, err: __com.err, vz: __SES.vz })), [A, E, Y] = [await st(pa), await st(ps), await st(pr)], R = A.log.filter(l => l.startsWith("result: ")), words = await pa.evaluate(a => a.map(x => Commentary.en(x)), as);
+    const W = R.filter(l => words.some(w => new RegExp("(^|[^a-z-])" + w + "([^a-z-]|$)", "i").test(l))); ok(R.length >= 7 && W.length >= R.length - 2, "the answer is said with the card, in words (a line after " + R.length + " of 9 questions; now and then only the news of the question)", { R, as });
+    ok(A.log.filter(l => l.startsWith("first: ")).length >= 4 && /Omar|Lucia|Yuki/.test(A.log.filter(l => l.startsWith("first: ")).join()), "who was right first is told, by name", A.log.filter(l => l.startsWith("first: ")));
+    const long = A.log.map(l => l.replace(/^\w+: /, "")).filter(l => l.split(" ").length >= 5); ok(new Set(long).size === long.length && new Set(A.log.map(l => l.split(": ")[0])).size >= 4, "no sentence twice, and it speaks of different moments", A.log);
+    ok(A.app.phone.length === A.log.length && A.app.phone.every(x => x[1] === "en-US" && !/[0-9+×÷|]/.test(x[0])) && E.app.phone.length > 5 && E.app.phone.every(x => x[1] === "es-US") && /[áéíóúñ¿¡]/.test(E.app.phone.map(x => x[0]).join()), "said by the phone's voice in the language chosen, numbers and signs as words", { en: A.app.phone.slice(0, 4), es: E.app.phone.slice(0, 4) });
+    ok(!Object.keys(A.err).length && !Object.keys(E.err).length && A.vz && A.vz.n === A.log.length && A.vz.by === "phone", "the live's record says how many lines and by which voice; no error inside the commentator", { a: A.vz, e: A.err });
+    ok(Y.app.clip.length > 2 && !Y.app.phone.length && !(await pr.evaluate(() => __com.on())), "the recorded voice still has its own recordings", { clips: Y.app.clip.length, phone: Y.app.phone.length }); }
+  /* who may speak when */
+  { const r = await pa.evaluate(() => { const A = window.__app, n = () => A.phone.length, o = {}, V = __t.VZ; V.busy = 0; const t0 = n(); for (let i = 0; i < 30 && n() === t0; i++) { V.busy = 0; __com.say("welcome", null, 2) } o.speaks = n() > t0; const a = n(); for (let i = 0; i < 10; i++) __com.say("welcome", null, 1); o.small = n() - a; V.pend = null; document.getElementById("bVoz").click(); const b = n(); __com.say("welcome", null, 2); o.waits = n() - b === 0 && !!V.pend; for (let i = 0; i < 40 && n() === b; i++) __com.say("first", { left: 9, mult: 1 }, 4); V.pend = null;
+      document.getElementById("talk").click(); const c = n(); V.busy = 0; for (let i = 0; i < 20; i++) __com.say("welcome", null, 4); o.talk = n() - c; o.hush = A.hush; document.getElementById("talk").click(); __t.pause("test"); for (let i = 0; i < 20; i++) __com.say("welcome", null, 4); o.paused = n() - c; __t.resume(); __t.cfg().voz = "off"; for (let i = 0; i < 20; i++) __com.say("welcome", null, 4); o.off = n() - c; return o });
+    ok(r.speaks && r.small === 0 && r.waits && r.talk === 0 && r.hush === 1 && r.paused === 0 && r.off === 0, "one line at a time: small talk waits for nobody, a fuller line waits its turn; silent while the host talks, paused, or off", r); }
+  await Promise.all([pa, ps, pr].map(g => g.close()));
+  /* 36. the natural voice in the page (the engine itself: voice/VoiceCoreTest.java, voice/live.js, VoiceDeviceTest.java) */
+  { const [n0, no, old] = await Promise.all([open10({ nat: "none", cfg: { vozReg: "nat-en", nvo: "F3" } }), open10({ nat: "no" }), open10()]), opt = g => g.evaluate(() => [...document.querySelectorAll("#oVozReg option")].map(o => o.value).filter(v => /^nat/.test(v)).join()), row = () => n0.evaluate(() => { document.getElementById("gear").click(); const v = id => { const e = document.getElementById(id); return e.hidden ? "" : e.textContent }, r = { row: !document.getElementById("natRow").hidden, st: v("natSt"), get: v("natGet"), who: document.getElementById("oNvo").value, n: document.getElementById("oNvo").options.length }; document.getElementById("close").click(); return r });
+    ok(await opt(n0) === "nat-en,nat-es" && await opt(no) === "" && await opt(old) === "", "✨ the natural voice is offered only where the app has it"); await no.close(); await old.close();
+    const s0 = await row(), a0 = await n0.evaluate(() => { __app.phone.length = 0; document.getElementById("bVoz").click(); return { phone: __app.phone.length, nat: __app.nat.length, get: __app.get.length, load: __app.load.length } });
+    ok(s0.row && /Not on this phone yet/.test(s0.st) && /125 MB/.test(s0.get) && s0.who === "F3" && s0.n === 10 && a0.phone === 1 && !a0.nat && !a0.get && !a0.load, "not downloaded: the phone's voice speaks, and nothing is downloaded before the button is pressed", { s0, a0 });
+    const nat = o => n0.evaluate(o => window.__nat(o), o); await n0.evaluate(() => document.getElementById("natGet").click()); await nat({ ev: "st", st: "get", n: 42, msg: "" }); const s1 = await row(); await nat({ ev: "st", st: "err", n: 0, msg: "the download was cut" }); const s2 = await row(); await nat({ ev: "st", st: "load", n: 0, msg: "" }); const s3 = await row(); await nat({ ev: "st", st: "ready", n: 0, msg: "0.31 s of work for 1 s of speech" }); const s4 = await row();
+    ok((await n0.evaluate(() => JSON.stringify(__app.get))) === '[["en","F3"]]' && /42 %/.test(s1.st) && !s1.get && /the download was cut/.test(s2.st) && s2.get && /Getting ready/.test(s3.st) && /Ready/.test(s4.st) && !s4.get, "the button downloads it, the row says how far it is, an error says why and can be tried again", { s1, s2, s3, s4 });
+    const q = await n0.evaluate(() => { __t.VZ.busy = 0; __t.VZ.pend = null; const p0 = __app.phone.length; document.getElementById("bVoz").click(); const [id, t, l, v, sp, vol] = __app.nat[__app.nat.length - 1]; window.__nat({ ev: "on", id, ms: 2000, wait: 300 }); const busy = __t.VZ.busy - performance.now(), lab = !document.getElementById("aiV").hidden; window.__nat({ ev: "end", id, whole: true, rt: .3 }); return { t, l, v, sp, vol, busy, lab, free: __t.VZ.busy - performance.now(), phone: __app.phone.length - p0, lat: __com.nat.lat.length, vz: __SES.vz } });
+    ok(q.l === "en" && q.v === "F3" && q.sp >= 1 && q.sp <= 1.2 && q.vol === 1 && q.lab && q.busy > 1500 && q.busy < 3000 && q.free < 300 && q.phone === 0 && q.lat === 1, "ready: it says the line with the voice chosen, «🤖 AI voice» shows, and the next line waits until it ends", q);
+    await n0.evaluate(() => { setInterval(() => { const x = __app.nat[__app.nat.length - 1]; if (x && !x.done) { x.done = 1; setTimeout(() => { window.__nat({ ev: "on", id: x[0], ms: x[1].length * 60, wait: 400 }); setTimeout(() => window.__nat({ ev: "end", id: x[0], whole: true, rt: .3 }), x[1].length * 60) }, 400) } }, 50) });
+    await n0.evaluate(() => { __app.nat.length = 0; __app.prep.length = 0; window.__vzLog.length = 0 }); await play(n0, 5); const z = await n0.evaluate(() => ({ nat: __app.nat.map(x => x[1]), prep: __app.prep.map(x => x[0]), log: window.__vzLog.filter(l => /^result/.test(l)), phone: __app.phone.length, vz: __SES.vz }));
+    const ahead = z.nat.filter(t => z.prep.some(p => t === p || t.startsWith(p + "|"))); ok(z.prep.length >= 4 && ahead.length >= 3 && z.log.every(l => !l.includes("|")) && z.vz.by === "nat" && z.vz.lat >= 350 && z.vz.rt === .3, "the answer is made ready before the time is up and comes first in the line; the record says how long the first sound takes", { prep: z.prep, ahead, vz: z.vz });
+    const f = await n0.evaluate(() => { const o = {}, go = () => { __t.VZ.busy = 0; document.getElementById("bVoz").click(); const x = __app.nat[__app.nat.length - 1]; if (x) { x.done = 1; window.__nat({ ev: "err", id: x[0], msg: "no sound" }) } }; __app.nat.length = 0; __app.phone.length = 0; go(); go(); o.two = [__app.nat.length, __app.phone.length]; go(); o.three = [__app.nat.length, __app.phone.length, __com.nat.bad]; __app.nat.length = 0; __t.VZ.busy = 0; document.getElementById("bVoz").click(); o.then = [__app.nat.length, __app.phone.length, __app.phone[0] && __app.phone[0][1]]; window.__nat({ ev: "st", st: "err", n: 0, msg: "its process stopped" }); window.__nat({ ev: "st", st: "ready", n: 0, msg: "" }); __t.VZ.busy = 0; document.getElementById("bVoz").click(); o.back = __app.nat.length; return o });
+    ok(f.two.join() === "2,0" && f.three.join() === "3,0,true" && f.then.join() === "0,1,en-US" && f.back === 1, "three lines without sound: the phone's voice goes on; started again, the natural one is back", f);
+    await n0.close(); }
+  ok(!errs10.length, "no errors in the pages of build 294", errs10.slice(0, 5));
   }
   await b.close();
   console.log(fails ? "\n" + fails + " FAILED" : "\nALL PASSED");

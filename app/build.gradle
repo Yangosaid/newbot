@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
+// ✨ The natural voice (build 294) is only in the two maths editions: src/voice and ONNX Runtime. Phones have one of these two
+// processors; the check on an emulator (.github/workflows/voice.yml) asks for a computer's with -PvoiceAbi=x86_64
+def voiceAbis = (project.findProperty('voiceAbi') ?: 'arm64-v8a,armeabi-v7a').split(',')
+
 android {
     namespace 'com.busbattle.app'
     compileSdk 34
@@ -12,6 +16,7 @@ android {
         targetSdk 34
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
         versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
     buildFeatures { buildConfig true }
@@ -36,6 +41,7 @@ android {
             dimension 'platform'
             applicationIdSuffix '.math'
             resValue 'string', 'app_name', 'Math Battle LIVE'
+            ndk { abiFilters(*voiceAbis) }
         }
         // the gift printer on its own: every gift is printed, a sign shows what each gift prints
         printer {
@@ -54,6 +60,7 @@ android {
             dimension 'platform'
             applicationIdSuffix '.mathyt'
             resValue 'string', 'app_name', 'Math Battle Chat'
+            ndk { abiFilters(*voiceAbis) }
         }
     }
 
@@ -78,9 +85,22 @@ android {
         }
     }
 
+    sourceSets {
+        math.java.srcDirs += 'src/voice/java'
+        mathyt.java.srcDirs += 'src/voice/java'
+        androidTestMath.java.srcDirs = ['src/voiceTest/java']   // the voice tried on a real Android (an emulator): voice.yml
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+// The voice's native library stays compressed in those two APKs: 13 MB to download instead of 33
+androidComponents {
+    onVariants(selector().all()) { v ->
+        if (v.flavorName == 'math' || v.flavorName == 'mathyt') v.packaging.jniLibs.useLegacyPackaging.set(true)
     }
 }
 
@@ -114,4 +134,9 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.8.0'
     // going live from the phone: screen + sound encoded and sent by RTMP (YouTube ingest)
     implementation 'com.github.pedroSG94.RootEncoder:library:2.5.0'
+    // the natural voice: Microsoft's ONNX Runtime (MIT) runs the speech model on the phone; maths editions only
+    mathImplementation 'com.microsoft.onnxruntime:onnxruntime-android:1.23.2'
+    mathytImplementation 'com.microsoft.onnxruntime:onnxruntime-android:1.23.2'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
 }

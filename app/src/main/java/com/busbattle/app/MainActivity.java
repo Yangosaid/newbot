@@ -687,7 +687,19 @@ public class MainActivity extends Activity {
             //noinspection ResultOfMethodCallIgnored
             Music.customFile(MainActivity.this).delete();
         }
-        @JavascriptInterface public void hush() { ui.post(() -> MainActivity.this.sfx().stopTalking()); }
+        @JavascriptInterface public void hush() { Neural.stop(); ui.post(() -> MainActivity.this.sfx().stopTalking()); }
+        /* ✨ the natural voice (Neural.java, VoiceService.java): it makes the sound of any sentence on the phone itself. The page
+           hears back through __nat: its state, when a line starts to sound and how long it lasts, when it ends, errors */
+        @JavascriptInterface public String natState() {
+            Neural.listen(json -> js("window.__nat&&window.__nat(" + safe(json) + ")"));
+            return Neural.state(MainActivity.this);
+        }
+        /** download its files (once, 125 MB, only when the host asks), then start it */
+        @JavascriptInterface public void natGet(String lang, String voice) { Neural.get(MainActivity.this, lang, voice); }
+        @JavascriptInterface public void natLoad(String lang, String voice) { Neural.load(MainActivity.this, lang, voice); }
+        @JavascriptInterface public void natDel() { Neural.remove(MainActivity.this); }
+        @JavascriptInterface public void natSay(int id, String text, String lang, String voice, double speed, double vol) { Neural.say(id, text, lang, voice, (float) speed, (float) vol); }
+        @JavascriptInterface public void natPrep(String text, String lang, String voice, double speed) { Neural.prep(text, lang, voice, (float) speed); }
         @JavascriptInterface public void floatTest() { ui.post(() -> FloatOverlay.get(MainActivity.this).test()); }
         @JavascriptInterface public String floatState() {
             if (FloatOverlay.get(MainActivity.this).isShown()) return "on";
@@ -1000,6 +1012,8 @@ public class MainActivity extends Activity {
         FloatOverlay.get(this).hide();
         stopBusyAudio();
         if (sfx != null) sfx.release();
+        Neural.listen(null);
+        Neural.unlink(this);   // the voice's process ends with the game
         if (bgm != null) { bgm.release(); bgm = null; }
         if (music != null) music.stop();
         if (live != null) live.stop();

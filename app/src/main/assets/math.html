@@ -637,12 +637,16 @@ input[type=range]{flex:1}
         <div class="ln"><button class="btn" id="bMyMus">📂 My music (MP3)</button><span class="note" id="myMusN"></span><button class="btn" id="bMyMusDel" hidden>🗑</button><input type="file" id="myMusF" accept="audio/*" hidden></div>
         <label class="ln" id="myMusUse" hidden><input type="checkbox" id="oMyMus"><span>🎵 Play my MP3 instead of the game music (it loops all live long)</span></label>
         <div class="ln"><label for="oDuck">🔉 While someone talks the music goes to</label><select id="oDuck"><option value="0.6">60 %</option><option value="0.4">40 %</option><option value="0.25">25 %</option></select></div>
-        <p class="note">The music dips by itself while the Spanish announcer talks and comes back up after. 🎙️ (bottom left, next to ⏭): tap it before you talk to the audience, the music dips and the announcer stays quiet; tap again when you're done (or it comes back by itself after 2 minutes).</p>
+        <p class="note">The music dips by itself while the commentator talks and comes back up after. 🎙️ (bottom left, next to ⏭): tap it before you talk to the audience, the music dips and the commentator stays quiet; tap again when you're done (or it comes back by itself after 2 minutes).</p>
         <div class="ln"><label for="oVol">🔊 Effects</label><input type="range" id="oVol" min="0" max="100" step="5"></div>
-        <div class="ln"><label for="oVoz">🗣️ Spanish announcer</label><select id="oVoz"><option value="mucho">Talkative</option><option value="normal">Normal</option><option value="poco">Only the important moments</option><option value="off">Off</option></select></div>
+        <div class="ln"><label for="oVoz">🗣️ Commentator</label><select id="oVoz"><option value="mucho">Talkative</option><option value="normal">Normal</option><option value="poco">Only the important moments</option><option value="off">Off</option></select></div>
         <div class="ln"><label for="oVozReg">Accent</label><select id="oVozReg"><option value="es-ES">🇪🇸 Spain</option><option value="es-US">🌎 Latin America</option><option value="en-US">🇺🇸 English (US)</option><option value="en-GB">🇬🇧 English (UK)</option><option value="en-ryan">🎙️ Ryan · natural English (recorded)</option></select><button class="btn" id="bVoz">▶ Test</button></div>
+        <div id="natRow" hidden><div class="ln"><label for="oNvo">✨ Speaker</label><select id="oNvo"></select><span class="note" id="natSt"></span></div>
+          <div class="ln"><button class="btn" id="natGet">⬇️ Download the voice (125 MB)</button><button class="btn" id="natDel" hidden>🗑 Delete its files</button></div>
+          <p class="note">A neural voice that makes every sentence on this phone, from what is happening in the game. Its files are downloaded once (125 MB, best over Wi-Fi), then it needs no internet. Until it is ready, the phone's own voice says the same lines. It is a synthetic voice, and the game shows «🤖 AI voice» while it speaks. Voice: Supertonic 3 by Supertone Inc., licence OpenRAIL-M (the licence text comes with the files).</p>
+          <p class="note" dir="rtl" lang="ar">صوت يؤلّف كل جملة على هاتفك مما يقع في اللعبة. حمّله مرة واحدة (125 ميغابايت، والأفضل عبر Wi‑Fi)، ثم يعمل بلا إنترنت. وهو صوت اصطناعي، وتظهر علامة «AI voice» أثناء كلامه.</p></div>
         <div class="ln"><label for="oVozVol">🗣️ Voice volume</label><input type="range" id="oVozVol" min="0" max="100" step="5"></div>
-        <p class="note">The phone's own voice comments the game in Spanish: the first right answer (with the name), how many got it, the last seconds, the result, a new leader, streaks, the boss question, the tournament and its champion, and thanks for gifts. Every moment has many different lines and none repeats until all the others have been said. The music dips while it talks. For the best voice: Android settings → Text-to-speech → Google, and download the Spanish voice.</p>
+        <p class="note">The commentator follows the game and makes its sentences on the spot: who was first and how fast, who missed the last one and got this one, runs, a new leader, the gap between two countries, the mistake many made and why, a quick way to do the sum, the boss, the champion. It remembers what it has said and avoids saying it again, and answers a greeting or «how do I play?» by name (only the kind of comment is recognised; comments are never read aloud). It asks for nothing: no gifts, no likes. The music dips while it talks. «Ryan» plays recorded sentences instead. With the phone's own voice: Android settings → Text-to-speech → Google, and download the language.</p>
         <label class="ln"><input type="checkbox" id="oPause"><span>⏸ Pause by itself if you don't touch the screen for 15 minutes (TikTok wants a person on the live)</span></label>
         <div class="ln"><button class="btn" id="bNext">⏭ Next question</button><button class="btn" id="bReset">🗑 Clear leaderboard</button></div>
         <p class="note">The ⏭ button (bottom left) skips to a new question during the live.</p>
@@ -720,6 +724,7 @@ input[type=range]{flex:1}
 <script src="voice/ryan/lines.js"></script>
 <script src="voice/ryan/numbers.js"></script>
 <script src="voice/ryan/teams.js"></script>
+<script src="commentator.js"></script>
 <script>
 (function(){
 "use strict";
@@ -765,7 +770,7 @@ var MUS="",webM={};
 var DUCK=1,TALK=false,talkT=0;
 function paintMyMus(){var has=!!MYMUS;$("myMusN").textContent=has?"🎵 "+MYMUS:"";$("bMyMusDel").hidden=!has;$("myMusUse").hidden=!has;$("oMyMus").checked=!!cfg.myMus}
 /* 🤖 while the announcer talks the top bar says it is a digital voice (in the language it speaks), in the place of the level */
-function vzTag(ms){var el=$("aiV");if(!el)return;el.textContent=/^es/.test(cfg.vozReg||"")?"🤖 Voz IA":"🤖 AI voice";el.hidden=false;$("lvl").hidden=true;clearTimeout(vzTag.t);vzTag.t=setTimeout(function(){el.hidden=true;$("lvl").hidden=false},ms)}
+function vzTag(ms){var el=$("aiV");if(!el)return;el.textContent=vzEn()?"🤖 AI voice":"🤖 Voz IA";el.hidden=false;$("lvl").hidden=true;clearTimeout(vzTag.t);vzTag.t=setTimeout(function(){el.hidden=true;$("lvl").hidden=false},ms)}
 function duck(ms){if(TALK)return;DUCK=+cfg.duck||0.4;music(MUS);clearTimeout(duck.t);duck.t=setTimeout(function(){if(!TALK){DUCK=1;music(MUS)}},ms)}
 /* 🎵 the host's own MP3 replaces the game music (one track for the whole live, it never restarts between questions) */
 var MYMUS=APP&&BusApp.myMusic?String(BusApp.myMusic()||""):"",webMine="";
@@ -1234,7 +1239,7 @@ function lvToast(hits,res){var u=null,n=0,sk=null;res.forEach(function(c,i){if(c
 function avh(p){var s=starOf(p);return '<span class="aw"><span class="av">'+face(p)+'</span>'+(s?'<i class="star">'+(s>1?"🌟":"⭐")+'</i>':'')+lvBadge(p)+'</span>'}
 function ranked(){return Array.from(P.values()).filter(function(p){return p.pts>0}).sort(function(a,b){return b.pts-a.pts||b.ok-a.ok})}
 function saveRank(){try{localStorage.setItem("math_rank",JSON.stringify({t:Date.now(),tour:{no:TOUR.no,end:TOUR.end},p:ranked().slice(0,2000).map(function(p,i){return i<100?p:{id:p.id,nick:p.nick,av:"",pts:p.pts,ok:p.ok,run:p.run,last:p.last,ever:p.ever}})}))}catch(e){}}
-document.addEventListener("visibilitychange",function(){if(document.hidden){saveRank();saveXP()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden){saveRank();saveXP();comSave()}});
 function person(e){var id=String(e.user||e.nick||"?"),p=P.get(id);if(!p){p={id:id,nick:"",av:"",pts:0,ok:0,run:0,last:0};P.set(id,p)}
   if(e.nick)p.nick=String(e.nick);if(e.avatar)p.av=String(e.avatar);return p}
 function nm(p){return esc(p.nick||p.id)}
@@ -1392,7 +1397,7 @@ var VL_EN={
   sup:["Thanks for hanging out with us!","Love having you all here!","You guys are the best!","Thanks for playing with us!","Welcome to everyone who just joined! Comment your answer to play!","New here? Just type the answer in the comments!","Everyone can play, just comment the number!","Thanks for being here","Thanks for joining us!","So good to have you here!","Thanks everyone!"],
   op:["No way!","Amazing!","Oh yes!","Here we go!","Unbelievable!","Woo!","What a moment!","Hold on!","Oh wow!","Let's gooo!","Oh my!","Attention!","Wow!","Incredible!","Let's go!","Whoa!","Look at that!","Come on!","Well, well!","Oh boy!","Heads up!","So good!","Fantastic!","Yes!","Spectacular!","It's getting good!"]
 };
-function vzEn(){return /^en/i.test(cfg.vozReg||"")}
+function vzEn(){return /^(en|nat-en)/i.test(cfg.vozReg||"")}
 function vzRyan(){return cfg.vozReg==="en-ryan"&&!!window.VRF}
 function VLx(){return vzRyan()?window.VLR:vzEn()?VL_EN:VL}
 var VZOP={first:1,fast:1,count:1,lead:1,streak:1,rev:1,rev1:1,champ:1,gift:1};
@@ -1418,13 +1423,30 @@ var VZPLAIN={trapnum:1,secleft:1};
 var VZDAILY={qread:1,secleft:1,revnum:1,countnum:1,cd:1,first:1,first0:1,fast:1,rev:1,next:1,t5:1,t10:1,open:1,count:1,half:1,none:1,wrong:1,hint:1};
 /* special moments: at least this many questions apart */
 var VZGAP={tvs:4,tchase:4,tpush:6,tfirst:3,trapnum:3,hype:0,quiet:0,newp:6,fast:4,revmany:5,revfew:5,streakend:4,bosswin:2,welcome:3,close:99};
-function vz(cat,v,prio){var mode=cfg.voz;
+function vz(cat,v,prio){var mode=cfg.voz;if(comOn())return;   /* build 294: the commentator speaks instead (cz below); these lists are the recorded voice's */
   if(VZGAP[cat]&&VZ.rnd[cat]!==undefined&&G.n-VZ.rnd[cat]<VZGAP[cat])return;
   if(VZDAILY[cat]){var lr=VZ.rnd[cat];if(lr!==undefined&&G.n-lr<=1&&Math.random()<.65)return;if(lr!==undefined&&G.n-lr<=2&&Math.random()<.3)return}if(!mode||mode==="off"||TALK||PAUSED||document.hidden||!(VLx()[cat]||(VZNUM[cat]&&vzRyan()&&window.VRN)))return;var f=VZF[mode]||VZF.normal,t=now();
   if(prio<3&&Math.random()>(prio===1?f[0]:f[1]))return;
   if(prio===1&&VZ.lastCat===cat)return;
   if(t<VZ.busy+(prio>=3?0:f[2])&&!(prio>=3&&VZ.cur<=1)){if(prio>=2&&(!VZ.pend||prio>=VZ.pend.prio))VZ.pend={cat:cat,v:v,prio:prio,at:t};return}
   vzSay(cat,v,prio)}
+/* ---------- 🗣️ build 294: the live commentator (commentator.js) ----------
+   He asked for a voice that knows what is going on and never becomes routine. With every voice but the recorded one the
+   sentence is now made at the moment it is said, out of this live: cz(moment) asks the commentator for a line, which may also
+   be silence. Same rules as before for who may speak when: one line at a time, small talk (1) waits for nobody, 2 waits up to
+   3 s, 3 may cut small talk short, 4 (the answer) cuts anything. A waiting line is worded again when its turn comes.
+   Nothing in here may break the game: every call is guarded and an error goes to the app's log once */
+var COM=null,COMERR={},COMST={n:0,ms:0};
+function comOn(){return !!window.Commentary&&!vzRyan()}
+function comFeed(f){if(!window.Commentary)return;try{if(!COM){COM=new Commentary.Commentator({lang:vzEn()?"en":"es",mode:cfg.voz});try{COM.remember(JSON.parse(localStorage.getItem("comSaid")||"[]"))}catch(e){}}f(COM)}
+  catch(x){var k=String(x&&x.message);if(!COMERR[k]){COMERR[k]=1;dbg("Commentator error: "+k+" "+String(x&&x.stack||"").split("\n").slice(1,3).join(" ").trim())}}}
+function comSave(){if(COM)try{localStorage.setItem("comSaid",JSON.stringify(COM.memory().slice(-250)))}catch(e){}}
+function comTeam(cc){return cNames(cc)[vzEn()?0:1]}
+function cz(m,c,prio){var mode=cfg.voz;if(!comOn()||!mode||mode==="off"||TALK||PAUSED||document.hidden)return;var t=now(),gap=(VZF[mode]||VZF.normal)[2];
+  if(prio<4&&t<VZ.busy+(prio>=3?0:gap)&&!(prio>=3&&VZ.cur<=1)){if(prio>=2&&(!VZ.pend||prio>=VZ.pend.prio))VZ.pend={com:1,cat:m,v:c,prio:prio,at:t};return}
+  czSay(m,c,prio)}
+function czSay(m,c,prio){var L=null;VZ.pend=null;comFeed(function(C){C.lang(vzEn()?"en":"es");C.mode(cfg.voz);L=C.say(m,(typeof c==="function"?c():c)||{})});if(!L)return;
+  var ms=vzOut(L.t,m,prio,L.e,L.a);COMST.n++;COMST.ms+=ms;SES.vz=Object.assign(SES.vz||{},{n:COMST.n,ms:Math.round(COMST.ms),by:natOn()?"nat":"phone"});comFeed(function(C){C.spoken(ms)})}
 /* remember in which question each kind of moment was last said (see VZDAILY) */
 function vzMark(cat){VZ.rnd[cat]=G.n;if(VZNUM[cat]&&cat!=="cd")VZ.rnd[cat.slice(0,-3)]=G.n}
 /* 🔢 with Ryan, some lines say the number itself: "The answer is" + "twelve!" (recorded numbers 0–200) */
@@ -1454,13 +1476,44 @@ function vzSay(cat,v,prio){var line="";if(VZNUM[cat]&&vzRyan()&&window.VRN){vzSe
   if(vzRyan()){var rf=window.VRF[line];if(!rf)return;var rms=rf[1]+250;VZ.busy=now()+rms;VZ.cur=prio;VZ.lastCat=cat;vzMark(cat);VZ.pend=null;VZ.said=line;
     if(window.__vzLog)window.__vzLog.push(cat+": "+line);duck(rms+300);vzTag(rms+300);var rv=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
     if(APP&&BusApp.clip){try{BusApp.clip("voice/ryan/"+rf[0],rv)}catch(e){}}else{try{var au=new Audio("voice/ryan/"+rf[0]);au.volume=rv;au.play().catch(function(){})}catch(e){}}return}
-  var rate=1.02+Math.random()*.1,pitch=.97+Math.random()*.11,ms=Math.round((600+line.length*68)/rate);VZ.busy=now()+ms;VZ.cur=prio;VZ.lastCat=cat;vzMark(cat);VZ.pend=null;VZ.said=line;
-  if(window.__vzLog)window.__vzLog.push(cat+": "+line);
-  duck(ms+300);vzTag(ms+300);var vol=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));
-  if(APP){try{if(BusApp.announce)BusApp.announce(line,cfg.vozReg||"es-ES",pitch,rate,vol);else if(BusApp.say)BusApp.say(line,"es")}catch(e){}return}
-  try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();var u=new SpeechSynthesisUtterance(line);u.lang=(cfg.vozReg==="en-ryan"?"en-US":cfg.vozReg)||"es-ES";u.rate=rate;u.pitch=pitch;u.volume=vol;
+  vzMark(cat);vzOut(line,cat,prio,0)}
+/* say one line: with the natural voice when it is ready, else with the phone's own. e: 0 calm · 1 lively · 2 excited.
+   Returns about how long it takes (ms) */
+function vzOut(line,cat,prio,e,lead){var vol=Math.max(0,Math.min(1,(+cfg.vozVol||0)/100));VZ.cur=prio;VZ.lastCat=cat;VZ.pend=null;VZ.said=line;if(window.__vzLog)window.__vzLog.push(cat+": "+line);
+  if(natOn())return natOut(line,prio,e,vol,lead);
+  var rate=1.0+(e||0)*.05+Math.random()*.08,pitch=.97+(e||0)*.03+Math.random()*.09,ms=Math.round((600+line.length*68)/rate);VZ.busy=now()+ms;duck(ms+300);vzTag(ms+300);vzPhone(line,rate,pitch,vol);return ms}
+function vzPhone(line,rate,pitch,vol){var reg=vzReg();
+  if(APP){try{if(BusApp.announce)BusApp.announce(line,reg,pitch,rate,vol);else if(BusApp.say)BusApp.say(line,"es")}catch(e){}return}
+  try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();var u=new SpeechSynthesisUtterance(line);u.lang=reg;u.rate=rate;u.pitch=pitch;u.volume=vol;
     var vs=ss.getVoices().filter(function(x){return x.lang.slice(0,2).toLowerCase()===u.lang.slice(0,2).toLowerCase()}),best=vs.filter(function(x){return x.lang.replace("_","-")===u.lang})[0]||vs[0];if(best)u.voice=best;ss.speak(u)}catch(e){}}
-setInterval(function(){var p=VZ.pend;if(!p)return;var t=now();if(t-p.at>3000){VZ.pend=null;return}if(t>=VZ.busy+250)vzSay(p.cat,p.v,p.prio)},150);
+setInterval(function(){var p=VZ.pend;if(!p)return;var t=now();if(t-p.at>3000){VZ.pend=null;return}if(t>=VZ.busy+250){if(p.com)czSay(p.cat,p.v,p.prio);else vzSay(p.cat,p.v,p.prio)}},150);
+/* ---------- ✨ build 294: the natural voice. A neural voice (Supertonic 3, Supertone) that makes the sound on the phone itself,
+   sentence by sentence, from any text: no recordings and no internet once its files are on the phone. It lives in a process of
+   its own (VoiceService.java), so a problem there cannot close the game, and whenever it is not ready the phone's voice says
+   the same line. The app reports back through __nat: its state, when a line starts to sound and how long it is, when it ends */
+var NVO=[["M4","👨 1"],["M1","👨 2"],["M3","👨 3"],["F3","👩 4"],["F1","👩 5"],["M2","👨 6"],["M5","👨 7"],["F2","👩 8"],["F4","👩 9"],["F5","👩 10"]];
+var NAT={has:function(){try{return !!APP&&typeof BusApp.natState==="function"&&!/"no"/.test(String(BusApp.natState()))}catch(e){return false}}(),st:"",n:0,msg:"",id:0,cur:null,fail:0,bad:false,lat:[],t:0};
+function natWant(){return /^nat-/.test(cfg.vozReg||"")}
+function natOn(){return NAT.has&&natWant()&&NAT.st==="ready"&&!NAT.bad}
+function natWho(){return NVO.some(function(v){return v[0]===cfg.nvo})?cfg.nvo:"M4"}
+function vzReg(){var r=cfg.vozReg||"es-ES";return r==="nat-en"||r==="en-ryan"?"en-US":r==="nat-es"?"es-ES":r}
+/* lead: the beginning of the line that was made ready ahead (natPrep); "|" tells the app where it ends */
+function natOut(line,prio,e,vol,lead){var id=++NAT.id,est=400+line.length*62;NAT.cur={id:id,prio:prio,at:now(),on:false};VZ.busy=now()+est+1200;
+  if(lead&&line.length>lead.length&&line.indexOf(lead)===0)line=lead+"|"+line.slice(lead.length);
+  try{BusApp.natSay(id,line,vzEn()?"en":"es",natWho(),1.05+(e||0)*.04,vol)}catch(x){natMiss(String(x&&x.message))}
+  clearTimeout(NAT.t);NAT.t=setTimeout(function(){if(NAT.cur&&NAT.cur.id===id&&!NAT.cur.on)natMiss("no sound after 7 s")},7000);return est}
+/* three lines in a row without sound: the phone's voice takes over for the rest of the live */
+function natMiss(why){NAT.cur=null;VZ.busy=now();NAT.fail++;dbg("Natural voice: "+why+" ("+NAT.fail+")");if(NAT.fail>=3&&!NAT.bad){NAT.bad=true;dbg("Natural voice: the phone's own voice takes over");paintNat()}}
+/* the answer, made ready a moment before the time is up, so that it is heard with the card */
+function natPrep(line){if(line&&natOn())try{BusApp.natPrep(line,vzEn()?"en":"es",natWho(),1.05)}catch(e){}}
+window.__nat=function(o){if(!o)return;var c=NAT.cur;
+  if(o.ev==="st"){var was=NAT.st;NAT.st=o.st;NAT.n=+o.n||0;NAT.msg=String(o.msg||"");if(o.st!==was){if(o.st==="ready"){NAT.bad=false;NAT.fail=0}if(o.st==="ready"||o.st==="err"||o.st==="load")dbg("Natural voice: "+o.st+(NAT.msg?" · "+NAT.msg:""));stEv("nat",{st:o.st,m:NAT.msg.slice(0,120)})}paintNat();return}
+  if(o.ev==="on"){if(c&&c.id===o.id){c.on=true;NAT.fail=0;NAT.lat.push(Math.round(now()-c.at));if(NAT.lat.length>200)NAT.lat.shift();VZ.busy=now()+o.ms+500}duck(o.ms+700);vzTag(o.ms+700);return}
+  if(o.ev==="end"){if(c&&c.id===o.id){NAT.cur=null;VZ.busy=now()+120;duck(250);vzTag(250);if(SES.vz){var a=NAT.lat.slice().sort(function(x,y){return x-y});SES.vz.lat=a[a.length>>1];SES.vz.rt=o.rt}}return}
+  if(o.ev==="err"&&c&&c.id===o.id)natMiss(String(o.msg||"error"))};
+function paintNat(){var el=$("natRow");if(!el)return;el.hidden=!NAT.has||!natWant();if(el.hidden)return;var s=NAT.st,mb=NAT.n;
+  $("natSt").textContent=NAT.bad?"⚠️ It stopped answering: the phone's voice speaks instead":s==="none"?"Not on this phone yet":s==="get"?"⬇️ "+mb+" %":s==="unzip"?"📦 Unpacking…":s==="load"?"⏳ Getting ready…":s==="ready"?"✅ Ready"+(NAT.msg?" · "+NAT.msg:""):s==="err"?"⚠️ "+(NAT.msg||"Error"):s==="off"?"Ready to start":"";
+  $("natGet").hidden=s!=="none"&&s!=="err"&&s!=="off"&&!NAT.bad;$("natGet").textContent=s==="none"?"⬇️ Download the voice (125 MB)":"🔄 Start the voice";$("natDel").hidden=s==="none"||s==="get"||s==="unzip"||s===""}
 /* the name-or-not variant of a bag: "first" with a readable name, else "first0" */
 function vzN(cat,p,v,prio){var n=vzName(p);v=v||{};if(vzRyan()){vz(cat,v,prio);return}if(n){v.n=n;vz(cat,v,prio)}else if(VLx()[cat+"0"])vz(cat+"0",v,prio)}
 
@@ -1471,7 +1524,7 @@ function startVote(){R.votedAt=G.n;R.st="vote";R.prev=null;var o=VOPT.slice().so
   R.vote={o:o,c:[0,0,0],who:{},end:now()+10000};$("reveal").hidden=true;$("brk").hidden=true;$("qHint").hidden=true;$("qStat").textContent="";
   var c=$("qcard");c.classList.remove("solved","unsolved","pop","trick","boss");$("lvl").textContent="🗳️ Vote · Vota";
   labSet("🗳️ Choose the next question · Elige la siguiente");askSet("✍️ Comment <b>1</b>, <b>2</b> or <b>3</b><s> · </s><b>Comenta 1, 2 o 3</b>");
-  $("qTxt").style.fontSize="48px";paintVote();sfx("levelup",.6);vz("vote",null,3)}
+  $("qTxt").style.fontSize="48px";paintVote();sfx("levelup",.6);vz("vote",null,3);cz("vote",null,3)}
 function paintVote(){var V=R.vote,tot=V.c[0]+V.c[1]+V.c[2];
   $("qTxt").innerHTML='<div class="vote">'+V.o.map(function(o,i){var pc=tot?Math.round(V.c[i]*100/tot):0;
     return '<div class="vo"><b>'+(i+1)+'</b><span>'+o[1]+' '+o[2]+' · '+o[3]+'</span><i>'+V.c[i]+'</i><em style="width:'+pc+'%"></em></div>'}).join("")+'</div>'}
@@ -1480,7 +1533,7 @@ function voteCmt(e){var V=R.vote;if(!V)return;var m=String(e.text||"").trim().re
 function endVote(){var V=R.vote,b=0;for(var i=1;i<3;i++)if(V.c[i]>V.c[b]||(V.c[i]===V.c[b]&&Math.random()<.5&&V.c[i]>0))b=i;
   var tot=V.c[0]+V.c[1]+V.c[2];if(!tot)b=(Math.random()*3)|0;var o=V.o[b];R.forceKind=o[0];
   stEv("vote",{o:V.o.map(function(x){return x[0]}),c:V.c.slice(),win:o[0]});
-  toast("🗳️ "+o[1]+" <b>"+o[2]+"</b> · "+o[3]+(tot?" · "+V.c[b]+"/"+tot:""),2500);vz("v_"+o[0],null,3);R.vote=null;R.st="idle";setTimeout(startRound,1600)}
+  toast("🗳️ "+o[1]+" <b>"+o[2]+"</b> · "+o[3]+(tot?" · "+V.c[b]+"/"+tot:""),2500);vz("v_"+o[0],null,3);cz("voted",{kind:o[0]},3);R.vote=null;R.st="idle";setTimeout(startRound,1600)}
 
 /* ---------- 🌎 country battle: a flag in a comment joins that country's team; the team scores the points of its players ---------- */
 var CN={MX:["Mexico","México"],ES:["Spain","España"],AR:["Argentina","Argentina"],CO:["Colombia","Colombia"],PE:["Peru","Perú"],CL:["Chile","Chile"],VE:["Venezuela","Venezuela"],EC:["Ecuador","Ecuador"],GT:["Guatemala","Guatemala"],CU:["Cuba","Cuba"],BO:["Bolivia","Bolivia"],DO:["Dominican Republic","República Dominicana"],HN:["Honduras","Honduras"],PY:["Paraguay","Paraguay"],SV:["El Salvador","El Salvador"],NI:["Nicaragua","Nicaragua"],CR:["Costa Rica","Costa Rica"],PA:["Panama","Panamá"],UY:["Uruguay","Uruguay"],PR:["Puerto Rico","Puerto Rico"],US:["USA","Estados Unidos"],BR:["Brazil","Brasil"],MA:["Morocco","Marruecos"],DZ:["Algeria","Argelia"],TN:["Tunisia","Túnez"],EG:["Egypt","Egipto"],SA:["Saudi Arabia","Arabia Saudí"],FR:["France","Francia"],IT:["Italy","Italia"],DE:["Germany","Alemania"],GB:["the UK","Reino Unido"],CA:["Canada","Canadá"],PH:["the Philippines","Filipinas"],IN:["India","India"]};
@@ -1513,7 +1566,7 @@ function flagOf(cc){return String.fromCodePoint.apply(null,cc.split("").map(func
 function teamCmt(e){if(cfg.teams===false)return;var tx=String(e.text||""),m=tx.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u),id=String(e.user||e.nick||"?"),cc;
   if(m)cc=Array.from(m[0]).map(function(c){return String.fromCharCode(c.codePointAt(0)-0x1F1E6+65)}).join("");
   else{var nw=cNorm(tx).split(" ").filter(Boolean).length;if(TEAM[id]&&nw>2)return;cc=countryOf(tx);if(!cc)return}
-  if(TEAM[id]===cc)return;var newC=!Object.keys(TEAM).some(function(k){return TEAM[k]===cc});TEAM[id]=cc;person(e);paintTeams();if(newC)sfx("chime",.5);if(newC&&Object.keys(TEAM).length>1&&now()-(VZ.tjoinAt||0)>25000){VZ.tjoinAt=now();teamSay("tjoin",cc)}var tj=now();if(tj-(VZ.tjAt||0)>5000){VZ.tjAt=tj;toast(flagOf(cc)+" <b>"+esc(String(e.nick||"").slice(0,18))+"</b> → Team "+esc(cNames(cc)[1])+(DNAR?" · <bdi>"+esc(DNAR.of(cc)||"")+"</bdi>":""),2200)}}
+  if(TEAM[id]===cc)return;var newC=!Object.keys(TEAM).some(function(k){return TEAM[k]===cc});TEAM[id]=cc;person(e);paintTeams();if(newC)sfx("chime",.5);if(now()-(VZ.comT||0)>(newC?20000:45000)){VZ.comT=now();cz("join",{nick:e.nick,team:comTeam(cc),first:newC&&Object.keys(TEAM).length>1},newC?2:1)}if(newC&&Object.keys(TEAM).length>1&&now()-(VZ.tjoinAt||0)>25000){VZ.tjoinAt=now();teamSay("tjoin",cc)}var tj=now();if(tj-(VZ.tjAt||0)>5000){VZ.tjAt=tj;toast(flagOf(cc)+" <b>"+esc(String(e.nick||"").slice(0,18))+"</b> → Team "+esc(cNames(cc)[1])+(DNAR?" · <bdi>"+esc(DNAR.of(cc)||"")+"</bdi>":""),2200)}}
 function teamScores(){var T={};P.forEach(function(p){var cc=TEAM[p.id];if(!cc)return;var t=T[cc]||(T[cc]={cc:cc,pts:0,n:0});t.pts+=p.pts;t.n++});
   return Object.keys(T).map(function(k){return T[k]}).sort(function(a,b){return b.pts-a.pts||b.n-a.n})}
 /* 🌎 before the first points: a big "write your country" call with the countries that already joined */
@@ -1526,11 +1579,11 @@ function paintCallIn(el){if(cfg.teams===false||!$("qCall").hidden){el.innerHTML=
   var C={};Object.keys(TEAM).forEach(function(k){C[TEAM[k]]=(C[TEAM[k]]||0)+1});var L=Object.keys(C).sort(function(a,b){return C[b]-C[a]}).slice(0,10);
   el.innerHTML='<div class="call"><div class="cg">🌎</div><b>Write your country!</b><span>¡Escribe tu país! · <bdi>اكتب اسم بلدك!</bdi></span>'+(L.length?'<div class="cj">'+L.map(function(c){return "<div>"+flagOf(c)+"<i>"+C[c]+"</i></div>"}).join("")+'</div>':'<small>Mexico · España · مصر · 🇦🇷</small>')+'</div>'}
 /* before every tournament: Ryan/phone voice and a banner ask everyone for their country */
-function teamCall(){if(cfg.teams===false)return;var el=$("qCall");if(!el)return;sfx("horn",.5);vz("teamcall",null,3);
+function teamCall(){if(cfg.teams===false){cz("ask",null,2);return}var el=$("qCall");if(!el)return;sfx("horn",.5);vz("teamcall",null,3);cz("call",null,2);
   /* the question box shows the call for 5 s; the question's clock waits */
   el.hidden=false;paintCall();var t0=now(),hold=5000;   /* build 291: the leaderboard says it only once the box is gone, never both at once */
   if(R.st==="ask"||R.st==="catch"){R.end+=hold;R.t0+=hold}
-  var n=$("qCallN");(function step(){var left=Math.ceil((hold-(now()-t0))/1000);if(left<=0){el.hidden=true;paintCall();return}n.textContent=left;setTimeout(step,200)})()}
+  var n=$("qCallN");(function step(){var left=Math.ceil((hold-(now()-t0))/1000);if(left<=0){el.hidden=true;paintCall();if(R.st==="ask"&&!R.hits.length)cz("ask",null,2);return}n.textContent=left;setTimeout(step,200)})()}
 function paintTeams(){var el=$("teams");if(!el)return;try{if(!$("rankEmpty").hidden)paintCall()}catch(e){}var T=teamScores();var bat=paintBattle(T);$("rkH").hidden=bat;if(bat){el.hidden=true;$("rkS").hidden=true;$("rkN").hidden=true;return}$("rkH").hidden=false;if(cfg.teams===false){el.hidden=true;$("rkS").hidden=false;$("rkN").hidden=false;return}el.hidden=false;
   el.innerHTML=T.slice(0,3).map(function(t,i){return '<span class="tm'+(i===0&&t.pts>0?" top":"")+'">'+flagOf(t.cc)+' <b>'+t.pts+'</b></span>'}).join("")+(T.length<2?'<span class="tm hint">🌎 +🇲🇽🇪🇸🇦🇷</span>':'');$("rkS").hidden=true;$("rkN").hidden=true}
 /* ⚔️ the battle bar: the two leading countries pull a rope; close race glows, a lead change flashes, gains float up */
@@ -1594,7 +1647,9 @@ function startRound(){BQ.length=0;$("skip").classList.remove("wait");
   $("qStat").className="";$("qStat").textContent="";$("qHint").hidden=true;$("pBulb").classList.remove("lit");$("feed").innerHTML="";CHIPS.length=0;padClear();
   askSet(ASK);$("qAsk").dataset.fa="a";$("qAsk").classList.remove("open");paintQ();$("reveal").hidden=true;
   void c.offsetWidth;c.classList.add("pop");
-  music(R.boss||R.final?"boss":"think");sfx(R.final?"horn":R.boss?"boss":"whoosh",R.boss||R.final?.9:.5);if(R.final)toast("🏁 Final question · ×3 points · ¡Pregunta final! · <bdi><b>السؤال الأخير ×3</b></bdi>",3600)}
+  music(R.boss||R.final?"boss":"think");sfx(R.final?"horn":R.boss?"boss":"whoosh",R.boss||R.final?.9:.5);if(R.final)toast("🏁 Final question · ×3 points · ¡Pregunta final! · <bdi><b>السؤال الأخير ×3</b></bdi>",3600);
+  R.prep="";R.cw=0;comFeed(function(C){C.viewers(ST.v);C.question({n:G.n,t:R.q.t,a:R.q.a,boss:R.boss,final:!!R.final,dur:R.dur,left:tourMs()?TOUR.end-Date.now():0,bossIn:bossIn(),viewers:ST.v,chain:R.q.ch||0})});
+  if(!R.quietAsk)cz("ask",null,R.final||R.boss?3:2);R.quietAsk=false}
 function paintQ(){var el=$("qTxt"),t=R.q.t;
   if(R.q.h&&/class="fig"/.test(R.q.h)){el.style.fontSize=Math.max(12,$("qcard").clientHeight*0.7/(/sqrow/.test(R.q.h)?5.3:4.2))+"px";el.innerHTML=R.q.h;fitQ();return}
   if(R.q.h){var W0=$("qcard").clientWidth,H0=$("qcard").clientHeight,rows=(R.q.h.match(/<tr>/g)||[]).length||4,cols=rows?((R.q.h.split("</tr>")[0].match(/<td>/g)||[]).length||4):4;
@@ -1645,13 +1700,18 @@ function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")r
   R.ans[p.id]=n;chip(p,n,ok?"ok":"bad");
   if(R.got.has(p.id))return;   /* already right: later comments change nothing */
   R.who.add(p.id);padPush(p,n,ok);
-  if(!ok){R.wrong[p.id]=(R.wrong[p.id]||0)+1;R.bad++;if(R.bad===8&&!R.hits.length)vz("wrong",null,1);R.wc[n]=(R.wc[n]||0)+1;statSoon();return}
+  if(!ok){R.wrong[p.id]=(R.wrong[p.id]||0)+1;R.bad++;if(R.bad===8&&!R.hits.length)vz("wrong",null,1);R.wc[n]=(R.wc[n]||0)+1;statSoon();comWrong(p,n);return}
   /* someone who first sent 3 wrong answers still scores, after the others and only +1 (guessing does not pay) */
-  R.got.add(p.id);if(n!==R.q.a)R.altn++;R.hits.push({p:p,at:now(),late:(R.wrong[p.id]||0)>=3});statSoon();
-  if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)(function(){var pc=vzPick("count","countnum",{k:hk},hk,.6);vz(pc[0],pc[1],hk>=20?2:1)})()}}
+  R.got.add(p.id);if(n!==R.q.a)R.altn++;R.hits.push({p:p,at:now(),late:(R.wrong[p.id]||0)>=3});statSoon();comFeed(function(C){C.right({id:p.id,nick:p.nick},(now()-R.t0)/1000)});
+  if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===5||hk===10||hk===20||hk===40||hk===70||hk===100||hk%100===0)cz("count",function(){return {left:comLeft(),at:(now()-R.t0)/1000}},hk>=20?2:1);if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)(function(){var pc=vzPick("count","countnum",{k:hk},hk,.6);vz(pc[0],pc[1],hk>=20?2:1)})()}}
+function comLeft(){return Math.max(0,Math.ceil((R.end-now())/1000))}
+/* many people sending the same wrong number: a word about it while they can still answer again (once a question, from
+   4 of them on, or one in eight of those who played) */
+function comWrong(p,n){comFeed(function(C){C.wrong({id:p.id,nick:p.nick},n)});if(R.st!=="ask"&&R.st!=="catch")return;var min=Math.max(4,Math.ceil(R.who.size*.12));if(R.cw<1&&R.wc[n]>=min&&comLeft()>5||R.cw<1&&!R.hits.length&&R.bad===8){R.cw=1;cz("wrong",{min:min},2)}}
 /* the first right answer: the question stays open a few more seconds for the others */
-function catchStart(){R.st="catch";R.catchAt=now();
+function catchStart(){R.st="catch";R.catchAt=now();var hp=R.hits[0]&&R.hits[0].p;
   var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0&&TEAM[h0.p.id]&&teamScores().length>=2&&Math.random()<.35&&teamSay("tfirst",TEAM[h0.p.id])){}else if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=w<0||R.final?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
+  if(hp)cz("first",function(){return {left:comLeft(),mult:R.final?3:R.boss?2:1,isNew:!hp.ever&&!XP0[hp.id]&&!xpOf(hp.id),back:!hp.ever&&xpOf(hp.id)>=5,team:TEAM[hp.id]&&teamScores().length>=2?comTeam(TEAM[hp.id]):""}},3);
   askSet(OPENASK);$("qAsk").classList.add("open");sfx("ding",.8)}
 function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent;$("qStat").innerHTML="👥 "+R.who.size+"<s> · </s><b>❌ "+R.bad+"</b><s> · </s><i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
 
@@ -1678,11 +1738,17 @@ function reveal(){stRound();R.st="reveal";
   $("qStat").innerHTML=hits.length?"✅ "+hits.length+(R.who.size>=3?" · "+Math.min(100,Math.round(hits.length/R.who.size*100))+"%":"")+" · 🥇 "+nm(hits[0].p)+" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s +"+res[0].g:"❌ Nobody got it · Nadie acertó";
   $("qHint").hidden=true;fitQ();
   sfx("hit",.7);if(hits.length){setTimeout(function(){sfx("tada",.9)},120);confetti();if(hits.length>=8||R.boss||R.final)setTimeout(function(){sfx("crowd",.55)},350)}else if(tc>=2)setTimeout(function(){sfx("aww",.6)},200);else sfx("fail",.6);
-  var lead0=VZ.lead;paintRank();saveRank();vzReveal(hits,tc,top,lead0);
+  var lead0=VZ.lead;paintRank();saveRank();vzReveal(hits,tc,top,lead0);comResult(hits,res);
   /* everyone right appears: the first 8 on the winners board, then pages of names (a big crowd makes the announcement 20–32 s) */
   R.rv0=now();R.next=now()+(R.boss||R.final?4000:3000);R.big=Math.min(8,hits.length);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
   hits.slice(8).forEach(function(h,j){BQ.push([h,res[j+8]])})}
+/* the result of a question, told to the commentator: the ranking after it, who is new, who came back, who reached a new level */
+function comTeams(C){C.teams(teamScores().slice(0,6).map(function(t){return {cc:t.cc,name:comTeam(t.cc),pts:t.pts,n:t.n}}))}
+function comResult(hits,res){comFeed(function(C){comTeams(C);var L=[];
+  for(var i=0;i<hits.length&&L.length<12;i++){var c=res[i],p=hits[i].p,rank=c.up&&LVT.some(function(t){return t[0]>1&&t[0]===c.up});if(c.nw||c.back||c.up>1||c.st>=3)L.push({id:p.id,isNew:c.nw,back:c.back&&!(c.st>=3),lives:c.st>=3?c.st:0,level:c.up>1?c.up:0,rank:rank})}
+  C.result({who:R.who.size,board:ranked().slice(0,60).map(function(p){return {id:p.id,nick:p.nick,pts:p.pts,run:runOf(p),ok:p.ok}}),people:L,firstTeams:hits.slice(0,5).map(function(h){return TEAM[h.p.id]?comTeam(TEAM[h.p.id]):""})})});
+  cz("result",{answer:R.prep||""},4)}
 /* 🧮 the working, on the reveal when 2 or more got it wrong (the question itself is under the reveal). Most wrong answers in
    the lives of 26–28 Dec were the order of operations, the same mistake again and again: 10 − 2 + 2 → 6 (10), 12 − 2 + 2 →
    8 (12), 24 − 9 − 3 → 18 (12), 8 − 8 ÷ 2 → 0 (4), 72 ÷ 4 × 2 → 9 (36). So: each step, and the rule when the order changes
@@ -1758,12 +1824,13 @@ function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
     $("tfill").style.transform="scaleX("+(left/span)+")";$("tfill").style.backgroundPosition=(100-left/span*100)+"% 0";
     if(sec<=5&&sec>0&&sec!==R.sec){R.sec=sec;sfx("tick",.55,sec===1?1.5:1);if(sec<=3)sfx("heart",.5)}
     if(left<=1450&&left>0&&!R.vd&&span>=8000){R.vd=true;sfx("drum",.55)}   /* the last 5 seconds tick */
-    if((R.st==="ask"||R.st==="catch")&&!R.vh&&R.dur>=25&&sec===Math.round(R.dur/2)&&sec>12){R.vh=true;vz("half",null,R.st==="ask"?2:1)}
+    if((R.st==="ask"||R.st==="catch")&&!R.vh&&R.dur>=25&&sec===Math.round(R.dur/2)&&sec>12){R.vh=true;vz("half",null,R.st==="ask"?2:1);cz("half",function(){return {left:comLeft()}},1)}
+    if(left<2300&&left>0&&!R.prep&&R.dur>=12&&natOn()&&cfg.voz!=="off"&&!TALK){comFeed(function(C){R.prep=C.answer()});natPrep(R.prep)}
     if(sec===20&&R.dur>=30&&!R.v20){R.v20=true;if(Math.random()<.5)vz("secleft",{num:20,k:20},1)}
-    if(R.st==="ask"&&!R.vq&&t-R.t0>15000&&t-(VZ.chatAt||0)>18000&&sec>6){R.vq=true;if(t-(VZ.quietAt||0)>120000){VZ.quietAt=t;vz("quiet",null,2)}}
-    if(R.st==="ask"&&sec===10&&!R.v10&&R.dur>=20){R.v10=true;vz("t10",null,R.hits.length?1:2)}
+    if(R.st==="ask"&&!R.vq&&t-R.t0>15000&&t-(VZ.chatAt||0)>18000&&sec>6){R.vq=true;if(t-(VZ.quietAt||0)>120000){VZ.quietAt=t;vz("quiet",null,2);cz("quiet",null,2)}}
+    if(sec===10&&!R.v10&&R.dur>=20){R.v10=true;if(R.st==="ask")vz("t10",null,R.hits.length?1:2);cz("ten",null,R.hits.length?1:2)}
     if(sec===3&&R.st==="ask"&&!R.v3&&Math.random()<.35){R.v3=true;vz("cd",null,2)}
-    if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1)}
+    if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1);cz("five",null,1)}
     /* the line under the question: how to answer (or "still open"), the country call, and every 15 s what is coming next */
     if(R.st==="ask"||R.st==="catch"){var sl=Math.floor((t-R.t0)/5000)%3,qa=$("qAsk"),nx=sl===2?nextUp():"",op=R.st==="catch",k=nx?"n"+nx:op?"o":sl===1&&cfg.teams!==false?"f":"a";
       if(qa.dataset.fa!==k){qa.dataset.fa=k;askSet(nx||(op?OPENASK:k==="f"?FLAGASK:ASK));qa.classList.toggle("open",op&&!nx)}}
@@ -1799,7 +1866,7 @@ function toast(h,ms){var el=$("toast");el.innerHTML=h;el.style.fontSize="";el.hi
   clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},ms||3800)}
 function paintClock(){if(!tourMs()){$("rkT").textContent="";return}var left=TOUR.end-Date.now(),txt="⏱ "+mmss(left);
   if($("rkT").textContent!==txt){$("rkT").textContent=txt;$("rkT").classList.toggle("low",left<60000)}
-  if(left<60000&&left>0&&!TOUR.warned){TOUR.warned=true;var rk=ranked();vz(rk[1]&&rk[0].pts>0&&rk[1].pts>=rk[0].pts*.85?"close":"last",null,2);toast("⏳ 1 min to crown the champion · 1 min para el campeón · <bdi><b>دقيقة على تتويج البطل</b></bdi>");sfx("boss",.6)}}
+  if(left<60000&&left>0&&!TOUR.warned){TOUR.warned=true;var rk=ranked();vz(rk[1]&&rk[0].pts>0&&rk[1].pts>=rk[0].pts*.85?"close":"last",null,2);toast("⏳ 1 min to crown the champion · 1 min para el campeón · <bdi><b>دقيقة على تتويج البطل</b></bdi>");sfx("boss",.6);cz("close",null,2)}}
 function endTour(){
   FINAL=ranked().slice(0,40).map(function(p){return {id:p.id,nick:p.nick,av:p.av,pts:p.pts,ok:p.ok}});
   R.st="break";R.q=null;R.prev=null;R.brk0=now();R.next=now()+(cfg.safe?20000:Math.max(15000,(+cfg.brk||0)*60000));R.likes=0;R.ph="";R.bk="";
@@ -1811,6 +1878,7 @@ function endTour(){
     :'<h2>🏁 Tournament '+TOUR.no+' · Torneo '+TOUR.no+'</h2><div class="pt">Nobody scored · Nadie puntuó · <b>لا أحد</b></div>';
   paintBreak();paintRank();saveRank();
   if(c&&vzName(c))setTimeout(function(){(function(){var pp=vzPick("","champnum",null,c.pts,.6);if(pp[0])vz(pp[0],pp[1],3);else vzN("champ",c,{p:c.pts},3)})()},900);else setTimeout(function(){vz("nochamp",null,2)},900);VZ.lead="";
+  var c2=FINAL[1];setTimeout(function(){cz("champ",c?{id:c.id,nick:c.nick,pts:c.pts,gap:c2?c.pts-c2.pts:0,titles:(STARS[c.id]||{}).n||1}:{},3)},900);setTimeout(function(){if(R.st==="break")cz("sum",null,2)},7500);setTimeout(function(){if(R.st==="break")cz("sum",null,2)},14000);comSave();
   if(c){confetti();setTimeout(confetti,700);setTimeout(confetti,1500);sfx("tada",1);setTimeout(function(){sfx("crowd",.8)},500);setTimeout(function(){sfx("levelup",.9)},1200)}
   music("think")}
 /* the break: the champion for 12 s of every minute, the support card (Arabic, English, Spanish, 6 s each) the rest of the time */
@@ -1890,9 +1958,9 @@ function giftCardUpd(tm){var k=Math.floor(Date.now()/3000)%3,L=GC_L[k],el=$("gcL
 /* during the game: the support card fills the question box for 5 s after every 3rd question */
 function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bHall").hidden=true;$("bSup").hidden=false;R.ph="";
   $("bSup").innerHTML=supCard('<div class="nx">✨ ¡Gracias! · <bdi>شكراً لكم</bdi> · Thank you</div>');$("brk").hidden=false;$("timer").textContent="🙏";vz("sup",null,1)}
-function startTour(){stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}$("skip").classList.remove("wait");TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;TEAMLEAD="";R.st="idle";
+function startTour(){var was=FINAL&&FINAL[0]?FINAL[0].nick||"":"";stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}$("skip").classList.remove("wait");TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;TEAMLEAD="";R.st="idle";comFeed(function(C){C.tournament(TOUR.no)});R.quietAsk=true;
   $("brk").hidden=true;applyTheme();paintRank();saveRank();startRound();
-  toast("🏆 Tournament "+TOUR.no+" · Torneo "+TOUR.no+" · <bdi><b>البطولة "+TOUR.no+"</b></bdi>");sfx("levelup",.8);vz("tour",{k:TOUR.no},2);setTimeout(teamCall,3200)}
+  toast("🏆 Tournament "+TOUR.no+" · Torneo "+TOUR.no+" · <bdi><b>البطولة "+TOUR.no+"</b></bdi>");sfx("levelup",.8);vz("tour",{k:TOUR.no},2);cz("tour",{n:TOUR.no,champ:was},3);setTimeout(teamCall,3200)}
 
 /* 🙏 support line under the question, all game long: one message at a time in Arabic, English and Spanish */
 var SUP=[{ar:"❤️ اضغط على الشاشة لدعم البث",en:"❤️ Tap the screen to support the live",es:"❤️ Toca la pantalla para apoyar el directo"},
@@ -2014,6 +2082,12 @@ mix.addEventListener("load",mixCfg);setInterval(mixCfg,2000);setTimeout(mixCfg,3
 
 /* ---------- events ---------- */
 var mon={g:0,l:0,c:0};
+/* 💬 a comment in words ("hola", "easy", "how do I play?"): the commentator may answer it by name. Only the kind is looked at
+   (Commentary.chatKind), never more than one reply in 20 s, and the same person at most once in 5 minutes */
+var CHATR={at:-1e9,who:{}};
+function comChat(e){if(!comOn())return;var k=Commentary.chatKind(e.text);if(!k)return;var t=now(),id=String(e.user||e.nick||"");if(t-CHATR.at<20000||CHATR.who[id]&&t-CHATR.who[id]<300000)return;if(k==="how"||k==="ai"||Math.random()<.75){CHATR.at=t;CHATR.who[id]=t;cz("chat",{nick:e.nick,kind:k},2)}}
+/* 💖 a gift gets a thank-you by name, once in 20 s for the same person: a thank-you only, nothing in the game changes */
+function comGift(e){var id="g"+String(e.user||e.nick||""),t=now();if(CHATR.who[id]&&t-CHATR.who[id]<20000)return;CHATR.who[id]=t;cz("gift",{nick:e.nick},2)}
 function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;if(/^(chat|like|gift|join|follow|share|viewers)$/.test(e.type))netAlive();
   if(e.type==="viewers"){if(e.count>0)ST.v=+e.count;if(e.total>0)ST.vt=+e.total;return}
   if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
@@ -2021,8 +2095,8 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;if(/^(
   if(e.type==="note"){stEv("note",{m:String(e.m||"").slice(0,40),text:String(e.text||"").slice(0,1500),hex:String(e.hex||"").slice(0,320)});return}
   if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,2000)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,1000));warnShow(String(e.text||""));return}
   if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
-  else if(e.type==="gift"){suppAdd(e);if(cfg.gthx)thxGift(e);W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
-  else if(e.type==="join"){W.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
+  else if(e.type==="gift"){suppAdd(e);if(cfg.gthx){thxGift(e);comGift(e)}W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
+  else if(e.type==="join"){W.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1);cz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1);cz("follow",{nick:e.nick},1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   else if(e.type==="share"){W.sh++;stEv("share",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   if(e.type==="golive"){onGoLive(e);return}
   if(e.type==="status"){setStatus(e.ok,e.text,e.code);netStatus(!!e.ok);var se={ok:!!e.ok,text:String(e.text||"").slice(0,80)};if(e.code)se.code=String(e.code).slice(0,12);stEv("status",se);return}
@@ -2030,7 +2104,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;if(/^(
   if(e.type==="gift"&&cfg.safe){mon.g+=Math.max(1,e.count|0);monSoon();return}
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(VZ.gAt===undefined)VZ.gAt={};var gk=String(e.user||e.nick||"");if(VZ.gAt[gk]===undefined||now()-VZ.gAt[gk]>20000){VZ.gAt[gk]=now();vzN("gift",{nick:e.nick,id:e.user},null,2)}if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});if(!cfg.safe)showHint(String(e.nick||e.user||""));monSoon();return}
   if(e.type==="like"){mon.l+=Math.max(1,e.count|0);if(R.st==="break")R.likes+=Math.max(1,e.count|0);if(!cfg.safe)toMix({bus:e});monSoon();return}
-  if(e.type==="chat"){mon.c++;AT="—";try{var tc=now();VZ.chatAt=tc;(VZ.cm||(VZ.cm=[])).push(tc);while(VZ.cm.length&&tc-VZ.cm[0]>5000)VZ.cm.shift();if(VZ.cm.length>=12&&tc-(VZ.hypeAt||0)>60000&&(R.st==="ask"||R.st==="catch")){VZ.hypeAt=tc;vz("hype",null,1)}}catch(x){}try{teamCmt(e)}catch(x){}try{answer(e)}finally{cmLog(e)}if(YT&&!cfg.safe)toMix({bus:e});monSoon();return}}
+  if(e.type==="chat"){mon.c++;AT="—";try{var tc=now();VZ.chatAt=tc;(VZ.cm||(VZ.cm=[])).push(tc);while(VZ.cm.length&&tc-VZ.cm[0]>5000)VZ.cm.shift();if(VZ.cm.length>=12&&tc-(VZ.hypeAt||0)>60000&&(R.st==="ask"||R.st==="catch")){VZ.hypeAt=tc;vz("hype",null,1);cz("rush",null,1)}}catch(x){}try{teamCmt(e)}catch(x){}try{answer(e)}finally{cmLog(e)}try{comChat(e)}catch(x){}if(YT&&!cfg.safe)toMix({bus:e});monSoon();return}}
 
 /* ---------- 📊 statistics of the live: every 30 s (viewers, active people, comments, taps, gifts, joins…) and every
    question (type, how many played, how many got it right, viewers before and after). Kept on the phone for 14 days and
@@ -2275,7 +2349,7 @@ window.__appAway=appAway;
 document.addEventListener("visibilitychange",function(){appAway(document.hidden)});
 
 /* ---------- settings ---------- */
-function fill(){$("oSafe").checked=!!cfg.safe;$("oWinter").checked=cfg.winter!==false;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx}
+function fill(){$("oSafe").checked=!!cfg.safe;$("oWinter").checked=cfg.winter!==false;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oNvo").value=natWho();paintNat();$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx}
 $("oTour").onchange=function(){cfg.tour=+this.value;save();if(tourMs()){TOUR.end=Date.now()+tourMs();TOUR.warned=false}paintRank();supI=0;supNext()};
 $("oBrk").onchange=function(){cfg.brk=+this.value;save()};$("oSup").onchange=function(){cfg.sup=this.checked;save();supNext()};$("oGthx").onchange=function(){cfg.gthx=this.checked;save();if(!cfg.gthx)thxEnd()};$("oGcard").onchange=function(){cfg.gcard=this.checked;save();R.ph=""};
 $("oDiff").onchange=function(){cfg.diff=this.value;save()};$("oTime").onchange=function(){cfg.time=+this.value;save()};$("oWait").onchange=function(){cfg.wait=+this.value;save()};
@@ -2289,8 +2363,18 @@ window.__busMusic=function(st,name){if(st==="ready"){MYMUS=name||"MP3";cfg.myMus
 $("talk").onclick=function(){TALK=!TALK;this.classList.toggle("on",TALK);
   if(TALK){DUCK=+cfg.duck||0.4;music(MUS);if(APP&&BusApp.hush)try{BusApp.hush()}catch(e){}else try{speechSynthesis.cancel()}catch(e){}VZ.pend=null;talkT=setTimeout(function(){if(TALK)$("talk").click()},120000)}
   else{clearTimeout(talkT);DUCK=1;music(MUS)}};
-$("oVote").onchange=function(){cfg.vote=this.checked;save()};$("oTeams").onchange=function(){cfg.teams=this.checked;save();paintTeams()};$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save()};$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
-$("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy=0;VZ.cur=0;vzN("first",{nick:vzEn()?"Lucy":"Lucía"},{},3);cfg.voz=m};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
+$("oVote").onchange=function(){cfg.vote=this.checked;save()};$("oTeams").onchange=function(){cfg.teams=this.checked;save();paintTeams()};$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save();natStart();paintNat()};
+if(NAT.has){$("oVozReg").insertAdjacentHTML("afterbegin",'<option value="nat-en">✨ Natural AI voice · English</option><option value="nat-es">✨ Natural AI voice · Español</option>');
+  $("oNvo").innerHTML=NVO.map(function(v){return '<option value="'+v[0]+'">'+v[1]+'</option>'}).join("")}
+$("oNvo").onchange=function(){cfg.nvo=this.value;save()};
+/* the files are fetched only when the host presses the button; with the files there, choosing the voice starts it */
+function natStart(force){if(!NAT.has||!natWant())return;try{var o=JSON.parse(String(BusApp.natState()||"{}"));window.__nat(Object.assign({ev:"st"},o));if(o.st==="off"||force&&o.st==="err")BusApp.natLoad(vzEn()?"en":"es",natWho())}catch(e){}}
+$("natGet").onclick=function(){NAT.bad=false;NAT.fail=0;try{BusApp.natGet(vzEn()?"en":"es",natWho())}catch(e){}};   /* downloads the files if they are not there, then starts the voice */
+$("natDel").onclick=function(){if(confirm("Delete the voice files (150 MB)? You can download them again."))try{BusApp.natDel()}catch(e){}};
+setTimeout(natStart,1500);$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
+$("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy=0;VZ.cur=0;if(comOn())vzOut(vzTest(),"test",3,0);else vzN("first",{nick:vzEn()?"Lucy":"Lucía"},{},3);cfg.voz=m};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
+/* ▶ Test: another sentence each time */
+function vzTest(){var X=vzEn()?["Hello. I'm the A.I. voice of this game, and this is how I sound.","Seven times eight is fifty-six. Lucy had it in three point four seconds.","Omar missed the last one. Not this one.","Ten seconds left, and nobody has it yet.","Twenty is plus before times. Three times four is twelve, plus two is fourteen."]:["Hola. Soy la voz de inteligencia artificial de este juego, y así sueno.","Siete por ocho son cincuenta y seis. Lucía lo tuvo en tres coma cuatro segundos.","Omar falló la anterior. Esta no.","Quedan diez segundos, y nadie la tiene todavía."];VZ.test=((VZ.test===undefined?-1:VZ.test)+1)%X.length;return X[VZ.test]}
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
 function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;$("talk").hidden=o;if(o){fill();paintStats();paintMon();paintLogin();$("cmLog").textContent=CM.slice().reverse().join("\n")}}
@@ -2365,7 +2449,7 @@ function newLive(room,line){var o=SES,sw=o.rdSw&&o.rdSw.length?o.rdSw[o.rdSw.len
   stRow();dbg("The live ended (TikTok room "+o.room+"): the next one has its own record");logSave();
   SES={start:Date.now(),src:o.src,app:o.app,ver:o.ver,ua:o.ua,screen:o.screen,rows:[],rounds:[],ev:[],dbg:[],room:room,cfg0:JSON.parse(JSON.stringify(cfg))};
   if(sw&&!sw[1])SES.rdSw=[[sw[0],0]];
-  SNOW.n0=SNOW.frames;SNOW.ms0=SNOW.ms;
+  comSave();COM=null;COMST.n=COMST.ms=0;NAT.lat=[];SNOW.n0=SNOW.frames;SNOW.ms0=SNOW.ms;
   SLOW=SES.slow={};FLOAT0=FLOATMS;LFS=SES.lf={n:0,ms:0,own:0,draw:0,out:0,float:0};LF=0;
   ST.v=0;ST.vt=0;ST.win=stWin();NOTICE_AT=0;window.__SES=SES;dbg("conn: "+line);dbg("A new live: TikTok room "+room)}
 function keepConn(l){var rm=/Conectado a la sala (\d+)/.exec(l);
@@ -2456,9 +2540,9 @@ paintRank=timed("paintRank",paintRank);reveal=timed("reveal",reveal);startRound=
 paintBreak=timed("paintBreak",paintBreak);answer=timed("answer",answer);padPush=timed("padPush",padPush);paintStat=timed("paintStat",paintStat);suppSave=timed("suppSave",suppSave);
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
 window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__snow=SNOW;window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,factKey:factKey,pause:pauseGame,resume:resumeGame,appLog:appLog,away:function(){return AWAY},recent:function(){return RECENT},net:function(){return NET},paused:function(){return PAUSED?PAUSE_WHY:""},own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__endTour=function(){TOUR.end=Date.now()};window.__snow=SNOW;window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__com={on:comOn,get:function(){return COM},say:cz,nat:NAT,err:COMERR};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,factKey:factKey,pause:pauseGame,resume:resumeGame,appLog:appLog,away:function(){return AWAY},recent:function(){return RECENT},net:function(){return NET},paused:function(){return PAUSED?PAUSE_WHY:""},own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
-fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();startRound();
+fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();R.quietAsk=true;startRound();
 })();
 
 /* YouTube edition: every symbol that means "tap" becomes "comment" (💬) */
