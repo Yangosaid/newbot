@@ -143,6 +143,18 @@ final class WebTap {
         try { Object o = new org.json.JSONTokener(json).nextValue(); return o instanceof String ? ((String) o).trim() : ""; } catch (Exception e) { return ""; }
     }
 
+    /* This page alone reads the live and its channel was closed. TikTok's page opens another by itself; if it has not done so
+       after 12 s, it is loaded again. The watchdog alone took 50 s (TapDeviceTest, build 298), and the game waits meanwhile.
+       Once a minute at most: a channel that is closed again and again is left to the watchdog */
+    private volatile long shutAt;
+    private long goneAt;
+    private final Runnable gone = () -> {
+        long t = System.currentTimeMillis();
+        if (!heard || hidden || openedAt > shutAt || lastFrame > shutAt || t - goneAt < 60000) return;
+        goneAt = t;
+        reload("el canal del directo se cerró hace 12 s y la página no abrió otro");
+    };
+
     WebTap(Activity act, Sink sink) { this.act = act; this.sink = sink; }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -173,7 +185,13 @@ final class WebTap {
                 } catch (Exception ignored) {}
             }
             @JavascriptInterface public void opened(String url) { openedAt = System.currentTimeMillis(); sink.log("Lector web: la página abrió el canal del directo"); sink.page("open"); }
-            @JavascriptInterface public void shut() { sink.page("shut"); }
+            @JavascriptInterface public void shut() {
+                sink.page("shut");
+                if (!alone || !heard || hidden) return;
+                shutAt = System.currentTimeMillis();
+                ui.removeCallbacks(gone);
+                ui.postDelayed(gone, 12000);
+            }
             /** Is this path of TikTok's page the host's own live? */
             @JavascriptInterface public boolean mine(String path) {
                 boolean m = isMine(path, WebTap.this.user);
@@ -285,6 +303,7 @@ final class WebTap {
         ui.removeCallbacks(retry);
         ui.removeCallbacks(ask);
         ui.removeCallbacks(look);
+        ui.removeCallbacks(gone);
         if (w == null) return;
         WebView v = w;
         w = null;
