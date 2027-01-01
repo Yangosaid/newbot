@@ -78,6 +78,23 @@ public final class TikTokLive implements LiveSource {
     private volatile long tapAt;            // when the host's own reader (WebTap: TikTok's page with the host's login) last brought messages
     private volatile boolean tapTold;       // the status says that the reader is the one that brings the live
     int readMs = 20000;                     // it is reading the live if it brought something in this time (a test sets its own)
+    /* Build 297: the guest connection can rest, and then only the host's own TikTok page (WebTap) reads the live: no look-up, no
+       address signed by Euler Stream, no guest in the room. Why: in 24 of the 26 restricted lives since 29 Dec 2026 TikTok's
+       notice came 6.0 to 9.8 minutes after the guest connection entered the room, and no live had been tried without it. That
+       is no proof; such a live tells. With it off this class still reads the page's frames and says how the page is doing. */
+    private volatile boolean guest = true;
+    private volatile String page = "off";   // the host's page: off, load (being opened), open, shut, none (it shows no live), err (it did not load)
+    private volatile long pageAt;           // when its socket last brought anything, a heartbeat too
+    private volatile long domAt;            // when its comment list last brought a comment (only when its socket is silent)
+    private volatile boolean pageOver;      // TikTok said on that page that the live ended
+    private volatile String pageRoom = "";  // the live it reads (the room number in its messages)
+    private String roomSeen = ""; private int roomN;
+    private volatile boolean pageOk;        // the last thing said about the page alone: it reads the live
+    /** Something came from the page after it was silent: said at once, not at the next look (once a second). */
+    private void pageBack() { if (!guest && !pageOk) synchronized (nap) { nap.notifyAll(); } }
+    int pageMs = 50000;                     // an open channel without any frame for this long is dead (a test sets its own)
+    /** Called when the page shows that the live ended (WebTap then looks for the next one more often). */
+    volatile Runnable onPageOver;
     private Thread thread;
     private boolean seenGift;
     private final java.util.Set<String> unknown = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -107,6 +124,59 @@ public final class TikTokLive implements LiveSource {
         return u.replace("/", "").trim();
     }
 
+    /** The guest connection on or off, now or later; the host's own page is not touched. */
+    void setGuest(boolean on) {
+        if (guest == on) return;
+        guest = on;
+        if (!on) { WebSocket w = ws; if (w != null) w.cancel(); }
+        synchronized (nap) { napUntil = 0; nap.notifyAll(); }
+    }
+    boolean guest() { return guest; }
+
+    /** The host's own page is being opened (true) or is off (false). */
+    void setPage(boolean on) { page = on ? "load" : "off"; pageAt = domAt = tapAt = 0; pageOver = false; pageRoom = roomSeen = ""; synchronized (nap) { nap.notifyAll(); } }
+    /** How the host's own page is doing (WebTap.Sink.page). */
+    void page(String how) {
+        if (page.equals("off")) return;
+        if (how.equals("open")) { pageAt = System.currentTimeMillis(); pageOver = false; }
+        else if (how.equals("none")) pageAt = 0;                                  // it was loaded again and shows no live
+        else if (how.equals("load")) { if (!page.equals("open")) return; how = "shut"; }   // loaded again: its channel is gone until it opens
+        page = how;
+        synchronized (nap) { nap.notifyAll(); }
+    }
+
+    /** With the guest connection off, the live is the host's page; what it is doing, in one word. */
+    private String pageCode(long now) {
+        String p = page;
+        if (p.equals("off")) return "off";
+        if (p.equals("open") && now - pageAt < pageMs || now - tapAt < readMs || now - domAt < readMs) return "own";
+        if (pageOver) return "ended";
+        if (p.equals("err")) return "nonet";
+        if (pageAt > 0) return "quiet";   // it read this live and went silent: WebTap loads the page again
+        return p.equals("none") ? "nopage" : "page";
+    }
+    private static String pageText(String code, String user) {
+        switch (code) {
+            case "own": return "Conectado al directo de @" + user + " desde la página de tu cuenta";
+            case "page": return "Abriendo la página de tu cuenta en TikTok";
+            case "nopage": return "La página de TikTok no muestra ningún directo de @" + user;
+            case "quiet": return "Sin conexión: la página de TikTok dejó de enviar datos";
+            case "ended": return "Sin conexión: El directo ha terminado";
+            case "nonet": return "Sin conexión: la página de TikTok no cargó";
+            default: return "Sin conexión con TikTok (apagada en Ajustes)";
+        }
+    }
+    /** As long as the guest connection is off: says each change of the page's state, and nothing else. */
+    private void pageLoop() throws InterruptedException {
+        String said = "";
+        while (running && !guest) {
+            String code = pageCode(System.currentTimeMillis());
+            pageOk = code.equals("own");
+            if (!code.equals(said)) { said = code; log("Solo tu página: " + pageText(code, user)); status(code.equals("own"), pageText(code, user), code); }
+            synchronized (nap) { if (running && !guest) nap.wait(1000); }
+        }
+    }
+
     @Override public synchronized void start() {
         if (running) return;
         running = true;
@@ -133,6 +203,7 @@ public final class TikTokLive implements LiveSource {
         live had no normal connection for 41 s (22 Dec 23:20) and 32 s (29 Dec 19:32). */
     Again again(long now) {
         if (!running) return Again.RESTART;
+        if (!guest) return Again.KEEP;      // only the page reads: WebTap loads it again if it is silent
         if (napping) return Again.KICK;
         if (up) return now - lastMsg < 20000 && (now - openAt < 60000 || now - lastLive < 20000) ? Again.KEEP : Again.RESTART;
         return now - tryAt < 25000 ? Again.KEEP : Again.RESTART;
@@ -155,10 +226,12 @@ public final class TikTokLive implements LiveSource {
         while (running) {
             String why, brief = null, code = "";
             up = false;
+            if (!guest) { try { pageLoop(); } catch (InterruptedException e) { break; } fails = 0; tapTold = false; continue; }
             tryAt = System.currentTimeMillis();
             try {
                 noLive("Buscando el directo de @" + user, "search");
                 String roomId = roomId();
+                if (!guest) continue;
                 log("Sala " + roomId + ": pidiendo la conexión firmada");
                 long t0 = System.currentTimeMillis();
                 why = session(roomId);
@@ -174,6 +247,7 @@ public final class TikTokLive implements LiveSource {
                 fails++;
             }
             if (!running) break;
+            if (!guest) { log("Conexión normal apagada"); continue; }
             if (why != null && why.contains("terminado")) { fails = Math.max(fails, 0); code = "ended"; }
             int wait = fails < 0 ? 1 : Math.min(60, retrySeconds * Math.max(1, fails));
             log(why + " · reintento en " + wait + " s");
@@ -183,7 +257,7 @@ public final class TikTokLive implements LiveSource {
                 synchronized (nap) {
                     napUntil = System.currentTimeMillis() + wait * 1000L;
                     napping = true;
-                    for (long left; running && (left = napUntil - System.currentTimeMillis()) > 0; ) nap.wait(left);
+                    for (long left; running && guest && (left = napUntil - System.currentTimeMillis()) > 0; ) nap.wait(left);
                 }
             } catch (InterruptedException e) { break; } finally { napping = false; }
         }
@@ -376,10 +450,12 @@ public final class TikTokLive implements LiveSource {
         }
         final long openedAt = System.currentTimeMillis();
         lastMsg = openedAt;
+        if (!guest) throw new IOException("Conexión normal apagada");
         Request wr = new Request.Builder().url(toHttp(url)).header("User-Agent", UA).header("Cookie", jar).build();
         ws = http.newWebSocket(wr, new WebSocketListener() {
             @Override public void onOpen(WebSocket w, Response r) {
                 opened.countDown();
+                if (!guest) { w.cancel(); return; }
                 byte[] enter = new Proto.Writer().varint(1, Long.parseLong(roomFinal)).string(2, "").string(3, "").varint(4, 12)
                         .string(5, "audience").string(6, "").varint(7, 0).varint(8, uniq()).string(9, "0").toBytes();
                 w.send(ByteString.of(frame(0, "im_enter_room", enter)));
@@ -455,6 +531,7 @@ public final class TikTokLive implements LiveSource {
     /** A frame copied from TikTok's own web page (see WebTap): same format, read the same way, no reply sent. */
     public void feedFrame(byte[] data) {
         try {
+            pageAt = System.currentTimeMillis();
             String encoding = "";
             byte[] payload = null;
             Proto.Reader r = new Proto.Reader(data);
@@ -466,11 +543,37 @@ public final class TikTokLive implements LiveSource {
             if (!"pb".equals(encoding) || payload == null || payload.length == 0) return;
             if (payload.length > 2 && (payload[0] & 0xff) == 31 && (payload[1] & 0xff) == 139 && payload[2] == 8) payload = gunzip(payload);
             Fetch f = Fetch.parse(payload);
+            if (!f.messages.isEmpty()) pageRoom(f);
             dispatch(f, null, null);
-            if (f.messages.isEmpty() || !running) return;
+            if (f.messages.isEmpty() || !running || pageOver) return;
             tapAt = System.currentTimeMillis();
-            if (!up && !tapTold) noLive("", "");
+            pageBack();
+            if (guest && !up && !tapTold) noLive("", "");
         } catch (Exception e) { log("Lector web: mensaje no leído: " + e.getMessage()); }
+    }
+
+    /** The number of the room a message was sent in: field 3 of its common header (checked on the 88 messages whose bytes the
+        records of real lives kept: always the number of that live). */
+    private static String roomOf(byte[] body) {
+        Proto.Reader r = new Proto.Reader(body);
+        while (r.next()) {
+            if (r.field != 1 || r.wire != 2) { r.skip(); continue; }
+            Proto.Reader c = new Proto.Reader(r.bytes());
+            while (c.next()) { if (c.field == 3 && c.wire == 0) return Long.toUnsignedString(c.varint()); c.skip(); }
+            return "";
+        }
+        return "";
+    }
+    /** Which live the host's page reads, written once for each (the game keeps one record per live). Three frames must agree. */
+    private void pageRoom(Fetch f) {
+        String id = "";
+        for (Object[] m : f.messages) { try { id = roomOf((byte[]) m[1]); } catch (Exception ignored) {} if (id.length() > 9) break; }
+        if (id.length() < 10 || id.equals(pageRoom)) { roomN = 0; return; }
+        if (!id.equals(roomSeen)) { roomSeen = id; roomN = 0; }
+        if (++roomN < 3) return;
+        pageRoom = id;
+        pageOver = false;
+        log("Tu página lee la sala " + id);
     }
 
     /** A comment read from the chat list of TikTok's web page (only when its socket frames cannot be read).
@@ -486,6 +589,8 @@ public final class TikTokLive implements LiveSource {
             Long at = recentChats.get(k);
             if (at != null && now - at < 300000) { chatDomDup++; return; }
             recentChats.put(k, now);
+            domAt = System.currentTimeMillis();
+            pageBack();
             chatDom++;
             String u = nickUser.get(nick);
             user = u != null ? u : nick;
@@ -588,7 +693,15 @@ public final class TikTokLive implements LiveSource {
                     Proto.Reader c = new Proto.Reader(body);
                     long action = 0;
                     while (c.next()) { if (c.field == 2 && c.wire == 0) action = c.varint(); else c.skip(); }
+                    if (action > 0) log("Control del directo: " + (action == 1 ? "en pausa" : action == 2 ? "sigue tras la pausa" : action == 3 ? "terminado" : action == 4 ? "suspendido por TikTok" : "acción " + action) + " (por " + srcName(src) + ")");
                     if ((action == 3 || action == 4) && w != null) { why[0] = "El directo ha terminado"; w.close(1000, null); }
+                    else if (action == 3 || action == 4) {
+                        pageOver = true;
+                        tapAt = pageAt = domAt = 0;
+                        page = "load";
+                        Runnable r = onPageOver;
+                        if (r != null) r.run();
+                    }
                 }
                 else if (HOST_NOTES.contains(method)) onHostNote(method, body);
                 else if (unknown.add(method)) log("Tipo de mensaje no usado: " + method + " (" + body.length + " B)");
@@ -607,7 +720,9 @@ public final class TikTokLive implements LiveSource {
         for (String t : seen) { if (all.length() > 0) all.append(" · "); all.append(t); }
         String text = cut(all.toString(), 2000);
         log("⚠️ Aviso de TikTok: " + (text.isEmpty() ? "(sin texto legible, " + body.length + " B)" : text));
-        try { out.onEvent(new JSONObject().put("type", "warn").put("text", text).toString()); } catch (Exception ignored) {}
+        /* the message's own bytes too (1328 B in the lives so far): its numbers may say what its words do not, such as how
+           long the restriction lasts. They only go to the live's record on this phone */
+        try { out.onEvent(new JSONObject().put("type", "warn").put("text", text).put("hex", body.length <= 4000 ? hex(body) : "").toString()); } catch (Exception ignored) {}
     }
 
     /* Messages TikTok sends only to the host's own session (so they come by the reader): their readable words go in the
@@ -629,13 +744,17 @@ public final class TikTokLive implements LiveSource {
         collectText(body, seen, 0);
         StringBuilder all = new StringBuilder();
         for (String t : seen) { if (all.length() > 0) all.append(" · "); all.append(t); }
-        StringBuilder hex = new StringBuilder();
-        if (body.length <= 160) for (byte b : body) hex.append(String.format("%02x", b & 0xff));
         String name = method.replace("Webcast", "").replace("Message", ""), text = cut(all.toString(), 1500);
         log("Mensaje para el anfitrión " + name + " (" + body.length + " B)" + (text.isEmpty() ? ", sin texto legible" : ": " + cut(text, 160)));
         // the whole text (and the bytes of a small one) go to the stats record, which keeps more than a log line
-        try { out.onEvent(new JSONObject().put("type", "note").put("m", name).put("text", text).put("hex", hex.toString()).toString()); }
+        try { out.onEvent(new JSONObject().put("type", "note").put("m", name).put("text", text).put("hex", body.length <= 160 ? hex(body) : "").toString()); }
         catch (Exception ignored) {}
+    }
+
+    private static String hex(byte[] body) {
+        StringBuilder h = new StringBuilder(body.length * 2);
+        for (byte b : body) h.append(Character.forDigit(b >> 4 & 15, 16)).append(Character.forDigit(b & 15, 16));
+        return h.toString();
     }
 
     /** Readable strings inside a protobuf message, looking into nested messages too. */

@@ -212,7 +212,7 @@ var EN = {
   rd_chain2: ["From {A}: {o} {B}, then {p} {C}.", "Keep that {A}. {o+} {B}, then {p} {C}.", "The last answer was {A}. Now {o} {B}, {p} {C}."],
   rd_bal: ["{A} {o} {B} is the same as {C} plus what?", "{A} {o} {B} on one side. {C} and something on the other.", "Make both sides equal: {A} {o} {B}, and {C} plus what?", "{A} {o} {B} equals {C} plus a missing number."],
   /* the special rounds: what they are */
-  a_guess: ["There's a secret number between {L} and {H}. Who finds it?", "Guess the number, from {L} to {H}. Every guess closes it in.", "A number is hiding between {L} and {H}. [Write your guess.|Any number helps.]", "No sum this time. Guess the number, between {L} and {H}.", "All of you against one number. It's between {L} and {H}.", "Somewhere between {L} and {H} there's a secret number. [Where would you look?|Start anywhere.]"],
+  a_guess: ["There's a secret number between {L} and {H}. Who finds it?", "Guess the number, from {L} to {H}. Every guess closes it in.", "A number is hiding between {L} and {H}. [Write your guess.|Any number helps.]", "No sum this time. Guess the number, between {L} and {H}.", "All of you against one number. It's between {L} and {H}.", "There's a secret number between {L} and {H}. Every few seconds the limits come closer.", "Somewhere between {L} and {H} there's a secret number. [Where would you look?|Start anywhere.]"],
   a_flash: ["Watch the numbers, then add them up.", "{k} numbers, one after the other. Add them all.", "A flash sum. [Keep your eyes on the card.|Don't blink.]", "The numbers come one by one, and then again. What's the sum?", "Quick eyes now. {k} numbers to add.", "This one moves. Catch the {k} numbers and add them."],
   a_bal: ["Both sides have to be equal.", "A balance. Something is missing on one side.", "Look at both sides of the equals sign.", "This one has to be in balance. [Which number does it?|]"],
   a_chain: ["A chain: {k} questions, and each one starts from the last answer.", "Remember the answers now. The next {k} questions hang together.", "Chain time. Every answer opens the next question, {k} in a row."],
@@ -224,8 +224,9 @@ var EN = {
   o_goalset: ["Look at the goal up there. You fill it together, and then one question counts double.", "A goal for all of you: {k} right answers together. Then one question counts double.", "Can the whole chat reach {k} right answers? If you do, one question has double points.", "From now on, every right answer counts for everybody. At {k} you win a double-points question."],
   z_up: ["Higher than {x}.", "It's more than {x}.", "{x} is too low.", "Higher. {x} wasn't enough.", "Not {x}. Go up.", "Above {x}."],
   z_dn: ["Lower than {x}.", "It's less than {x}.", "{x} is too high.", "Lower. {x} was too much.", "Not {x}. Go down.", "Below {x}."],
-  z_mid: ["Between {L} and {H} now.", "It's somewhere between {L} and {H}.", "More than {L}, less than {H}.", "You've closed it in: {L} to {H}."],
+  z_mid: ["Between {L} and {H} now.", "It's somewhere between {L} and {H}.", "More than {L}, less than {H}.", "It closes in: {L} to {H}."],
   z_few: ["Only {k} numbers left.", "{k} numbers to choose from.", "Very close now. {k} numbers left.", "It's one of {k} numbers."],
+  z_bare: ["Only one number is left between them. Write it!", "Now everybody can see it. Write it!", "One number left. [It's yours if you type it.|Type it before the clock runs out.]", "There's only one number it can be now. Write it!", "That's it, no more guessing. Everybody, write the number!"],
   z_whoup: ["{n} moves it up to {L}.", "Thanks to {n} we know it's more than {L}."],
   z_whodn: ["{n} brings it down to {H}.", "Thanks to {n} we know it's less than {H}."],
   f_guess: ["{n} finds it! It took {k} guesses.", "{n} has the number, after {k} guesses.", "There it is. {n}, with guess number {k}.", "{k} guesses, and {n} gets it."],
@@ -434,7 +435,7 @@ var ES = {
   rd_chain: ["La última respuesta fue {A}. Ahora, {o} {B}.", "Quédate con ese {A}: {o} {B}.", "Desde {A}, {o} {B}."],
   rd_chain2: ["Desde {A}: {o} {B}, y luego {p} {C}.", "Quédate con ese {A}: {o} {B}, {p} {C}.", "La última respuesta fue {A}. Ahora, {o} {B}, {p} {C}."],
   rd_bal: ["¿{A} {o} {B} es lo mismo que {C} más cuánto?", "{A} {o} {B} en un lado. {C} y algo más en el otro.", "Iguala los dos lados: {A} {o} {B}, y {C} más algo.", "{A} {o} {B} es igual a {C} más un número que falta."],
-  a_guess: ["Hay un número secreto entre {L} y {H}. ¿Quién lo encuentra?", "Adivina el número, del {L} al {H}. Cada intento lo acerca.", "Un número se esconde entre {L} y {H}. [Prueba con uno.|Cualquier número ayuda.]", "Esta vez no hay cuenta. Adivina el número, entre {L} y {H}.", "Todo el chat contra un número. Está entre {L} y {H}."],
+  a_guess: ["Hay un número secreto entre {L} y {H}. ¿Quién lo encuentra?", "Adivina el número, del {L} al {H}. Cada intento lo acerca.", "Un número se esconde entre {L} y {H}. [Prueba con uno.|Cualquier número ayuda.]", "Esta vez no hay cuenta. Adivina el número, entre {L} y {H}.", "Todo el chat contra un número. Está entre {L} y {H}.", "Hay un número secreto entre {L} y {H}. Cada pocos segundos los límites se acercan."],
   a_flash: ["Mira los números y súmalos.", "{k} números, uno detrás de otro. Súmalos todos.", "Suma rápida. [No pierdas de vista la tarjeta.|Sin parpadear.]", "Los números pasan uno a uno, y luego otra vez. ¿Cuánto suman?", "Esta se mueve. Atrapa los {k} números y súmalos."],
   a_bal: ["Los dos lados tienen que ser iguales.", "Una balanza. Falta algo en un lado.", "Mira los dos lados del igual."],
   a_chain: ["Una cadena: {k} preguntas, y cada una sigue desde la última respuesta.", "Recuerda las respuestas. Las próximas {k} preguntas van unidas.", "Toca cadena. Cada respuesta abre la siguiente, {k} seguidas."],
@@ -448,6 +449,7 @@ var ES = {
   z_dn: ["Menos que {x}.", "Es menor que {x}.", "{x} es mucho.", "Más abajo. {x} se pasa.", "{x} no. Hacia abajo.", "Por debajo de {x}."],
   z_mid: ["Ahora, entre {L} y {H}.", "Está entre {L} y {H}.", "Más que {L}, menos que {H}.", "Ya está cercado: de {L} a {H}."],
   z_few: ["Solo quedan {k} números.", "{k} números para elegir.", "Muy cerca. Quedan {k} números."],
+  z_bare: ["Solo queda un número entre los dos. ¡Escríbelo!", "Ahora ya lo ve todo el mundo. ¡Escríbelo!", "Queda un solo número. ¡Escríbelo antes de que acabe el tiempo!", "Ya no hay que adivinar. ¡Todos a escribir el número!"],
   z_whoup: ["{n} lo sube a {L}.", "Gracias a {n} sabemos que es más que {L}."],
   z_whodn: ["{n} lo baja a {H}.", "Gracias a {n} sabemos que es menos que {H}."],
   f_guess: ["¡{n} lo encuentra! Hicieron falta {k} intentos.", "{n} da con el número, después de {k} intentos.", "Ahí está. {n}, en el intento número {k}."],
@@ -715,6 +717,8 @@ function Commentator(o) {
   };
   /* a guess at the secret number (not a mistake: every guess helps). Called with the limits after it */
   this.guess = function (p, x, lo, hi) { var g = S.q && S.q.g; if (!g) return; person(p); g.n++; if (!S.tour.people[p.id]) S.tour.people[p.id] = 1; if (lo !== g.lo || hi !== g.hi) { g.up = lo !== g.lo; g.by = p.id; g.lo = lo; g.hi = hi; } };
+  /* the limits moved by themselves, nobody's guess did it */
+  this.limits = function (lo, hi) { var g = S.q && S.q.g; if (!g || lo === g.lo && hi === g.hi) return; g.up = lo !== g.lo && (hi === g.hi || R() < .5); g.by = ""; g.lo = lo; g.hi = hi; };
   this.teams = function (list) { S.teams = (list || []).slice(0, 6); };
   this.viewers = function (v) { S.viewers = v; };
   /* the result of a question: the ranking after it, and everything that changed with it */
@@ -823,6 +827,8 @@ function Commentator(o) {
     if (n) L.push({ t: "zwho", i: 54, tau: .8, k: g.up ? "z_whoup" : "z_whodn", s: { n: n, L: g.lo, H: g.hi }, w: [g.by], done: d });
     if (k <= 9 && k !== q.a) L.push({ t: "zfew", i: 74, tau: .4, k: "z_few", s: { k: k }, e: 1, done: d }); return L;
   };
+  /* build 297: the limits moved by themselves until only the number is left between them: everybody can write it now */
+  OB.bare = function () { return S.q && S.q.g ? [{ t: "zbare", i: 90, tau: .1, k: "z_bare", s: {}, e: 1 }] : []; };
   /* the goal everybody shares: set, or reached. Its number is left out when it is also the answer of the open question */
   OB.goal = function (c) { return [{ t: c.set ? "goalset" : "goalok", i: 95, tau: .1, k: c.set ? "o_goalset" : "o_goal", s: { k: S.q && !S.q.over && c.k === S.q.a ? undefined : c.k }, e: c.set ? 0 : 1 }]; };
   OB.quiet = function () { return [{ t: "quiet", i: 60, tau: 3, k: "q_quiet", s: {} }]; };
@@ -848,6 +854,8 @@ function Commentator(o) {
   OB.result = function () {
     var q = S.q, p = q.p, ev = S.ev, r = S.res, hits = q.hits, k = hits.length, w = r.who, L = [], B = S.board, a = B[0], b = B[1], N = function (id) { return nameOf(id); };
     var sh = w ? k / w : 0, last = S.hist[S.hist.length - 2], m = q.top === null ? "" : mistake(p, q.top, q.a);
+    /* no connection to the live: nobody's answer is known, so only the quick way or the steps */
+    if (r.solo) { var qt = tip(p, q.a), qz = {}, qs = stepsText(p); if (qt) { for (var y0 in qt) if (typeof qt[y0] === "number") qz[y0] = qt[y0]; qz.a = q.a; L.push({ t: "tip", i: 60, tau: 1.5, k: "p_" + qt.k, s: qz }); } else if (qs) L.push({ t: "mist", i: 60, tau: 1.5, k: "p_steps", s: { S: qs } }); return L; }
     if (q.g) { if (!k) L.push({ t: "share", i: 74, tau: .2, k: "r_gnone", s: {} }); else if (q.g.at > 2) L.push({ t: "share", i: 64, tau: .5, k: "r_guess", s: { k: q.g.at } }); }
     else if (!k) L.push({ t: "share", i: 74, tau: .2, k: q.boss ? "s_bosslost" : "r_none", s: {} });
     else if (k === 1 && w >= 4) L.push({ t: "share", i: 82, tau: .5, k: "r_one", s: { n: N(hits[0].id) }, w: [hits[0].id], story: 1 });
@@ -894,9 +902,9 @@ function Commentator(o) {
   Object.keys(LX).forEach(function (l) { LX[l].n_dblA = [LX[l].n_dbl[0]]; LX[l].n_dblB = [LX[l].n_dbl[1]]; });
 
   /* how much it wants to speak at each moment (the important ones always) and how interesting it must be */
-  var WANT = { ask: .86, first: 1, count: .5, wrong: .9, half: .4, ten: .55, five: .4, quiet: .8, narrow: .85, goal: 1, rush: .6, welcome: .5, gift: 1, follow: .8, join: .8, chat: .95, vote: 1, voted: 1, call: 1, close: 1, tour: 1, champ: 1, sum: 1, result: 1 };
+  var WANT = { ask: .86, first: 1, count: .5, wrong: .9, half: .4, ten: .55, five: .4, quiet: .8, narrow: .85, bare: 1, goal: 1, rush: .6, welcome: .5, gift: 1, follow: .8, join: .8, chat: .95, vote: 1, voted: 1, call: 1, close: 1, tour: 1, champ: 1, sum: 1, result: 1 };
   var KEEP = { result: .93, first: .72, ask: .3, wrong: .5, chat: .6, close: .8, sum: .7 };
-  var MUST = { gift: 1, vote: 1, voted: 1, call: 1, tour: 1, champ: 1, goal: 1 };
+  var MUST = { bare: 1, gift: 1, vote: 1, voted: 1, call: 1, tour: 1, champ: 1, goal: 1 };
   function est(t) { return 350 + t.length * 62; }
   /* → {t: the line, k: its subject, e: 0 calm · 1 lively · 2 excited, ms: about how long, a: the answer part} or null for silence */
   this.say = function (moment, c) {

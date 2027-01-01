@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
        Android never said the phone lost its internet. Maybe the app was in the background then: these lines will tell */
     private long bgAt;
     private android.net.ConnectivityManager.NetworkCallback netCb;
-    private WebTap tap;
+    private volatile WebTap tap;
     static final boolean YOUTUBE = "youtube".equals(BuildConfig.FLAVOR) || "mathyt".equals(BuildConfig.FLAVOR);
     /** The stand-alone maths quiz app: opens straight on the quiz and shows no other games. */
     static final boolean MATH = "math".equals(BuildConfig.FLAVOR) || "mathyt".equals(BuildConfig.FLAVOR);
@@ -264,8 +264,9 @@ public class MainActivity extends Activity {
                 if (json.contains("\"type\":\"status\"")) {
                     lastStatus = json;
                     // the main connection came back after a drop: make sure the web reader (all the comments) comes back too
+                    // (when that page is the only reader, "own", it is what came back)
                     boolean ok = json.contains("\"ok\":true");
-                    if (ok && wasLive) ui.post(() -> { if (tap != null) tap.reload("la conexión volvió"); });
+                    if (ok && wasLive && !json.contains("\"code\":\"own\"")) ui.post(() -> { if (tap != null) tap.reload("la conexión volvió"); });
                     if (ok) wasLive = true;
                 }
                 if (json.contains("\"type\":\"host\"")) { lastHost = json; js("window.__bus&&window.__bus(" + safe(json) + ")"); return; }
@@ -284,14 +285,14 @@ public class MainActivity extends Activity {
             log("Usuario @" + TikTokLive.normalize(user) + (key.isEmpty() ? ", sin clave Euler" : ", con clave Euler"));
             final TikTokLive tt = new TikTokLive(user, key, l);
             live = tt;
-            final String who = TikTokLive.normalize(user);
-            // the host can turn the web reader off and keep the login (the math page's switch): then only the guest connection runs
-            final boolean saved = !prefs.getString("tts", "").isEmpty();
-            final boolean logged = saved && !prefs.getBoolean("tapOff", false);
-            if (logged) log("Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios");
-            else if (saved) log("Lectura con tu sesión apagada (interruptor en Ajustes): solo la conexión normal; tu sesión sigue guardada en el teléfono");
+            tt.onPageOver = () -> { WebTap t = tap; if (t != null) t.ended(); };
+            final String who = TikTokLive.normalize(user), mode = connMode();
+            final boolean page = reads(mode, "page");
+            tt.setGuest(reads(mode, "guest"));
+            tt.setPage(page);
+            tellMode(mode);
             ui.post(() -> {
-                if (!logged || live != tt) { if (tap != null) { tap.stop(); tap = null; } return; }
+                if (!page || live != tt) { if (tap != null) { tap.stop(); tap = null; } return; }
                 openTap(tt, who);
             });
         }
@@ -320,24 +321,49 @@ public class MainActivity extends Activity {
         tap = new WebTap(MainActivity.this, new WebTap.Sink() {
             @Override public void frame(byte[] data) { tt.feedFrame(data); }
             @Override public void chat(String nick, String text) { tt.webChat(nick, text); }
+            @Override public void page(String how) { tt.page(how); }
             @Override public void log(String line) { MainActivity.this.log(line); }
         });
+        tap.alone(!tt.guest());
         tap.start(who);
     }
 
-    /* the reader's switch (in the math page): only the web reader opens or closes, the normal connection goes on as it is.
-       Builds 284 and 285 restarted both: on 30 Dec at 10:12 that looked the room up again 4 s after the first time,
-       TikTok gave no answer ("captcha?"), and the live was lost for 19 s at its start. The log lines are the same as at
-       a start. */
-    private synchronized void applyReader() {
-        if (YOUTUBE || !(live instanceof TikTokLive)) { startLive(); return; }
+    /* ---- how this app reads the TikTok live (the choice in the math page's Settings) ----
+       "page"   only the host's own TikTok page, hidden behind the game with the host's login (WebTap)
+       "both"   that page and the normal (guest) connection, as it was until build 296
+       "guest"  only the guest connection: no login needed
+       "none"   nothing: a quiz without TikTok
+       The host's choice is kept in two settings: "tapOff" (the page off) and "guest" (1 on, 2 off, 0 not chosen). Not chosen:
+       in the maths app the guest connection rests while the page reads (build 297: TikTok's notice came 6 to 10 min after it
+       entered the room in 24 of 26 restricted lives, and no live had been tried without it); in the other apps it stays on. */
+    private String connMode() {
+        boolean login = !prefs.getString("tts", "").isEmpty(), off = prefs.getBoolean("tapOff", false), page = login && !off;
+        int g = prefs.getInt("guest", 0);
+        boolean guest = g == 0 ? !(MATH && page) : g == 1 || !login && !off;   // "only my page" without a login: there is no page to read
+        return page ? guest ? "both" : "page" : guest ? "guest" : "none";
+    }
+    private static boolean reads(String mode, String what) { return mode.equals("both") || mode.equals(what); }
+    private void tellMode(String mode) {
         boolean saved = !prefs.getString("tts", "").isEmpty();
-        if (saved && !prefs.getBoolean("tapOff", false)) {
-            log("Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios");
-            openTap((TikTokLive) live, TikTokLive.normalize(prefs.getString("user", "")));
-        } else {
-            if (tap != null) { tap.stop(); tap = null; }
-            if (saved) log("Lectura con tu sesión apagada (interruptor en Ajustes): solo la conexión normal; tu sesión sigue guardada en el teléfono");
+        if (reads(mode, "page")) log("Sesión de TikTok guardada: abriendo el lector web para leer todos los comentarios");
+        else if (saved) log("Lectura con tu sesión apagada (interruptor en Ajustes); tu sesión sigue guardada en el teléfono");
+        log(reads(mode, "guest") ? "Conexión normal encendida" : "Conexión normal apagada" + (mode.equals("page") ? ": solo lee la página de tu cuenta" : ": el juego no lee el directo"));
+    }
+
+    /* a change of the choice above, or a login or logout: only what changed opens or closes, the other reader goes on as it
+       is. Builds 284 and 285 restarted both: on 30 Dec at 10:12 that looked the room up again 4 s after the first time,
+       TikTok gave no answer ("captcha?"), and the live was lost for 19 s at its start. The log lines are the same as at a
+       start. reopen: the login is new, so the page is loaded again with it */
+    private synchronized void applyMode(boolean reopen) {
+        if (YOUTUBE || !(live instanceof TikTokLive)) { startLive(); return; }
+        TikTokLive tt = (TikTokLive) live;
+        String mode = connMode();
+        tellMode(mode);
+        if (!reads(mode, "page")) { tt.setPage(false); if (tap != null) { tap.stop(); tap = null; } }
+        tt.setGuest(reads(mode, "guest"));
+        if (reads(mode, "page")) {
+            if (reopen || tap == null) { tt.setPage(true); openTap(tt, TikTokLive.normalize(prefs.getString("user", ""))); }
+            else tap.alone(!tt.guest());
         }
     }
 
@@ -372,12 +398,14 @@ public class MainActivity extends Activity {
             String sid = cookieVal(c, "sessionid");
             if (!sid.isEmpty()) {
                 // a new login means the host wants the reader: it comes back on even if it had been turned off
-                prefs.edit().putString("tts", sid).putString("ttidc", cookieVal(c, "tt-target-idc")).remove("tapOff").apply();
+                android.content.SharedPreferences.Editor e = prefs.edit().putString("tts", sid).putString("ttidc", cookieVal(c, "tt-target-idc")).remove("tapOff");
+                if (prefs.getBoolean("tapOff", false)) e.remove("guest");   // back to what is usual for this app
+                e.apply();
                 cm.flush();
                 d.dismiss();
                 log("Sesión de TikTok iniciada");
                 js("window.__busLogin&&window.__busLogin(1)");
-                applyReader();
+                applyMode(true);
             } else ui.postDelayed(poll[0], 1000);
         };
         close.setOnClickListener(v -> d.dismiss());
@@ -808,19 +836,18 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public boolean tiktokSession() { return !prefs.getString("tts", "").isEmpty(); }
-        /** The web reader turned off by the host, the login kept: only the reader closes (or opens again), the normal
-            connection goes on. */
-        @JavascriptInterface public boolean readerOff() { return prefs.getBoolean("tapOff", false); }
-        @JavascriptInterface public void setReaderOff(boolean off) {
-            if (off == prefs.getBoolean("tapOff", false)) return;
-            prefs.edit().putBoolean("tapOff", off).apply();
-            ui.post(MainActivity.this::applyReader);
+        /** How the app reads the live: page, both, guest or none (see connMode). Changing it keeps the login. */
+        @JavascriptInterface public String connMode() { return MainActivity.this.connMode(); }
+        @JavascriptInterface public void setConnMode(String mode) {
+            if (YOUTUBE || mode == null || !mode.matches("page|both|guest|none") || mode.equals(MainActivity.this.connMode())) return;
+            prefs.edit().putBoolean("tapOff", !reads(mode, "page")).putInt("guest", reads(mode, "guest") ? 1 : 2).apply();
+            ui.post(() -> applyMode(false));
         }
         @JavascriptInterface public void tiktokLogin() { ui.post(MainActivity.this::tiktokLogin); }
         @JavascriptInterface public void tiktokLogout() {
             prefs.edit().remove("tts").remove("ttidc").apply();
-            // only the web reader used the login: it closes, the normal connection goes on
-            ui.post(() -> { applyReader(); android.webkit.CookieManager.getInstance().removeAllCookies(null); log("Sesión de TikTok cerrada"); });
+            // only the web reader used the login: it closes, and the normal connection reads the live
+            ui.post(() -> { applyMode(true); android.webkit.CookieManager.getInstance().removeAllCookies(null); log("Sesión de TikTok cerrada"); });
         }
 
         @JavascriptInterface public void connect(String user, String key) {
@@ -967,6 +994,7 @@ public class MainActivity extends Activity {
         /* nobody sees the game now: it waits (the question keeps its time) until the app is back on screen. And the time
            off screen does not count in the 5 min within which the reader's page list may not send a comment again */
         TikTokLive.away(true);
+        if (tap != null) tap.sleep();
         js("window.__appAway&&window.__appAway(1)");
         if (bgm != null) bgm.play("", 0f);
     }
@@ -977,6 +1005,7 @@ public class MainActivity extends Activity {
         stopped = false;
         if (bgAt > 0) { log("La app volvió a la pantalla tras " + Math.round((System.currentTimeMillis() - bgAt) / 1000.0) + " s"); bgAt = 0; }
         TikTokLive.away(false);
+        if (tap != null) tap.wake();
         js("window.__appAway&&window.__appAway(0)");
         if (bgm != null && !bgmName.isEmpty()) bgm.play(bgmName, bgmVol);
     }

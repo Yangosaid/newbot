@@ -26,22 +26,30 @@ import java.util.Collections;
  * connection (messages seen twice are dropped by id). The video is blocked so the page costs almost no data.
  * What it adds to the guest connection, counted in the host's lives of 28 to 30 Dec 2026: 832 of 35,654 comments (2 in 100),
  * no gift (all 11 came by the guest connection too) and TikTok's messages to the host, such as the restriction notice.
+ * Since build 297 it can also read the live alone, with no guest connection ({@code alone}): in the 57 lives of 21 Dec 2026 to
+ * 1 Jan 2027 it brought every gift the guest brought, and in all but one (29 Dec 00:49) nearly every comment.
  */
 final class WebTap {
     interface Sink {
         void frame(byte[] data);
         void chat(String nick, String text);
+        /** How TikTok's page is doing: "load" it is loaded (again), "open" it opened the live's channel, "shut" that channel
+            closed, "none" it has shown no live for 25 s, "err" the page did not load. */
+        void page(String how);
         void log(String line);
     }
 
     /* Runs before the page's own scripts: wraps WebSocket so every frame of the live socket is copied to the app.
        If no socket frames come (TikTok changed how the page connects), the chat list on the page is read instead. */
     static final String HOOK = "(function(){if(window.__busTap)return;window.__busTap=1;var O=window.WebSocket,lastWs=0;"
-            + "function send(b){try{var u=new Uint8Array(b),s='',C=32768;for(var i=0;i<u.length;i+=C)s+=String.fromCharCode.apply(null,u.subarray(i,i+C));lastWs=Date.now();BusTap.frame(btoa(s))}catch(e){}}"
+            /* only the host's own live counts: when a live ends TikTok's page may go on to somebody else's */
+            + "var P='',M=true;function mine(){try{var p=String(window.top.location.pathname);if(p!==P){P=p;M=BusTap.mine(p)}return M}catch(e){return true}}"
+            + "function send(b){try{if(!mine())return;var u=new Uint8Array(b),s='',C=32768;for(var i=0;i<u.length;i+=C)s+=String.fromCharCode.apply(null,u.subarray(i,i+C));lastWs=Date.now();BusTap.frame(btoa(s))}catch(e){}}"
             + "function W(url,p){var ws=p===undefined?new O(url):new O(url,p);try{if(/webcast|im\\/push/.test(String(url))){ws.binaryType='arraybuffer';"
-            + "ws.addEventListener('message',function(ev){var d=ev.data;if(d instanceof ArrayBuffer)send(d);else if(d&&d.arrayBuffer)d.arrayBuffer().then(send)});BusTap.opened(String(url).slice(0,60))}}catch(e){}return ws}"
+            + "ws.addEventListener('message',function(ev){var d=ev.data;if(d instanceof ArrayBuffer)send(d);else if(d&&d.arrayBuffer)d.arrayBuffer().then(send)});"
+            + "ws.addEventListener('close',function(){try{BusTap.shut()}catch(e){}});BusTap.opened(String(url).slice(0,60))}}catch(e){}return ws}"
             + "W.prototype=O.prototype;W.CONNECTING=0;W.OPEN=1;W.CLOSING=2;W.CLOSED=3;window.WebSocket=W;"
-            + "function scan(n){if(!n||n.nodeType!==1||Date.now()-lastWs<20000)return;var L=n.matches&&n.matches('[data-e2e=\"chat-message\"]')?[n]:n.querySelectorAll?n.querySelectorAll('[data-e2e=\"chat-message\"]'):[];"
+            + "function scan(n){if(!n||n.nodeType!==1||Date.now()-lastWs<20000||!mine())return;var L=n.matches&&n.matches('[data-e2e=\"chat-message\"]')?[n]:n.querySelectorAll?n.querySelectorAll('[data-e2e=\"chat-message\"]'):[];"
             + "for(var i=0;i<L.length;i++){var el=L[i],o=el.querySelector('[data-e2e=\"message-owner-name\"]'),nick=o?o.textContent.trim():'',t=(el.innerText||el.textContent||'').trim();"
             /* the comment is the last line after the name's own line: badges such as a level ("16") or a rank ("N.º 2")
                are lines of their own (28 Dec: "16 · Putra Part II · N.º 2 · 4" came as one comment) */
@@ -68,13 +76,26 @@ final class WebTap {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private WebView w;
     private String user = "";
-    private volatile long lastFrame, startedAt;
+    private volatile long lastFrame, startedAt;   // lastFrame: the live's socket, not the page's comment list
     private volatile int frames, chats;
+    /* this page is the only thing that reads the live (no guest connection): see quietLimit */
+    private volatile boolean alone;
+    private volatile boolean heard;               // it has brought this live; false again when TikTok says the live ended
+    void alone(boolean on) { alone = on; }
+    void ended() { heard = false; }
     /* reloads in a row after which TikTok's page still sent no socket frame. On 29 Dec (00:48) the page sent almost none
        for 49 minutes and was reloaded 33 times then, every 50 s; after 8 of the 18 reloads with measured frames the game stuttered
        for 3.7 to 6.8 s. Now each reload that brings no frame doubles the wait: 45 s, 90 s, 180 s, then every 5 min */
     private volatile int dryReloads;
     static long quietLimit(int dry) { return Math.min(300000L, 45000L << Math.min(dry, 3)); }
+    /* alone and no live read yet (or it ended): the host is about to go live, nobody is watching a game that waits, and only a
+       new load of the page shows that the live began. So it looks every 45 s, without doubling; every 5 min when the app is
+       off screen or 20 min have passed without a live */
+    static long limitOf(boolean alone, boolean heard, boolean hidden, int dry) {
+        return alone && !heard ? (hidden || dry > 26 ? 300000L : 45000L) : quietLimit(dry);
+    }
+    private long limit(int dry) { return limitOf(alone, heard, hidden, dry); }
+    private volatile boolean hidden;
     /* how long the TikTok page kept the thread (its long tasks), written in the log 60 s after each load and every 5 min */
     private final Object busyLock = new Object();
     private long busyMs, busyFrom;
@@ -84,10 +105,11 @@ final class WebTap {
         @Override public void run() {
             if (w == null) return;
             long quiet = System.currentTimeMillis() - Math.max(lastFrame, startedAt);
-            if (quiet > quietLimit(dryReloads)) {
+            if (quiet > limit(dryReloads)) {
                 int n = ++dryReloads;
-                sink.log("Lector web: sin datos de TikTok, recargando la página del directo"
-                    + (n > 1 ? " (" + n + " veces seguidas; si sigue sin datos, la próxima dentro de " + quietLimit(n) / 1000 + " s)" : ""));
+                if (alone && !heard) { if (n == 1) sink.log("Lector web: aún no hay directo en tu página; la miro cada 45 s"); }
+                else sink.log("Lector web: sin datos de TikTok, recargando la página del directo"
+                    + (n > 1 ? " (" + n + " veces seguidas; si sigue sin datos, la próxima dentro de " + limit(n) / 1000 + " s)" : ""));
                 load();
             }
             long t = System.currentTimeMillis();
@@ -108,6 +130,7 @@ final class WebTap {
     private void askPage() {
         final WebView v = w;
         if (v == null || openedAt >= startedAt) return;
+        sink.page("none");
         v.evaluateJavascript(SAYS, r -> {
             String t = plain(r);
             if (w != v || openedAt >= startedAt || t.isEmpty() || t.equals(said)) return;
@@ -127,6 +150,7 @@ final class WebTap {
         stop();
         this.user = user;
         dryReloads = 0;
+        heard = false;
         said = "";
         w = new WebView(act);
         WebSettings s = w.getSettings();
@@ -143,16 +167,26 @@ final class WebTap {
                     byte[] b = Base64.decode(b64, Base64.DEFAULT);
                     lastFrame = System.currentTimeMillis();
                     dryReloads = 0;
+                    heard = true;
                     if (frames++ == 0) sink.log("Lector web conectado: leyendo los comentarios con tu sesión de TikTok");
                     sink.frame(b);
                 } catch (Exception ignored) {}
             }
-            @JavascriptInterface public void opened(String url) { openedAt = System.currentTimeMillis(); sink.log("Lector web: la página abrió el canal del directo"); }
+            @JavascriptInterface public void opened(String url) { openedAt = System.currentTimeMillis(); sink.log("Lector web: la página abrió el canal del directo"); sink.page("open"); }
+            @JavascriptInterface public void shut() { sink.page("shut"); }
+            /** Is this path of TikTok's page the host's own live? */
+            @JavascriptInterface public boolean mine(String path) {
+                boolean m = isMine(path, WebTap.this.user);
+                if (!m) sink.log("Lector web: la página pasó a otro directo; no se lee");
+                return m;
+            }
             @JavascriptInterface public void busy(int ms, int max, int n) {
                 synchronized (busyLock) { busyMs += ms; busyN += n; if (max > busyMax) busyMax = max; }
             }
             @JavascriptInterface public void chat(String nick, String text) {
-                lastFrame = System.currentTimeMillis();
+                /* the list is not the socket: until build 296 a comment of the list put off the reload that brings the socket
+                   back (31 Dec 20:40, the app back from the background: 2 min 45 s with the list only, no taps, no gifts) */
+                heard = true;
                 if (chats++ == 0) sink.log("Lector web: leyendo los comentarios de la lista de la página");
                 sink.chat(nick, text);
             }
@@ -164,7 +198,7 @@ final class WebTap {
             @Override public void onPageFinished(WebView v, String url) { v.evaluateJavascript(HOOK, null); }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, android.webkit.WebResourceError e) {
                 // the page itself did not load (no internet yet): try again in a few seconds
-                if (r.isForMainFrame() && w == v) { sink.log("Lector web: la página no cargó, reintento en 5 s"); ui.removeCallbacks(retry); ui.postDelayed(retry, 5000); }
+                if (r.isForMainFrame() && w == v) { sink.log("Lector web: la página no cargó, reintento en 5 s"); sink.page("err"); ui.removeCallbacks(retry); ui.postDelayed(retry, 5000); }
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
@@ -180,6 +214,27 @@ final class WebTap {
         load();
         ui.postDelayed(watchdog, 10000);
     }
+
+    static boolean isMine(String path, String user) {
+        return path != null && path.toLowerCase(java.util.Locale.ROOT).contains("/@" + user.toLowerCase(java.util.Locale.ROOT) + "/live");
+    }
+
+    /** The app is back on screen: if the live's socket is silent (Android cuts the app's internet in the background), the
+        page is loaded again at once, or after 15 s if it was heard just before. */
+    void wake() {
+        hidden = false;
+        if (w == null) return;
+        if (!heard) dryReloads = 0;
+        final long since = System.currentTimeMillis();
+        ui.removeCallbacks(look);
+        if (since - lastFrame > 10000) { reload("la app volvió a la pantalla"); return; }
+        lookFrom = since;
+        ui.postDelayed(look, 15000);
+    }
+    /** The app left the screen. */
+    void sleep() { hidden = true; ui.removeCallbacks(look); }
+    private long lookFrom;
+    private final Runnable look = () -> { if (lastFrame < lookFrom) reload("la app volvió a la pantalla y el directo sigue callado"); };
 
     /** Reload the page now unless it brought data in the last few seconds (called when the network comes back or the
         main connection had to reconnect). */
@@ -199,6 +254,7 @@ final class WebTap {
         loadReported = false;
         ui.removeCallbacks(ask);
         ui.postDelayed(ask, 25000);
+        sink.page("load");
         w.loadUrl("https://www.tiktok.com/@" + user + "/live");
     }
 
@@ -217,6 +273,7 @@ final class WebTap {
         ui.removeCallbacks(watchdog);
         ui.removeCallbacks(retry);
         ui.removeCallbacks(ask);
+        ui.removeCallbacks(look);
         if (w == null) return;
         WebView v = w;
         w = null;

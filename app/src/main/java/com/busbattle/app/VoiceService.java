@@ -85,8 +85,11 @@ public final class VoiceService extends Service {
         t.start();
     }
 
-    /** A little behind the game's drawing and TikTok's own encoder: when the phone is busy the voice waits, not the picture. */
-    private static void behind() { Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT + 4 * Process.THREAD_PRIORITY_LESS_FAVORABLE); }
+    /** The place of an app's ordinary work: behind the game's drawing (Android gives that a better place by itself) and behind sound.
+        Until build 296 it stood four places lower; in the lives of 1 January 2027 the phone then needed 2.1 s of work for a second
+        of speech (0.8 s when it was idle) and the phone's own voice had to take over. Fewer steps are no way out: 3 steps instead
+        of 4 save a third of the work, but the predicted opinion of listeners falls from 3.8 to 2.8 of 5. */
+    private static void behind() { Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT); }
 
     private VoiceCore open(File dir, int threads) throws Exception {
         // the engine itself is only in the editions that have it (src/voice)

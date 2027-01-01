@@ -11,7 +11,7 @@
    and everything that has to be decoded first (sequences, fruit equations, figures, dice, %, four numbers): +8.3* +5.1*.
    These are differences seen in past lives, not a proof: so the weights follow them only part of the way.
 
-   2 · The special rounds, one in five questions: 🔎 higher or lower (everybody's guesses close in on a secret number),
+   2 · The special rounds, one in five questions: 🔎 higher or lower (the limits close in on a secret number),
    ⚡ flash sum, ⚖️ balance, 🔗 chain (three questions, each starting from the last answer). They are new, so nobody knows yet
    whether they keep viewers: brake() compares each kind with the other questions of the same lives and switches off a kind that
    clearly loses them. */
@@ -93,18 +93,28 @@ function chain(from, i, n) {
   return null;
 }
 function canChain(a) { return a >= 3 && a <= 40 && a === Math.round(a); }
-/* 🔎 a secret number between 1 and a limit that fits the crowd. Half the questions of the lives had 56 people or more in
-   them, one in ten fewer than 21: with these limits a simulated crowd that sees everything 6 s late finds the number after
-   14 to 20 s (half the time), and seldom before the limits have moved (tools/math-tests/rounds.sim.js) */
-var LIMIT = [[8, 20], [15, 30], [30, 50], [70, 100], [150, 200], [400, 500], [1000, 999], [Infinity, 5000]];
+/* 🔎 a secret number between 1 and a limit that fits the crowd. Build 297: the limits also close in by themselves, in steps, until
+   only the number is left between them, so nobody has to go without it; who finds it earlier has the first places. In the first
+   two lives with this round (1 January 2027) only the guesses moved the limits: 4 of 32 people found the number within 21 s and
+   1 of 52 within 35 s, and 24 guesses came during the next question. tools/math-tests/rounds.sim.js plays both ways */
+var LIMIT = [[8, 20], [25, 30], [70, 50], [200, 100], [700, 200], [Infinity, 500]];
 function limitFor(players) { for (var i = 0; i < LIMIT.length; i++) if ((players || 0) < LIMIT[i][0]) return LIMIT[i][1]; return 100; }
+/* when the limits move by themselves, in seconds from the start of a question of `secs` seconds: the first after 5 s, the last 13 s
+   before the end (the live is about 5 s late, and people need a moment to read and write) */
+function steps(secs) { var z = Math.max(8, secs - 13), f = Math.min(5, z / 3), n = Math.max(2, Math.round((z - f) / 3)), L = []; for (var i = 0; i <= n; i++) L.push(+(f + (z - f) * i / n).toFixed(2)); return L; }
+/* one step: the room on each side of the number shrinks by the same share every time, a little more or less (so the number is not
+   always in the middle); left = the steps still to come, this one included; with the last one only the number is left */
+function closeIn(r, left) {
+  var g = r.g, lo = g.lo, hi = g.hi, d = function (x) { return left <= 1 ? 1 : Math.max(1, Math.min(x, Math.round(Math.pow(x, (left - 1) / left * (.88 + .24 * RND()))))); };
+  g.lo = r.a - d(r.a - lo); g.hi = r.a + d(hi - r.a); g.moved = g.lo !== lo || g.hi !== hi; if (g.moved) r.t = g.lo + " < ? < " + g.hi; return g.moved;
+}
 function guess(players) {
   var hi = limitFor(players), a = ri(Math.ceil(hi * .1), Math.floor(hi * .9)), r = q("1 < ? < " + hi, a, "gs" + hi + "," + a, 9);
-  r.sp = "guess"; r.g = { lo: 1, hi: hi, hi0: hi, n: 0 }; r.lab = "🔎 Guess the number · Adivina el número"; return r;
+  r.sp = "guess"; r.g = { lo: 1, hi: hi, hi0: hi, n: 0, out: 0, k: 0, ts: [] }; r.lab = "🔎 Guess the number · Adivina el número"; return r;
 }
 /* a guess: closes the limits in. → "up" (the secret number is higher) or "dn" (lower); g.moved says whether the limits changed */
 function narrow(r, x) {
-  var g = r.g; g.n++; g.moved = false; if (x === r.a) return "hit";
+  var g = r.g; g.n++; g.moved = false; if (x === r.a) return "hit"; if (x <= g.lo || x >= g.hi) g.out++;
   if (x < r.a) { if (x > g.lo) { g.lo = x; g.moved = true; } } else if (x < g.hi) { g.hi = x; g.moved = true; }
   if (g.moved) r.t = g.lo + " < ? < " + g.hi; return x < r.a ? "up" : "dn";
 }
@@ -132,6 +142,6 @@ function error(s) { return s && s.n > 1 ? Math.sqrt(s.q / (s.n - 1) / s.n) : Inf
    (worked out in the test; ⚙️ › Stats turns it on again) */
 function brake(s) { return !!s && s.n >= 12 && s.m >= 5 && s.m >= 2.5 * error(s); }
 
-var api = { STAY: STAY, SP: SP, stay: stay, balance: balance, flash: flash, chain: chain, canChain: canChain, limitFor: limitFor, guess: guess, narrow: narrow, nextSpecial: nextSpecial, leaving: leaving, note: note, error: error, brake: brake, random: function (f) { RND = f || Math.random; } };
+var api = { STAY: STAY, SP: SP, stay: stay, balance: balance, flash: flash, chain: chain, canChain: canChain, limitFor: limitFor, guess: guess, narrow: narrow, steps: steps, closeIn: closeIn, nextSpecial: nextSpecial, leaving: leaving, note: note, error: error, brake: brake, random: function (f) { RND = f || Math.random; } };
 root.Rounds = api; if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

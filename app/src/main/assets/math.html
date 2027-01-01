@@ -178,6 +178,10 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #rAns{direction:ltr;display:flex;align-items:center;gap:.4em;margin-top:1.2vh;position:relative;z-index:2;font:800 clamp(16px,2.6vh,28px)/1 var(--display);letter-spacing:.06em}
 #rAns b{font-size:2em;line-height:.9;color:var(--gold);text-shadow:0 0 16px rgba(255,201,60,.8);margin-left:.2em}
 #rWin{position:relative;flex:1;align-self:stretch;min-height:0;overflow:hidden}
+/* build 297, no connection: the answer stands in the middle, large, with the way to it below */
+#reveal.solo{justify-content:center;gap:2vh}#reveal.solo #rWin{display:none}#reveal.solo #rAns{flex-direction:column;gap:1.1vh;margin:0}#reveal.solo #rAns b{font-size:clamp(54px,11vh,120px);line-height:1;margin:0}
+#reveal.solo #rWhy{font-size:clamp(17px,2.7vh,28px);padding:8px 18px}#reveal.solo #rWhy small{font-size:clamp(13px,1.8vh,19px)}
+#rankEmpty .past{gap:.5vh}#rankEmpty .past div{font:800 clamp(18px,3.1vh,32px)/1.25 var(--display,var(--body));color:#eaf6ff;letter-spacing:.03em;direction:ltr}#rankEmpty .past div b{font:inherit;color:#ffd966}#rankEmpty .past div:nth-child(n+3){opacity:.72}
 #rNone{font:800 clamp(18px,3vh,30px)/1.2 var(--display);margin:auto}
 #rNone small{display:block;font:700 clamp(14px,2.1vh,22px) "Cairo",var(--body);color:#ffd0c8}
 
@@ -288,6 +292,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #qTxt .gs{display:flex;flex-direction:column;align-items:center;gap:.2em;margin-bottom:.1em}
 #qTxt .gl{display:flex;align-items:center;justify-content:center;gap:.16em;white-space:nowrap}
 #qTxt .gl b{font-weight:inherit;font-variant-numeric:tabular-nums;text-align:right}#qTxt .gl #gHi{text-align:left}#qTxt .gl i{font-style:normal;font-size:.62em;color:#9fd8ff}
+#qTxt .gl.bare .q{color:#7dffb0;animation:gBare 1.1s ease-in-out infinite}#qTxt .gl.bare b,#qTxt .gl.bare i{opacity:.72}@keyframes gBare{50%{transform:scale(1.16)}}#qTxt .gl .q{display:inline-block}
 #qTxt .gl b.in{animation:gIn .35s cubic-bezier(.2,.9,.3,1.3)}@keyframes gIn{from{transform:scale(1.35);color:#9fe3ff}}
 #qTxt .gb{position:relative;width:min(72vw,620px);height:10px;border-radius:99px;background:rgba(4,14,32,.72);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.14)}
 #gBar{position:absolute;top:1px;bottom:1px;min-width:8px;border-radius:99px;background:linear-gradient(180deg,#ffe9a4,#ffc23c 55%,#e09a1e);box-shadow:0 0 12px rgba(255,194,60,.6);transition:left .35s ease-out,right .35s ease-out}
@@ -418,6 +423,9 @@ input[type=range]{flex:1}
 #st{flex:1;min-width:0;line-height:1.35;font-weight:600}#st bdi{display:block;text-align:left;margin-top:2px}#st.calm{color:#ffc93c}
 #stWhy{font-size:13.5px;line-height:1.5;color:var(--ink-dim);margin:6px 0 10px}#stWhy p{margin:0 0 6px}#stWhy b{color:var(--ink);font-weight:700}#stWhy [dir=rtl]{font-size:14.5px;line-height:1.7}#stWhy bdi{white-space:nowrap}
 #stWhy.big{background:rgba(0,0,0,.28);border:1px solid var(--line);border-inline-start:3px solid var(--bad);border-radius:10px;padding:10px 12px}
+#cnG label{display:flex;gap:10px;align-items:center;padding:9px 11px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.2);font-size:14px;line-height:1.35}#cnG label:has(input:checked){border-color:var(--hot);background:rgba(0,0,0,.36)}
+#cnG input{flex:none;width:20px;height:20px;accent-color:var(--hot)}#cnG span{flex:1;min-width:0}#cnG bdi{display:block;text-align:left;color:var(--ink-dim)}#cnN{font-size:13.5px;line-height:1.5;color:var(--ink-dim);margin:2px 0 12px}#cnN p{margin:0 0 6px}#cnN [dir=rtl]{font-size:14.5px;line-height:1.7}
+#pzG{display:block;margin:16px auto 0;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,214,120,.5);background:rgba(0,0,0,.35);color:#fff;font:700 15px/1.5 "Cairo",var(--body)}
 #stWhy.big>div+div{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}#stWhy ol{margin:4px 0 0;padding-inline-start:20px}#stWhy li{margin:0 0 5px}#stWhy li::marker{font-weight:700;color:var(--hot)}
 #cmLog{max-height:40vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:4px 0 0}
 #apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
@@ -543,6 +551,7 @@ input[type=range]{flex:1}
 #stage.winter #qTxt{text-shadow:0 .012em 0 #dbe9f8,0 .024em 0 #b7cde3,0 .036em 0 #93aec9,0 .048em 0 #718fae,0 .06em .01em #4d6a88,0 .11em .12em rgba(0,8,24,.62),0 .02em .4em rgba(0,10,30,.45)}
 #stage.winter #qTxt .q{color:#ffd257;text-shadow:0 .012em 0 #ffe9a4,0 .024em 0 #f0b63a,0 .036em 0 #cf9020,0 .048em 0 #a76e12,0 .06em .01em #7c4f0a,0 .11em .12em rgba(0,8,24,.6),0 0 .45em rgba(255,186,60,.55);animation:qm2 2.6s ease-in-out infinite}
 #stage.winter #qTxt .q.sol{color:#8dffbb;text-shadow:0 .012em 0 #d6ffe6,0 .024em 0 #5fe39a,0 .036em 0 #36b873,0 .048em 0 #1f8f55,0 .06em .01em #12633a,0 .11em .12em rgba(0,8,24,.6),0 0 .45em rgba(90,255,170,.6);animation:qin .5s cubic-bezier(.2,.9,.3,1.3)}
+#stage.winter #qTxt .gl.bare .q{color:#8dffbb;text-shadow:0 .012em 0 #d6ffe6,0 .024em 0 #5fe39a,0 .036em 0 #36b873,0 .048em 0 #1f8f55,0 .06em .01em #12633a,0 .11em .12em rgba(0,8,24,.6),0 0 .45em rgba(90,255,170,.6);animation:gBare 1.1s ease-in-out infinite}
 #stage.winter #qTxt .ch{color:#8dffbb;text-shadow:0 .012em 0 #d6ffe6,0 .024em 0 #5fe39a,0 .036em 0 #36b873,0 .048em 0 #1f8f55,0 .06em .01em #12633a,0 .11em .12em rgba(0,8,24,.6)}
 #stage.winter #qTxt .gl i{color:#a9dcff;text-shadow:0 .08em .12em rgba(0,8,24,.6)}#stage.winter #qTxt .gb,#stage.winter #qTxt .fd{text-shadow:none}
 @keyframes qm2{50%{transform:scale(1.07)}}
@@ -717,7 +726,7 @@ input[type=range]{flex:1}
         <p class="note" dir="rtl" lang="ar">لكل جولة: كم خرج من كل 100 مشاهد في الدقيقة زيادةً على الأسئلة العادية في البث نفسه (+ خرج أكثر، − خرج أقل). وإذا ظهر بوضوح أن جولة تُخرج المشاهدين أوقفها التطبيق وحده.</p>
         <div id="spL"></div><div class="ln"><button class="btn" id="spZ">🔄 Measure again from zero</button></div></div>
       <div class="grp"><h3 id="nlH">⚠️ TikTok's notice, live by live</h3>
-        <p class="note" id="nlN">«Not eligible for recommendation… suspicious activity»: TikTok does not say which activity. This list compares your lives with the web reader on and off (the switch is in Connection), and the lives whose questions you started yourself with those that went on by the timer (the ▶ box in Game). In them the notice never came before minute 6, so shorter lives are not counted. One ordinary live without this app tells the most: if the notice comes there too, the reason is not in the game.</p>
+        <p class="note" id="nlN">«Not eligible for recommendation… suspicious activity»: TikTok does not say which activity. This list compares your lives by how the game read them (the choice is in Connection), and the lives whose questions you started yourself with those that went on by the timer (the ▶ box in Game). In them the notice never came before minute 6, so shorter lives are not counted. Of 26 restricted lives since 29 December 2026, in 24 it came 6 to 10 minutes after the normal connection (a guest) entered the live: that may be a coincidence, and lives without it will tell.</p>
         <div id="nlT"></div>
         <div id="nlL"></div></div>
     </div>
@@ -740,13 +749,17 @@ input[type=range]{flex:1}
       <div class="ln" id="apKeyRow"><label for="apKey">Euler Stream key</label><input type="text" id="apKey" class="grow" placeholder="optional" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
       <div class="ln"><button class="btn go" id="apGo">Save and connect</button></div>
       <div id="ttLogin" hidden>
-        <div class="ln"><b>🔑 Web reader (optional)</b><span id="ttSt"></span></div>
-        <p class="note">The game does not need this login. The normal connection already brings the gifts, the taps and about 98 of every 100 comments (counted in the lives of 28 to 30 Dec 2026: all 11 gifts, 34,822 of 35,654 comments).</p>
-        <p class="note" dir="rtl">🎁 الهدايا والضغطات وحوالي 98 من كل 100 تعليق تصل بدون هذا القارئ.</p>
-        <p class="note">With a login the app also opens your live on the TikTok website with your account, hidden behind the game and without the video. That adds the other 2 comments in 100, and TikTok's notices appear in ⚙️ › Stats. Log in on this phone (not with Google: use phone, email or username). The login stays on this phone and goes only to TikTok.</p>
+        <div class="ln"><b>📡 How the game reads your live<bdi dir="rtl" style="display:block">كيف تقرأ اللعبة بثك</bdi></b></div>
+        <div id="cnG" role="radiogroup" aria-label="How the game reads your live">
+          <label><input type="radio" name="cn" value="page"><span>🔑 My account's page only<bdi dir="rtl">صفحة حسابي وحدها</bdi></span></label>
+          <label><input type="radio" name="cn" value="both"><span>🔑 👤 My page and the normal connection<bdi dir="rtl">صفحتي والاتصال العادي معًا</bdi></span></label>
+          <label><input type="radio" name="cn" value="guest"><span>👤 The normal connection only<bdi dir="rtl">الاتصال العادي وحده</bdi></span></label>
+          <label><input type="radio" name="cn" value="none"><span>🚫 No connection: a quiz by itself<bdi dir="rtl">بلا اتصال: مسابقة وحدها</bdi></span></label>
+        </div>
+        <div id="cnN"></div>
+        <div class="ln"><b>🔑 Your TikTok login</b><span id="ttSt"></span></div>
+        <p class="note">Your page is TikTok's own website with your live, opened with your login and hidden behind the game, without the video. Log in on this phone (not with Google: use phone, email or username). The login stays on this phone and goes only to TikTok. TikTok's notices reach ⚙️ › Stats only through it.</p>
         <div class="ln"><button class="btn go" id="ttIn">Log in to TikTok</button><button class="btn" id="ttOut">Log out</button></div>
-        <label class="ln" id="ttUseRow" hidden><input type="checkbox" id="ttUse"><span>Web reader on (opens your live on tiktok.com with this login)</span></label>
-        <p class="note" id="ttUseN" hidden>Off: the login stays on this phone and the app does not open your live on the TikTok website. Gifts and taps keep coming; 2 to 7 comments in 100 may be missed, and the app cannot see TikTok's notices (TikTok's own app still shows them to you). One tap turns it back on; a new login turns it on too.<br><br>TikTok's notice speaks of «suspicious activity» and does not say which. This reader is not the only reason: on 30 December 2026 a live with it off from beginning to end was restricted too, and other lives with it on were not. ⚙️ › Stats compares them, live by live.</p>
       </div>
       <pre id="apLog"></pre>
       <div class="ln"><b>💬 Every comment the app received</b><button class="btn" id="cmClr">Clear</button></div>
@@ -1222,7 +1235,7 @@ try{SPS=JSON.parse(localStorage.getItem("math_spec")||"{}")||{}}catch(e){}
 function waveLen(){return cfg.diff==="mix"||cfg.diff==="e3m1"?12:10}
 /* time for n more questions before the final? */
 function timeFor(n){return !tourMs()||TOUR.end-Date.now()-finalLead()>n*((+cfg.time>0?+cfg.time:30)+6)*1000}
-function spOff(){var o={};for(var k in SPN)if(SPS[k]&&SPS[k].off)o[k]=1;return o}
+function spOff(){var o={};for(var k in SPN)if(SPS[k]&&SPS[k].off)o[k]=1;if(alone())o.guess=1;/* nobody's guesses would reach it */return o}
 /* one that clashes with no recent answer and was not asked lately; else one asked before; only then one with a recent answer */
 function spMake(f){var old=null,b=null;for(var i=0;i<40;i++){var c=f();if(!c||sameAsPrev(c))continue;if(recentClash(c)){b=b||c;continue}if(!askedLately(c.k))return c;old=old||c}return old||b}
 /* how many play: the last questions say it, and the limits of the secret number follow */
@@ -1294,7 +1307,7 @@ function readAns(t,a,alt){t=String(t||"").replace(/[\uFE0F\u20E3]/g,"").replace(
 var P=new Map();
 /* 🏆 tournaments: the points start from zero every cfg.tour minutes (a live that is restarted carries on with the same one) */
 var TOUR={no:1,end:0,warned:false},FINAL=null;
-function tourMs(){return (+cfg.tour||0)*60000}
+function tourMs(){return alone()?0:(+cfg.tour||0)*60000}
 try{var rk=JSON.parse(localStorage.getItem("math_rank")||"null");if(rk&&rk.t&&Date.now()-rk.t<6*3600e3){if(rk.tour)TOUR.no=rk.tour.no||1;
   if(!tourMs()||(rk.tour&&rk.tour.end>Date.now())){rk.p.forEach(function(p){P.set(p.id,p)});if(rk.tour)TOUR.end=rk.tour.end}else TOUR.no++}}catch(e){}
 if(!TOUR.end)TOUR.end=Date.now()+tourMs();
@@ -1554,7 +1567,7 @@ var VZPLAIN={trapnum:1,secleft:1};
 var VZDAILY={qread:1,secleft:1,revnum:1,countnum:1,cd:1,first:1,first0:1,fast:1,rev:1,next:1,t5:1,t10:1,open:1,count:1,half:1,none:1,wrong:1,hint:1};
 /* special moments: at least this many questions apart */
 var VZGAP={tvs:4,tchase:4,tpush:6,tfirst:3,trapnum:3,hype:0,quiet:0,newp:6,fast:4,revmany:5,revfew:5,streakend:4,bosswin:2,welcome:3,close:99};
-function vz(cat,v,prio){var mode=cfg.voz;if(comOn())return;   /* build 294: the commentator speaks instead (cz below); these lists are the recorded voice's */
+function vz(cat,v,prio){var mode=cfg.voz;if(comOn()||alone()&&!/^(qread|boss|final|tour)$/.test(cat))return;   /* build 294: the commentator speaks instead (cz below); these lists are the recorded voice's */
   if(VZGAP[cat]&&VZ.rnd[cat]!==undefined&&G.n-VZ.rnd[cat]<VZGAP[cat])return;
   if(VZDAILY[cat]){var lr=VZ.rnd[cat];if(lr!==undefined&&G.n-lr<=1&&Math.random()<.65)return;if(lr!==undefined&&G.n-lr<=2&&Math.random()<.3)return}if(!mode||mode==="off"||TALK||PAUSED||document.hidden||!(VLx()[cat]||(VZNUM[cat]&&vzRyan()&&window.VRN)))return;var f=VZF[mode]||VZF.normal,t=now();
   if(prio<3&&Math.random()>(prio===1?f[0]:f[1]))return;
@@ -1573,7 +1586,7 @@ function comFeed(f){if(!window.Commentary)return;try{if(!COM){COM=new Commentary
   catch(x){var k=String(x&&x.message);if(!COMERR[k]){COMERR[k]=1;dbg("Commentator error: "+k+" "+String(x&&x.stack||"").split("\n").slice(1,3).join(" ").trim())}}}
 function comSave(){if(COM)try{localStorage.setItem("comSaid",JSON.stringify(COM.memory().slice(-250)))}catch(e){}}
 function comTeam(cc){return cNames(cc)[vzEn()?0:1]}
-function cz(m,c,prio){var mode=cfg.voz;if(!comOn()||!mode||mode==="off"||TALK||PAUSED||document.hidden)return;var t=now(),gap=(VZF[mode]||VZF.normal)[2];
+function cz(m,c,prio){var mode=cfg.voz;if(!comOn()||!mode||mode==="off"||TALK||PAUSED||document.hidden)return;if(alone()&&!/^(ask|result|tour)$/.test(m))return;var t=now(),gap=(VZF[mode]||VZF.normal)[2];
   if(prio<4&&t<VZ.busy+(prio>=3?0:gap)&&!(prio>=3&&VZ.cur<=1)){if(prio>=2&&(!VZ.pend||prio>=VZ.pend.prio))VZ.pend={com:1,cat:m,v:c,prio:prio,at:t};return}
   czSay(m,c,prio)}
 function czSay(m,c,prio){var L=null;VZ.pend=null;comFeed(function(C){C.lang(vzEn()?"en":"es");C.mode(cfg.voz);L=C.say(m,(typeof c==="function"?c():c)||{})});if(!L)return;
@@ -1623,7 +1636,7 @@ setInterval(function(){var p=VZ.pend;if(!p)return;var t=now();if(t-p.at>3000){VZ
    its own (VoiceService.java), so a problem there cannot close the game, and whenever it is not ready the phone's voice says
    the same line. The app reports back through __nat: its state, when a line starts to sound and how long it is, when it ends */
 var NVO=[["M4","👨 1"],["M1","👨 2"],["M3","👨 3"],["F3","👩 4"],["F1","👩 5"],["M2","👨 6"],["M5","👨 7"],["F2","👩 8"],["F4","👩 9"],["F5","👩 10"]];
-var NAT={has:function(){try{return !!APP&&typeof BusApp.natState==="function"&&!/"no"/.test(String(BusApp.natState()))}catch(e){return false}}(),st:"",n:0,msg:"",id:0,cur:null,fail:0,bad:false,slow:0,lat:[],t:0};
+var NAT={has:function(){try{return !!APP&&typeof BusApp.natState==="function"&&!/"no"/.test(String(BusApp.natState()))}catch(e){return false}}(),st:"",n:0,msg:"",id:0,cur:null,fail:0,bad:false,slow:0,lat:[],rt:0,t:0};
 function natWant(){return /^nat-/.test(cfg.vozReg||"")}
 function natOn(){return NAT.has&&natWant()&&NAT.st==="ready"&&!NAT.bad}
 function natWho(){return NVO.some(function(v){return v[0]===cfg.nvo})?cfg.nvo:"M4"}
@@ -1645,7 +1658,7 @@ function natPrep(line){if(line&&natOn())try{BusApp.natPrep(line,vzEn()?"en":"es"
 window.__nat=function(o){if(!o)return;var c=NAT.cur;
   if(o.ev==="st"){var was=NAT.st;NAT.st=o.st;NAT.n=+o.n||0;NAT.msg=String(o.msg||"");if(o.st!==was){if(o.st==="ready"){NAT.bad=false;NAT.fail=NAT.slow=0;NAT.lat=[]}if(o.st==="ready"||o.st==="err"||o.st==="load")dbg("Natural voice: "+o.st+(NAT.msg?" · "+NAT.msg:""));stEv("nat",{st:o.st,m:NAT.msg.slice(0,120)})}paintNat();return}
   if(o.ev==="on"){if(c&&c.id===o.id){c.on=true;NAT.fail=0;NAT.lat.push(Math.round(now()-c.at));if(NAT.lat.length>200)NAT.lat.shift();VZ.busy=now()+o.ms+500;natSlow()}duck(o.ms+700);vzTag(o.ms+700);return}
-  if(o.ev==="end"){if(c&&c.id===o.id){NAT.cur=null;VZ.busy=now()+120;duck(250);vzTag(250);if(SES.vz){var a=NAT.lat.slice().sort(function(x,y){return x-y});SES.vz.lat=a[a.length>>1];SES.vz.rt=o.rt}}return}
+  if(o.ev==="end"){if(c&&c.id===o.id){NAT.cur=null;VZ.busy=now()+120;duck(250);vzTag(250);if(o.rt>0)NAT.rt=o.rt;if(SES.vz){var a=NAT.lat.slice().sort(function(x,y){return x-y});SES.vz.lat=a[a.length>>1];SES.vz.rt=o.rt}}return}
   if(o.ev==="err"&&c&&c.id===o.id)natMiss(String(o.msg||"error"))};
 function paintNat(){var el=$("natRow");if(!el)return;el.hidden=!NAT.has||!natWant();if(el.hidden)return;var s=NAT.st,mb=NAT.n;
   $("natSt").textContent=NAT.bad?NAT.slow?"🐢 Too slow on this phone now (heard after "+(NAT.slow/1000).toFixed(1)+" s): the phone's voice speaks instead":"⚠️ It stopped answering: the phone's voice speaks instead":s==="none"?"Not on this phone yet":s==="get"?"⬇️ "+mb+" %":s==="unzip"?"📦 Unpacking…":s==="load"?"⏳ Getting ready…":s==="ready"?"✅ Ready"+(NAT.msg?" · "+NAT.msg:""):s==="err"?"⚠️ "+(NAT.msg||"Error"):s==="off"?"Ready to start":"";
@@ -1655,7 +1668,7 @@ function vzN(cat,p,v,prio){var n=vzName(p);v=v||{};if(vzRyan()){vz(cat,v,prio);r
 
 /* ---------- 🗳️ the chat votes the next question (every 8 questions, 10 s, comment 1 · 2 · 3) ---------- */
 var VOPT=[["fun","🎉","Fun","Divertida"],["trick","😈","Trick","Trampa"],["easyc","✨","Challenge","Reto"],["logic","🧩","Logic","Lógica"],["mid","🤔","Medium","Media"],["look","👀","Look","Mira"]];
-function voteDue(){return cfg.vote!==false&&G.n>0&&G.n%8===0&&R.votedAt!==G.n}
+function voteDue(){return cfg.vote!==false&&!alone()&&G.n>0&&G.n%8===0&&R.votedAt!==G.n}
 function startVote(){R.votedAt=G.n;R.st="vote";R.prev=null;var o=VOPT.slice().sort(function(){return Math.random()-.5}).slice(0,3);
   R.vote={o:o,c:[0,0,0],who:{},end:now()+10000};$("reveal").hidden=true;$("brk").hidden=true;$("qHint").hidden=true;$("qStat").textContent="";
   R.pz=1;SPC.ch=0;var c=$("qcard");c.classList.remove("solved","unsolved","pop","trick","boss","sp","bonus");lvlPaint();$("lvl").textContent="🗳️ Vote · Vota";
@@ -1711,20 +1724,24 @@ function paintCall(){var el=$("rankEmpty");if(!el)return;paintCallIn(el);
      is made smaller if that is not enough: it was cut below */
   el.style.zoom="";el.classList.remove("tight");var h=$("rank").firstElementChild,room=$("rank").clientHeight-h.offsetTop-h.offsetHeight-14,n=el.offsetHeight;if(room<30||n<=room)return;
   if(n*.86>room){el.classList.add("tight");n=el.offsetHeight}if(n>room)el.style.zoom=Math.max(.45,room/n).toFixed(3)}
-function paintCallIn(el){if(cfg.teams===false||!$("qCall").hidden){el.innerHTML='<div class="call one"><div class="cu">🏆</div><b>First right answer shows up here</b><span>El primero en acertar sale aquí</span></div>';return}
+/* build 297, no connection (the host's choice): the last questions with their answers stand where the ranking would be */
+var PAST=[];
+function pastAdd(){var t=R.q.h?"":String(R.q.t||"");if(!t||t.length>34||/\n/.test(t)||t.split("?").length!==2)return;PAST.push(esc(t).replace("?","<b>"+esc(String(R.q.a))+"</b>"));if(PAST.length>4)PAST.shift()}
+function paintCallIn(el){if(alone()){el.innerHTML=PAST.length?'<div class="call past">'+PAST.slice().reverse().map(function(x){return "<div>"+x+"</div>"}).join("")+'</div>':'<div class="call one"><div class="cu">🧠</div><b>Solve it in your head!</b><span>¡Resuélvelo mentalmente!</span></div>';return}
+  if(cfg.teams===false||!$("qCall").hidden){el.innerHTML='<div class="call one"><div class="cu">🏆</div><b>First right answer shows up here</b><span>El primero en acertar sale aquí</span></div>';return}
   var C={};Object.keys(TEAM).forEach(function(k){C[TEAM[k]]=(C[TEAM[k]]||0)+1});var L=Object.keys(C).sort(function(a,b){return C[b]-C[a]}).slice(0,10);
   el.innerHTML='<div class="call"><div class="cg">🌎</div><b>Write your country!</b><span>¡Escribe tu país! · <bdi>اكتب اسم بلدك!</bdi></span>'+(L.length?'<div class="cj">'+L.map(function(c){return "<div>"+flagOf(c)+"<i>"+C[c]+"</i></div>"}).join("")+'</div>':'<small>Mexico · España · مصر · 🇦🇷</small>')+'</div>'}
 /* before every tournament: Ryan/phone voice and a banner ask everyone for their country */
-function teamCall(){if(cfg.teams===false){cz("ask",null,2);return}var el=$("qCall");if(!el)return;sfx("horn",.5);vz("teamcall",null,3);cz("call",null,2);
+function teamCall(){if(cfg.teams===false||alone()){cz("ask",null,2);return}var el=$("qCall");if(!el)return;sfx("horn",.5);vz("teamcall",null,3);cz("call",null,2);
   /* the question box shows the call for 5 s; the question's clock waits */
   el.hidden=false;paintCall();var t0=now(),hold=5000;   /* build 291: the leaderboard says it only once the box is gone, never both at once */
   if(R.st==="ask"||R.st==="catch"){R.end+=hold;R.t0+=hold}
   var n=$("qCallN");(function step(){var left=Math.ceil((hold-(now()-t0))/1000);if(left<=0){el.hidden=true;paintCall();if(R.st==="ask"&&!R.hits.length)cz("ask",null,2);return}n.textContent=left;setTimeout(step,200)})()}
-function paintTeams(){var el=$("teams");if(!el)return;try{if(!$("rankEmpty").hidden)paintCall()}catch(e){}var T=teamScores();var bat=paintBattle(T);$("rkH").hidden=bat;if(bat){el.hidden=true;$("rkS").hidden=true;$("rkN").hidden=true;return}$("rkH").hidden=false;if(cfg.teams===false){el.hidden=true;$("rkS").hidden=false;$("rkN").hidden=false;return}el.hidden=false;
+function paintTeams(){var el=$("teams");if(!el)return;try{if(!$("rankEmpty").hidden)paintCall()}catch(e){}var T=teamScores();var bat=paintBattle(T);$("rkH").hidden=bat;if(bat){el.hidden=true;$("rkS").hidden=true;$("rkN").hidden=true;return}$("rkH").hidden=false;if(cfg.teams===false||alone()){el.hidden=true;$("rkS").hidden=false;$("rkN").hidden=false;return}el.hidden=false;
   el.innerHTML=T.slice(0,3).map(function(t,i){return '<span class="tm'+(i===0&&t.pts>0?" top":"")+'">'+flagOf(t.cc)+' <b>'+t.pts+'</b></span>'}).join("")+(T.length<2?'<span class="tm hint">🌎 +🇲🇽🇪🇸🇦🇷</span>':'');$("rkS").hidden=true;$("rkN").hidden=true}
 /* ⚔️ the battle bar: the two leading countries pull a rope; close race glows, a lead change flashes, gains float up */
 var TB={lead:"",pts:{},gain:{},flipTo:0};
-function paintBattle(T){var el=$("tbat");if(!el)return false;if(cfg.teams===false||T.length<2){el.hidden=true;return false}
+function paintBattle(T){var el=$("tbat");if(!el)return false;if(cfg.teams===false||alone()||T.length<2){el.hidden=true;return false}
   var a=T[0],b=T[1],tot=a.pts+b.pts,pa=tot?Math.round(a.pts*100/tot):50,hot=tot>0&&a.pts-b.pts<=Math.max(4,a.pts*.1),flip=TB.lead&&TB.lead!==a.cc&&a.pts>b.pts,tn=now();if(flip)TB.flipTo=tn+800;
   T.forEach(function(t){var d=t.pts-(TB.pts[t.cc]===undefined?t.pts:TB.pts[t.cc]);if(d>0)TB.gain[t.cc]={d:d,until:tn+2000,at:tn}});
   var plus=function(t){var g=TB.gain[t.cc];return g&&g.until>tn?'<em class="pl" style="animation-delay:-'+(tn-g.at)+'ms">+'+g.d+'</em>':""};
@@ -1763,13 +1780,14 @@ var R={st:"idle",q:null,hits:[],got:new Set(),wrong:{},wc:{},who:new Set(),lastW
 var LV=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica","🔷 Figures · Figuras","👀 Look · Mira","🎉 Fun · Divertido","🎲 Special"];
 var ASK="✍️ Write your answer in the comments<s> · </s><b>Escribe tu respuesta en los comentarios</b>";
 var OPENASK="⚡ Still open, answer now!<s> · </s><b>¡Aún puedes responder!</b>";
-var GUESSASK="✍️ Write any number between them<s> · </s><b>Escribe un número entre ellos</b>";
-function askLine(){return R.q&&R.q.sp==="guess"?GUESSASK:ASK}
+var GUESSNOW="✅ One number left: write it!<s> · </s><b>Queda un número: ¡escríbelo!</b>";
+/* 🔎 the line says the two limits in words too: half of the guesses of 1 January came from outside them */
+function askLine(){var g=R.q&&R.q.sp==="guess"?R.q.g:null;return !g?ASK:g.hi-g.lo===2?GUESSNOW:"✍️ Write a number between "+g.lo+" and "+g.hi+"<s> · </s><b>Un número entre "+g.lo+" y "+g.hi+"</b>"}
 /* ×3 the final, ×2 the boss and the bonus */
 function multOf(){return R.final?3:R.boss||R.bonus?2:1}
 var FLAGASK="🌎 Add your country: <b>15 Mexico · 15 🇲🇽</b><s> · </s>Añade tu país · <bdi>أضف بلدك</bdi>";
 /* 👑 boss question: the last of each wave in Mix (every 10th otherwise), double points and its own music */
-function isBoss(n){return cfg.diff==="mix"||cfg.diff==="e3m1"?n%12===0:n%10===0}
+function isBoss(n){if(alone())return false;return cfg.diff==="mix"||cfg.diff==="e3m1"?n%12===0:n%10===0}
 /* 🏁 the last question before the tournament clock runs out is worth ×3 (anyone can still reach the podium) */
 /* (it lasts as long as the others: in the lives of 26 Dec the final, 10 s longer, was where the audience fell most) */
 function finalLead(){return ((+cfg.time>0?+cfg.time:40)+4)*1000}
@@ -1780,7 +1798,7 @@ function startRound(){BQ.length=0;$("skip").classList.remove("wait");clearTimeou
   R.was=R.q&&R.who?{boss:R.boss,sp:R.q.sp||"",who:R.who.size,ok:R.hits.length}:null;leaveNote();
   if(R.was&&!R.was.sp){CROWD.push(R.was.who);if(CROWD.length>4)CROWD.shift()}if(R.q&&R.s0&&!R.pz&&now()-R.s0<120000)GOAL.ms=GOAL.ms?GOAL.ms*.8+(now()-R.s0)*.2:now()-R.s0;
   G.n++;R.v0=ST.v;R.j0=ST.j;R.s0=now();R.pz=0;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);R.bonus=GOAL.due&&!R.final&&!R.boss&&!R.forceKind&&!SPC.ch&&!SPC.force&&(TOUR.q||0)>0;if(R.bonus)GOAL.due=false;SOFT=softNow();
-  if(R.final){TOUR.warned=true;if(!RD&&!R.forceKind&&easyDiff())R.forceKind=pick(["mid","mid","easyc"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss||R.q.sp==="guess"?10:0);
+  if(R.final){TOUR.warned=true;if(!RD&&!R.forceKind&&easyDiff())R.forceKind=pick(["mid","mid","easyc"])}R.q=newQ();R.forceKind="";R.dur=R.q.sp==="guess"?Math.max(26,Math.min(40,qTime(R.q))):qTime(R.q)+(R.boss?10:0);if(R.q.g)R.q.g.ts=RD.steps(R.dur);
   R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.ans={};R.bad=0;R.echo=0;R.stale=0;R.altn=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
   $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":R.bonus?"🎯 BONUS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("bonus",R.bonus);$("round").classList.toggle("final",!!R.final);$("round").classList.remove("nx");
   var qr=!R.boss&&!R.final&&!/^(guess|flash|bal)$/.test(R.q.sp||"")&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.final)vz("final",null,3);else if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
@@ -1791,7 +1809,7 @@ function startRound(){BQ.length=0;$("skip").classList.remove("wait");clearTimeou
   askSet(askLine());$("qAsk").dataset.fa="a";$("qAsk").classList.remove("open");R.fi=-1;R.fr=0;paintQ();$("reveal").hidden=true;
   void c.offsetWidth;c.classList.add("pop");
   music(R.boss||R.final?"boss":"think");sfx(R.final?"horn":R.boss?"boss":R.bonus||R.q.sp&&!(R.q.ch>1)?"chime":"whoosh",R.boss||R.final?.9:.5);if(R.final)toast("🏁 Final question · ×3 points · ¡Pregunta final! · <bdi><b>السؤال الأخير ×3</b></bdi>",3600);
-  R.prep="";R.cw=0;comFeed(function(C){C.viewers(ST.v);C.question({n:G.n,t:R.q.t,a:R.q.a,boss:R.boss,final:!!R.final,dur:R.dur,left:tourMs()?TOUR.end-Date.now():0,bossIn:bossIn(),viewers:ST.v,sp:R.q.sp||"",chain:R.q.ch||0,chainOf:R.q.chN||0,hi:R.q.g?R.q.g.hi:0,parts:R.q.fl?R.q.fl.length:0,bonus:R.bonus,goal:GOAL.k?{k:GOAL.k,j:GOAL.j}:null})});
+  R.prep="";R.pq=0;R.cw=0;comFeed(function(C){C.viewers(ST.v);C.question({n:G.n,t:R.q.t,a:R.q.a,boss:R.boss,final:!!R.final,dur:R.dur,left:tourMs()?TOUR.end-Date.now():0,bossIn:bossIn(),viewers:ST.v,sp:R.q.sp||"",chain:R.q.ch||0,chainOf:R.q.chN||0,hi:R.q.g?R.q.g.hi:0,parts:R.q.fl?R.q.fl.length:0,bonus:R.bonus,goal:GOAL.k?{k:GOAL.k,j:GOAL.j}:null})});
   if(!R.quietAsk)cz("ask",null,R.final||R.boss||R.bonus||R.q.sp?3:2);R.quietAsk=false}
 function paintQ(){var el=$("qTxt"),t=R.q.t,sp=R.q.sp,open=R.st==="ask"||R.st==="catch";
   if(sp==="guess"){if(open||!$("gBar"))guessBuild();else fitQ();return}
@@ -1817,7 +1835,7 @@ function guessBuild(){var g=R.q.g,el=$("qTxt"),d=String(g.hi0).length,W=$("qcard
   a.style.minWidth=b.style.minWidth=(w+.01).toFixed(3)+"em";el.style.fontSize=Math.max(18,Math.min(60*W*.86/Math.max(1,l),H*.34,130))+"px";guessPaint();fitQ()}
 function guessPaint(){GQ=false;var g=R.q&&R.q.g,a=$("gLo"),b=$("gHi"),i=$("gBar");if(!g||!a||!i)return;
   [[a,g.lo],[b,g.hi]].forEach(function(x){var t=String(x[1]),e=x[0];if(e.textContent===t)return;var first=!e.dataset.v;e.textContent=t;e.dataset.v=1;if(first)return;e.classList.remove("in");void e.offsetWidth;e.classList.add("in")});
-  i.style.left=((g.lo-1)/(g.hi0-1)*100).toFixed(1)+"%";i.style.right=((g.hi0-g.hi)/(g.hi0-1)*100).toFixed(1)+"%"}
+  a.parentNode.classList.toggle("bare",g.hi-g.lo===2);i.style.left=((g.lo-1)/(g.hi0-1)*100).toFixed(1)+"%";i.style.right=((g.hi0-g.hi)/(g.hi0-1)*100).toFixed(1)+"%"}
 /* ⚡ one number after the other, then «= ?», again and again; the dots say which one is on. Less than a change every 0.9 s: it
    moves, it does not flicker. Its own timer (the game's clock ticks every 200 ms), and it waits with the game */
 var FLT=0;
@@ -1878,16 +1896,21 @@ function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")r
   R.got.add(p.id);if(n!==R.q.a)R.altn++;R.hits.push({p:p,at:now(),late:(R.wrong[p.id]||0)>=3});statSoon();comFeed(function(C){C.right({id:p.id,nick:p.nick},(now()-R.t0)/1000)});
   if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===5||hk===10||hk===20||hk===40||hk===70||hk===100||hk%100===0)cz("count",function(){return {left:comLeft(),at:(now()-R.t0)/1000}},hk>=20?2:1);if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)(function(){var pc=vzPick("count","countnum",{k:hk},hk,.6);vz(pc[0],pc[1],hk>=20?2:1)})()}}
 function guessIn(p,n){var g=R.q.g,d=RD.narrow(R.q,n);R.ans[p.id]=n;R.who.add(p.id);chip(p,n,d);padPush(p,n,false,d);statSoon();comFeed(function(C){C.guess({id:p.id,nick:p.nick},n,g.lo,g.hi)});
-  if(!g.moved)return;if(!GQ){GQ=true;requestAnimationFrame(guessPaint)}var t=now();if(t-(R.gs||0)>400){R.gs=t;sfx("tick",.5,d==="up"?1.3:.85)}if(!R.hits.length)cz("narrow",null,1)}
+  if(!g.moved)return;if(!GQ){GQ=true;requestAnimationFrame(guessPaint)}var t=now();if(t-(R.gs||0)>400){R.gs=t;sfx("tick",.5,d==="up"?1.3:.85)}if(!guessBare(t)&&!R.hits.length)cz("narrow",null,1)}
+/* build 297: the limits also move by themselves (rounds.js: steps, closeIn), until only the number is left between them: then the ?
+   turns green, and the line below and the voice say that it can be written now */
+function guessStep(t){var g=R.q.g,n=g.ts.length,m=false;while(g.k<n&&t-R.t0>=g.ts[g.k]*1000){g.k++;if(RD.closeIn(R.q,n-g.k+1))m=true}if(!m)return;
+  if(!GQ){GQ=true;requestAnimationFrame(guessPaint)}comFeed(function(C){C.limits(g.lo,g.hi)});if(guessBare(t))return;sfx("blip",.5,1.1);if(!R.hits.length)cz("narrow",null,1)}
+function guessBare(t){var g=R.q.g;if(g.bare||g.hi-g.lo!==2)return false;g.bare=+((t-R.t0)/1000).toFixed(1);sfx("sparkle",.6);cz("bare",null,2);return true}
 function comLeft(){return Math.max(0,Math.ceil((R.end-now())/1000))}
 /* many people sending the same wrong number: a word about it while they can still answer again (once a question, from
    4 of them on, or one in eight of those who played) */
 function comWrong(p,n){comFeed(function(C){C.wrong({id:p.id,nick:p.nick},n)});if(R.st!=="ask"&&R.st!=="catch")return;var min=Math.max(4,Math.ceil(R.who.size*.12));if(R.cw<1&&R.wc[n]>=min&&comLeft()>5||R.cw<1&&!R.hits.length&&R.bad===8){R.cw=1;cz("wrong",{min:min},2)}}
 /* the first right answer: the question stays open a few more seconds for the others */
 function catchStart(){R.st="catch";R.catchAt=now();var hp=R.hits[0]&&R.hits[0].p;
-  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0&&TEAM[h0.p.id]&&teamScores().length>=2&&Math.random()<.35&&teamSay("tfirst",TEAM[h0.p.id])){}else if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=R.q.sp==="guess"?R.catchAt+12000:w<0||R.final?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
+  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0&&TEAM[h0.p.id]&&teamScores().length>=2&&Math.random()<.35&&teamSay("tfirst",TEAM[h0.p.id])){}else if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=w<0||R.final||R.q.sp==="guess"?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
   if(hp)cz("first",function(){return {left:comLeft(),mult:multOf(),isNew:!hp.ever&&!XP0[hp.id]&&!xpOf(hp.id),back:!hp.ever&&xpOf(hp.id)>=5,team:TEAM[hp.id]&&teamScores().length>=2?comTeam(TEAM[hp.id]):""}},3);
-  askSet(OPENASK);$("qAsk").classList.add("open");sfx("ding",.8)}
+  if(!R.q.g)askSet(OPENASK);$("qAsk").classList.add("open");sfx("ding",.8)}
 function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent;$("qStat").innerHTML="👥 "+R.who.size+"<s> · </s>"+(R.q.sp==="guess"?"🔎 "+R.q.g.n:"<b>❌ "+R.bad+"</b>")+"<s> · </s><i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
 
 /* 💡 the hint: by itself after a bit more than half the time (outside TikTok-safe mode also straight away when someone
@@ -1908,23 +1931,25 @@ function reveal(){stRound();R.st="reveal";TOUR.q=(TOUR.q||0)+1;var sp=R.q.sp||""
   var top=null,tc=0;for(var k in R.wc)if(R.wc[k]>tc){tc=R.wc[k];top=k}
   var qs=$("qTxt").querySelectorAll(".q"),ds=String(R.q.a);
   if(qs.length>1&&qs.length===ds.length)Array.prototype.forEach.call(qs,function(q,i){q.textContent=ds[i];q.classList.add("sol")});else if(qs.length){qs[0].textContent=ds;qs[0].classList.add("sol")}
-  $("rWin").innerHTML="";$("rA").textContent=R.q.a+(R.q.alt&&R.q.alt.length?" · "+R.q.alt.join(" · "):"");$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;
+  /* solo: nothing reads the live (the host's choice), so it cannot say that nobody knew it: the answer, how to get there, and on */
+  var solo=alone()&&!hits.length;
+  $("rWin").innerHTML="";$("rA").textContent=R.q.a+(R.q.alt&&R.q.alt.length?" · "+R.q.alt.join(" · "):"");$("reveal").classList.toggle("none",!hits.length&&!solo);$("reveal").classList.toggle("solo",solo);if(solo)pastAdd();$("rNone").hidden=!!hits.length||solo;
   $("rTrap").hidden=tc<2;if(tc>=2)$("rTrap").innerHTML="😈 "+tc+" said <b>"+esc(top)+"</b> ❌ · "+tc+" dijeron "+esc(top);
-  var tight=$("qcard").clientHeight<225;$("reveal").classList.toggle("tight",tight);var wy=R.bad>=2?why(R.q):null;$("rWhy").hidden=!wy;var ga=sp==="guess"?R.q.g.at||R.q.g.n:0;if(ga){$("rWhy").hidden=false;$("rWhy").innerHTML="🔎 <span>"+ga+(ga===1?" guess":" guesses")+"</span> <span>· "+ga+(ga===1?" intento":" intentos")+"</span>"}var tp=!wy&&R.bad>=2?tipOf(R.q):"";if(tp){$("rWhy").hidden=false;$("rWhy").innerHTML="💡 <span>"+esc(tp)+"</span>"}if(wy)$("rWhy").innerHTML="🧮 "+wy.s.split(" = ").map(function(x,i){return "<span>"+(i?"= ":"")+esc(x)+"</span>"}).join(" ")+(wy.r&&!(tight&&tc>=2)?"<small>"+wy.r+"</small>":"");
-  $("reveal").hidden=false;$("qcard").classList.add(hits.length?"solved":"unsolved");$("qStat").className="res";
-  $("qStat").innerHTML=hits.length?"✅ "+hits.length+(R.who.size>=3?" · "+Math.min(100,Math.round(hits.length/R.who.size*100))+"%":"")+" · 🥇 "+nm(hits[0].p)+(sp==="guess"?"":" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s")+" +"+res[0].g:sp==="guess"?"❌ Nobody found it · Nadie lo encontró":"❌ Nobody got it · Nadie acertó";
+  var tight=$("qcard").clientHeight<225;$("reveal").classList.toggle("tight",tight);var wy=R.bad>=2||solo?why(R.q):null;$("rWhy").hidden=!wy;var ga=sp==="guess"?R.q.g.at||R.q.g.n:0;if(ga){$("rWhy").hidden=false;$("rWhy").innerHTML="🔎 <span>"+ga+(ga===1?" guess":" guesses")+"</span> <span>· "+ga+(ga===1?" intento":" intentos")+"</span>"}var tp=!wy&&(R.bad>=2||solo)?tipOf(R.q):"";if(tp){$("rWhy").hidden=false;$("rWhy").innerHTML="💡 <span>"+esc(tp)+"</span>"}if(wy)$("rWhy").innerHTML="🧮 "+wy.s.split(" = ").map(function(x,i){return "<span>"+(i?"= ":"")+esc(x)+"</span>"}).join(" ")+(wy.r&&!(tight&&tc>=2)?"<small>"+wy.r+"</small>":"");
+  $("reveal").hidden=false;$("qcard").classList.add(hits.length||solo?"solved":"unsolved");$("qStat").className="res";
+  $("qStat").innerHTML=hits.length?"✅ "+hits.length+(R.who.size>=3?" · "+Math.min(100,Math.round(hits.length/R.who.size*100))+"%":"")+" · 🥇 "+nm(hits[0].p)+(sp==="guess"?"":" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s")+" +"+res[0].g:solo?"⏱ Time's up · Se acabó el tiempo":sp==="guess"?"❌ Nobody found it · Nadie lo encontró":"❌ Nobody got it · Nadie acertó";
   $("qHint").hidden=true;fitQ();
-  sfx("hit",.7);if(hits.length){setTimeout(function(){sfx("tada",.9)},120);confetti();if(hits.length>=8||R.boss||R.final)setTimeout(function(){sfx("crowd",.55)},350)}else if(tc>=2)setTimeout(function(){sfx("aww",.6)},200);else sfx("fail",.6);
+  sfx("hit",.7);if(hits.length){setTimeout(function(){sfx("tada",.9)},120);confetti();if(hits.length>=8||R.boss||R.final)setTimeout(function(){sfx("crowd",.55)},350)}else if(tc>=2)setTimeout(function(){sfx("aww",.6)},200);else if(!solo)sfx("fail",.6);
   var lead0=VZ.lead;paintRank();saveRank();vzReveal(hits,tc,top,lead0);comResult(hits,res);if(!goalStep()&&!said)recStep(hits);else recStep(hits,true);
   /* everyone right appears: the first 8 on the winners board, then pages of names (a big crowd makes the announcement 20–32 s) */
-  R.rv0=now();R.next=now()+(R.boss||R.final?4000:3000);R.big=Math.min(8,hits.length);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
+  R.rv0=now();R.next=now()+(solo?wy||tp?6500:4500:R.boss||R.final?4000:3000);R.big=Math.min(8,hits.length);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
   hits.slice(8).forEach(function(h,j){BQ.push([h,res[j+8]])})}
 /* the result of a question, told to the commentator: the ranking after it, who is new, who came back, who reached a new level */
 function comTeams(C){C.teams(teamScores().slice(0,6).map(function(t){return {cc:t.cc,name:comTeam(t.cc),pts:t.pts,n:t.n}}))}
 function comResult(hits,res){comFeed(function(C){comTeams(C);var L=[];
   for(var i=0;i<hits.length&&L.length<12;i++){var c=res[i],p=hits[i].p,rank=c.up&&LVT.some(function(t){return t[0]>1&&t[0]===c.up});if(c.nw||c.back||c.up>1||c.st>=3)L.push({id:p.id,isNew:c.nw,back:c.back&&!(c.st>=3),lives:c.st>=3?c.st:0,level:c.up>1?c.up:0,rank:rank})}
-  C.result({who:R.who.size,board:ranked().slice(0,60).map(function(p){return {id:p.id,nick:p.nick,pts:p.pts,run:runOf(p),ok:p.ok}}),people:L,firstTeams:hits.slice(0,5).map(function(h){return TEAM[h.p.id]?comTeam(TEAM[h.p.id]):""})})});
+  C.result({who:R.who.size,solo:alone()&&!hits.length,board:ranked().slice(0,60).map(function(p){return {id:p.id,nick:p.nick,pts:p.pts,run:runOf(p),ok:p.ok}}),people:L,firstTeams:hits.slice(0,5).map(function(h){return TEAM[h.p.id]?comTeam(TEAM[h.p.id]):""})})});
   cz("result",{answer:R.prep||""},4)}
 /* 🧮 the working, on the reveal when 2 or more got it wrong (the question itself is under the reveal). Most wrong answers in
    the lives of 26–28 Dec were the order of operations, the same mistake again and again: 10 − 2 + 2 → 6 (10), 12 − 2 + 2 →
@@ -2005,15 +2030,19 @@ function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
     if(sec<=5&&sec>0&&sec!==R.sec){R.sec=sec;sfx("tick",.55,sec===1?1.5:1);if(sec<=3)sfx("heart",.5)}
     if(left<=1450&&left>0&&!R.vd&&span>=8000){R.vd=true;sfx("drum",.55)}   /* the last 5 seconds tick */
     if((R.st==="ask"||R.st==="catch")&&!R.vh&&R.dur>=25&&sec===Math.round(R.dur/2)&&sec>12){R.vh=true;vz("half",null,R.st==="ask"?2:1);cz("half",function(){return {left:comLeft()}},1)}
-    if(left<2300&&left>0&&!R.prep&&R.dur>=12&&natOn()&&cfg.voz!=="off"&&!TALK){comFeed(function(C){R.prep=C.answer()});natPrep(R.prep)}
+    /* the line with the answer is made ready while the question is still open. Build 297: on a phone that needs more than half a second
+       of work for a second of speech it begins at half time (1 January: 2.1 s in the live, so 2.3 s before the end was too late), and
+       asks again just before the end: what is ready costs nothing, what another line pushed aside is made then */
+    if(left>0&&R.dur>=12&&natOn()&&cfg.voz!=="off"&&!TALK&&(R.pq||0)<2&&(left<2300||NAT.rt>.5&&!R.pq&&left<R.dur*500&&now()>VZ.busy)){R.pq=left<2300?2:1;if(!R.prep)comFeed(function(C){R.prep=C.answer()});natPrep(R.prep)}
     if(sec===20&&R.dur>=30&&!R.v20){R.v20=true;if(Math.random()<.5)vz("secleft",{num:20,k:20},1)}
     if(R.st==="ask"&&!R.vq&&t-R.t0>15000&&t-(VZ.chatAt||0)>18000&&sec>6){R.vq=true;if(t-(VZ.quietAt||0)>120000){VZ.quietAt=t;vz("quiet",null,2);cz("quiet",null,2)}}
     if(sec===10&&!R.v10&&R.dur>=20){R.v10=true;if(R.st==="ask")vz("t10",null,R.hits.length?1:2);cz("ten",null,R.hits.length?1:2)}
     if(sec===3&&R.st==="ask"&&!R.v3&&Math.random()<.35){R.v3=true;vz("cd",null,2)}
     if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1);cz("five",null,1)}
+    if(R.q.g)guessStep(t);
     /* the line under the question: how to answer (or "still open"), the country call, and every 15 s what is coming next */
-    if(R.st==="ask"||R.st==="catch"){var s5=Math.floor((t-R.t0)/5000),sl=s5%3,qa=$("qAsk"),nx=s5===4?extraUp():sl===2?nextUp():"",op=R.st==="catch",k=nx?"n"+nx:op?"o":sl===1&&cfg.teams!==false&&R.q.sp!=="guess"?"f":"a";
-      if(qa.dataset.fa!==k){qa.dataset.fa=k;askSet(nx||(op?OPENASK:k==="f"?FLAGASK:askLine()));qa.classList.toggle("open",op&&!nx)}}
+    if(R.st==="ask"||R.st==="catch"){var s5=Math.floor((t-R.t0)/5000),sl=s5%3,qa=$("qAsk"),nx=alone()||R.q.g?"":s5===4?extraUp():sl===2?nextUp():"",op=R.st==="catch",k=R.q.g?"g"+R.q.g.lo+"-"+R.q.g.hi:nx?"n"+nx:op?"o":sl===1&&cfg.teams!==false&&!alone()&&R.q.sp!=="guess"?"f":"a";
+      if(qa.dataset.fa!==k){qa.dataset.fa=k;askSet(R.q.g?askLine():nx||(op?OPENASK:k==="f"?FLAGASK:ASK));qa.classList.toggle("open",op&&!nx)}}
     if(left<=0)reveal()}
   else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&(Date.now()>=TOUR.end||R.final))endTour();else if(cfg.safe&&cfg.hostLed)hold();else if(voteDue())startVote();else startRound()}
   else if(R.st==="vote"){var vl=Math.max(0,R.vote.end-t);$("timer").textContent=Math.ceil(vl/1000);$("tfill").style.transform="scaleX("+(vl/10000)+")";if(vl<=0)endVote()}
@@ -2174,7 +2203,7 @@ setInterval(function(){if(!PAD.busy&&PQ.length)padNext()},500);
 var LASTPOS={};
 function rankN(){var top=$("rows").getBoundingClientRect().top,bot=$("rank").getBoundingClientRect().bottom,row=Math.max(22,innerHeight*0.027)+innerHeight*0.004;return Math.max(0,Math.min(7,Math.floor((bot-top-4)/row)))}
 function paintRank(){try{paintTeams()}catch(e){}var brk=R.st==="break"&&FINAL,all=brk?FINAL:ranked(),t=now(),pos={};
-  $("rkH").textContent=!tourMs()?"🏆 Leaderboard":(brk?"🏁":"🏆")+" Tournament "+TOUR.no;$("rkS").textContent=!tourMs()?"Clasificación":brk?"Final · النتيجة":"Torneo · بطولة";
+  $("rkH").textContent=alone()?"🧠 Last questions":!tourMs()?"🏆 Leaderboard":(brk?"🏁":"🏆")+" Tournament "+TOUR.no;$("rkS").textContent=alone()?"Últimas preguntas":!tourMs()?"Clasificación":brk?"Final · النتيجة":"Torneo · بطولة";
   all.forEach(function(p,i){pos[p.id]=i});$("rankEmpty").hidden=!!all.length;if(!all.length)paintCall();$("rkN").textContent=all.length?all.length+" 👤":"";
   var moved=function(p){if(brk)return false;var o=LASTPOS[p.id];return (o===undefined||o>pos[p.id])&&p.up&&t-p.up<4000};
   var fire=function(p){var r=runOf(p);return r?'<span class="fire">🔥'+r+'</span>':""};
@@ -2275,13 +2304,13 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;if(/^(
   if(who&&e.type!=="status"&&e.type!=="host")W.who.add(String(who));
   /* what TikTok's own tools sent the host's session (AI summary, LIVE Center bar, live manager): kept in the record only */
   if(e.type==="note"){stEv("note",{m:String(e.m||"").slice(0,40),text:String(e.text||"").slice(0,1500),hex:String(e.hex||"").slice(0,320)});return}
-  if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,2000)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,1000));warnShow(String(e.text||""));return}
+  if(e.type==="warn"){var wn={text:String(e.text||"").slice(0,2000)};if(e.hex&&SES.ev.filter(function(x){return x.k==="warn"&&x.hex}).length<2)wn.hex=String(e.hex).slice(0,8000);/* the notice's own bytes: its numbers too */stEv("warn",wn);appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,1000));warnShow(String(e.text||""));return}
   if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
   else if(e.type==="gift"){suppAdd(e);if(cfg.gthx){thxGift(e);comGift(e)}W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
   else if(e.type==="join"){W.j++;ST.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1);cz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1);cz("follow",{nick:e.nick},1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   else if(e.type==="share"){W.sh++;stEv("share",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   if(e.type==="golive"){onGoLive(e);return}
-  if(e.type==="status"){setStatus(e.ok,e.text,e.code);netStatus(!!e.ok);var se={ok:!!e.ok,text:String(e.text||"").slice(0,80)};if(e.code)se.code=String(e.code).slice(0,12);stEv("status",se);return}
+  if(e.type==="status"){var al0=alone();CONN=String(e.code||"");if(al0!==alone()){TOUR.end=Date.now()+tourMs();TOUR.warned=false;try{paintRank()}catch(x){}}if(/^(nopage|ended)$/.test(CONN))NOLIVE=true;else if(CONN==="own")NOLIVE=false;setStatus(e.ok,e.text,e.code);if(CONN==="off")netOff();else netStatus(!!e.ok);var se={ok:!!e.ok,text:String(e.text||"").slice(0,80)};if(e.code)se.code=String(e.code).slice(0,12);stEv("status",se);return}
   if(e.type==="remove"){if(e.user){P.delete(String(e.user));paintRank()}return}
   if(e.type==="gift"&&cfg.safe){mon.g+=Math.max(1,e.count|0);monSoon();return}
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(VZ.gAt===undefined)VZ.gAt={};var gk=String(e.user||e.nick||"");if(VZ.gAt[gk]===undefined||now()-VZ.gAt[gk]>20000){VZ.gAt[gk]=now();vzN("gift",{nick:e.nick,id:e.user},null,2)}if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});if(!cfg.safe)showHint(String(e.nick||e.user||""));monSoon();return}
@@ -2351,7 +2380,7 @@ function dropCheck(){if(SES.drop)return;var d=dropOf(SES.rows);if(!d)return;
 function dropsOf(S){return (S.ev||[]).filter(function(e){return e.k==="drop"&&(e.w||dropOf((S.rows||[]).filter(function(r){return r.t<=e.t})))})}
 function stRound(){var ts=R.hits.map(function(h){return (h.at-R.t0)/1000}).sort(function(x,y){return x-y}),pc=function(f){return ts.length?+ts[Math.min(ts.length-1,Math.floor(ts.length*f))].toFixed(1):null};
   var wt=null,wn=0;for(var k in R.wc)if(R.wc[k]>wn){wn=R.wc[k];wt=+k}
-  var gs=R.q.g;SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,g:gs?gs.n:undefined,j:ST.j-(R.j0||0),q:(gs?"1 < ? < "+gs.hi0:String(R.q.t)).slice(0,70).replace(/\n/g," | "),a:R.q.a,alt:R.q.alt?R.q.alt.join("/"):"",
+  var gs=R.q.g;SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,g:gs?gs.n:undefined,go:gs?gs.out:undefined,gb:gs?gs.bare:undefined,j:ST.j-(R.j0||0),q:(gs?"1 < ? < "+gs.hi0:String(R.q.t)).slice(0,70).replace(/\n/g," | "),a:R.q.a,alt:R.q.alt?R.q.alt.join("/"):"",
   secs:Math.round((now()-R.t0)/1000),who:R.who.size,ok:R.hits.length,bad:R.bad,first:R.hits.length?+((R.hits[0].at-R.t0)/1000).toFixed(1):null,p50:pc(.5),p90:pc(.9),
   wtop:wt,wtopn:wn,echo:R.echo||0,stale:R.stale||0,altn:R.altn||0,v0:R.v0||0,v1:ST.v});
   if(SES.rounds.length>1500)SES.rounds.shift()}
@@ -2382,7 +2411,8 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   var tp=S.rounds.filter(function(r){return r.p90!=null&&r.ok>=5&&r.cat!=="guess"});if(tp.length){var md=function(k){var v=tp.map(function(r){return r[k]}).sort(function(a,b){return a-b});return v[v.length>>1]};
     L.push("","Right answers arrive: half within "+md("p50")+" s, 90% within "+md("p90")+" s (question open "+md("secs")+" s · "+tp.length+" questions)")}
   /* build 295: the secret numbers, the goals of the tournaments, a special round switched off */
-  var gr=S.rounds.filter(function(r){return r.cat==="guess"});if(gr.length){var gn=0,gf=0;gr.forEach(function(r){gn+=r.g||0;if(r.ok)gf++});L.push("","🔎 Guess the number: "+gr.length+" times · found "+gf+" · "+Math.round(gn/gr.length)+" guesses each")}
+  var gr=S.rounds.filter(function(r){return r.cat==="guess"});if(gr.length){var gn=0,gf=0,gw=0,gk=0,go=0,gm=0;gr.forEach(function(r){gn+=r.g||0;gw+=r.who||0;gk+=r.ok||0;if(r.go!=null){go+=r.go;gm+=r.g||0}if(r.ok)gf++});
+    L.push("","🔎 Guess the number: "+gr.length+" times · found "+gf+" · "+Math.round(gn/gr.length)+" guesses each"+(gw?" · by "+Math.round(100*gk/gw)+"% of those who played":"")+(gm?" · "+Math.round(100*go/gm)+"% of the guesses outside the limits shown":""))}
   var gl=S.ev.filter(function(e){return e.k==="goal_set"}).length,gw=S.ev.filter(function(e){return e.k==="goal"}).length;if(gl)L.push("🎯 Goals for everybody: "+gl+" set · "+gw+" reached");
   S.ev.forEach(function(e){if(e.k==="spec_off")L.push("🎲 "+((SPN[e.kind]||[])[1]||e.kind)+" switched off at "+hm(e.t)+": "+e.m+" more viewers in 100 left per minute ("+e.n+" times shown)")});
   var ec=0,stl=0;S.rounds.forEach(function(r){ec+=r.echo||0;stl+=r.stale||0});if(ec||stl)L.push("","Not counted as wrong: "+ec+" answers to the previous question (sent again or late) · "+stl+" comments written before the question appeared");
@@ -2404,7 +2434,11 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   /* turned off with the switch before the first viewer came: the whole live without the reader (the reader may have
      opened when the app started, before the host turned it off) */
   var sw=S.rdSw||[],swl=sw.length?sw[sw.length-1]:null,v1=(S.rows||[]).filter(function(r){return r.v>0})[0];if(swl&&!swl[1]&&(!v1||swl[0]<=v1.t))rdOn=false;
-  if(rdOn||sw.length||D.some(function(l){return /conn:/.test(l)}))L.push("","Connection: "+(rdOn?"normal (guest) + web reader (your TikTok login)":"normal (guest) only, the web reader was off"));
+  var WY=noticeOf(S),gOff=WY.gd==="off";
+  if(rdOn||sw.length||D.some(function(l){return /conn:/.test(l)}))L.push("","Connection: "+(rdOn?gOff?"only your TikTok page (your login), the normal connection (guest) was off":"normal (guest) + web reader (your TikTok login)":gOff?"none, as you chose: nothing read this live":"normal (guest) only, the web reader was off"));
+  if(S.gin&&!gOff)L.push("The normal connection (guest) came into the live at "+hm(S.gin)+(WY.at>S.gin?"; TikTok's notice came "+((WY.at-S.gin)/6e4).toFixed(1)+" min later":""));
+  if(S.gd&&S.gd.length>1)L.push("The normal connection, by your choice: "+S.gd.map(function(x){return (x[1]?"on":"off")+" at "+hm(x[0])}).join(" · "));
+  if(S.ctl)L.push("TikTok said on the connection: "+S.ctl.slice(0,5).map(function(x){return (x[1]==="suspended"?"live suspended":"live ended")+" at "+hm(x[0])}).join(" · "));
   if(sw.length)L.push("The web reader (your login), by the switch in Settings: "+sw.map(function(x){return (x[1]?"on":"off")+" at "+hm(x[0])}).join(" · ")+(swl[1]?"":" · TikTok's notices reach the app only through the web reader, so after it went off these stats cannot show them (TikTok's own app still does)"));
   if(cs){var c3=[+cs[1],+cs[2],+cs[3],+(cs[4]||0)],ct=c3[0]+c3[1]+c3[2]+c3[3];L.push("Comments by connection: "+ct+" in all · by both "+c3[0]+" · only by the normal connection "+c3[1]+" · only by the web reader "+c3[2]+(c3[3]||+cs[5]?" · read from the page's list "+c3[3]+(+cs[5]?", its repeats not sent "+cs[5]:""):"")+(ct?" (the web reader alone brought "+Math.round(100*(c3[2]+c3[3])/ct)+"%)":""))}
   [[gs,"Gift messages"],[ks,"Tap messages"]].forEach(function(x){var g=x[0];if(!g)return;var b=+g[2],o=+g[3],w=+g[4],t=b+o+w;L.push(x[1]+" by connection: "+t+" in all · by both "+b+" · only by the normal connection "+o+" · only by the web reader "+w+(t?" (the web reader alone brought "+Math.round(100*w/t)+"%)":""))});
@@ -2434,8 +2468,8 @@ function csvOf(L){L=[].concat(L);var q=function(v){v=v==null?"":String(v);return
   L.forEach(function(S){var dr=dropsOf(S);(S.ev||[]).forEach(function(e){if(e.k==="warn")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok notice",e.text].map(q).join(","));
     else if(e.k==="drop"&&dr.indexOf(e)>=0)out.push([lv(S),new Date(e.t).toLocaleTimeString(),"New viewers stopped",e.jb+" -> "+e.jn+" every 30 s, "+e.v+" viewers"+(e.notice?", notice came":", no notice")].map(q).join(","));
     else if(e.k==="note")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok to the host: "+e.m,e.text||(e.hex?"bytes "+e.hex:"")].map(q).join(","))})});
-  if(!YT){out.push("","live,minutes,peak_viewers,questions,web_reader,questions_led_by,announcer,tiktok_notice,notice_minute");
-    L.forEach(function(S){var x=noticeOf(S),s=noticeState(x);out.push([lv(S),x.min.toFixed(1),x.pk,(S.rounds||[]).length,x.rd||"?",x.led||"?",x.voz||"?",s===null?"not known":(s?"yes":"no")+(!x.at&&x.saw!==null?" (the host said)":""),x.at?x.atMin.toFixed(1):""].map(q).join(","))})}
+  if(!YT){out.push("","live,minutes,peak_viewers,questions,web_reader,questions_led_by,announcer,tiktok_notice,notice_minute,normal_connection,notice_minutes_after_it");
+    L.forEach(function(S){var x=noticeOf(S),s=noticeState(x);out.push([lv(S),x.min.toFixed(1),x.pk,(S.rounds||[]).length,x.rd||"?",x.led||"?",x.voz||"?",s===null?"not known":(s?"yes":"no")+(!x.at&&x.saw!==null?" (the host said)":""),x.at?x.atMin.toFixed(1):"",x.way?x.gd:"?",x.at&&x.gin?((x.at-x.gin)/6e4).toFixed(1):""].map(q).join(","))})}
   return "﻿"+out.join("\n")}
 /* the live shown in Stats and exported as the summary: this one, or the last one with data (a live that never went on
    air has no lines: the export of 27 Dec 21:25 had an empty sheet because of that) */
@@ -2461,11 +2495,14 @@ function noticeOf(S){var R=S.rows||[],D=S.dbg||[],v1=null,pk=0;R.forEach(functio
   var sw=S.rdSw||[],on=!!S.reader||D.some(function(l){return /Lector web|Sesión de TikTok guardada/.test(l)}),st=on||sw.length?1:0,mix=false;
   sw.forEach(function(x){if(v1&&x[0]>v1.t){if(+x[1]!==st)mix=true}st=+x[1]});
   var rd=mix?"part":st?"on":sw.length||D.some(function(l){return /conn: .*Conectado a la sala/.test(l)})?"off":"";
+  /* the normal connection (a guest): on in every live until build 296, since then the host's choice (written at each start) */
+  var gs=S.gd||[],gst=gs.length?+gs[0][1]:1,gmix=false;gs.forEach(function(x){if(v1&&x[0]>v1.t&&+x[1]!==gst)gmix=true;gst=+x[1]});var gd=gmix?"part":gst?"on":"off";if(!rd&&gs.length)rd="off";
+  var page=rd==="on"||rd==="part",way=!rd?"":page?gd==="off"?"page":"both":gd==="off"?"none":"guest";
   var sv=(S.ev||[]).filter(function(e){return e.k==="settings"&&e.cfg}),c=S.cfg0||(sv[0]&&sv[0].cfg)||null;
   /* who started the questions: the host, the timer, or both (changed after the first viewer came) */
   var by=function(c){return c.safe!==false&&c.hostLed?"host":"auto"},led=c?by(c):"";
   sv.forEach(function(e){var l=by(e.cfg);if(l!==led&&led!=="part")led=v1&&e.t>v1.t?"part":l});
-  return {S:S,t0:t0,min:Math.max(0,end-t0-off)/6e4,pk:pk,at:at,atMin:at?Math.max(0,(at-t0)/6e4):null,rd:rd,led:led,voz:c?(c.voz==="off"?"off":"on"):"",
+  return {S:S,t0:t0,min:Math.max(0,end-t0-off)/6e4,pk:pk,at:at,atMin:at?Math.max(0,(at-t0)/6e4):null,rd:rd,gd:gd,way:way,gin:S.gin||0,led:led,voz:c?(c.voz==="off"?"off":"on"):"",
     saw:S.saw===1||S.saw===0?S.saw:null}}
 /* shown: 1 the notice came, 0 it did not, null not known (the reader was off and the host has not said) */
 function noticeState(x){return x.at?1:x.saw!==null?x.saw:x.rd==="on"?0:null}
@@ -2475,13 +2512,13 @@ function paintNotices(L){var X=L.filter(function(S){return (S.rows||[]).length>=
   var tot=function(is){var n=0,w=0,m=0,q=0;X.forEach(function(x){if(!is(x))return;if(x.min<6&&!x.at&&x.saw!==1)return;var s=noticeState(x);if(s===null){q++;return}n++;m+=x.at?Math.min(x.atMin,x.min||x.atMin):x.min;w+=s});
     return (n?"notice in <b>"+w+" of "+n+(n===1?" live":" lives")+"</b> · "+(w?"one every "+Math.round(m/w)+" min of live":Math.round(m)+" min of live in all"):q?"not known yet":"no live yet")+(q?" · "+q+(q===1?" live":" lives")+" for you to answer below":"")};
   $("nlH").textContent=YT?"Previous lives":"⚠️ TikTok's notice, live by live";$("nlN").hidden=$("nlT").hidden=YT;
-  $("nlT").innerHTML=[["🔑 Web reader on",function(x){return x.rd&&x.rd!=="off"}],["⏸ Web reader off",function(x){return x.rd==="off"}],
+  $("nlT").innerHTML=[["🔑 My page only",function(x){return x.way==="page"}],["🔑 👤 My page and the normal connection",function(x){return x.way==="both"}],["👤 Normal connection only",function(x){return x.way==="guest"}],["🚫 No connection",function(x){return x.way==="none"}],
     ["▶ You started the questions",function(x){return x.led==="host"}],["⏱ Questions by the timer",function(x){return x.led==="auto"}]].map(function(l){return "<div>"+l[0]+": "+tot(l[1])+"</div>"}).join("");
   $("nlL").innerHTML=X.map(function(x){var S=x.S,s=noticeState(x),d=new Date(S.start),
       when=d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" "+hm(S.start),
       res=YT?"":x.at?'<span class="w">⚠️ notice at minute '+x.atMin.toFixed(0)+'</span>':x.saw===1?'<span class="w">⚠️ notice (you said so)</span>':x.saw===0?'<span class="g">✅ no notice (you said so)</span>':x.rd==="on"?'<span class="g">✅ no notice came</span>':'<span>❔ not known</span>';
     return '<div class="nr"><div class="n1"><b>'+when+(S===SES?" · this live":"")+'</b>'+res+'</div><div class="n2">'+Math.round(x.min)+' min · 👥 '+(x.pk||"—")+' · '+(S.rounds||[]).length+' questions'
-      +(YT?"":" · "+(x.rd==="on"?"🔑 reader on":x.rd==="off"?"⏸ reader off":x.rd==="part"?"🔑 reader on for part of it":"reader ?")+(x.led?" · "+(x.led==="host"?"▶ you led":x.led==="part"?"▶ you led part of it":"questions by timer"):"")+(x.voz?" · "+(x.voz==="on"?"🤖 voice":"no voice"):""))+'</div>'
+      +(YT?"":" · "+({page:"🔑 page only",both:"🔑 👤 page + normal",guest:"👤 normal only",none:"🚫 no connection"}[x.way]||"connection ?")+(x.rd==="part"?" (the page for part of it)":"")+(x.gd==="part"?" (the normal one for part of it)":"")+(x.at&&x.gin&&x.at>x.gin?", notice "+Math.round((x.at-x.gin)/6e4)+" min after 👤":"")+(x.led?" · "+(x.led==="host"?"▶ you led":x.led==="part"?"▶ you led part of it":"questions by timer"):"")+(x.voz?" · "+(x.voz==="on"?"🤖 voice":"no voice"):""))+'</div>'
       +(!YT&&!x.at&&x.rd!=="on"?'<div class="n3">'+(x.saw===null?'<span>Did TikTok show its notice? · <bdi>هل ظهر إشعار تيك توك؟</bdi></span>':"")
         +(x.saw!==1?'<button class="btn" data-t="'+S.start+'" data-v="1">⚠️ Yes · <bdi>ظهر</bdi></button>':"")+(x.saw!==0?'<button class="btn" data-t="'+S.start+'" data-v="0">✅ No · <bdi>لم يظهر</bdi></button>':"")+'</div>':"")+'</div>'}).join("")||'<div class="nr">—</div>'}
 $("nlL").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(b)sawSet(+b.dataset.t,+b.dataset.v)};
@@ -2506,6 +2543,17 @@ $("stClr").onclick=function(){if(!confirm("Delete the statistics of the old live
    the live for 12 s, the game waits ("Reconnecting"); it goes on by itself as soon as the connection or anything from the
    live is back, or when the host touches the screen. Every clock moves on by the time paused (the question keeps what it
    had left, at least 15 s) */
+/* CONN: what the app last said about the connection, in one word (ST_TX below). "off": the host chose no connection (build
+   297), so nothing that viewers write reaches the game: it goes on as a plain quiz, never waits for the live and never says
+   that nobody knew the answer */
+var CONN="";function alone(){return CONN==="off"}
+function netOff(){NET.ok=NET.was=false;if(PAUSED&&PAUSE_WHY==="net"&&!AWAY)resumeGame("off")}
+/* only my page reads the live and it has been silent for 45 s: one tap brings the normal connection in too */
+function pzGuest(){if(!PAUSED||PAUSE_WHY!=="net"||$("pzG")||Date.now()-PAUSED_AT<45000||!/^(quiet|nonet|nopage|page)$/.test(CONN)||!APP||!BusApp.setConnMode)return;
+  $("pause").firstElementChild.insertAdjacentHTML("beforeend",'<button id="pzG">👤 Host: use the normal connection too<br><bdi dir="rtl">للمضيف: شغّل الاتصال العادي أيضًا</bdi></button>')}
+/* only my page reads, and for 75 s it has shown no live: nothing else would tell the host, so one line over the ranking (three times at most) */
+var NOP={t:0,n:0};function pageHint(){if(PAUSED||document.hidden||!/^(nopage|page|nonet|quiet)$/.test(CONN)){NOP.t=0;return}
+  if(!NOP.t)NOP.t=now();else if(now()-NOP.t>75000&&NOP.n<3){NOP.n++;NOP.t=now()+45000;toast("📡 Live not found yet · ⚙️ Connection<br><bdi><b>لم يجد التطبيق بثك بعد · ⚙️</b></bdi>",7000)}}
 var PAUSED=false,PAUSE_WHY="",lastHostTouch=now(),PAUSED_AT=0,PAUSED_NOW=0,NET={ok:false,was:false,downAt:0,lastEv:now(),n:0,ms:0};
 function pauseGame(why){if(PAUSED)return;PAUSED=true;R.pz=1;PAUSE_WHY=why;PAUSED_AT=Date.now();PAUSED_NOW=now();
   $("pause").firstElementChild.innerHTML=why==="net"?"📡<br>Reconnecting…<br>Reconectando…<small>The game waits for the live<br>El juego espera al directo</small>":why==="away"?"⏸<br>Paused · Pausa<small>The game waits for the host<br>El juego espera al anfitrión</small>":"🧮 Break · Pausa<small>Touch the screen · Toca la pantalla</small>";
@@ -2518,11 +2566,13 @@ function resumeGame(why){if(!PAUSED)return;var d=Date.now()-PAUSED_AT,dn=now()-P
   if(R.t0)R.t0+=dn;if(R.catchAt)R.catchAt+=dn;if(R.pageAt)R.pageAt+=dn;if(R.st==="ask")R.end=Math.max(R.end+dn,now()+15000);else if(R.st==="catch")R.end=Math.max(R.end+dn,now()+6000);
   else if(R.st==="break"||R.st==="reveal"||R.st==="sup")R.next+=dn;else if(R.st==="vote"&&R.vote)R.vote.end+=dn;
   /* the host chose to go on without the live: no new wait until the connection has worked again */
-  if(was==="net"){NET.ms+=d;SES.npMs=(SES.npMs||0)+d;if(why==="touch")NET.was=false;appLog("▶️ Resumed after "+Math.round(d/1000)+" s: "+(why==="touch"?"the host touched the screen (no new wait until the live connection works again)":"the live connection is back"));stEv("resume",{s:Math.round(d/1000),by:why})}
+  if(was==="net"){NET.ms+=d;SES.npMs=(SES.npMs||0)+d;if(why==="touch")NET.was=false;appLog("▶️ Resumed after "+Math.round(d/1000)+" s: "+(why==="touch"?"the host touched the screen (no new wait until the live connection works again)":why==="off"?"the host chose no connection":"the live connection is back"));stEv("resume",{s:Math.round(d/1000),by:why})}
   if(was==="away"){SES.apMs=(SES.apMs||0)+d;appLog("▶️ Resumed after "+Math.round(d/1000)+" s: "+(why==="touch"?"the host touched the screen":"the app is back on screen"));stEv("resume",{s:Math.round(d/1000),by:why})}}
-document.addEventListener("pointerdown",function(){lastHostTouch=now();if(PAUSED)resumeGame("touch")},true);
+document.addEventListener("pointerdown",function(e){lastHostTouch=now();
+  if(PAUSED&&e.target&&e.target.closest&&e.target.closest("#pzG")){try{BusApp.setConnMode("both")}catch(x){}stEv("conn",{m:"both",by:"pause"});setTimeout(paintLogin,500)}
+  if(PAUSED)resumeGame("touch")},true);
 setInterval(function(){if(cfg.autoPause&&!PAUSED&&now()-lastHostTouch>15*60000)pauseGame("idle");
-  if(NET.was&&!NET.ok&&!PAUSED&&now()-NET.downAt>8000&&now()-NET.lastEv>12000)pauseGame("net")},1000);
+  if(NET.was&&!NET.ok&&!PAUSED&&now()-NET.downAt>8000&&now()-NET.lastEv>12000)pauseGame("net");pzGuest();pageHint()},1000);
 /* what the app says about the connection, and anything that comes from the live */
 function netStatus(ok){if(ok){NET.ok=true;NET.was=true;if(PAUSED&&PAUSE_WHY==="net"&&!AWAY)resumeGame("net")}else{if(NET.ok||!NET.downAt)NET.downAt=now();NET.ok=false}}
 function netAlive(){NET.lastEv=now();if(PAUSED&&PAUSE_WHY==="net"&&!AWAY)resumeGame("net")}
@@ -2570,13 +2620,26 @@ function vzTest(){var X=vzEn()?["Hello. I'm the A.I. voice of this game, and thi
 $("bNext").onclick=$("skip").onclick=function(){if(R.st==="break")startTour();else startRound()};
 $("bReset").onclick=function(){if(!confirm("Clear the leaderboard?"))return;P.clear();saveRank();paintRank()};
 function openSheet(o){$("sheet").hidden=!o;$("gear").hidden=o;$("skip").hidden=o;$("talk").hidden=o;if(o){fill();paintStats();paintMon();paintLogin();$("cmLog").textContent=CM.slice().reverse().join("\n")}}
-/* the switch keeps the login but leaves the web reader off (the app restarts the connection without it): for a live
-   without the reader, without logging out and in again. On by default; an app without the switch shows nothing */
-function paintLogin(){try{if(!window.BusApp||YT)return;$("ttLogin").hidden=false;var on=BusApp.tiktokSession(),sw=on&&typeof BusApp.readerOff==="function",off=sw&&!!BusApp.readerOff();
-  $("ttSt").textContent=!on?"⚠️ Not logged in":off?"⏸ Reader off":"✅ Logged in";$("ttSt").className=!on?"bad":off?"":"ok";$("ttIn").textContent=on?"Log in again":"Log in to TikTok";$("ttOut").hidden=!on;
-  $("ttUseRow").hidden=$("ttUseN").hidden=!sw;$("ttUse").checked=!off}catch(e){}}
+/* build 297 · how the game reads the live (MainActivity.connMode): only the host's own TikTok page, that page and the normal
+   connection (a guest), only the guest, or nothing. What each one is, in the words of the chosen row; an app without the
+   choice shows only the login */
+var CNT={page:["Nothing but your own page reads the live: no guest enters it. Comments, gifts and taps come as before: in the 57 lives since 21 December it brought every gift, and in one of them it stopped and comments were lost. This is new, and it is a test: no live had been tried without the guest. Nobody can promise that TikTok's notice will stop.",
+    "تقرأ اللعبة بثك من صفحة حسابك فقط، ولا يدخله أي زائر من التطبيق. تصل التعليقات والهدايا والضغطات كما كانت. هذا وضع جديد للتجربة: لم يُجرَّب أي بث بدون الزائر من قبل، ولا يستطيع أحد أن يضمن توقف إشعار تيك توك."],
+  both:["As it was until build 296: your page, and a guest that enters your live without an account (its address is signed by the service Euler Stream, not by TikTok). If one of them fails the other goes on. In 24 of 26 restricted lives TikTok's notice came 6 to 10 minutes after this guest came in; that may be a coincidence.",
+    "كما كان حتى الإصدار 296: صفحتك، ومعها زائر يدخل بثك بلا حساب. إن تعطّل أحدهما بقي الآخر. في 24 بثًا مقيَّدًا من 26 جاء الإشعار بعد دخول هذا الزائر بست إلى عشر دقائق، وقد يكون ذلك مصادفة."],
+  guest:["Only the guest; your login is kept but not used. Gifts and taps come, 2 to 7 comments in 100 may be missed, and the app cannot see TikTok's notices. On 30 December 2026 a live read this way was restricted too.",
+    "الزائر وحده، ويبقى حسابك محفوظًا دون استعمال. تصل الهدايا والضغطات، وقد تضيع 2 إلى 7 تعليقات من كل 100، ولا يرى التطبيق إشعارات تيك توك."],
+  none:["Nothing reads your live. The questions go on by themselves, and no comment, name or point appears. It is for one test: if TikTok's notice comes even so, the app's connection is not the reason.",
+    "لا شيء يقرأ بثك. تستمر الأسئلة وحدها، ولا تظهر تعليقات ولا أسماء ولا نقاط. هذا لتجربة واحدة: إن ظهر الإشعار رغم ذلك، فليس اتصال التطبيق هو السبب."]};
+function connMode(){try{return APP&&typeof BusApp.connMode==="function"?String(BusApp.connMode()):""}catch(e){return ""}}
+function paintLogin(){try{if(!window.BusApp||YT)return;$("ttLogin").hidden=false;var on=BusApp.tiktokSession(),m=connMode(),T=CNT[m];
+  $("ttSt").textContent=on?"✅ Logged in":"⚠️ Not logged in";$("ttSt").className=on?"ok":"bad";$("ttIn").textContent=on?"Log in again":"Log in to TikTok";$("ttOut").hidden=!on;
+  $("cnG").hidden=$("cnN").hidden=$("ttLogin").firstElementChild.hidden=!T;if(!T)return;
+  Array.prototype.forEach.call($("cnG").querySelectorAll("input"),function(x){x.checked=x.value===m});
+  $("cnN").innerHTML="<p>"+esc(T[0])+'</p><p dir="rtl">'+esc(T[1])+"</p>"}catch(e){}}
 $("ttIn").onclick=function(){try{BusApp.tiktokLogin()}catch(e){}};$("ttOut").onclick=function(){try{BusApp.tiktokLogout()}catch(e){}setTimeout(paintLogin,300)};
-$("ttUse").onchange=function(){try{BusApp.setReaderOff(!this.checked)}catch(e){}setTimeout(paintLogin,300)};
+/* my page needs the login: choosing it without one opens TikTok's login, and until then the normal connection reads */
+$("cnG").onchange=function(e){var m=e.target.value;try{BusApp.setConnMode(m);stEv("conn",{m:m});if(/^(page|both)$/.test(m)&&!BusApp.tiktokSession())BusApp.tiktokLogin()}catch(x){}setTimeout(paintLogin,300)};
 window.__busLogin=function(){paintLogin()};paintLogin();
 $("cmClr").onclick=function(){CM=[];$("cmLog").textContent=""};
 $("gear").onclick=function(){openSheet(true)};$("close").onclick=function(){openSheet(false)};
@@ -2597,7 +2660,7 @@ function paintMon(){if($("sheet").hidden)return;$("mG").textContent=mon.g;$("mL"
 var monT=0;function monSoon(){if(!monT)monT=setTimeout(function(){monT=0;paintMon()},400)}
 
 /* ---------- connection (same bridge as the other games) ---------- */
-function setStatus(ok,text,code){var el=$("st"),T=!YT&&ST_TX.hasOwnProperty(code)?ST_TX[code]:null;el.className=ok?"ok":/^(search|offline|ended|drop)$/.test(code)?"bad calm":"bad";$("dot").className=ok?"ok":"";
+function setStatus(ok,text,code){var el=$("st"),T=!YT&&ST_TX.hasOwnProperty(code)?ST_TX[code]:null;el.className=ok?"ok":/^(search|offline|ended|drop|page|nopage|quiet|off)$/.test(code)?"bad calm":"bad";$("dot").className=ok?"ok":"";
   if(T){var at=(/@[\w.\-]+/.exec(text||"")||["this account"])[0];el.innerHTML=esc(T[0].replace("%",at))+'<bdi dir="rtl">'+esc(T[1])+"</bdi>"}else el.textContent=text||(ok?"Connected":"Not connected");
   paintWhy(T?code:"",ok)}
 /* build 292 · on 1 Jan 2027 TikTok stopped finding the host's account and the screen only said «No se encontró la sala …
@@ -2605,6 +2668,10 @@ function setStatus(ok,text,code){var el=$("st"),T=!YT&&ST_TX.hasOwnProperty(code
    code; here is what it means, in English and Arabic (that time the username had been changed, and the app still had the old one). Another code, or none (YouTube): the app's own text, as before */
 var ST_TX={search:["Looking for the live of %…","أبحث عن البث…"],live:["Connected to the live of %","متصل بالبث"],
   reader:["Connected through your TikTok login","متصل بالبث عبر حسابك","TikTok did not answer the normal connection; it keeps trying. Until then comments, gifts and taps come through the web reader, with your login.","لم يُجب تيك توك الاتصال العادي، وما زال يحاول. إلى أن ينجح تصل التعليقات والهدايا والضغطات عبر القارئ بحسابك."],nouser:["TikTok does not find %","تيك توك لا يجد هذا الحساب"],
+  own:["Connected to the live of % through your account's page","متصل بالبث من صفحة حسابك"],page:["Opening your page on TikTok…","أفتح صفحتك في تيك توك…"],
+  nopage:["Your TikTok page shows no live yet; the app looks again by itself","لا يظهر بث في صفحتك بعد. ينظر التطبيق من جديد وحده","It looks every 45 seconds. If you have been live for more than a minute, press «Save and connect». If that does not help, choose «My page and the normal connection» below.","ينظر التطبيق كل 45 ثانية. إن مضى على بثك أكثر من دقيقة فاضغط «Save and connect». وإن لم ينفع ذلك فاختر في الأسفل «My page and the normal connection»."],
+  quiet:["Your TikTok page went silent; loading it again…","توقفت صفحتك عن الإرسال، وأفتحها من جديد…","If it stays so for two minutes, choose «My page and the normal connection» below.","إن بقي هكذا دقيقتين، فاختر في الأسفل «My page and the normal connection»."],
+  off:["No connection, as you chose: the quiz goes on by itself","بلا اتصال كما اخترت. تستمر المسابقة وحدها"],
   offline:["Not live now","لا يوجد بث الآن. يتصل التطبيق وحده عندما تبدأ"],ended:["The live ended","انتهى البث. يتصل التطبيق وحده بالبث التالي"],
   drop:["The connection was cut; connecting again…","انقطع الاتصال، وتُعاد المحاولة الآن…"],nonet:["No internet on this phone; the app tries again by itself","لا يوجد إنترنت في الهاتف. يعيد التطبيق المحاولة وحده"],
   noanswer:["TikTok did not answer; the app tries again by itself","لم يُجب تيك توك. يعيد التطبيق المحاولة وحده","It happens now and then, mostly when a live starts. If it stays for a minute, close the app completely (swipe it away from the recent apps) and open it again. Pressing «Save and connect» again does not help.","يحدث هذا أحيانًا، وغالبًا عند بداية البث. إن بقي دقيقة، فأغلق التطبيق تمامًا من قائمة التطبيقات الأخيرة ثم افتحه من جديد. تكرار الضغط على «Save and connect» لا يفيد هنا."],
@@ -2641,12 +2708,16 @@ var NOTICE_AT=0,NOLIVE=false;
 function newLive(room,line){var o=SES,sw=o.rdSw&&o.rdSw.length?o.rdSw[o.rdSw.length-1]:null;
   stRow();dbg("The live ended (TikTok room "+o.room+"): the next one has its own record");logSave();
   SES={start:Date.now(),src:o.src,app:o.app,ver:o.ver,ua:o.ua,screen:o.screen,rows:[],rounds:[],ev:[],dbg:[],room:room,cfg0:JSON.parse(JSON.stringify(cfg))};
-  if(sw&&!sw[1])SES.rdSw=[[sw[0],0]];
+  if(sw&&!sw[1])SES.rdSw=[[sw[0],0]];if(o.gd&&o.gd.length)SES.gd=[[SES.start,o.gd[o.gd.length-1][1]]];
   comSave();COM=null;COMST.n=COMST.ms=0;NAT.lat=[];SNOW.n0=SNOW.frames;SNOW.ms0=SNOW.ms;
   SLOW=SES.slow={};FLOAT0=FLOATMS;LFS=SES.lf={n:0,ms:0,own:0,draw:0,out:0,float:0};LF=0;
   ST.v=0;ST.vt=0;ST.j=0;ST.win=stWin();PLAIN=[];CROWD=[];R.pz=1;NOTICE_AT=0;window.__SES=SES;dbg("conn: "+line);dbg("A new live: TikTok room "+room)}
-function keepConn(l){var rm=/Conectado a la sala (\d+)/.exec(l);
-  if(rm){if(SES.room&&SES.room!==rm[1]&&SES.rows.some(function(r){return r.v>0}))newLive(rm[1],l);else SES.room=rm[1];NOLIVE=false}
+function keepConn(l){var rm=/(Conectado a la sala|Tu página lee la sala) (\d+)/.exec(l);
+  /* build 297: the normal connection (a guest) on or off by the host's choice, [time, 1 / 0], and when each of the two came into this live */
+  var gm=/Conexión normal (encendida|apagada)/.exec(l);if(gm){var gv=gm[1]==="encendida"?1:0,gd=SES.gd||(SES.gd=[]);if(!gd.length||gd[gd.length-1][1]!==gv)gd.push([Date.now(),gv]);if(gd.length>10)gd.shift()}
+  if(/Control del directo: (terminado|suspendido)/.test(l))(SES.ctl=SES.ctl||[]).push([Date.now(),/suspendido/.test(l)?"suspended":"ended"]);
+  if(rm){if(SES.room&&SES.room!==rm[2]&&SES.rows.some(function(r){return r.v>0}))newLive(rm[2],l);else SES.room=rm[2];NOLIVE=false;
+    if(/^C/.test(rm[1])){if(!SES.gin)SES.gin=Date.now()}else if(!SES.pin)SES.pin=Date.now()}
   if(/El usuario no está en directo ahora|\(user_not_found\)/.test(l))NOLIVE=true;if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó por/.test(l))NOTICE_AT=Date.now();
   /* the switch in Settings: [time, 0 off / 1 on again], only once it has been turned off */
   var sw=SES.rdSw,last=sw&&sw.length?sw[sw.length-1][1]:1;if(/Lectura con tu sesión apagada|Sesión de TikTok cerrada/.test(l)&&last){(SES.rdSw=sw||[]).push([Date.now(),0])}
