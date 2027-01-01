@@ -150,29 +150,32 @@ public final class TikTokLive implements LiveSource {
     private void loop() {
         int fails = 0;
         while (running) {
-            String why;
+            String why, brief = null, code = "";
             up = false;
             tryAt = System.currentTimeMillis();
             try {
-                status(false, "Buscando el directo de @" + user);
+                status(false, "Buscando el directo de @" + user, "search");
                 String roomId = roomId();
                 log("Sala " + roomId + ": pidiendo la conexión firmada");
                 long t0 = System.currentTimeMillis();
                 why = session(roomId);
+                code = "drop";   // it was open: the live goes on without this connection for a moment
                 // a live that was running and just dropped: come back at once so no comments are missed
                 fails = System.currentTimeMillis() - t0 > 30000 ? -1 : 0;
             } catch (InterruptedException e) {
                 break;
             } catch (Exception e) {
                 why = e.getMessage() == null ? e.toString() : e.getMessage();
+                code = codeOf(e, why);
+                if (e instanceof NotFound) brief = ((NotFound) e).brief;
                 fails++;
             }
             if (!running) break;
-            if (why != null && why.contains("terminado")) fails = Math.max(fails, 0);
+            if (why != null && why.contains("terminado")) { fails = Math.max(fails, 0); code = "ended"; }
             int wait = fails < 0 ? 1 : Math.min(60, retrySeconds * Math.max(1, fails));
             log(why + " · reintento en " + wait + " s");
             hint(why);
-            status(false, "Sin conexión: " + cut(why, 140));
+            status(false, "Sin conexión: " + (brief != null ? brief : cut(why, 140)), code);
             try {
                 synchronized (nap) {
                     napUntil = System.currentTimeMillis() + wait * 1000L;
@@ -183,7 +186,27 @@ public final class TikTokLive implements LiveSource {
         }
     }
 
+    /** What went wrong, in one word, for pages that explain it in their own language (the math page); "" when it is none of
+        these. The text of the status line stays as it is: the other pages show it. */
+    private static String codeOf(Exception e, String why) {
+        if (e instanceof NotFound) return "nouser";
+        if (e instanceof Offline) return "offline";
+        if (why.matches("(?is).*(\\b429\\b|limit|too many).*")) return "busy";
+        if (!why.startsWith("No se encontró la sala")) return "";
+        // no look-up got out of the phone: no internet (Android also cuts it while the app is off screen); else TikTok
+        // answered without the live's data, as it does now and then ("¿captcha?", an empty answer)
+        String net = "(Unable to resolve host|Failed to connect|timeout|connect timed out|Network is unreachable|Software caused)";
+        return why.matches("(?is).*web: " + net + ".*api: " + net + ".*") ? "nonet" : "noanswer";
+    }
+
+    private volatile boolean toldNoUser;   // the explanation is written once, not at every retry
+
     private void hint(String why) {
+        if (why.contains("(user_not_found)")) {
+            if (!toldNoUser) log("» TikTok responde que esta cuenta no existe. Abre TikTok: ¿hay un mensaje de cuenta suspendida o sin acceso a LIVE? ¿Cambiaste el nombre de usuario?");
+            toldNoUser = true;
+            return;
+        }
         if (why.matches("(?is).*(429|limit|too many).*"))
             log("» Euler Stream limitó las conexiones gratuitas. Crea una clave gratis en eulerstream.com y ponla en Conexión.");
         else if (why.matches("(?is).*(no está en directo|offline|room id).*"))
@@ -202,10 +225,11 @@ public final class TikTokLive implements LiveSource {
 
     private String roomId() throws Exception {
         List<String> errs = new ArrayList<>();
+        boolean noUser = false;
         try {
             String html = get(webBase + "/@" + enc(user) + "/live", "text/html,application/json,application/protobuf");
             Matcher m = Pattern.compile("<script id=\"SIGI_STATE\" type=\"application/json\">(.*?)</script>", Pattern.DOTALL).matcher(html);
-            if (!m.find()) throw new IOException("TikTok no devolvió los datos de la página (¿captcha?)");
+            if (!m.find()) throw new IOException("TikTok no devolvió los datos de la página (¿captcha?)" + titleOf(html));
             JSONObject info = new JSONObject(m.group(1)).optJSONObject("LiveRoom");
             info = info == null ? null : info.optJSONObject("liveRoomUserInfo");
             if (info == null) throw new IOException("página sin LiveRoom");
@@ -222,7 +246,10 @@ public final class TikTokLive implements LiveSource {
             q.put("uniqueId", user);
             q.put("sourceType", "54");
             JSONObject j = new JSONObject(get(webBase + "/api-live/user/room/?" + query(q), "application/json"));
-            if (j.optInt("statusCode", 0) != 0) throw new IOException("API " + j.optInt("statusCode") + " " + j.optString("message"));
+            if (j.optInt("statusCode", 0) != 0) {
+                noUser = j.optInt("statusCode") == 19881007 || "user_not_found".equals(j.optString("message"));
+                throw new IOException("API " + j.optInt("statusCode") + " " + j.optString("message"));
+            }
             JSONObject data = j.optJSONObject("data");
             JSONObject lr = data == null ? null : data.optJSONObject("liveRoom");
             if (lr != null && lr.optInt("status", 0) == 4) throw new Offline();
@@ -249,7 +276,28 @@ public final class TikTokLive implements LiveSource {
             }
         } catch (Offline e) { throw e; } catch (Exception e) { errs.add("euler: " + e.getMessage()); }
 
+        if (noUser) throw new NotFound(user, String.join(" | ", errs));
         throw new IOException("No se encontró la sala de @" + user + " (" + String.join(" | ", errs) + ")");
+    }
+
+    /** The title of a page that came without the live's data: TikTok's check, its home page or "account not found" look the same otherwise. */
+    private static String titleOf(String html) {
+        Matcher t = Pattern.compile("(?is)<title[^>]*>(.*?)</title>").matcher(html);
+        String s = t.find() ? t.group(1).replaceAll("\\s+", " ").trim() : "";
+        return s.isEmpty() ? "" : " «" + cut(s, 50) + "»";
+    }
+
+    /** TikTok says it has no such account (19881007, "user_not_found"). It said so in none of the 55 lives recorded since
+        21 Dec 2026; on 1 Jan 2027 it did at 03:46, under 3 h after a live of the same account had been read as usual, and
+        still at 09:34: the host had changed the username and the app still had the old one. It can also mean a banned account, one
+        without LIVE, or a live that TikTok shows only in its own app (others reported that in May 2026: TikTok-Live-Connector
+        #323). Nothing the app can repair, so it says what it is. */
+    static final class NotFound extends IOException {
+        final String brief;
+        NotFound(String user, String tried) {
+            super("TikTok no encuentra la cuenta @" + user + " (user_not_found) (" + tried + ")");
+            brief = "TikTok no encuentra la cuenta @" + user + " (user_not_found)";
+        }
     }
 
     static final class Offline extends IOException {
@@ -327,7 +375,8 @@ public final class TikTokLive implements LiveSource {
                 openAt = System.currentTimeMillis();
                 up = true;
                 log("Conectado a la sala " + roomFinal);
-                status(true, "Conectado al directo de @" + user);
+                status(true, "Conectado al directo de @" + user, "live");
+                toldNoUser = false;
             }
             @Override public void onMessage(WebSocket w, ByteString bytes) {
                 lastMsg = System.currentTimeMillis();
@@ -997,8 +1046,12 @@ public final class TikTokLive implements LiveSource {
 
     private static String cut(String s, int n) { s = s == null ? "" : s.replace('\n', ' '); return s.length() > n ? s.substring(0, n) + "…" : s; }
 
-    private void status(boolean ok, String text) {
-        try { out.onEvent(new JSONObject().put("type", "status").put("ok", ok).put("text", text).toString()); } catch (Exception ignored) {}
+    private void status(boolean ok, String text, String code) {
+        try {
+            JSONObject j = new JSONObject().put("type", "status").put("ok", ok).put("text", text);
+            if (!code.isEmpty()) j.put("code", code);
+            out.onEvent(j.toString());
+        } catch (Exception ignored) {}
     }
 
     private void log(String line) { out.onLog(line); }

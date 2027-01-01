@@ -373,7 +373,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #talk{position:absolute;left:84px;bottom:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(10,6,24,.45);color:var(--ink);font-size:17px;opacity:.3;z-index:10}
 #talk.on{opacity:.9;background:#c81e3c;box-shadow:0 0 0 2px #fff}
 #skip{position:absolute;left:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(10,6,24,.45);color:var(--ink);font-size:17px;opacity:.3;z-index:10}
-#sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);
+#sheet{font-family:var(--body);position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);
   border-radius:18px 18px 0 0;padding:0 16px 22px;box-shadow:0 -12px 40px rgba(0,0,0,.5);z-index:20}
 #tabs{position:sticky;top:0;display:flex;gap:4px;align-items:center;background:var(--panel);padding:12px 0 8px;z-index:1}
 .tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--ink-dim);font:800 16px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:8px 2px;cursor:pointer}
@@ -392,6 +392,11 @@ input[type=text],select{background:#0c0820;color:var(--ink);border:1px solid var
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
 input[type=range]{flex:1}
 #st.ok,#ttSt.ok{color:var(--ok)}#st.bad,#ttSt.bad{color:var(--bad)}
+/* build 292: what the connection's state means and what to do, in the host's two languages (the log keeps the details) */
+#st{flex:1;min-width:0;line-height:1.35;font-weight:600}#st bdi{display:block;text-align:left;margin-top:2px}#st.calm{color:#ffc93c}
+#stWhy{font-size:13.5px;line-height:1.5;color:var(--ink-dim);margin:6px 0 10px}#stWhy p{margin:0 0 6px}#stWhy b{color:var(--ink);font-weight:700}#stWhy [dir=rtl]{font-size:14.5px;line-height:1.7}#stWhy bdi{white-space:nowrap}
+#stWhy.big{background:rgba(0,0,0,.28);border:1px solid var(--line);border-inline-start:3px solid var(--bad);border-radius:10px;padding:10px 12px}
+#stWhy.big>div+div{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}#stWhy ol{margin:4px 0 0;padding-inline-start:20px}#stWhy li{margin:0 0 5px}#stWhy li::marker{font-weight:700;color:var(--hot)}
 #cmLog{max-height:40vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:4px 0 0}
 #apLog{max-height:30vh;overflow:auto;white-space:pre-wrap;font:12px/1.35 monospace;color:var(--ink-dim);background:rgba(0,0,0,.35);border-radius:8px;padding:8px;margin:8px 0 0}
 #nlT{font-size:14px;line-height:1.5;margin:6px 0 8px}#nlT div{margin:4px 0}
@@ -689,7 +694,8 @@ input[type=range]{flex:1}
         <div class="ln"><button class="btn go" id="lvGo">🔴 Go live</button><button class="btn" id="lvStop">⏹ End live</button></div>
         <p class="note">Once: in YouTube Studio → Go live → Stream, copy the <b>stream key</b> and paste it here (🔑 opens it; in Chrome turn on "Desktop site"). Your channel must have live streaming enabled (YouTube takes up to 24 h the first time). Set <b>Ultra-low latency</b> there so answers arrive fast. Then just press 🔴: Android asks to share the screen ("Entire screen"), the game is sent to YouTube in vertical format and the chat below connects by itself. Everything on the screen is sent, notifications too: turn on Do Not Disturb.</p>
       </div>
-      <div class="ln"><span>Status:</span><span id="st" class="bad">Not connected</span></div>
+      <div class="ln" style="align-items:baseline"><span>Status:</span><span id="st" class="bad">Not connected</span></div>
+      <div id="stWhy" hidden></div>
       <p class="note" id="lnNote"></p>
       <div id="monC"><span>🎁 <i id="mG">0</i></span><span>👆 <i id="mL">0</i></span><span>💬 <i id="mC">0</i></span></div>
       <div class="ln"><label for="apUser" id="apUserL">Your TikTok username</label><input type="text" id="apUser" class="grow" placeholder="username (no @)" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
@@ -2019,7 +2025,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;if(/^(
   else if(e.type==="join"){W.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   else if(e.type==="share"){W.sh++;stEv("share",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   if(e.type==="golive"){onGoLive(e);return}
-  if(e.type==="status"){setStatus(e.ok,e.text);netStatus(!!e.ok);stEv("status",{ok:!!e.ok,text:String(e.text||"").slice(0,80)});return}
+  if(e.type==="status"){setStatus(e.ok,e.text,e.code);netStatus(!!e.ok);var se={ok:!!e.ok,text:String(e.text||"").slice(0,80)};if(e.code)se.code=String(e.code).slice(0,12);stEv("status",se);return}
   if(e.type==="remove"){if(e.user){P.delete(String(e.user));paintRank()}return}
   if(e.type==="gift"&&cfg.safe){mon.g+=Math.max(1,e.count|0);monSoon();return}
   if(e.type==="gift"){mon.g+=Math.max(1,e.count|0);var gn=esc(String(e.nick||e.user||"").slice(0,22));if(VZ.gAt===undefined)VZ.gAt={};var gk=String(e.user||e.nick||"");if(VZ.gAt[gk]===undefined||now()-VZ.gAt[gk]>20000){VZ.gAt[gk]=now();vzN("gift",{nick:e.nick,id:e.user},null,2)}if(gn)later("gthx",1500,function(){toast("🎁 ¡Gracias "+gn+"! · <bdi><b>شكراً "+gn+"</b></bdi> · Thank you!",3000)});toMix({bus:e});if(!cfg.safe)showHint(String(e.nick||e.user||""));monSoon();return}
@@ -2314,7 +2320,34 @@ function paintMon(){if($("sheet").hidden)return;$("mG").textContent=mon.g;$("mL"
 var monT=0;function monSoon(){if(!monT)monT=setTimeout(function(){monT=0;paintMon()},400)}
 
 /* ---------- connection (same bridge as the other games) ---------- */
-function setStatus(ok,text){var el=$("st");el.className=ok?"ok":"bad";el.textContent=text||(ok?"Connected":"Not connected");$("dot").className=ok?"ok":""}
+function setStatus(ok,text,code){var el=$("st"),T=!YT&&ST_TX.hasOwnProperty(code)?ST_TX[code]:null;el.className=ok?"ok":/^(search|offline|ended|drop)$/.test(code)?"bad calm":"bad";$("dot").className=ok?"ok":"";
+  if(T){var at=(/@[\w.\-]+/.exec(text||"")||["this account"])[0];el.innerHTML=esc(T[0].replace("%",at))+'<bdi dir="rtl">'+esc(T[1])+"</bdi>"}else el.textContent=text||(ok?"Connected":"Not connected");
+  paintWhy(T?code:"",ok)}
+/* build 292 · on 1 Jan 2027 TikTok stopped finding the host's account and the screen only said «No se encontró la sala …
+   (web: … | api: API 19881007 user_not_found | euler: …)», which explains nothing. TikTokLive.java now gives each state a
+   code; here is what it means, in English and Arabic (that time the username had been changed, and the app still had the old one). Another code, or none (YouTube): the app's own text, as before */
+var ST_TX={search:["Looking for the live of %…","أبحث عن البث…"],live:["Connected to the live of %","متصل بالبث"],nouser:["TikTok does not find %","تيك توك لا يجد هذا الحساب"],
+  offline:["Not live now","لا يوجد بث الآن. يتصل التطبيق وحده عندما تبدأ"],ended:["The live ended","انتهى البث. يتصل التطبيق وحده بالبث التالي"],
+  drop:["The connection was cut; connecting again…","انقطع الاتصال، وتُعاد المحاولة الآن…"],nonet:["No internet on this phone; the app tries again by itself","لا يوجد إنترنت في الهاتف. يعيد التطبيق المحاولة وحده"],
+  noanswer:["TikTok did not answer; the app tries again by itself","لم يُجب تيك توك. يعيد التطبيق المحاولة وحده","It happens now and then and passes. Pressing «Save and connect» many times does not make it faster.","يحدث هذا أحيانًا ثم يزول. الضغط مرات كثيرة على «Save and connect» لا يسرّعه."],
+  busy:["Too many connections; waiting a little","اتصالات كثيرة، أنتظر قليلًا","Euler Stream, the free service that opens the connection, has a limit. Wait a minute, or put a free key from eulerstream.com below.","لخدمة Euler Stream المجانية التي تفتح الاتصال حدّ. انتظر دقيقة، أو ضع في الأسفل مفتاحًا مجانيًا من eulerstream.com."]},WHY={code:"",told:false,last:null};
+/* in an Arabic sentence, the English words of a button stay together and in their own order */
+function stAr(h){return h.replace(/«([A-Za-z ]+)»/g,'«<bdi dir="ltr">$1</bdi>»')}
+/* the last live this phone read with viewers in it (the newest records first; read once) */
+function lastRead(){if(WHY.last)return WHY.last;var L=LIDX.filter(function(t){return t!==SES.start}).sort(function(a,b){return b-a}).slice(0,20),S=SES,r=[];
+  for(var i=-1;i<L.length&&!r.length;i++){if(i>=0)try{S=JSON.parse(localStorage.getItem("mlog_"+L[i])||"null")}catch(e){S=null}r=((S&&S.rows)||[]).filter(function(x){return x.v>0})}
+  return WHY.last=r.length?[r[0].t,r[r.length-1].t]:[]}
+function paintWhy(code,ok){var b=$("stWhy"),T=ST_TX[code];
+  if(code==="search"||code===WHY.code)return;   /* every new try says «looking…» first: what was explained stays until there is an answer */
+  WHY.code=code;b.className=code==="nouser"?"big":"";
+  if(code==="nouser"){var l=lastRead(),day=function(lo){return new Date(l[0]).toLocaleDateString(lo,{day:"numeric",month:"long"})},at=l.length?hm(l[0])+" – "+hm(l[1]):"";
+    b.innerHTML=stAr('<div dir="rtl"><p><b>هذا جواب تيك توك نفسه عن الحساب، وليس عطلًا في التطبيق.</b> يقول إنه لا يوجد حساب بهذا الاسم يستطيع البث المباشر <bdi dir="ltr">(user_not_found)</bdi>.'+(l.length?" آخر بث قرأه التطبيق: "+day("ar-u-nu-latn")+"، <bdi dir=\"ltr\">"+at+"</bdi>.":"")+" يواصل التطبيق السؤال وحده.</p>"
+      +'<ol><li><b>هل غيّرتَ اسم المستخدم في تيك توك؟</b> اكتب الاسم الجديد في الأسفل ثم اضغط «Save and connect».</li><li><b>افتح تيك توك وانظر إشعارات النظام في علبة الوارد.</b> هل فيها رسالة عن حسابك أو عن البث المباشر؟ افتحها واضغط «Appeal» إن رأيت القرار خطأ.</li><li><b>هل صار الحساب خاصًا؟</b> عندها لا ترى المواقع بثّه.</li><li><b>اطلب من صديق أن يفتح بثك من هاتفه.</b> إن رآه، فتيك توك لا يُظهره للمواقع والتطبيقات الأخرى، ولا يستطيع هذا التطبيق تغيير ذلك: اسأل دعم تيك توك.</li></ol></div>')
+      +'<div><p><b>This is TikTok\'s own answer about the account, not a fault of the app.</b> It says that no account with this name can go LIVE (user_not_found).'+(l.length?" Last live the app read: "+day("en-GB")+", "+at+".":"")+" The app keeps asking by itself.</p>"
+      +'<ol><li><b>Did you change your TikTok username?</b> Write the new one below and press Save and connect.</li><li><b>Open TikTok: Inbox, System notifications.</b> Is there a message about your account or your LIVE? Open it, and tap Appeal if you think the decision is a mistake.</li><li><b>Is the account private now?</b> Then websites cannot see its live.</li><li><b>Ask a friend to open your live on their phone.</b> If they see it, TikTok is not showing it to websites and other apps, and this app cannot change that: ask TikTok support.</li></ol></div>';
+    if(!WHY.told){WHY.told=true;toast("⚠️ TikTok does not find this account › ⚙️ Connection",6500)}}
+  else b.innerHTML=T&&T[2]?"<p>"+esc(T[2])+'</p><p dir="rtl">'+stAr(esc(T[3]))+"</p>":"";
+  if(ok){WHY.told=false;WHY.last=null}b.hidden=!b.innerHTML}
 var CM=[];function cmLog(e){var d=new Date(),h=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
   CM.push(h+"  "+AT+"  "+String(e.nick||e.user||"?").slice(0,24)+": "+String(e.text||"").slice(0,80));if(CM.length>150)CM.shift();
   if(!$("sheet").hidden)later("cm",300,function(){$("cmLog").textContent=CM.slice().reverse().join("\n")})}
@@ -2336,7 +2369,7 @@ function newLive(room,line){var o=SES,sw=o.rdSw&&o.rdSw.length?o.rdSw[o.rdSw.len
   ST.v=0;ST.vt=0;ST.win=stWin();NOTICE_AT=0;window.__SES=SES;dbg("conn: "+line);dbg("A new live: TikTok room "+room)}
 function keepConn(l){var rm=/Conectado a la sala (\d+)/.exec(l);
   if(rm){if(SES.room&&SES.room!==rm[1]&&SES.rows.some(function(r){return r.v>0}))newLive(rm[1],l);else SES.room=rm[1];NOLIVE=false}
-  if(/El usuario no está en directo ahora/.test(l))NOLIVE=true;if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó por/.test(l))NOTICE_AT=Date.now();
+  if(/El usuario no está en directo ahora|\(user_not_found\)/.test(l))NOLIVE=true;if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó por/.test(l))NOTICE_AT=Date.now();
   /* the switch in Settings: [time, 0 off / 1 on again], only once it has been turned off */
   var sw=SES.rdSw,last=sw&&sw.length?sw[sw.length-1][1]:1;if(/Lectura con tu sesión apagada|Sesión de TikTok cerrada/.test(l)&&last){(SES.rdSw=sw||[]).push([Date.now(),0])}
   else if(/Sesión de TikTok guardada: abriendo el lector web/.test(l)&&!last){sw.push([Date.now(),1])}if(SES.rdSw&&SES.rdSw.length>10)SES.rdSw.shift();

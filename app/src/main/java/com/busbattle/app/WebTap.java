@@ -54,6 +54,15 @@ final class WebTap {
             + "try{if(window.top===window)new PerformanceObserver(function(l){var s=0,m=0,n=0;l.getEntries().forEach(function(e){s+=e.duration;n++;if(e.duration>m)m=e.duration});BusTap.busy(Math.round(s),Math.round(m),n)}).observe({type:'longtask'})}catch(e){}"
             + "})();";
 
+    /* what the page itself shows when it opens no live: where it ended up, its title and the first lines of its visible text
+       (a question or a check over the page first, then the page; menus left out). It only reads */
+    static final String SAYS = "(function(){try{var d=document,b=d.body,l=location;if(!b)return'';"
+            + "var S='nav,header,footer,aside,script,style,noscript,template,[role=navigation],[role=banner]',t=[];"
+            + "[d.querySelector('[role=dialog],[class*=captcha]'),d.querySelector('main'),b].forEach(function(r){if(!r)return;var w=d.createTreeWalker(r,4,null),n;"
+            + "while(t.length<12&&(n=w.nextNode())){var p=n.parentElement,s=n.nodeValue.replace(/\\s+/g,' ').trim();"
+            + "if(s.length<2||!p||p.closest(S)||!p.getClientRects().length||t.indexOf(s)>=0)continue;t.push(s)}});"
+            + "return (l.host=='www.tiktok.com'?'':l.host)+l.pathname.replace(/@[^\\/]*/,'@…').slice(0,60)+' «'+d.title.replace(/\\s+/g,' ').trim().slice(0,80)+'» '+t.join(' · ').slice(0,240)}catch(e){return''}})()";
+
     private final Activity act;
     private final Sink sink;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -90,6 +99,27 @@ final class WebTap {
 
     private final Runnable retry = () -> load();
 
+    /* 25 s after a load (the live's channel opens in about 10 s on the host's phone) and no live: the log keeps what TikTok's
+       page says. On 1 Jan 2027 TikTok stopped finding the host's account, and nothing in the log told whether the page spoke
+       of a banned account, asked for a check or a login, or only said that the live had ended */
+    private volatile long openedAt;
+    private String said = "";
+    private final Runnable ask = () -> askPage();
+    private void askPage() {
+        final WebView v = w;
+        if (v == null || openedAt >= startedAt) return;
+        v.evaluateJavascript(SAYS, r -> {
+            String t = plain(r);
+            if (w != v || openedAt >= startedAt || t.isEmpty() || t.equals(said)) return;
+            said = t;
+            sink.log("Lector web: la página no abrió ningún directo en 25 s. Dice: " + t);
+        });
+    }
+    /** The text in evaluateJavascript's answer (a JSON string, or null). */
+    static String plain(String json) {
+        try { Object o = new org.json.JSONTokener(json).nextValue(); return o instanceof String ? ((String) o).trim() : ""; } catch (Exception e) { return ""; }
+    }
+
     WebTap(Activity act, Sink sink) { this.act = act; this.sink = sink; }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -97,6 +127,7 @@ final class WebTap {
         stop();
         this.user = user;
         dryReloads = 0;
+        said = "";
         w = new WebView(act);
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
@@ -116,7 +147,7 @@ final class WebTap {
                     sink.frame(b);
                 } catch (Exception ignored) {}
             }
-            @JavascriptInterface public void opened(String url) { sink.log("Lector web: la página abrió el canal del directo"); }
+            @JavascriptInterface public void opened(String url) { openedAt = System.currentTimeMillis(); sink.log("Lector web: la página abrió el canal del directo"); }
             @JavascriptInterface public void busy(int ms, int max, int n) {
                 synchronized (busyLock) { busyMs += ms; busyN += n; if (max > busyMax) busyMax = max; }
             }
@@ -166,6 +197,8 @@ final class WebTap {
         startedAt = System.currentTimeMillis();
         busyFrom = startedAt;
         loadReported = false;
+        ui.removeCallbacks(ask);
+        ui.postDelayed(ask, 25000);
         w.loadUrl("https://www.tiktok.com/@" + user + "/live");
     }
 
@@ -183,6 +216,7 @@ final class WebTap {
     void stop() {
         ui.removeCallbacks(watchdog);
         ui.removeCallbacks(retry);
+        ui.removeCallbacks(ask);
         if (w == null) return;
         WebView v = w;
         w = null;
