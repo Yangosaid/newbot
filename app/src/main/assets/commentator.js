@@ -116,6 +116,8 @@ function parse(t) {
   if ((m = /^√(\d+) = \?$/.exec(t))) return { k: "root", A: N(1) };
   if ((m = /^(?:½|50%) × (\d+) = \?$/.exec(t))) return { k: "half", A: N(1) };
   if ((m = /^(25|10|20|75)% × (\d+) = \?$/.exec(t))) return { k: "pct", P: N(1), A: N(2) };
+  /* the balance: 8 + 5 = ? + 4 (S: what the full side makes) */
+  if ((m = /^(\d+) ([+−]) (\d+) = (?:\? \+ (\d+)|(\d+) \+ \?)$/.exec(t))) return { k: "bal", A: N(1), o: m[2], B: N(3), C: +(m[4] || m[5]), S: op(N(1), m[2], N(3)) };
   return { k: "other" };
 }
 /* the steps of a sum with two signs, in the right order: [[a, sign, b, result], …] */
@@ -140,6 +142,7 @@ function mistake(q, x, a) {
   if (q.k === "sq" && x === 2 * q.A) return "twice";
   if (q.k === "miss" && q.w === 1 && q.o === "−" && x === Math.abs(q.C - q.B)) return "back";
   if (q.k === "miss" && (x === q.C + (q.B || q.A))) return "added";
+  if (q.k === "bal" && x === q.S) return "left";
   if (q.k === "add" && x === a - 10 && (q.A % 10 + q.B % 10) >= 10) return "carry";
   if (Math.abs(x - a) === 10) return "ten"; if (Math.abs(x - a) === 1) return "one";
   if (a > 11 && String(x) === String(a).split("").reverse().join("")) return "swap";
@@ -169,6 +172,7 @@ function tip(q, a) {
     if (B === 5 && A > 25) return { k: "fifth", t: A + " × 2 ÷ 10", y: A * 2 };
     if (B > 2) return { k: "turn", t: B + " × " + a + " = " + A, B: B, A: A };
   }
+  if (k === "bal") return { k: "bal", t: q.S + " − " + q.C, x: q.C, y: q.S };
   return null;
 }
 
@@ -205,6 +209,26 @@ var EN = {
   rd_half: ["Half of {A}?", "What's half of {A}?", "Cut {A} in half."],
   rd_pct: ["What is {P} percent of {A}?", "{P} percent of {A}."],
   rd_chain: ["The last answer was {A}. Now {o} {B}.", "Keep that {A}. {o+} {B}.", "From {A}, {o} {B}.", "{A} again, and this time {o} {B}."],
+  rd_chain2: ["From {A}: {o} {B}, then {p} {C}.", "Keep that {A}. {o+} {B}, then {p} {C}.", "The last answer was {A}. Now {o} {B}, {p} {C}."],
+  rd_bal: ["{A} {o} {B} is the same as {C} plus what?", "{A} {o} {B} on one side. {C} and something on the other.", "Make both sides equal: {A} {o} {B}, and {C} plus what?", "{A} {o} {B} equals {C} plus a missing number."],
+  /* the special rounds: what they are */
+  a_guess: ["There's a secret number between {L} and {H}. Who finds it?", "Guess the number, from {L} to {H}. Every guess closes it in.", "A number is hiding between {L} and {H}. [Write your guess.|Any number helps.]", "No sum this time. Guess the number, between {L} and {H}.", "All of you against one number. It's between {L} and {H}.", "Somewhere between {L} and {H} there's a secret number. [Where would you look?|Start anywhere.]"],
+  a_flash: ["Watch the numbers, then add them up.", "{k} numbers, one after the other. Add them all.", "A flash sum. [Keep your eyes on the card.|Don't blink.]", "The numbers come one by one, and then again. What's the sum?", "Quick eyes now. {k} numbers to add.", "This one moves. Catch the {k} numbers and add them."],
+  a_bal: ["Both sides have to be equal.", "A balance. Something is missing on one side.", "Look at both sides of the equals sign.", "This one has to be in balance. [Which number does it?|]"],
+  a_chain: ["A chain: {k} questions, and each one starts from the last answer.", "Remember the answers now. The next {k} questions hang together.", "Chain time. Every answer opens the next question, {k} in a row."],
+  a_chainend: ["The last link of the chain.", "This one closes the chain.", "One more link, and the chain is done."],
+  a_bonus: ["This is the bonus question you earned together. Double points.", "Your bonus: double points for everyone who gets it.", "The bonus question. Everything counts double."],
+  a_goal: ["{d} more right answers and we reach the goal of {k}. Then one question counts double.", "All of you together: {j} right answers. The goal is {k}.", "The goal is {k} right answers from everybody, and you're at {j}."],
+  a_goalnear: ["Only {d} to go for the goal you share.", "{d?One more right answer:{d} more right answers}, and a question counts double.", "So close to the goal. {d?One right answer is:{d} right answers are} missing.", "This question could do it. {d?One more right answer:{d} more right answers} for the goal."],
+  o_goal: ["{k} right answers together! A question with double points is on its way.", "You did it. {k} right answers, and that's worth a double-points question for everyone.", "The goal is reached: {k} right answers from all of you. Double points are coming.", "{k} right answers. Nobody does that alone. Your bonus question is coming.", "You did it, all of you together! A question with double points is on its way."],
+  o_goalset: ["Look at the goal up there. You fill it together, and then one question counts double.", "A goal for all of you: {k} right answers together. Then one question counts double.", "Can the whole chat reach {k} right answers? If you do, one question has double points.", "From now on, every right answer counts for everybody. At {k} you win a double-points question."],
+  z_up: ["Higher than {x}.", "It's more than {x}.", "{x} is too low.", "Higher. {x} wasn't enough.", "Not {x}. Go up.", "Above {x}."],
+  z_dn: ["Lower than {x}.", "It's less than {x}.", "{x} is too high.", "Lower. {x} was too much.", "Not {x}. Go down.", "Below {x}."],
+  z_mid: ["Between {L} and {H} now.", "It's somewhere between {L} and {H}.", "More than {L}, less than {H}.", "You've closed it in: {L} to {H}."],
+  z_few: ["Only {k} numbers left.", "{k} numbers to choose from.", "Very close now. {k} numbers left.", "It's one of {k} numbers."],
+  z_whoup: ["{n} moves it up to {L}.", "Thanks to {n} we know it's more than {L}."],
+  z_whodn: ["{n} brings it down to {H}.", "Thanks to {n} we know it's less than {H}."],
+  f_guess: ["{n} finds it! It took {k} guesses.", "{n} has the number, after {k} guesses.", "There it is. {n}, with guess number {k}.", "{k} guesses, and {n} gets it."],
   /* a question appears: something else to say */
   a_small: ["Next one.", "Here we go.", "[Okay|Right], another one.", "Ready?", "Let's see who's awake.", "And another.", "This one is for everybody.", "Fingers ready.", "On we go.", "A fresh one.", "Who wants this one?", "New question, new chance.", "Eyes on the card."],
   a_good: ["{K}. [You've been strong on these.|These go fast here.|You don't miss many of these.]", "{K} again. [Last time you were quick.|That's your home ground.]"],
@@ -260,6 +284,7 @@ var EN = {
   w_ten: ["{x} is close. Check the tens.", "Almost. Look at the tens again."],
   w_one: ["{x}? So close. Count once more.", "{x} is one off. Try again."],
   w_plain: ["I see a lot of {x}. That's not it.", "{x} is not it. Look again.", "Many of you say {x}. Look once more.", "Not {x}. You can answer again."],
+  w_left: ["{x} is only the left side. Look at what's already on the right.", "I see a lot of {x}. That's one side alone. The other side has {C} already."],
   w_none: ["{k} answers, and none of them is right yet.", "Nobody has it yet. Take your time.", "Lots of answers, no right one yet. You can try again."],
   h_none: ["Half the time is gone, and it's still open.", "Nobody yet. Half the time left.", "Halfway, and no right answer.", "{t} seconds left, and first place is free.", "Still nobody. All {P} points are waiting.", "No right answer yet. It could be yours."],
   h_some: ["Half the time left.", "Halfway. {k?One person has:{k} of you have} it.", "{t} seconds left, plenty of time.", "{k} right so far, and half the time to go.", "{t} seconds to go, no rush.", "Half the clock is gone, and it's not too late.", "There's still time, {t} seconds.", "{t} seconds, and your answer still counts.", "{k} of you in, and room for more.", "That was the first half.", "Haven't answered yet? {t} seconds.", "{k} right so far. Are you one of them?", "Half the time for the rest of you."],
@@ -275,6 +300,8 @@ var EN = {
   r_mid: ["{k} out of {w} got it right.", "{k} of you had it.", "{k} right, {b} wrong.", "{k} right answers."],
   r_few: ["Only {k} of you had it.", "{k} out of {w}. That one was harder than it looked.", "Just {k} {k?person:people} found it.", "Most of you missed that one. Only {k} got it."],
   r_none: ["Nobody had it.", "Not one right answer.", "That one beat all of you.", "No winners this time."],
+  r_guess: ["{k} guesses to find it.", "You needed {k} guesses together.", "{k} guesses, and it couldn't hide any longer.", "It held out for {k} guesses."],
+  r_gnone: ["The number wins this time.", "Nobody found it this time.", "It stayed hidden to the end."],
   r_one: ["Only {n} had it.", "{n}, and nobody else.", "One right answer, from {n}."],
   r_nobody1: ["{x} was the favourite wrong answer.", "{k} of you said {x}."],
   m_right: ["{x} is what you get starting from the right. Left to right it's {a}.", "{k} of you said {x}. That's the right half first. Go from the left.", "Not {x}. {S}"],
@@ -289,6 +316,7 @@ var EN = {
   m_ten: ["{x} was so close. Just a ten away.", "{k} of you were exactly ten off."],
   m_one: ["{x} was one away.", "{k} of you missed it by one."],
   m_swap: ["{x}: right digits, wrong order."],
+  m_left: ["{x} is the left side alone. The right side already had {C}.", "{k} of you said {x}. That's only one side of it."],
   m_plain: ["{k} of you said {x}.", "{x} was the most common mistake."],
   p_steps: ["{S}", "Step by step: {S}"],
   p_addup: ["A quick way: add {R}, then take {x} off.", "Adding {B} is adding {R} and giving {x} back."],
@@ -303,6 +331,7 @@ var EN = {
   p_quarter: ["Half is {y}, and half again.", "Divided by four is half of the half."],
   p_fifth: ["Divided by five: double it, {y}, and drop the zero."],
   p_turn: ["Turn it around: {B} times {a} is {A}.", "Because {a} times {B} is {A}."],
+  p_bal: ["The full side makes {y}. {y} minus {x} is {a}.", "First the side you know: {y}. Then take {x} away."],
   n_fact: ["{a}, {F}.", "{a}: {F}.", "{a}. {F}."],
   n_prime: ["{a}, a prime number.", "{a}. Nothing divides it, it's prime."],
   n_sq: ["{a} is {x} times {x}.", "{a}, a perfect square."],
@@ -377,7 +406,7 @@ var EN = {
   v_done: ["{T} wins the vote.", "You chose: {T}."],
   /* words used inside the lines */
   W: { "+": "plus", "−": "minus", "×": "times", "÷": "divided by" }, Wc: { "+": "Add", "−": "Take away", "×": "Multiply by", "÷": "Divide by" }, is: " is ", then: ". ",
-  K: { add: ["Additions", "additions", "addition"], sub: ["Subtractions", "subtractions", "subtraction"], mul: ["Times tables", "times tables", "times table"], div: ["Divisions", "divisions", "division"], miss: ["Missing numbers", "missing numbers", "missing number"], two: ["Two steps", "the two-step sums", "two-step sum"], order: ["Two different signs", "mixed signs", "sum with mixed signs"], sq: ["Squares", "squares", "square"], root: ["Square roots", "square roots", "square root"] },
+  K: { add: ["Additions", "additions", "addition"], sub: ["Subtractions", "subtractions", "subtraction"], mul: ["Times tables", "times tables", "times table"], div: ["Divisions", "divisions", "division"], miss: ["Missing numbers", "missing numbers", "missing number"], two: ["Two steps", "the two-step sums", "two-step sum"], order: ["Two different signs", "mixed signs", "sum with mixed signs"], sq: ["Squares", "squares", "square"], root: ["Square roots", "square roots", "square root"], bal: ["Balances", "the balances", "balance"] },
   T: { 5: "Thinker", 10: "Calculator", 15: "Brain", 25: "Professor", 40: "Legend" },
   V: { fun: "Something fun", trick: "A trick question", easyc: "A little challenge", logic: "Logic", mid: "Medium", look: "Look closely" }
 };
@@ -403,6 +432,25 @@ var ES = {
   rd_half: ["¿La mitad de {A}?", "¿Cuánto es la mitad de {A}?"],
   rd_pct: ["¿Cuánto es el {P} por ciento de {A}?", "El {P} por ciento de {A}."],
   rd_chain: ["La última respuesta fue {A}. Ahora, {o} {B}.", "Quédate con ese {A}: {o} {B}.", "Desde {A}, {o} {B}."],
+  rd_chain2: ["Desde {A}: {o} {B}, y luego {p} {C}.", "Quédate con ese {A}: {o} {B}, {p} {C}.", "La última respuesta fue {A}. Ahora, {o} {B}, {p} {C}."],
+  rd_bal: ["¿{A} {o} {B} es lo mismo que {C} más cuánto?", "{A} {o} {B} en un lado. {C} y algo más en el otro.", "Iguala los dos lados: {A} {o} {B}, y {C} más algo.", "{A} {o} {B} es igual a {C} más un número que falta."],
+  a_guess: ["Hay un número secreto entre {L} y {H}. ¿Quién lo encuentra?", "Adivina el número, del {L} al {H}. Cada intento lo acerca.", "Un número se esconde entre {L} y {H}. [Prueba con uno.|Cualquier número ayuda.]", "Esta vez no hay cuenta. Adivina el número, entre {L} y {H}.", "Todo el chat contra un número. Está entre {L} y {H}."],
+  a_flash: ["Mira los números y súmalos.", "{k} números, uno detrás de otro. Súmalos todos.", "Suma rápida. [No pierdas de vista la tarjeta.|Sin parpadear.]", "Los números pasan uno a uno, y luego otra vez. ¿Cuánto suman?", "Esta se mueve. Atrapa los {k} números y súmalos."],
+  a_bal: ["Los dos lados tienen que ser iguales.", "Una balanza. Falta algo en un lado.", "Mira los dos lados del igual."],
+  a_chain: ["Una cadena: {k} preguntas, y cada una sigue desde la última respuesta.", "Recuerda las respuestas. Las próximas {k} preguntas van unidas.", "Toca cadena. Cada respuesta abre la siguiente, {k} seguidas."],
+  a_chainend: ["El último eslabón de la cadena.", "Con esta se cierra la cadena."],
+  a_bonus: ["Esta es la pregunta extra que ganó todo el chat. Puntos dobles.", "El premio de todos: puntos dobles para cada acierto.", "La pregunta extra. Todo vale el doble."],
+  a_goal: ["{d?Falta:Faltan} {d#} {d?acierto:aciertos} para la meta de {k}. Entonces una pregunta vale el doble.", "Entre todos: {j} aciertos. La meta es {k}.", "La meta son {k} aciertos entre todos, y ya van {j}."],
+  a_goalnear: ["Solo {d?falta:faltan} {d#} {d?acierto:aciertos} para la meta de todos.", "{d?Falta:Faltan} {d#} {d?acierto:aciertos}, y después una pregunta vale el doble.", "La meta está muy cerca. {d?Falta:Faltan} {d#} {d?acierto:aciertos}."],
+  o_goal: ["¡{k} aciertos entre todos! Viene una pregunta que vale el doble.", "Lo lograron. {k} aciertos, y una pregunta con puntos dobles para todos.", "Meta cumplida: {k} aciertos entre todos. Vienen los puntos dobles.", "{k} aciertos. Eso no lo hace nadie solo. Viene la pregunta extra.", "¡Lo lograron entre todos! Viene una pregunta con puntos dobles."],
+  o_goalset: ["Miren la meta de arriba. La llenan entre todos, y después una pregunta vale el doble.", "Una meta para todos: {k} aciertos entre todos. Después, una pregunta vale el doble.", "¿Llegará todo el chat a {k} aciertos? Si llegan, una pregunta tendrá puntos dobles.", "Desde ahora, cada acierto cuenta para todos. Con {k}, ganan una pregunta de puntos dobles."],
+  z_up: ["Más que {x}.", "Es mayor que {x}.", "{x} es poco.", "Más arriba. {x} no llega.", "{x} no. Hacia arriba.", "Por encima de {x}."],
+  z_dn: ["Menos que {x}.", "Es menor que {x}.", "{x} es mucho.", "Más abajo. {x} se pasa.", "{x} no. Hacia abajo.", "Por debajo de {x}."],
+  z_mid: ["Ahora, entre {L} y {H}.", "Está entre {L} y {H}.", "Más que {L}, menos que {H}.", "Ya está cercado: de {L} a {H}."],
+  z_few: ["Solo quedan {k} números.", "{k} números para elegir.", "Muy cerca. Quedan {k} números."],
+  z_whoup: ["{n} lo sube a {L}.", "Gracias a {n} sabemos que es más que {L}."],
+  z_whodn: ["{n} lo baja a {H}.", "Gracias a {n} sabemos que es menos que {H}."],
+  f_guess: ["¡{n} lo encuentra! Hicieron falta {k} intentos.", "{n} da con el número, después de {k} intentos.", "Ahí está. {n}, en el intento número {k}."],
   a_small: ["Siguiente.", "Vamos allá.", "Otra más.", "¿Listos?", "A ver quién está despierto.", "Esta es para todos.", "Dedos preparados.", "Seguimos.", "Una nueva.", "¿Quién quiere esta?", "Pregunta nueva, oportunidad nueva.", "Atención a la tarjeta."],
   a_good: ["{K}. [Estas salen rápido aquí.|En estas casi no se falla.]", "{K} otra vez. La última salió muy bien."],
   a_bad: ["{K}. [Ya han costado algunos puntos.|Han sido las difíciles hasta ahora.]", "Cuidado, hoy {K2} han hecho caer a mucha gente."],
@@ -455,6 +503,7 @@ var ES = {
   w_ten: ["{x} está cerca. Revisa las decenas.", "Casi. Mira otra vez las decenas."],
   w_one: ["¿{x}? Por uno. Cuenta otra vez.", "{x} falla por uno. Prueba de nuevo."],
   w_plain: ["Veo mucho {x}. No es esa.", "{x} no es. Mira otra vez.", "Muchos dicen {x}. Revisa la cuenta.", "{x} no. Puedes contestar de nuevo."],
+  w_left: ["{x} es solo el lado izquierdo. Mira lo que ya hay a la derecha.", "Veo mucho {x}. Eso es un lado solo. En el otro ya hay {C}."],
   w_none: ["{k} respuestas, y ninguna correcta todavía.", "Nadie la tiene aún. Con calma.", "Muchas respuestas, ningún acierto. Puedes probar otra vez."],
   h_none: ["Ya pasó la mitad del tiempo, y sigue abierta.", "Nadie todavía. Queda la mitad del tiempo.", "A mitad de camino, y ningún acierto.", "{t} segundos, y el primer puesto está libre.", "Nadie aún. Los {P} puntos siguen esperando.", "Ningún acierto todavía. Puede ser el tuyo."],
   h_some: ["Queda la mitad del tiempo.", "A mitad de camino. {k?Una persona ya la tiene:{k} personas ya la tienen}.", "{t} segundos, hay tiempo de sobra.", "{t} segundos más, sin prisa.", "Medio reloj gastado, y aún no es tarde.", "Todavía hay tiempo, {t} segundos.", "{t} segundos, y tu respuesta todavía cuenta.", "Van {k} aciertos, y hay sitio para más.", "Ahí va la primera mitad.", "¿Aún sin contestar? {t} segundos.", "{k} bien hasta ahora. ¿La tuya también?", "Medio tiempo para el resto."],
@@ -469,6 +518,8 @@ var ES = {
   r_mid: ["{k} de {w} acertaron.", "{k} bien, {b} mal.", "{k} aciertos."],
   r_few: ["Solo {k?una persona la tenía:{k} la tenían}.", "{k} de {w}. Era más difícil de lo que parecía.", "Casi todo el chat falló esta."],
   r_none: ["Nadie la tenía.", "Ni un acierto.", "Esta ganó al chat entero.", "Esta vez no hay ganadores."],
+  r_guess: ["{k} intentos para encontrarlo.", "Hicieron falta {k} intentos entre todos.", "{k} intentos, y ya no pudo esconderse más.", "Aguantó {k} intentos."],
+  r_gnone: ["Esta vez gana el número.", "Nadie lo encontró esta vez.", "Se quedó escondido hasta el final."],
   r_one: ["Solo {n} la tenía.", "{n}, y nadie más.", "Un único acierto, el de {n}."],
   r_nobody1: ["{x} fue el fallo favorito.", "{k} dijeron {x}."],
   m_right: ["{x} sale si empiezas por la derecha. De izquierda a derecha da {a}.", "{k} dijeron {x}. Hay que empezar por la izquierda.", "{x} no. {S}"],
@@ -483,6 +534,7 @@ var ES = {
   m_ten: ["{x} estaba cerca. A una decena.", "{k} fallaron por diez justos."],
   m_one: ["{x} falló por uno.", "{k} se quedaron a uno."],
   m_swap: ["{x}: las cifras buenas, en otro orden."],
+  m_left: ["{x} es el lado izquierdo solo. En el derecho ya había {C}.", "{k} dijeron {x}. Eso es solo un lado."],
   m_plain: ["{k} dijeron {x}.", "{x} fue el fallo más repetido."],
   p_steps: ["{S}", "Paso a paso: {S}"],
   p_addup: ["Un truco: suma {R} y quita {x}.", "Sumar {B} es sumar {R} y devolver {x}."],
@@ -497,6 +549,7 @@ var ES = {
   p_quarter: ["La mitad es {y}, y otra vez la mitad.", "Entre cuatro es la mitad de la mitad."],
   p_fifth: ["Entre cinco: el doble, {y}, y quita el cero."],
   p_turn: ["Al revés: {B} por {a} son {A}.", "Porque {a} por {B} son {A}."],
+  p_bal: ["El lado completo da {y}. {y} menos {x} son {a}.", "Primero el lado que conoces: {y}. Luego quita {x}."],
   n_fact: ["{a}, {F}.", "{a}: {F}.", "{a}. {F}."],
   n_prime: ["{a}, un número primo.", "{a}. Nada lo divide, es primo."],
   n_sq: ["{a} es {x} por {x}.", "{a}, un cuadrado perfecto."],
@@ -568,7 +621,7 @@ var ES = {
   v_vote: ["Elige la siguiente pregunta. Comenta uno, dos o tres.", "Tu voto: uno, dos o tres."],
   v_done: ["Gana la votación: {T}.", "Elegido: {T}."],
   W: { "+": "más", "−": "menos", "×": "por", "÷": "entre" }, Wc: { "+": "Suma", "−": "Quita", "×": "Multiplica por", "÷": "Divide entre" }, is: ", ", then: ". ",
-  K: { add: ["Sumas", "las sumas", "suma"], sub: ["Restas", "las restas", "resta"], mul: ["Tablas de multiplicar", "las tablas", "multiplicación"], div: ["Divisiones", "las divisiones", "división"], miss: ["El número que falta", "los números que faltan", "pregunta del número que falta"], two: ["Dos pasos", "las cuentas de dos pasos", "cuenta de dos pasos"], order: ["Signos mezclados", "los signos mezclados", "cuenta con signos mezclados"], sq: ["Cuadrados", "los cuadrados", "pregunta de cuadrados"], root: ["Raíces", "las raíces", "raíz cuadrada"] },
+  K: { add: ["Sumas", "las sumas", "suma"], sub: ["Restas", "las restas", "resta"], mul: ["Tablas de multiplicar", "las tablas", "multiplicación"], div: ["Divisiones", "las divisiones", "división"], miss: ["El número que falta", "los números que faltan", "pregunta del número que falta"], two: ["Dos pasos", "las cuentas de dos pasos", "cuenta de dos pasos"], order: ["Signos mezclados", "los signos mezclados", "cuenta con signos mezclados"], sq: ["Cuadrados", "los cuadrados", "pregunta de cuadrados"], root: ["Raíces", "las raíces", "raíz cuadrada"], bal: ["Balanzas", "las balanzas", "balanza"] },
   T: { 5: "Pensador", 10: "Calculadora", 15: "Cerebro", 25: "Profesor", 40: "Leyenda" },
   V: { fun: "Una divertida", trick: "Una con trampa", easyc: "Un pequeño reto", logic: "Lógica", mid: "Nivel medio", look: "Mirar bien" }
 };
@@ -646,23 +699,28 @@ function Commentator(o) {
   this.lang = function (l) { if (l === "en" || l === "es") lang = l; return lang; };
   this.mode = function (m) { if (MODE[m]) mode = m; return mode; };
   this.question = function (q) {
-    S.n = q.n; S.q = { n: q.n, t: q.t, a: q.a, p: parse(q.t), boss: !!q.boss, final: !!q.final, dur: q.dur, chain: q.chain || 0, hits: [], firstSaid: false, wrong: {}, top: null, topN: 0, wrongN: 0, tried: new Set(), wrongSaid: 0, got: new Set(), countSaid: 0 };
+    /* sp: a special round (guess, flash, bal, chain); hi: the upper limit of the secret number; parts: how many numbers flash by;
+       chain, chainOf: which link of how many; bonus: the question everybody earned together; goal: {k: right answers wanted, j: reached} */
+    S.n = q.n; S.q = { n: q.n, t: q.t, a: q.a, p: parse(q.t), sp: q.sp || "", boss: !!q.boss, final: !!q.final, bonus: !!q.bonus, dur: q.dur, chain: q.chain || 0, chainOf: q.chainOf || 0, g: q.sp === "guess" ? { lo: 1, hi: q.hi, n: 0, up: false, by: "", said: "" } : null, parts: q.parts || 0, hits: [], firstSaid: false, wrong: {}, top: null, topN: 0, wrongN: 0, tried: new Set(), wrongSaid: 0, got: new Set(), countSaid: 0 };
+    S.q.kind = S.q.sp === "guess" || S.q.sp === "flash" ? S.q.sp : S.q.p.k; S.goal = q.goal || null;
     S.v0 = q.viewers || 0; S.left = q.left; S.bossIn = q.bossIn; S.tour.q++; return S.q;
   };
   this.right = function (p, at) {
-    if (!S.q) return; var x = person(p); S.q.got.add(p.id); if (!S.tour.people[p.id]) S.tour.people[p.id] = 1;
+    if (!S.q) return; var x = person(p); S.q.got.add(p.id); if (S.q.g && !S.q.hits.length) S.q.g.at = ++S.q.g.n; if (!S.tour.people[p.id]) S.tour.people[p.id] = 1;
     S.q.hits.push({ id: p.id, at: at, second: S.q.tried.has(p.id), redeem: x.missN === S.q.n - 1 ? x.missX : null }); if (at < x.best) x.best = at; if (p.cc) x.cc = p.cc;
   };
   this.wrong = function (p, n) {
     if (!S.q) return; var x = person(p), q = S.q; x.miss++; x.missN = q.n; x.missX = n; q.tried.add(p.id); q.wrongN++; if (!S.tour.people[p.id]) S.tour.people[p.id] = 1;
     if (isFinite(n)) { var c = q.wrong[n] = (q.wrong[n] || 0) + 1; if (c > q.topN) { q.topN = c; q.top = +n; } }
   };
+  /* a guess at the secret number (not a mistake: every guess helps). Called with the limits after it */
+  this.guess = function (p, x, lo, hi) { var g = S.q && S.q.g; if (!g) return; person(p); g.n++; if (!S.tour.people[p.id]) S.tour.people[p.id] = 1; if (lo !== g.lo || hi !== g.hi) { g.up = lo !== g.lo; g.by = p.id; g.lo = lo; g.hi = hi; } };
   this.teams = function (list) { S.teams = (list || []).slice(0, 6); };
   this.viewers = function (v) { S.viewers = v; };
   /* the result of a question: the ranking after it, and everything that changed with it */
   this.result = function (r) {
-    var q = S.q; if (!q) return; var hits = q.hits, f = hits[0], K = S.kinds[q.p.k] || (S.kinds[q.p.k] = { n: 0, who: 0, ok: 0, t: 0, tn: 0 }), ev = { lead: null, climb: null, top3: null, runEnd: null, rec: false, recOwn: false, most: false, total: 0, team: null };
-    q.who = r.who; q.ok = hits.length; K.n++; K.who += r.who; K.ok += hits.length; if (f) { K.t += f.at; K.tn++; }
+    var q = S.q; if (!q) return; var hits = q.hits, f = hits[0], K = S.kinds[q.kind] || (S.kinds[q.kind] = { n: 0, who: 0, ok: 0, t: 0, tn: 0 }), ev = { lead: null, climb: null, top3: null, runEnd: null, rec: false, recOwn: false, most: false, total: 0, team: null };
+    q.who = r.who; q.ok = hits.length; q.over = true; K.n++; K.who += r.who; K.ok += hits.length; if (f) { K.t += f.at; K.tn++; }
     if (f) { var fp = S.people.get(f.id); fp.firsts++; S.firstRun = S.firstRun.id === f.id ? { id: f.id, k: S.firstRun.k + 1 } : { id: f.id, k: 1 }; } else S.firstRun = { id: "", k: 0 };
     var oldTot = S.total; S.total += hits.length; S.tour.ok += hits.length; [100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000].forEach(function (m) { if (oldTot < m && S.total >= m) ev.total = m; });
     if (hits.length > S.most) { ev.most = S.most >= 6 && S.n > 4; S.most = hits.length; }
@@ -673,11 +731,11 @@ function Commentator(o) {
     if (L && L.pts > 0 && !(B[1] && B[1].pts === L.pts)) { if (S.leadId && S.leadId !== L.id) { var key = [S.leadId, L.id].sort().join("|"); S.swaps[key] = (S.swaps[key] || 0) + 1; ev.lead = { id: L.id, old: S.leadId, back: S.lastLead.indexOf(L.id) >= 0, k: S.swaps[key], p: L.pts }; } if (S.leadId !== L.id) { S.lastLead.push(L.id); S.leadN = q.n; } S.leadId = L.id; }
     S.gap0 = S.gap; S.gap = L && B[1] ? L.pts - B[1].pts : null; S.board = B.slice(0, 12).map(function (p) { return { id: p.id, pts: p.pts, run: p.run || 0, ok: p.ok }; }); S.near = B.filter(function (p) { return L && L.pts - p.pts < 30; }).length; S.pos = pos; S.players = B.length;
     /* runs of right answers: who still has one, whose ended now */
-    var runs = {}; B.slice(0, 60).forEach(function (p) { if (p.run >= 3 && q.got.has(p.id)) runs[p.id] = p.run; }); for (var id in S.runs) if (!runs[id] && !q.got.has(id) && S.runs[id] >= 4 && (!ev.runEnd || S.runs[id] > ev.runEnd.k)) ev.runEnd = { id: id, k: S.runs[id] }; S.runs = runs;
+    var runs = {}; B.slice(0, 60).forEach(function (p) { if (p.run >= 3 && q.got.has(p.id)) runs[p.id] = p.run; }); if (q.sp === "guess") { for (var ig in S.runs) if (!runs[ig]) runs[ig] = S.runs[ig]; } else for (var id in S.runs) if (!runs[id] && !q.got.has(id) && S.runs[id] >= 4 && (!ev.runEnd || S.runs[id] > ev.runEnd.k)) ev.runEnd = { id: id, k: S.runs[id] }; S.runs = runs;   /* a secret number is luck: no run ends with it */
     /* the fastest first answer of the live (from the 5th question on it is worth a word) */
-    if (f && f.at >= 1) { if (!S.rec || f.at < S.rec.s - .049) { ev.rec = S.n > 4; ev.recOwn = !!S.rec && S.rec.id === f.id; S.rec = { s: f.at, id: f.id, n: q.n }; } if (!S.tour.rec || f.at < S.tour.rec.s) S.tour.rec = { s: f.at, id: f.id }; }
+    if (f && f.at >= 1 && q.sp !== "guess") { if (!S.rec || f.at < S.rec.s - .049) { ev.rec = S.n > 4; ev.recOwn = !!S.rec && S.rec.id === f.id; S.rec = { s: f.at, id: f.id, n: q.n }; } if (!S.tour.rec || f.at < S.tour.rec.s) S.tour.rec = { s: f.at, id: f.id }; }
     var T = S.teams; if (T.length > 1 && T[0].pts > T[1].pts) { if (S.teamLead && S.teamLead !== T[0].cc) ev.team = { a: T[0], b: T[1] }; S.teamLead = T[0].cc; } S.teamGap0 = S.teamGap; S.teamGap = T.length > 1 ? T[0].pts - T[1].pts : null;
-    S.hist.push({ n: q.n, a: q.a, t: q.t, k: q.p.k, who: r.who, ok: hits.length, top: q.top, topN: q.topN, m: q.top === null ? "" : mistake(q.p, q.top, q.a) }); if (S.hist.length > 60) S.hist.shift();
+    S.hist.push({ n: q.n, a: q.a, t: q.t, k: q.kind, sp: q.sp, who: r.who, ok: hits.length, top: q.top, topN: q.topN, m: q.top === null ? "" : mistake(q.p, q.top, q.a) }); if (S.hist.length > 60) S.hist.shift();
     if (q.a > S.big) { ev.big = S.n > 8 && S.big > 0; S.big = q.a; } S.ev = ev; S.res = r; return ev;
   };
   this.tournament = function (t) { S.tour = { n: t, q: 0, people: {}, ok: 0, rec: null, leadBefore: "" }; S.board = []; S.pos = {}; S.leadId = ""; S.lastLead = []; S.swaps = {}; S.runs = {}; S.gap = S.gap0 = null; S.teamLead = ""; S.teamGap = S.teamGap0 = null; };
@@ -685,7 +743,7 @@ function Commentator(o) {
   /* ---- what could be said, moment by moment ---- */
   var OB = {};
   function readKey(q) {
-    var k = q.k; if (k === "add" && q.A === q.B) return "rd_dbl"; if (k === "div" && q.B === 2) return "rd_hlv";
+    var k = q.k, sp = S.q ? S.q.sp : ""; if (sp === "guess" || sp === "flash") return ""; if (sp === "chain" && k !== "miss") return k === "two" || k === "order" ? "rd_chain2" : "rd_chain"; if (k === "add" && q.A === q.B) return "rd_dbl"; if (k === "div" && q.B === 2) return "rd_hlv";
     if (k === "miss") return "rd_miss_" + { "+": "p", "−": "m", "×": "t", "÷": "d" }[q.o] + q.w; return LX[lang]["rd_" + k] ? "rd_" + k : "";
   }
   OB.ask = function () {
@@ -695,13 +753,21 @@ function Commentator(o) {
       return L;
     }
     if (q.boss) { L.push({ t: "boss", i: 90, tau: .1, k: "a_boss", s: { P: P } }); if (a && b && S.gap > 0 && S.gap < 20) L.push({ t: "boss", i: 100, tau: .1, k: "a_bossgap", s: { n: nameOf(a.id), m: nameOf(b.id), d: S.gap }, w: [a.id, b.id] }); return L; }
-    if (rk) L.push({ t: "read", i: 54, tau: .8, k: q.chain && p.k !== "miss" && LX[lang].rd_chain ? "rd_chain" : rk, s: p });
+    if (q.bonus) { L.push({ t: "bonus", i: 92, tau: .1, k: "a_bonus", s: {} }); return L; }
+    /* a special round: first of all what it is */
+    if (q.sp === "guess") return [{ t: "sguess", i: 90, tau: .1, k: "a_guess", s: { L: q.g.lo, H: q.g.hi } }];
+    if (q.sp === "flash") return [{ t: "sflash", i: 90, tau: .1, k: "a_flash", s: { k: q.parts === q.a ? undefined : q.parts } }];
+    if (q.sp === "bal") return [{ t: "sbal", i: 72, tau: .1, k: "a_bal", s: {} }, { t: "read", i: 74, tau: .1, k: "rd_bal", s: p }];
+    if (q.sp === "chain" && q.chain === 1) return [{ t: "schain", i: 92, tau: .1, k: "a_chain", s: { k: q.chainOf === q.a ? undefined : q.chainOf } }];
+    if (q.sp === "chain" && q.chain === q.chainOf) L.push({ t: "schain", i: 62, tau: .1, k: "a_chainend", s: {} });
+    if (rk) L.push({ t: "read", i: 54, tau: .8, k: rk, s: p });
+    var go = S.goal; if (go && go.k > go.j && go.j >= go.k * .4) { var gd = go.k - go.j; L.push({ t: "goal", i: 50 + Math.max(0, 30 - gd), tau: gd <= 30 ? 2.5 : 5, k: gd <= 30 ? "a_goalnear" : "a_goal", s: { d: gd === q.a ? undefined : gd, k: go.k === q.a ? undefined : go.k, j: go.j === q.a ? undefined : go.j } }); }
     L.push({ t: "small", i: 27, tau: 4, k: "a_small", s: {} });
     L.push({ t: "how", i: 50, tau: 9, k: "a_how", s: {} }); if (S.teams.length) L.push({ t: "how", i: 44, tau: 12, k: "a_howflag", s: {} });
     if (S.n > 2) L.push({ t: "ai", i: 47, tau: 26, k: "a_ai", s: {} });
-    var K = S.kinds[p.k], X = LX[lang].K[p.k];
+    var K = S.kinds[q.kind], X = LX[lang].K[q.kind];
     if (X) { var ks = { K: X[0], K2: X[1], K1: X[2] }; if (K && K.n >= 3 && K.who >= 15) { var sh = K.ok / K.who; if (sh >= .93) L.push({ t: "kind", i: 42, tau: 8, k: "a_good", s: ks }); if (sh < .8) L.push({ t: "kind", i: 52, tau: 8, k: "a_bad", s: ks }); } else if (!K && S.n > 5) L.push({ t: "kind", i: 40, tau: 8, k: "a_kind1", s: ks }); }
-    var tr = S.hist.filter(function (h) { return h.k === p.k && h.topN >= 4 && h.topN >= h.who * .15 && (h.m === "right" || h.m === "order" || h.m === "carry"); }).pop();
+    var tr = S.hist.filter(function (h) { return h.k === q.kind && h.topN >= 4 && h.topN >= h.who * .15 && (h.m === "right" || h.m === "order" || h.m === "carry"); }).pop();
     if (tr && S.n - tr.n > 2 && tr.top !== q.a && tr.topN !== q.a) L.push({ t: "trap", i: 58, tau: 9, k: "a_trap", s: { k: tr.topN, x: tr.top } });
     /* the people: runs, first places in a row, the top two, the third place */
     if (S.firstRun.k >= 2) L.push({ t: "frun", i: 60 + 6 * Math.min(4, S.firstRun.k), tau: 3, k: "a_first", s: { n: nameOf(S.firstRun.id), k: S.firstRun.k }, w: [S.firstRun.id], story: 1 });
@@ -715,7 +781,7 @@ function Commentator(o) {
     var mn = Math.round((S.left || 0) / 60000); if (a && mn >= 2 && mn <= 8 && S.tour.q > 3) L.push({ t: "clock", i: 44 + (mn <= 3 ? 10 : 0), tau: 6, k: "a_clock", s: { k: mn, n: nameOf(a.id), p: a.pts }, w: [a.id] });
     if (S.bossIn === 1 || S.bossIn === 2) L.push({ t: "bsoon", i: 44, tau: 5, k: S.bossIn === 2 ? "a_bosssoon" : "a_bossnext", s: {} });
     if (S.rec && S.n > 5) L.push({ t: "rec", i: 46, tau: 9, k: "a_rec", s: { s: secs(S.rec.s, lang, true, R), n: nameOf(S.rec.id) }, w: [S.rec.id] });
-    if (last && last.who >= 6 && last.ok < last.who * .35) L.push({ t: "missed", i: 52, tau: 6, k: "a_missed", s: {} });
+    if (last && last.sp !== "guess" && last.who >= 6 && last.ok < last.who * .35) L.push({ t: "missed", i: 52, tau: 6, k: "a_missed", s: {} });
     var v = S.viewers || 0, step = v >= 1000 ? 500 : v >= 300 ? 100 : 50; if (v >= 50 && Math.floor(v / step) > Math.floor(S.views / step)) L.push({ t: "view", i: 60, tau: 10, k: "a_view", s: { k: v }, done: function () { S.views = v; } });
     if (S.n % 50 === 0) L.push({ t: "round", i: 62, tau: 10, k: "a_round", s: { k: S.n } });
     return L;
@@ -724,7 +790,9 @@ function Commentator(o) {
     var q = S.q, h = q.hits[0], L = []; if (!h) return L; var x = S.people.get(h.id), n = nameOf(h.id), s = { n: n, s: secs(h.at, lang, false, R), e: secs(h.at, lang, true, R), t: c.left }, w = [h.id], lead = S.board[0] && S.board[0].id === h.id, fr = S.firstRun.id === h.id ? S.firstRun.k + 1 : 1;
     if (!n) return [{ t: "fplain", i: 50, tau: .2, k: "f_noname", s: s }];
     L.push({ t: "fplain", i: 46, tau: .2, k: "f_plain", s: s, w: w, story: 1 });
-    if (S.n > 4 && S.rec && h.at < S.rec.s - .049 && h.at >= 1) { s.s = s.e; L.push({ t: "frec", i: 98, tau: .1, k: S.rec.id === h.id ? "f_recown" : "f_rec", s: s, w: w, story: 1, e: 2 }); }
+    /* a secret number is found by luck: how many guesses it took, not how fast */
+    if (q.g && q.g.n >= 3 && q.g.n !== q.a) L.push({ t: "fguess", i: 84, tau: .2, k: "f_guess", s: { n: n, k: q.g.n }, w: w, story: 1, e: 1 });
+    if (q.g) { } else if (S.n > 4 && S.rec && h.at < S.rec.s - .049 && h.at >= 1) { s.s = s.e; L.push({ t: "frec", i: 98, tau: .1, k: S.rec.id === h.id ? "f_recown" : "f_rec", s: s, w: w, story: 1, e: 2 }); }
     else if (h.at >= 1 && h.at < 4) L.push({ t: "ffast", i: 66, tau: 3, k: "f_fast", s: s, w: w, e: 2 });
     if (fr === 2) L.push({ t: "fagain", i: 76, tau: 1, k: "f_again", s: s, w: w, story: 1, e: 1 }); if (fr > 2) L.push({ t: "fagain", i: 90, tau: .6, k: "f_again3", s: { n: n, k: fr }, w: w, story: 1, e: 2 });
     if (h.redeem !== null && h.redeem !== undefined) L.push({ t: "fredeem", i: 74, tau: 4, k: "f_redeem", s: { n: n, x: +h.redeem }, w: w, story: 1 });
@@ -732,21 +800,31 @@ function Commentator(o) {
     if (c.isNew && x.ok === 0) L.push({ t: "fnew", i: 68, tau: 3, k: "f_new", s: s, w: w }); if (c.back && x.ok === 0) L.push({ t: "fback", i: 72, tau: 3, k: "f_back", s: s, w: w });
     if (lead && fr === 1) L.push({ t: "flead", i: 60, tau: 4, k: "f_lead", s: s, w: w });
     var me = S.board.filter(function (b) { return b.id === h.id; })[0]; if (me && !lead && S.board[0] && me.pts + 10 * c.mult > S.board[0].pts) L.push({ t: "ftake", i: 78, tau: 2.5, k: "f_take", s: { n: n, m: nameOf(S.board[0].id) || undefined }, w: w, story: 1, e: 1 });
-    if (h.at > 11) L.push({ t: "fslow", i: 62, tau: 3, k: "f_slow", s: s, w: w });
+    if (h.at > 11 && !q.g) L.push({ t: "fslow", i: 62, tau: 3, k: "f_slow", s: s, w: w });
     if (c.team && S.teams.length > 1) L.push({ t: "fteam", i: 58, tau: 3.5, k: "f_team", s: { n: n, c: c.team }, w: w });
     if (q.wrongN >= 3) L.push({ t: "fafter", i: 62, tau: 3, k: "f_after", s: { n: n, k: q.wrongN }, w: w });
     return L;
   };
   OB.count = function (c) { var q = S.q, k = q.hits.length; if (k === q.a || q.wrongN === q.a || c.left === q.a) return []; var s = { k: k, t: c.left, w: q.wrongN || undefined, s: secs(c.at, lang, false, R) }; var L = [{ t: "count", i: 40 + Math.min(20, k / 3), tau: 1.6, k: "c_num", s: s }]; if (k >= 8 && c.at < 9) L.push({ t: "count", i: 60, tau: 2, k: "c_fast", s: s }); return L; };
   /* many people send the same wrong number while the question is open: they may answer again, so a word now helps */
-  OB.wrong = function (c) { var q = S.q, x = q.top, L = []; if (x !== null && q.topN >= c.min && q.topN >= q.wrongN * .4) { var m = mistake(q.p, x, q.a), k = { right: "w_right", order: "w_order", ten: "w_ten", carry: "w_ten", one: "w_one" }[m] || "w_plain"; if (q.p.k === "order" && q.p.p === "÷" && k === "w_order") k = "w_plain"; L.push({ t: "wrong", i: 80, tau: 2.2, k: k, s: { x: x } }); } else if (!q.hits.length && q.wrongN >= 6) L.push({ t: "wrong", i: 56, tau: 3, k: "w_none", s: { k: q.wrongN } }); return L; };
-  OB.half = function (c) { var q = S.q, s = { k: q.hits.length && q.hits.length !== q.a ? q.hits.length : undefined, t: c.left === q.a ? undefined : c.left, P: q.final ? 30 : q.boss ? 20 : 10 }; return [{ t: "half", i: q.hits.length ? 34 : 52, tau: 2.5, k: q.hits.length ? "h_some" : "h_none", s: s }]; };
+  OB.wrong = function (c) { var q = S.q, x = q.top, L = []; if (x !== null && q.topN >= c.min && q.topN >= q.wrongN * .4) { var m = mistake(q.p, x, q.a), k = { right: "w_right", order: "w_order", ten: "w_ten", carry: "w_ten", one: "w_one", left: "w_left" }[m] || "w_plain"; if (q.p.k === "order" && q.p.p === "÷" && k === "w_order") k = "w_plain"; L.push({ t: "wrong", i: 80, tau: 2.2, k: k, s: { x: x, C: q.p.C === q.a ? undefined : q.p.C } }); } else if (!q.hits.length && q.wrongN >= 6) L.push({ t: "wrong", i: 56, tau: 3, k: "w_none", s: { k: q.wrongN } }); return L; };
+  OB.half = function (c) { var q = S.q, s = { k: q.hits.length && q.hits.length !== q.a ? q.hits.length : undefined, t: c.left === q.a ? undefined : c.left, P: q.final ? 30 : q.boss || q.bonus ? 20 : 10 }; return [{ t: "half", i: q.hits.length ? 34 : 52, tau: 2.5, k: q.hits.length ? "h_some" : "h_none", s: s }]; };
   OB.ten = function () {
     var q = S.q, L = [], a = S.board[0]; if (!q.hits.length) L.push({ t: "ten", i: 58, tau: 1, k: "t_tennone", s: {} }); else L.push({ t: "ten", i: 38, tau: 1.6, k: "t_ten", s: { k: q.hits.length === q.a ? undefined : q.hits.length } });
     if (a && !q.got.has(a.id) && S.tour.q > 4 && q.hits.length) L.push({ t: "tlead", i: 72, tau: 4, k: "t_lead", s: { n: nameOf(a.id) }, w: [a.id] });
     var T = S.teams; if (T.length > 1 && T[0].pts > T[1].pts && T[0].pts - T[1].pts <= 20) L.push({ t: "tteam", i: 46, tau: 7, k: "t_team", s: { n: T[1].name, m: T[0].name } }); return L;
   };
   OB.five = function () { return [{ t: "five", i: 40, tau: 1.2, k: "t_five", s: {} }]; };
+  /* the secret number: where it can still be. Never the number itself: neither as a limit nor as «k numbers left» */
+  OB.narrow = function () {
+    var q = S.q, g = q && q.g, L = []; if (!g || q.hits.length) return L; var k = g.hi - g.lo - 1, n = nameOf(g.by), key = g.lo + "-" + g.hi; if (key === g.said || k < 2) return L;
+    var d = function () { g.said = key; };
+    L.push({ t: "zside", i: 52, tau: .25, k: g.up ? "z_up" : "z_dn", s: { x: g.up ? g.lo : g.hi }, done: d }); L.push({ t: "zmid", i: 50, tau: .5, k: "z_mid", s: { L: g.lo, H: g.hi }, done: d });
+    if (n) L.push({ t: "zwho", i: 54, tau: .8, k: g.up ? "z_whoup" : "z_whodn", s: { n: n, L: g.lo, H: g.hi }, w: [g.by], done: d });
+    if (k <= 9 && k !== q.a) L.push({ t: "zfew", i: 74, tau: .4, k: "z_few", s: { k: k }, e: 1, done: d }); return L;
+  };
+  /* the goal everybody shares: set, or reached. Its number is left out when it is also the answer of the open question */
+  OB.goal = function (c) { return [{ t: c.set ? "goalset" : "goalok", i: 95, tau: .1, k: c.set ? "o_goalset" : "o_goal", s: { k: S.q && !S.q.over && c.k === S.q.a ? undefined : c.k }, e: c.set ? 0 : 1 }]; };
   OB.quiet = function () { return [{ t: "quiet", i: 60, tau: 3, k: "q_quiet", s: {} }]; };
   OB.rush = function () { return [{ t: "rush", i: 42, tau: 4, k: "j_rush", s: {} }]; };
   OB.welcome = function () { return [{ t: "how", i: 52, tau: 5, k: "a_how", s: {} }]; };
@@ -770,14 +848,15 @@ function Commentator(o) {
   OB.result = function () {
     var q = S.q, p = q.p, ev = S.ev, r = S.res, hits = q.hits, k = hits.length, w = r.who, L = [], B = S.board, a = B[0], b = B[1], N = function (id) { return nameOf(id); };
     var sh = w ? k / w : 0, last = S.hist[S.hist.length - 2], m = q.top === null ? "" : mistake(p, q.top, q.a);
-    if (!k) L.push({ t: "share", i: 74, tau: .2, k: q.boss ? "s_bosslost" : "r_none", s: {} });
+    if (q.g) { if (!k) L.push({ t: "share", i: 74, tau: .2, k: "r_gnone", s: {} }); else if (q.g.at > 2) L.push({ t: "share", i: 64, tau: .5, k: "r_guess", s: { k: q.g.at } }); }
+    else if (!k) L.push({ t: "share", i: 74, tau: .2, k: q.boss ? "s_bosslost" : "r_none", s: {} });
     else if (k === 1 && w >= 4) L.push({ t: "share", i: 82, tau: .5, k: "r_one", s: { n: N(hits[0].id) }, w: [hits[0].id], story: 1 });
     else if (w >= 8 && sh === 1) L.push({ t: "share", i: 72, tau: 3, k: "r_all", s: { k: k } });
     else if (w >= 8 && sh >= .9) L.push({ t: "share", i: 44, tau: 2.2, k: "r_many", s: { k: k, w: w } });
     else if (w >= 6 && sh <= .45) L.push({ t: "share", i: 66, tau: 2, k: "r_few", s: { k: k, w: w } });
     else if (w >= 5) L.push({ t: "share", i: 38, tau: 2.2, k: "r_mid", s: { k: k, w: w, b: w - k || undefined } });
     /* the mistake many made, and a quicker way */
-    if (q.top !== null && q.topN >= 3 && q.topN >= w * .1) { var S0 = stepsText(p); L.push({ t: "mist", i: 58 + Math.min(26, 90 * q.topN / Math.max(1, w)), tau: 2, k: m && LX[lang]["m_" + m] ? "m_" + m : "m_plain", s: { x: q.top, k: q.topN, a: q.a, A: p.A, S: S0 || undefined }, ans: m === "right" }); }
+    if (q.top !== null && q.topN >= 3 && q.topN >= w * .1) { var S0 = stepsText(p); L.push({ t: "mist", i: 58 + Math.min(26, 90 * q.topN / Math.max(1, w)), tau: 2, k: m && LX[lang]["m_" + m] ? "m_" + m : "m_plain", s: { x: q.top, k: q.topN, a: q.a, A: p.A, C: p.C, S: S0 || undefined }, ans: m === "right" }); }
     var tp = tip(p, q.a); if (tp && w >= 5 && (sh < .93 || R() < .25)) { var ts = {}; for (var z in tp) if (typeof tp[z] === "number") ts[z] = tp[z]; ts.a = q.a; L.push({ t: "tip", i: 50 + 30 * (1 - sh), tau: 3.2, k: "p_" + tp.k, s: ts }); }
     if (!tp && sh < .8 && w >= 5) { var st = stepsText(p); if (st) L.push({ t: "mist", i: 60, tau: 2.5, k: "p_steps", s: { S: st } }); }
     /* the ranking */
@@ -795,7 +874,7 @@ function Commentator(o) {
       else if (x.isNew && hits[0].id !== x.id) L.push({ t: "new", i: 46, tau: 3, k: "s_new", s: { n: y.name }, w: [x.id] });
     });
     if (k >= 2 && hits[1].at - hits[0].at < .6 && N(hits[0].id) && N(hits[1].id)) L.push({ t: "photo", i: 60, tau: 5, k: "s_photo", s: { n: N(hits[0].id), m: N(hits[1].id), s: lang === "es" ? "menos de un segundo" : "less than a second" }, w: [hits[0].id, hits[1].id] });
-    if (k >= 10) { var md = hits[k >> 1].at; L.push({ t: "speed", i: md < 7 ? 52 : 34, tau: 5, k: "s_speed", s: { s: secs(Math.ceil(md), lang, true, R) } }); }
+    if (k >= 10 && !q.g) { var md = hits[k >> 1].at; L.push({ t: "speed", i: md < 7 ? 52 : 34, tau: 5, k: "s_speed", s: { s: secs(Math.ceil(md), lang, true, R) } }); }
     if (ev.most && k >= 8) L.push({ t: "most", i: 74, tau: 2, k: "s_most", s: { k: k } }); if (ev.total) L.push({ t: "total", i: 88, tau: .1, k: "s_total", s: { k: ev.total } });
     /* the countries */
     if (ev.team) L.push({ t: "team", i: 90, tau: .6, k: "s_team", s: { n: ev.team.a.name, m: ev.team.b.name }, e: 1 }); else if (S.teams.length > 1 && S.teamGap0 !== null && S.teamGap > 0 && S.teamGap < S.teamGap0 && S.teamGap <= Math.max(6, S.teams[0].pts * .15)) L.push({ t: "team", i: 64, tau: 4, k: "s_teamgap", s: { n: S.teams[0].name, m: S.teams[1].name, d: S.teamGap } });
@@ -815,13 +894,13 @@ function Commentator(o) {
   Object.keys(LX).forEach(function (l) { LX[l].n_dblA = [LX[l].n_dbl[0]]; LX[l].n_dblB = [LX[l].n_dbl[1]]; });
 
   /* how much it wants to speak at each moment (the important ones always) and how interesting it must be */
-  var WANT = { ask: .86, first: 1, count: .5, wrong: .9, half: .4, ten: .55, five: .4, quiet: .8, rush: .6, welcome: .5, gift: 1, follow: .8, join: .8, chat: .95, vote: 1, voted: 1, call: 1, close: 1, tour: 1, champ: 1, sum: 1, result: 1 };
+  var WANT = { ask: .86, first: 1, count: .5, wrong: .9, half: .4, ten: .55, five: .4, quiet: .8, narrow: .85, goal: 1, rush: .6, welcome: .5, gift: 1, follow: .8, join: .8, chat: .95, vote: 1, voted: 1, call: 1, close: 1, tour: 1, champ: 1, sum: 1, result: 1 };
   var KEEP = { result: .93, first: .72, ask: .3, wrong: .5, chat: .6, close: .8, sum: .7 };
-  var MUST = { gift: 1, vote: 1, voted: 1, call: 1, tour: 1, champ: 1 };
+  var MUST = { gift: 1, vote: 1, voted: 1, call: 1, tour: 1, champ: 1, goal: 1 };
   function est(t) { return 350 + t.length * 62; }
   /* → {t: the line, k: its subject, e: 0 calm · 1 lively · 2 excited, ms: about how long, a: the answer part} or null for silence */
   this.say = function (moment, c) {
-    c = c || {}; if (!OB[moment]) return null; var must = MUST[moment] || moment === "ask" && S.q && (S.q.final || S.q.boss), floor = must ? 0 : MODE[mode][1];
+    c = c || {}; if (!OB[moment]) return null; var sq = S.q, must = MUST[moment] || moment === "ask" && sq && (sq.final || sq.boss || sq.bonus || sq.sp === "guess" || sq.sp === "flash" || sq.sp === "chain" && sq.chain === 1), floor = must ? 0 : MODE[mode][1];
     if (!must && !wants(WANT[moment], KEEP[moment])) return null;
     var ob = choose(OB[moment](c), floor), want = M.lastLen > 60 ? 24 : 0, line = "", e = 0, parts = [];
     if (moment === "result") {

@@ -66,7 +66,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #tbat .rope i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#ffb02e,#ffd966);transition:width .8s cubic-bezier(.2,.9,.3,1.2)}
 #tbat .rope s{position:absolute;top:50%;transform:translate(-50%,-50%);text-decoration:none;font-size:15px;transition:left .8s cubic-bezier(.2,.9,.3,1.2);filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
 #tbat .f3{font-size:12px;opacity:.75;white-space:nowrap}
-#tbat.hot .rope{box-shadow:0 0 10px rgba(255,80,60,.9),inset 0 0 6px rgba(0,0,0,.5);animation:tick 1s ease-in-out infinite}
+#tbat.hot .rope{box-shadow:0 0 10px rgba(255,80,60,.9),inset 0 0 6px rgba(0,0,0,.5);animation:hot 1s ease-in-out infinite}@keyframes hot{50%{transform:scaleY(1.2)}}
 #tbat.flip{animation:qin .7s cubic-bezier(.2,.9,.3,1.3)}
 #tbat .pl{position:absolute;top:-14px;left:0;font:800 12px var(--body);font-style:normal;color:#7dffb0;animation:plup 2s ease-out forwards}
 @keyframes plup{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
@@ -109,7 +109,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #pVal.ph{color:rgba(255,255,255,.28)}
 #pVal.typing:after{content:"|";color:var(--gold);animation:blink .7s steps(1) infinite;margin-left:2px}
 @keyframes blink{50%{opacity:0}}
-#pAns .x{font-size:clamp(16px,2.4vh,26px);color:rgba(255,255,255,.6);transition:transform .15s}
+#pAns .x{font-size:clamp(16px,2.4vh,26px);color:rgba(255,255,255,.6);transition:transform .15s}#pWho:not(:empty)~.x{position:absolute;visibility:hidden}
 #pAns.ok{background:#0f4a2c;border-color:#4ade80}#pAns.bad{background:#4a1418;border-color:#ff6b5e;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pk{display:grid;place-items:center;border-radius:9px;background:#191d36;border:1px solid rgba(255,255,255,.08);font:600 clamp(16px,2.6vh,28px)/1 var(--body);color:#e8ecff;transition:background .12s,transform .12s,box-shadow .2s}
@@ -280,6 +280,28 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #bHall .tt{font-size:.8em;color:#d7e3ff;white-space:nowrap;flex:none}
 #bHall .lvp{margin:0;font-size:.9em;padding:.2em .45em;flex:none}
 #bHall .ft{font:700 clamp(10px,1.35vh,14px)/1.25 var(--body);color:#cfe0ff;text-align:center;margin-top:.2vh}
+/* 🎲 build 295 · the special rounds and the bonus: the card in light blue, in green */
+#qcard.sp{border-color:#6fd4ff;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 28px rgba(70,190,255,.5)}#qcard.sp #qLab{color:#9fe3ff}
+#qcard.bonus{border-color:#7dffb0;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 34px rgba(74,255,160,.55)}#qcard.bonus #qLab{color:#9dffc6}
+#top #round.bonus,#top #lvl.goal{flex:none}#round.bonus{color:#06281a;background:linear-gradient(90deg,#a6ffcb,#35e28c);border-color:#d6ffe6;animation:tick 1.4s ease-in-out infinite}
+/* 🔎 the two limits and the line between them */
+#qTxt .gs{display:flex;flex-direction:column;align-items:center;gap:.2em;margin-bottom:.1em}
+#qTxt .gl{display:flex;align-items:center;justify-content:center;gap:.16em;white-space:nowrap}
+#qTxt .gl b{font-weight:inherit;font-variant-numeric:tabular-nums;text-align:right}#qTxt .gl #gHi{text-align:left}#qTxt .gl i{font-style:normal;font-size:.62em;color:#9fd8ff}
+#qTxt .gl b.in{animation:gIn .35s cubic-bezier(.2,.9,.3,1.3)}@keyframes gIn{from{transform:scale(1.35);color:#9fe3ff}}
+#qTxt .gb{position:relative;width:min(72vw,620px);height:10px;border-radius:99px;background:rgba(4,14,32,.72);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.14)}
+#gBar{position:absolute;top:1px;bottom:1px;min-width:8px;border-radius:99px;background:linear-gradient(180deg,#ffe9a4,#ffc23c 55%,#e09a1e);box-shadow:0 0 12px rgba(255,194,60,.6);transition:left .35s ease-out,right .35s ease-out}
+/* ⚡ the numbers that come one by one, and the dots that count them */
+#qTxt .fl{display:flex;flex-direction:column;align-items:center;gap:.06em}#qTxt .fv{line-height:1.05}#qTxt .fv.in{animation:flIn .22s ease-out}@keyframes flIn{from{transform:translateX(.35em);opacity:0}}
+#qTxt .fd{display:flex;gap:9px}#qTxt .fd i{width:10px;height:10px;border-radius:50%;background:rgba(214,238,255,.26);transition:background .2s}#qTxt .fd i.on{background:#ffd257;box-shadow:0 0 9px rgba(255,200,70,.8)}
+/* 🔗 the number that was the answer a moment ago */
+#qTxt .ch{display:inline-block;color:#8dffbb;animation:qin .6s cubic-bezier(.2,.9,.3,1.3)}
+.ar{display:inline-block;font-style:normal}.ar.dn{transform:scaleY(-1);filter:hue-rotate(250deg) saturate(1.3) brightness(1.15)}#pVal .ar{font-size:.78em}#pAns.gs #pWho{max-width:42%}
+.fc.up b{color:#9fe3ff}.fc.dn b{color:#ffd27a}#pAns.gs{background:#123a5c;border-color:#6fd4ff}#pEnt.gs{background:#1c5f92}
+/* 🎯 the goal everybody shares: the plate fills up */
+#lvl.goal{position:relative;color:#fff;font-variant-numeric:tabular-nums}#lvl.goal span{position:relative}#lvl.goal.up{animation:tick .7s ease}
+#lvl.goal:before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:linear-gradient(180deg,rgba(150,255,200,.75),rgba(36,178,108,.8) 45%,rgba(20,120,72,.85));transition:width .9s cubic-bezier(.2,.9,.3,1)}
+#aiV.r{order:-1;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
 /* 🏁 the final question of every tournament: ×3 */
 #qcard.final{border-color:#ff5e9a;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 36px rgba(255,94,154,.65);background:linear-gradient(160deg,rgba(96,14,64,.95),rgba(34,22,78,.95))}
 #top #round.final,#top #round.boss{flex:none}
@@ -298,7 +320,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #rWin .wall.d30,#rWin .wall.d48,#rWin .wall.d70{animation-duration:.12s}
 #rWin .wall.d48 .wc .av{width:3.2vh;height:3.2vh;box-shadow:0 0 0 2px #7dffb0}#rWin .wall.d70 .wc .av{width:2.6vh;height:2.6vh;box-shadow:0 0 0 1.5px #7dffb0}
 /* 💖 the top supporter (recognition only: gifts never change the quiz) */
-#top #round,#top #timer{flex:none}#top #lvl{min-width:2.2em;text-align:center}#top #aiV{flex:0 0 auto;color:#bfe6ff;border-color:rgba(120,200,255,.5);background:rgba(60,150,255,.14)}#top #supP{min-width:3.6em;color:#ffd1e3;border-color:rgba(255,94,154,.6);background:rgba(255,61,139,.16);font-size:clamp(12px,1.8vh,18px)}#supP b{color:#fff}
+#top #round,#top #timer{flex:none}#top #lvl{min-width:2.2em;text-align:center}#top #aiV{flex:0 0 auto;text-align:center;color:#e3f4ff;border-color:rgba(120,200,255,.75);background:linear-gradient(180deg,rgba(66,130,196,.55),rgba(14,46,88,.9) 24%,rgba(9,30,62,.94))}#top #supP{min-width:3.6em;color:#ffd1e3;border-color:rgba(255,94,154,.6);background:rgba(255,61,139,.16);font-size:clamp(12px,1.8vh,18px)}#supP b{color:#fff}
 #supP.flash{animation:supFl .8s ease 4}@keyframes supFl{50%{background:rgba(255,61,139,.6);box-shadow:0 0 16px rgba(255,61,139,.9)}}
 #bGift .sp{display:flex;align-items:flex-end;justify-content:center;gap:3vw;width:94%}
 #bGift .sx{flex:1;max-width:32%;display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}
@@ -512,6 +534,7 @@ input[type=range]{flex:1}
 #stage.winter #qcard{transition:--gl .5s;padding-top:1.9vh;padding-bottom:1.6vh}
 #stage.winter #qcard:before,#stage.winter #qcard:after,#stage.winter #reveal:after,#stage.winter #brk:after{display:none}
 #stage.winter #qcard.trick{--gl:#ff5a9c}#stage.winter #qcard.boss{--gl:#ffb02e}#stage.winter #qcard.final{--gl:#ff4aa6}
+#stage.winter #qcard.sp{--gl:#4cc4ff}#stage.winter #qcard.bonus{--gl:#3fe08f}
 #stage.winter #qcard.solved{--gl:#35e28c;border-color:#7dffb0}#stage.winter #qcard.unsolved{--gl:#ff6a55;border-color:#ff9a8a}
 #stage.winter #reveal{--gl:#35e28c;border:1px solid rgba(190,255,220,.55);box-shadow:none}#stage.winter #reveal.none{--gl:#ff5b4a;border-color:rgba(255,190,180,.55)}
 #stage.winter #brk{--gl:#ffb02e;border:1px solid rgba(255,226,160,.55);box-shadow:none}
@@ -520,12 +543,15 @@ input[type=range]{flex:1}
 #stage.winter #qTxt{text-shadow:0 .012em 0 #dbe9f8,0 .024em 0 #b7cde3,0 .036em 0 #93aec9,0 .048em 0 #718fae,0 .06em .01em #4d6a88,0 .11em .12em rgba(0,8,24,.62),0 .02em .4em rgba(0,10,30,.45)}
 #stage.winter #qTxt .q{color:#ffd257;text-shadow:0 .012em 0 #ffe9a4,0 .024em 0 #f0b63a,0 .036em 0 #cf9020,0 .048em 0 #a76e12,0 .06em .01em #7c4f0a,0 .11em .12em rgba(0,8,24,.6),0 0 .45em rgba(255,186,60,.55);animation:qm2 2.6s ease-in-out infinite}
 #stage.winter #qTxt .q.sol{color:#8dffbb;text-shadow:0 .012em 0 #d6ffe6,0 .024em 0 #5fe39a,0 .036em 0 #36b873,0 .048em 0 #1f8f55,0 .06em .01em #12633a,0 .11em .12em rgba(0,8,24,.6),0 0 .45em rgba(90,255,170,.6);animation:qin .5s cubic-bezier(.2,.9,.3,1.3)}
+#stage.winter #qTxt .ch{color:#8dffbb;text-shadow:0 .012em 0 #d6ffe6,0 .024em 0 #5fe39a,0 .036em 0 #36b873,0 .048em 0 #1f8f55,0 .06em .01em #12633a,0 .11em .12em rgba(0,8,24,.6)}
+#stage.winter #qTxt .gl i{color:#a9dcff;text-shadow:0 .08em .12em rgba(0,8,24,.6)}#stage.winter #qTxt .gb,#stage.winter #qTxt .fd{text-shadow:none}
 @keyframes qm2{50%{transform:scale(1.07)}}
 #stage.winter #qAsk,#stage.winter #qStat,#stage.winter #qHint{text-shadow:0 1px 3px rgba(0,8,24,.75)}
 /* the small plates over the mountains */
 #stage.winter .pill{background:linear-gradient(180deg,rgba(120,160,205,.42),rgba(20,38,66,.80) 20%,rgba(9,19,38,.88));border-color:rgba(206,232,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 5px 14px rgba(0,5,16,.5);text-shadow:0 1px 2px rgba(0,8,24,.8)}
 #stage.winter #top #timer{color:#ffe3a0;border-color:rgba(255,206,110,.55)}#stage.winter #top #timer.low{color:#ff9384;border-color:#ff8a7a}
 #stage.winter #top #round.nx small{color:#e6effc}#stage.winter #top #round.boss{color:#1f1503;background:linear-gradient(180deg,#fff0b8,#ffd257 38%,#e8a625 78%,#c98414);border-color:rgba(255,240,190,.8);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+#stage.winter #top #round.bonus{color:#06281a;background:linear-gradient(180deg,#e2fff0,#7dffb0 38%,#35d98a 78%,#1b9a5c);border-color:rgba(226,255,240,.85);text-shadow:0 1px 0 rgba(255,255,255,.4)}
 #stage.winter #top #round.final{color:#fff;background:linear-gradient(180deg,#ff9ed0,#f0459a 40%,#a8246e);border-color:rgba(255,214,234,.8);text-shadow:0 1px 2px rgba(60,0,34,.7)}
 /* the time left: light in a tube of glass */
 #stage.winter #tbar{background:rgba(3,10,24,.72);box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.16)}
@@ -557,6 +583,7 @@ input[type=range]{flex:1}
 #stage.winter #pEnt,#stage.winter #pAns{--km:url(art/e-m.webp);--kg:url(art/e-g.webp)}
 #stage.winter .pk.on{--kl:#e6f4ff}#stage.winter #pEnt:not(.on):not(.ok):not(.bad){--kl:color-mix(in srgb,var(--gl) 78%,#ffffff);background:var(--km),linear-gradient(var(--kl),var(--kl)),var(--kg);background-size:100% 100%;background-blend-mode:screen,multiply,normal;color:#f4faff}
 #stage.winter #pEnt.ok{--kl:#3dff9a;box-shadow:0 0 16px rgba(74,255,160,.6)}#stage.winter #pEnt.bad{--kl:#ff5448;box-shadow:0 0 12px rgba(255,90,70,.45)}#stage.winter #pBulb.lit{--kl:#ffc23c;box-shadow:0 0 18px rgba(255,200,60,.8)}
+#stage.winter #pEnt.gs{--kl:#58c8ff;box-shadow:0 0 14px rgba(90,200,255,.5)}#stage.winter #pAns.gs{--kl:#1f6fa8!important}
 #stage.winter #pAns{--kl:#0d1c33;background-color:transparent}#stage.winter #pVal.ph{color:rgba(226,238,255,.5)}#stage.winter #pAns.ok{--kl:#25b86c}#stage.winter #pAns.bad{--kl:#d8443a}
 /* the announcement, the champion, the call for countries, the thanks */
 #stage.winter #rWin .wh .av,#stage.winter #bChamp .av{border:0;box-shadow:0 4px 12px rgba(0,4,14,.6)}
@@ -628,6 +655,9 @@ input[type=range]{flex:1}
         <div class="ln"><label for="oTour">🏆 A tournament every</label><select id="oTour"><option value="10">10 minutes (recommended)</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="0">Off: one long leaderboard</option></select></div>
         <div id="grpSupOpts"><div class="ln"><label for="oBrk">🙏 Support break after each tournament</label><select id="oBrk"><option value="5">5 minutes</option><option value="3">3 minutes</option><option value="2">2 minutes</option><option value="1">1 minute</option><option value="0">None (only the champion, 15 s)</option></select></div>
         <label class="ln"><input type="checkbox" id="oSup"><span>🙏 A small support line under the question (off by default; never a card between questions)</span></label></div>
+        <label class="ln"><input type="checkbox" id="oSpec"><span>🎲 Special rounds at the 3rd and the 7th question of every ten: guess the number, flash sum, balance, chain. The app measures each kind and switches off one that clearly loses viewers (⚙️ › Stats)</span></label>
+        <label class="ln"><input type="checkbox" id="oTogether"><span>🎯 Goal for everybody: so many right answers together in each tournament, then one question counts double for all</span></label>
+        <p class="note" dir="rtl" lang="ar">🎲 جولة خاصة في السؤال 3 والسؤال 7 من كل عشرة. 🎯 هدف واحد لكل الجمهور في كل بطولة: إذا بلغوه معًا جاء سؤال نقاطه مضاعفة للجميع.</p>
         <label class="ln"><input type="checkbox" id="oVote"><span>🗳️ Every 8 questions the chat votes the next one (comment 1 · 2 · 3)</span></label>
         <label class="ln"><input type="checkbox" id="oTeams"><span>🌎 Country battle: a flag in a comment joins that country's team</span></label>
         <label class="ln"><input type="checkbox" id="oGcard"><span>💖 Thank-you card after the champion (the podium, or today's supporters by name; it asks for nothing, nothing in the game depends on gifts)</span></label>
@@ -682,6 +712,10 @@ input[type=range]{flex:1}
         <pre id="stWarn" hidden></pre>
         <pre id="stSum"></pre>
       </div>
+      <div class="grp" id="spG"><h3>🎲 Special rounds: do they keep the viewers?</h3>
+        <p class="note">For every kind: how many more viewers in 100 left per minute while it was on, compared with the plain questions of the same live (+ more left, − fewer). One showing says little, so after 12 or more a kind that clearly loses viewers is switched off by itself. The button turns a kind on or off.</p>
+        <p class="note" dir="rtl" lang="ar">لكل جولة: كم خرج من كل 100 مشاهد في الدقيقة زيادةً على الأسئلة العادية في البث نفسه (+ خرج أكثر، − خرج أقل). وإذا ظهر بوضوح أن جولة تُخرج المشاهدين أوقفها التطبيق وحده.</p>
+        <div id="spL"></div><div class="ln"><button class="btn" id="spZ">🔄 Measure again from zero</button></div></div>
       <div class="grp"><h3 id="nlH">⚠️ TikTok's notice, live by live</h3>
         <p class="note" id="nlN">«Not eligible for recommendation… suspicious activity»: TikTok does not say which activity. This list compares your lives with the web reader on and off (the switch is in Connection), and the lives whose questions you started yourself with those that went on by the timer (the ▶ box in Game). In them the notice never came before minute 6, so shorter lives are not counted. One ordinary live without this app tells the most: if the notice comes there too, the reason is not in the game.</p>
         <div id="nlT"></div>
@@ -725,6 +759,7 @@ input[type=range]{flex:1}
 <script src="voice/ryan/numbers.js"></script>
 <script src="voice/ryan/teams.js"></script>
 <script src="commentator.js"></script>
+<script src="rounds.js"></script>
 <script>
 (function(){
 "use strict";
@@ -745,7 +780,7 @@ var OWN=[],OWNi=0;function ownRun(lab,fn,self,args){var t=performance.now();try{
 var APP=!!window.BusApp;
 var SRC=APP&&BusApp.getSource?String(BusApp.getSource()):"tiktok",YT=SRC==="youtube";
 try{if(localStorage.getItem("game")==="throne"){location.replace("throne.html")}else localStorage.setItem("game","math")}catch(e){}
-var DEF={safe:!YT,hostLed:true,myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"easyp",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:false,autoPause:true,gcard:true,gthx:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1,winter:true};
+var DEF={safe:!YT,hostLed:true,myMus:true,duck:0.4,voz:"normal",vozReg:"es-ES",vozVol:100,diff:"easyp",time:0,wait:10,vol:70,mus:45,tour:10,brk:5,sup:false,autoPause:true,gcard:true,gthx:true,flTaps:true,flGifts:true,flWall:true,flJoin:false,flSize:1,winter:true,spec:true,together:true};
 var cfg=Object.assign({},DEF);try{var sv=JSON.parse(localStorage.getItem("math1")||"null");if(sv)cfg=Object.assign(cfg,sv);if(!sv||!sv.v6){cfg.wait=10;cfg.v6=1}if(!sv||!sv.v7){cfg.time=0;cfg.v7=1}if(!sv||!sv.v9){cfg.sup=false;cfg.v9=1}if(!sv||!sv.v10){cfg.diff="e3m1";cfg.gcard=true;cfg.v10=1}if(!sv||!sv.v11){if(cfg.diff==="easy"||cfg.diff==="e3m1")cfg.diff="easyp";cfg.gthx=true;cfg.v11=1}if(!sv||!sv.v8){cfg.safe=!YT;cfg.hostLed=true;if(!YT)cfg.voz="off";cfg.v8=1}}catch(e){}
 function save(){try{localStorage.setItem("math1",JSON.stringify(cfg))}catch(e){}try{later("cfgev",3000,function(){stEv("settings",{cfg:JSON.parse(JSON.stringify(cfg))})})}catch(e){}}
 function now(){return performance.now()}
@@ -770,7 +805,13 @@ var MUS="",webM={};
 var DUCK=1,TALK=false,talkT=0;
 function paintMyMus(){var has=!!MYMUS;$("myMusN").textContent=has?"🎵 "+MYMUS:"";$("bMyMusDel").hidden=!has;$("myMusUse").hidden=!has;$("oMyMus").checked=!!cfg.myMus}
 /* 🤖 while the announcer talks the top bar says it is a digital voice (in the language it speaks), in the place of the level */
-function vzTag(ms){var el=$("aiV");if(!el)return;el.textContent=vzEn()?"🤖 AI voice":"🤖 Voz IA";el.hidden=false;$("lvl").hidden=true;clearTimeout(vzTag.t);vzTag.t=setTimeout(function(){el.hidden=true;$("lvl").hidden=false},ms)}
+var TAG=false;
+function vzTag(ms){var el=$("aiV");if(!el)return;el.textContent=vzEn()?"🤖 AI voice":"🤖 Voz IA";TAG=true;tagPaint();clearTimeout(vzTag.t);vzTag.t=setTimeout(function(){TAG=false;tagPaint()},ms)}
+/* build 295: while the shared goal is on that plate, the round's number makes room instead (the mark as wide as it, so nothing
+   moves); the boss, the final and the bonus stay, and the mark takes the goal's place */
+function tagPaint(){var el=$("aiV"),r=$("round"),g=$("lvl").classList.contains("goal")&&!/\b(boss|final|bonus|nx)\b/.test(r.className);
+  if(TAG&&g&&!r.hidden){el.style.minWidth=r.offsetWidth+"px";el.style.height=r.offsetHeight+"px"}else if(!TAG||!g)el.style.minWidth=el.style.height="";
+  el.classList.toggle("r",g);el.hidden=!TAG;$("lvl").hidden=TAG&&!g;r.hidden=TAG&&g}
 function duck(ms){if(TALK)return;DUCK=+cfg.duck||0.4;music(MUS);clearTimeout(duck.t);duck.t=setTimeout(function(){if(!TALK){DUCK=1;music(MUS)}},ms)}
 /* 🎵 the host's own MP3 replaces the game music (one track for the whole live, it never restarts between questions) */
 var MYMUS=APP&&BusApp.myMusic?String(BusApp.myMusic()||""):"",webMine="";
@@ -1080,8 +1121,8 @@ MAKERS.easyc=[
   function(){var a=ri(40,99),b=ri(11,a-10);return Q(a+" − "+b+" = ?",a-b,1)}
 ];
 /* the easy pool without the kinds that lost viewers (for this mode only) */
-function weakKind(q){var t=String(q.t);if(q.h)return true;if(t.indexOf(",")>=0||t.indexOf("\n")>=0||t.indexOf("|")>=0)return true;
-  if(/[^\d\s+\-−×÷=?]/.test(t))return true;return (t.match(/[+\-−×÷]/g)||[]).length>=3}
+function weakKind(q,br){var t=String(q.t);if(q.h)return true;if(t.indexOf(",")>=0||t.indexOf("\n")>=0||t.indexOf("|")>=0)return true;
+  if((br?/[^\d\s+\-−×÷=?()]/:/[^\d\s+\-−×÷=?]/).test(t))return true;return (t.match(/[+\-−×÷]/g)||[]).length>=3}
 /* puzzles already shown are remembered between lives, so a new live does not repeat the last ones */
 var seen=new Set(),G={n:0};try{(JSON.parse(localStorage.getItem("math_seen")||"[]")).forEach(function(k){seen.add(k)})}catch(e){}
 function saveSeen(){try{var a=Array.from(seen);localStorage.setItem("math_seen",JSON.stringify(a.slice(-3000)))}catch(e){}}
@@ -1116,7 +1157,14 @@ MAKERS.fun=[
   function(){var h=ri(2,9);return FQ("🐙 × "+h+" = ? 💪",8*h,"🐙 Octopus arms · Brazos de pulpo","oct"+h)},
   function(){var a=ri(2,9)*10;return FQ("💯 − "+a+" = ?",100-a,"💯 To one hundred · Hasta cien")}
 ];
-function plan(){var d=cfg.diff;if(d==="easyp")return Math.random()<.55?"easyc":"easy";if(d==="e3m1")return G.n%4===0?"mid":"easy";if(d==="easy")return "easy";if(d==="mid")return "mid";if(d==="hard")return "hard";
+/* ---------- build 295 · what to ask, chosen from what kept the viewers (rounds.js has the numbers and the questions) ----------
+   The easy modes and most of Mix draw from «stay». SOFT: after a question that under 70 % got right (5 players or more),
+   after the boss and after a special round comes a quick one (a hard question right after a hard one lost 12 more viewers in
+   100 per minute). Without the file, everything is asked as before */
+var RD=window.Rounds||null,SOFT=false;
+if(RD)MAKERS.stay=[function(){return RD.stay({soft:SOFT,boss:R.boss,final:R.final})}];
+function softNow(){var w=R.was;return !!w&&easyDiff()&&(w.boss||!!w.sp||w.who>=5&&w.ok<w.who*.7)}
+function plan(){var d=cfg.diff;if(RD&&easyDiff()&&(R.final||R.boss))return "stay";if(d==="easyp")return RD?"stay":Math.random()<.55?"easyc":"easy";if(d==="e3m1")return G.n%4===0?"mid":"easy";if(d==="easy")return "easy";if(d==="mid")return "mid";if(d==="hard")return "hard";
   if(d==="trick")return pick(["trick","trick","trick","mid","logic","hard"]);
   if(d==="logic")return pick(["logic","logic","logic","mid","trick"]);
   if(d==="fig")return pick(["fig","fig","fig","logic","look"]);
@@ -1127,9 +1175,12 @@ function plan(){var d=cfg.diff;if(d==="easyp")return Math.random()<.55?"easyc":"
      but hard −5.7%, figures −4.4%, look −3.5%, logic −0.8%. So: mostly easy, easy+twist, medium and tricks, and only one
      picture puzzle (figures, look or logic) per wave for variety; the boss (12th) is a medium or a trick */
   var W=[["easy","easyc"],["easyc","fun"],["easy","mid"],["easyc","trick"],["mid","fun"],["trick","easy"],["easyc","fun"],["mid","trick"],["fig","look","logic"],["easyc","mid"],["trick","easyc"],["mid","trick"]];
+  /* build 295: measured again on 2,173 questions of 53 lives. Figures (+9.2 viewers in 100 leaving per minute), fruit
+     equations (+9.3), sequences (+10.3) and logic (+5.4) are out of Mix; the special rounds bring the variety */
+  if(RD)W=[["stay"],["stay","fun"],["stay"],["stay","trick"],["mid","fun"],["stay"],["stay","fun"],["mid","trick"],["stay"],["stay","mid"],["trick","stay"],["stay"]];
   return pick(W[(G.n-1)%W.length])}
 /* time per question: by difficulty (Auto) or the fixed time chosen in the settings */
-function qTime(q){return +cfg.time>0?+cfg.time:({1:25,2:35,3:45,4:35,5:50,6:50,7:30,8:30})[q.lv]||35}
+function qTime(q){return +cfg.time>0?+cfg.time:({1:25,2:35,3:45,4:35,5:50,6:50,7:30,8:30,9:30})[q.lv]||35}
 /* never the same answer as the question just before: in the lives of 26–28 Dec it happened 7 times in 425 questions, and then
    the late copies of the old answer scored as right at once (16 ÷ 4 after 8 − 8 ÷ 2: first "right" answer at −0.3 s).
    The final ×3 in the easy modes: no trick question (the 3 so far: 49 %, 64 % and 75 % right) and no answer over 150
@@ -1149,12 +1200,57 @@ function easyDiff(){return /^(easyp|e3m1|mix|easy)$/.test(cfg.diff)}
    The final ×3 in the easy modes: no answer over 150, and no "? − a = b" since the live of 28 Dec 21:33 (at 22:04, 37 of
    92 players answered 3 to "? − 6 = 3": 6 − 3 instead of 3 + 6; in all the lives that form had 13.8% wrong, the other
    missing-number forms 2–5%) */
-function newQ(){var lvl=R.forceKind&&MAKERS[R.forceKind]?R.forceKind:plan(),q=null,c,strict=cfg.diff==="easyp",big=R.final&&easyDiff(),asked=null,clash=null,odd=null;
-  for(var i=0;i<60;i++){c=pick(MAKERS[lvl])();if(!c)continue;if(strict&&i<50&&weakKind(c))continue;
+/* the forms of «stay» are few but small (? × 4 = 28 has 40 versions): "already asked" means within the last 600 questions there,
+   not ever, or after some lives they would all be used up */
+var SQ=new Map(),SQN=0;seen.forEach(function(k){SQ.set(k,++SQN)});
+function askedLately(k){return SQ.has(k)&&SQN-SQ.get(k)<600}
+function newQ(){var sq=spNext();if(sq){SQ.set(sq.k,++SQN);seen.add(sq.k);noteRecent(sq);saveSeen();return sq}
+  var lvl=R.forceKind&&MAKERS[R.forceKind]?R.forceKind:plan(),q=null,c,mixed=!!RD&&cfg.diff==="mix"&&!R.forceKind,strict=cfg.diff==="easyp"||mixed&&lvl!=="fun",big=R.final&&easyDiff(),asked=null,clash=null,odd=null;
+  for(var i=0;i<60;i++){c=pick(MAKERS[lvl])();if(!c)continue;if(strict&&i<50&&weakKind(c,mixed))continue;if(mixed&&lvl==="fun"&&i<50&&(c.h||/[⚀-⚅]/.test(c.t)))continue;
     if(!(c.a>=0&&c.a<10000&&c.a===Math.round(c.a))){odd=odd||c;continue}
     if(recentClash(c)||big&&(c.a>150||/^\? − \d+ = \d+$/.test(String(c.t||"")))){clash=clash||c;continue}
-    if(!seen.has(c.k)){q=c;break}asked=asked||c}
-  q=q||asked||clash||odd||MAKERS.easy[0]();seen.add(q.k);noteRecent(q);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a)}saveSeen();return q}
+    if(!(lvl==="stay"?askedLately(c.k):seen.has(c.k))){q=c;break}asked=asked||c}
+  q=q||asked||clash||odd||MAKERS.easy[0]();seen.delete(q.k);seen.add(q.k);SQ.set(q.k,++SQN);noteRecent(q);if(seen.size>6000){var a=Array.from(seen).slice(-3000);seen=new Set(a);SQ=new Map();SQN=0;a.forEach(function(k){SQ.set(k,++SQN)})}saveSeen();return q}
+
+/* ---------- build 295 · 🎲 the special rounds: which one, and when ----------
+   At the 3rd and the 7th question of every wave, never next to the boss, each kind once before any comes again. Not in the
+   final, the boss, a question the chat voted for or the bonus, and not among the first two of a tournament. The chain takes
+   three questions, so it starts only with time for them before the final, and from an answer that was just on screen.
+   SPC: the order still to come, ch: links of the chain already asked. SPS: what each kind did to the viewers (below) */
+var SPC={bag:[],last:"",ch:0,force:""},SPN={guess:["🔎","Guess the number"],flash:["⚡","Flash sum"],bal:["⚖️","Balance"],chain:["🔗","Chain"]},SPS={};
+try{SPS=JSON.parse(localStorage.getItem("math_spec")||"{}")||{}}catch(e){}
+function waveLen(){return cfg.diff==="mix"||cfg.diff==="e3m1"?12:10}
+/* time for n more questions before the final? */
+function timeFor(n){return !tourMs()||TOUR.end-Date.now()-finalLead()>n*((+cfg.time>0?+cfg.time:30)+6)*1000}
+function spOff(){var o={};for(var k in SPN)if(SPS[k]&&SPS[k].off)o[k]=1;return o}
+/* one that clashes with no recent answer and was not asked lately; else one asked before; only then one with a recent answer */
+function spMake(f){var old=null,b=null;for(var i=0;i<40;i++){var c=f();if(!c||sameAsPrev(c))continue;if(recentClash(c)){b=b||c;continue}if(!askedLately(c.k))return c;old=old||c}return old||b}
+/* how many play: the last questions say it, and the limits of the secret number follow */
+var CROWD=[];function crowd(){var s=0;CROWD.forEach(function(x){s+=x});return CROWD.length?Math.round(s/CROWD.length):30}
+function spNext(){if(!RD||cfg.spec===false&&!SPC.force)return null;if(R.final||R.boss||R.bonus||R.forceKind&&!SPC.force){SPC.ch=0;return null}
+  var P=R.prev,n=SPC.ch,k=SPC.force,m=G.n%waveLen(),c=null;
+  if(n>0&&P&&!k){c=spMake(function(){return RD.chain(P.a,n+1,3)});SPC.ch=c&&n<2?n+1:0;return c}
+  SPC.ch=0;SPC.force="";
+  if(!k){if(m!==3&&m!==7||(TOUR.q||0)<2)return null;
+    var vote=cfg.vote!==false&&(G.n%8===0||G.n%8===7);k=RD.nextSpecial(SPC,spOff(),!!P&&RD.canChain(P.a)&&timeFor(3)&&!vote)}
+  if(k==="guess")c=spMake(function(){return RD.guess(crowd())});
+  else if(k==="flash")c=spMake(function(){return RD.flash(/^(hard|mid|trick)$/.test(cfg.diff)?4:3)});
+  else if(k==="bal")c=spMake(RD.balance);
+  else if(k==="chain"&&P){c=spMake(function(){return RD.chain(P.a,1,3)});if(c)SPC.ch=1}
+  return c}
+/* ---------- does each kind keep the viewers? ----------
+   Of 100 viewers, how many left per minute from this question's start to the next one's, against the last plain questions of the
+   same live. Kept on the phone from live to live; a kind that clearly loses viewers is switched off (Rounds.brake) and the
+   table in ⚙️ › Stats says so. Not measured: under 20 viewers, a pause or the app off screen, more than 90 s */
+var PLAIN=[];
+function leaveNote(){if(!RD||!R.q||!R.s0||R.pz||!(R.v0>=20)||!(ST.v>0))return;var ms=now()-R.s0;if(ms<8000||ms>90000)return;
+  var x=RD.leaving(R.v0,ST.v,ST.j-R.j0,ms),k=R.q.sp;if(x===null)return;
+  if(!k){if(!R.boss&&!R.final&&!R.bonus){PLAIN.push(x);if(PLAIN.length>12)PLAIN.shift()}return}
+  if(PLAIN.length<5)return;var m=0;PLAIN.forEach(function(y){m+=y/PLAIN.length});
+  var o=SPS[k]||{},z=RD.note(o.n?o:null,x-m);o.n=z.n;o.m=+z.m.toFixed(3);o.q=+z.q.toFixed(2);SPS[k]=o;
+  if(!o.off&&RD.brake(o)){o.off=Date.now();dbg("🎲 "+SPN[k][1]+": switched off, "+o.m.toFixed(1)+" more viewers in 100 left per minute than during the other questions ("+o.n+" times shown). ⚙️ › Stats turns it on again");stEv("spec_off",{kind:k,n:o.n,m:+o.m.toFixed(1)})}
+  spSave()}
+function spSave(){try{localStorage.setItem("math_spec",JSON.stringify(SPS))}catch(e){}}
 
 /* ---------- reading answers from comments ---------- */
 var DIG={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9,"۰":0,"۱":1,"۲":2,"۳":3,"۴":4,"۵":5,"۶":6,"۷":7,"۸":8,"۹":9};
@@ -1233,9 +1329,9 @@ function hallBuild(){var L=hallList();$("bHall").innerHTML='<h2>🎓 Top levels 
   +'<div class="ft">✅ Right answers raise your level · Los aciertos suben tu nivel<br><bdi><b>كل إجابة صحيحة ترفع مستواك</b></bdi> · 📺 lives in a row · <bdi><b>بثوث متتالية</b></bdi></div>'}
 /* 🎓 a new rank (level 5, 10, 15, 25, 40) gets a toast, a sound and now and then a word from the announcer */
 function lvToast(hits,res){var u=null,n=0,sk=null;res.forEach(function(c,i){if(c.up&&LVT.some(function(t){return t[0]>1&&t[0]===c.up})){n++;if(!u||c.up>u[1])u=[hits[i].p,c.up]}if(c.st&&STKM.indexOf(c.st)>=0&&(!sk||c.st>sk[1]))sk=[hits[i].p,c.st]});
-  if(!u&&sk){setTimeout(function(){toast("📺 <b>"+nm(sk[0])+"</b> · "+sk[1]+" lives in a row! · ¡"+sk[1]+" directos seguidos! · <bdi><b>"+sk[1]+" بثوث متتالية</b></bdi>",3000);sfx("levelup",.6);if(G.n-(VZ.lsN===undefined?-9:VZ.lsN)>=6){VZ.lsN=G.n;vz("lstreak",null,1)}},1100);return}
-  if(!u)return;
-  setTimeout(function(){var t=LVT[tierOf(u[1])];toast(t[1]+" <b>"+nm(u[0])+"</b> · Level "+u[1]+" "+t[2]+" · Nivel "+u[1]+" · <bdi><b>المستوى "+u[1]+"</b></bdi>"+(n>1?" · +"+(n-1):""),3000);sfx("levelup",.75);if(G.n-(VZ.lvN===undefined?-9:VZ.lvN)>=4){VZ.lvN=G.n;vz("lvup",null,1)}},1100)}
+  if(!u&&sk){setTimeout(function(){toast("📺 <b>"+nm(sk[0])+"</b> · "+sk[1]+" lives in a row! · ¡"+sk[1]+" directos seguidos! · <bdi><b>"+sk[1]+" بثوث متتالية</b></bdi>",3000);sfx("levelup",.6);if(G.n-(VZ.lsN===undefined?-9:VZ.lsN)>=6){VZ.lsN=G.n;vz("lstreak",null,1)}},1100);return true}
+  if(!u)return false;
+  setTimeout(function(){var t=LVT[tierOf(u[1])];toast(t[1]+" <b>"+nm(u[0])+"</b> · Level "+u[1]+" "+t[2]+" · Nivel "+u[1]+" · <bdi><b>المستوى "+u[1]+"</b></bdi>"+(n>1?" · +"+(n-1):""),3000);sfx("levelup",.75);if(G.n-(VZ.lvN===undefined?-9:VZ.lvN)>=4){VZ.lvN=G.n;vz("lvup",null,1)}},1100);return true}
 function avh(p){var s=starOf(p);return '<span class="aw"><span class="av">'+face(p)+'</span>'+(s?'<i class="star">'+(s>1?"🌟":"⭐")+'</i>':'')+lvBadge(p)+'</span>'}
 function ranked(){return Array.from(P.values()).filter(function(p){return p.pts>0}).sort(function(a,b){return b.pts-a.pts||b.ok-a.ok})}
 function saveRank(){try{localStorage.setItem("math_rank",JSON.stringify({t:Date.now(),tour:{no:TOUR.no,end:TOUR.end},p:ranked().slice(0,2000).map(function(p,i){return i<100?p:{id:p.id,nick:p.nick,av:"",pts:p.pts,ok:p.ok,run:p.run,last:p.last,ever:p.ever}})}))}catch(e){}}
@@ -1254,8 +1350,43 @@ function statSoon(){later("stat",120,paintStat)}
 /* one right answer: its points, plus the run of right answers in a row (🔥 from the 3rd in a row: +1 each) */
 function credit(p,g,round){var fresh=!p.ever;p.ever=1;
   if(p.last!==round){p.run=p.last===round-1?(p.run||0)+1:1;p.last=round}
-  var fire=p.run>=3?1:0;p.pts+=g+fire;p.ok++;p.up=now();var xr=xpAdd(p);return {g:g+fire,fire:fire,fresh:fresh,up:xr.up,st:xr.st,back:fresh&&(XP0[p.id]||0)>=5,nw:fresh&&!XP0[p.id]}}
+  var fire=p.run>=3?1:0;p.pts+=g+fire;p.ok++;GOAL.j++;p.up=now();var xr=xpAdd(p);return {g:g+fire,fire:fire,fresh:fresh,up:xr.up,st:xr.st,back:fresh&&(XP0[p.id]||0)>=5,nw:fresh&&!XP0[p.id]}}
 function runOf(p){return p.last>=G.n-1&&p.run>=2?p.run:0}
+
+/* ---------- build 295 · 🎯 a goal for everybody, ⚡ the record of the tournament ----------
+   In the lives, more people left towards the end of a tournament (minutes 6 to 9: 2.5 more in 100 per minute, after that 6.8),
+   and a player who is far behind had nothing left to play for. Now everybody's right answers add up to one goal, and when it is
+   reached one question counts double for all. The goal is set after the third question, from how many get it right in this
+   very tournament, so that it is due about three quarters of the way through: near enough to reach, close enough to the end
+   to stay for. Only answers count: no gift, no tap, nothing to buy. GOAL: k wanted, j right answers so far, due: the ×2 question
+   is earned and still to come (if no question is left for it, it comes in the next tournament), ms: how long a question takes */
+var GOAL={k:0,j:0,due:false,won:0,ms:0},REC={s:99,nick:"",n:0};
+function niceN(x){var s=x<60?5:x<200?10:x<600?25:x<2000?50:100;return Math.max(s,Math.round(x/s)*s)}
+function goalLeft(){return (TOUR.end-Date.now()-finalLead())/(GOAL.ms||((+cfg.time||30)+6)*1000)}
+/* after every answer: is it reached (true), or is it time to set one? */
+function goalStep(){if(cfg.together===false||!tourMs()){lvlPaint();return false}var n=TOUR.q||0;
+  if(GOAL.k&&GOAL.j>=GOAL.k){var k=GOAL.k;GOAL.k=0;GOAL.due=true;GOAL.won++;stEv("goal",{k:k,j:GOAL.j,q:n,tour:TOUR.no});lvlPaint();
+    setTimeout(function(){toast("🎯 <b>"+k+"</b> right answers together! ×2 is coming · ¡Lo lograron!",4200);confetti();sfx("levelup",.9);setTimeout(function(){sfx("crowd",.6)},250);cz("goal",{k:k},3)},1300);return true}
+  if(!GOAL.k&&!GOAL.due&&n>=3){var left=goalLeft(),pace=GOAL.j/n;if(pace>=2&&left>=5){GOAL.k=niceN(GOAL.j+pace*left*.75);if(GOAL.k<=GOAL.j)GOAL.k+=5;stEv("goal_set",{k:GOAL.k,j:GOAL.j,q:n,tour:TOUR.no});
+    setTimeout(function(){if(!GOAL.k)return;toast("🎯 Together: <b>"+GOAL.k+"</b> right answers ➜ ×2 · ¡Entre todos!",4200);cz("goal",{k:GOAL.k,set:1},2)},2400)}}
+  lvlPaint();return false}
+/* ⚡ the fastest right answer of this tournament (a secret number is luck, not speed). Under a second nobody has read it yet */
+function recStep(hits,quiet){if(!hits.length||R.q.sp==="guess")return;REC.n++;var h=hits[0],x=(h.at-R.t0)/1000;if(h.late||x<1||x>REC.s-.05)return;var had=REC.s<99;REC.s=x;REC.nick=short(h.p);
+  if(had&&REC.n>=4&&!quiet)setTimeout(function(){toast("⚡ New record: <b>"+esc(REC.nick)+"</b> · "+REC.s.toFixed(1)+" s · ¡Nuevo récord!",2800);sfx("sparkle",.6)},1100)}
+function short(p){return Array.from(String(p.nick||p.id)).slice(0,14).join("")}
+/* the plate beside the round: the shared goal filling up, or else the level of the question */
+function lvlPaint(){var el=$("lvl"),on=!!R.q&&R.st!=="vote"&&R.st!=="break"&&(GOAL.k>0||GOAL.due&&!R.bonus),b=bossIn();el.classList.toggle("goal",on);
+  if(!on){if(R.q&&R.st!=="vote"&&R.st!=="break")el.textContent=(LV[R.q.lv]||"⭐")+(!R.boss&&!R.final&&b<=3?" · 👑 "+b:"");tagPaint();return}
+  var t=GOAL.due?"🎯 ×2":"🎯 "+GOAL.j+"/"+GOAL.k,up=el.textContent!==t&&/^🎯/.test(el.textContent);el.style.setProperty("--p",GOAL.due?"100%":(GOAL.j/GOAL.k*100).toFixed(1)+"%");
+  if(el.textContent!==t)el.innerHTML="<span>"+t+"</span>";if(up){el.classList.remove("up");void el.offsetWidth;el.classList.add("up")}tagPaint()}
+/* the last slot of the line under the question: the goal, the longest run or the record, another one each time */
+function extraUp(){if(R.xq===G.n)return R.xt;R.xq=G.n;var L=[],r=null;
+  if(GOAL.due&&!R.bonus)L.push("🎯 You did it: a ×2 question is coming<s> · </s><b>¡Logrado! Viene una pregunta ×2</b>");
+  else if(GOAL.k)L.push("🎯 "+(GOAL.k-GOAL.j)+" more right answers together ➜ ×2<s> · </s><b>Faltan "+(GOAL.k-GOAL.j)+" aciertos entre todos ➜ ×2</b>");
+  P.forEach(function(p){if(runOf(p)>=4&&(!r||p.run>r.run))r=p});
+  if(r)L.push("🔥 "+esc(short(r))+": "+r.run+" in a row! Who can do more?<s> · </s><b>¡"+r.run+" seguidas! ¿Quién puede más?</b>");
+  if(REC.s<99&&REC.n>=3)L.push("⚡ Record: "+esc(REC.nick)+" "+REC.s.toFixed(1)+" s<s> · </s><b>¿Quién es más rápido?</b>");
+  return R.xt=L.length?L[G.n%L.length]:""}
 
 /* ---------- 🗣️ the Spanish announcer: the phone's own voice reacts to the game (first right answer, time running out,
    the result, a new leader, streaks, the boss question, the tournament…). Every moment has its own bag of lines, drawn
@@ -1522,7 +1653,7 @@ var VOPT=[["fun","🎉","Fun","Divertida"],["trick","😈","Trick","Trampa"],["e
 function voteDue(){return cfg.vote!==false&&G.n>0&&G.n%8===0&&R.votedAt!==G.n}
 function startVote(){R.votedAt=G.n;R.st="vote";R.prev=null;var o=VOPT.slice().sort(function(){return Math.random()-.5}).slice(0,3);
   R.vote={o:o,c:[0,0,0],who:{},end:now()+10000};$("reveal").hidden=true;$("brk").hidden=true;$("qHint").hidden=true;$("qStat").textContent="";
-  var c=$("qcard");c.classList.remove("solved","unsolved","pop","trick","boss");$("lvl").textContent="🗳️ Vote · Vota";
+  R.pz=1;SPC.ch=0;var c=$("qcard");c.classList.remove("solved","unsolved","pop","trick","boss","sp","bonus");lvlPaint();$("lvl").textContent="🗳️ Vote · Vota";
   labSet("🗳️ Choose the next question · Elige la siguiente");askSet("✍️ Comment <b>1</b>, <b>2</b> or <b>3</b><s> · </s><b>Comenta 1, 2 o 3</b>");
   $("qTxt").style.fontSize="48px";paintVote();sfx("levelup",.6);vz("vote",null,3);cz("vote",null,3)}
 function paintVote(){var V=R.vote,tot=V.c[0]+V.c[1]+V.c[2];
@@ -1624,9 +1755,13 @@ function teamCheck(){var T=teamScores();if(T.length<2||!T[0].pts||T[0].pts===T[1
   if(vzRyan()&&window.VRF&&window.VRT&&VRT[cc])vz("tl_"+cc,null,2);else vz("teamlead",{c:nn[vzEn()?0:1]},2);return true}
 /* ---------- a round: ask → catch (someone got it, still open for the others) → reveal (3 s) → next ---------- */
 var R={st:"idle",q:null,hits:[],got:new Set(),wrong:{},wc:{},who:new Set(),lastWinner:""};
-var LV=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica","🔷 Figures · Figuras","👀 Look · Mira","🎉 Fun · Divertido"];
+var LV=["","⭐","⭐⭐","⭐⭐⭐","😈 Trick · Trampa","🧩 Logic · Lógica","🔷 Figures · Figuras","👀 Look · Mira","🎉 Fun · Divertido","🎲 Special"];
 var ASK="✍️ Write your answer in the comments<s> · </s><b>Escribe tu respuesta en los comentarios</b>";
 var OPENASK="⚡ Still open, answer now!<s> · </s><b>¡Aún puedes responder!</b>";
+var GUESSASK="✍️ Write any number between them<s> · </s><b>Escribe un número entre ellos</b>";
+function askLine(){return R.q&&R.q.sp==="guess"?GUESSASK:ASK}
+/* ×3 the final, ×2 the boss and the bonus */
+function multOf(){return R.final?3:R.boss||R.bonus?2:1}
 var FLAGASK="🌎 Add your country: <b>15 Mexico · 15 🇲🇽</b><s> · </s>Añade tu país · <bdi>أضف بلدك</bdi>";
 /* 👑 boss question: the last of each wave in Mix (every 10th otherwise), double points and its own music */
 function isBoss(n){return cfg.diff==="mix"||cfg.diff==="e3m1"?n%12===0:n%10===0}
@@ -1635,32 +1770,58 @@ function isBoss(n){return cfg.diff==="mix"||cfg.diff==="e3m1"?n%12===0:n%10===0}
 function finalLead(){return ((+cfg.time>0?+cfg.time:40)+4)*1000}
 function isFinalQ(){if(!tourMs())return false;var left=TOUR.end-Date.now();return left>0&&left<finalLead()}
 function bossIn(){var w=cfg.diff==="mix"||cfg.diff==="e3m1"?12:10;return w-G.n%w}
-function startRound(){BQ.length=0;$("skip").classList.remove("wait");
-  if(R.q)R.prev={a:R.q.a,alt:R.q.alt,round:G.n,until:now()+15000,got:R.got,ans:R.ans||{}};$("brk").hidden=true;
-  G.n++;R.v0=ST.v;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);if(R.final){TOUR.warned=true;if(!R.forceKind&&easyDiff())R.forceKind=pick(["mid","mid","easyc"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss?10:0);
+function startRound(){BQ.length=0;$("skip").classList.remove("wait");clearTimeout(FLT);
+  if(R.q)R.prev={a:R.q.a,alt:R.q.alt,round:G.n,until:now()+15000,got:R.got,ans:R.ans||{},sp:R.q.sp||""};$("brk").hidden=true;
+  R.was=R.q&&R.who?{boss:R.boss,sp:R.q.sp||"",who:R.who.size,ok:R.hits.length}:null;leaveNote();
+  if(R.was&&!R.was.sp){CROWD.push(R.was.who);if(CROWD.length>4)CROWD.shift()}if(R.q&&R.s0&&!R.pz&&now()-R.s0<120000)GOAL.ms=GOAL.ms?GOAL.ms*.8+(now()-R.s0)*.2:now()-R.s0;
+  G.n++;R.v0=ST.v;R.j0=ST.j;R.s0=now();R.pz=0;R.final=isFinalQ();R.boss=!R.final&&isBoss(G.n);R.bonus=GOAL.due&&!R.final&&!R.boss&&!R.forceKind&&!SPC.ch&&!SPC.force&&(TOUR.q||0)>0;if(R.bonus)GOAL.due=false;SOFT=softNow();
+  if(R.final){TOUR.warned=true;if(!RD&&!R.forceKind&&easyDiff())R.forceKind=pick(["mid","mid","easyc"])}R.q=newQ();R.forceKind="";R.dur=qTime(R.q)+(R.boss||R.q.sp==="guess"?10:0);
   R.st="ask";R.t0=now();R.askAt=Date.now();R.end=R.t0+R.dur*1000;R.hits=[];R.got=new Set();R.who=new Set();R.wrong={};R.wc={};R.ans={};R.bad=0;R.echo=0;R.stale=0;R.altn=0;R.hint=false;R.sec=0;R.v10=R.v5=R.vh=R.v3=R.v20=R.vq=R.vd=false;
-  $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("final",!!R.final);$("round").classList.remove("nx");
-  var qr=!R.boss&&!R.final&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.final)vz("final",null,3);else if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
-  var b=bossIn();$("lvl").textContent=LV[R.q.lv]+(!R.boss&&!R.final&&b<=3?" · 👑 "+b:"");
-  var c=$("qcard");c.classList.remove("solved","unsolved","pop");c.classList.toggle("trick",R.q.lv===4);c.classList.toggle("boss",R.boss);c.classList.toggle("final",!!R.final);
-  labSet(R.final?"🏁 Final question · ×3 points · Pregunta final":R.boss?"👑 Boss question · ×2 points":R.q.lab?R.q.lab:R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":R.q.lv===6?"🔷 Find the missing number · Encuentra el número":"Solve it · Resuélvelo");
+  $("round").textContent=R.final?"🏁 FINAL ×3":R.boss?"👑 BOSS ×2":R.bonus?"🎯 BONUS ×2":"Round "+G.n+(SUPP.top?"":" · Ronda "+G.n);paintSup();$("round").classList.toggle("boss",R.boss);$("round").classList.toggle("bonus",R.bonus);$("round").classList.toggle("final",!!R.final);$("round").classList.remove("nx");
+  var qr=!R.boss&&!R.final&&!/^(guess|flash|bal)$/.test(R.q.sp||"")&&Math.random()<.55?(vzRyan()?qReadFiles(R.q.t):qReadText(R.q.t)):null;if(R.final)vz("final",null,3);else if(R.boss)vz("boss",null,3);else if(qr)vz("qread",qr,2);else if(G.n>3&&Math.random()<.2&&(function(){var T=teamScores();return T.length>=2&&T[0].pts>10&&T[1].pts<T[0].pts*.7&&teamSay("tpush",T[1].cc)})()){}else if(G.n>1&&cfg.teams!==false&&(G.n%7===3||(Object.keys(TEAM).length<3&&G.n%4===2)))vz("teams",null,1);else if(G.n>1)vz(R.q.lv===4?"trick":R.q.lv===5?"logic":R.q.lv===6?"fig":R.q.lv===7?"look":R.q.lv===8?"fun":"next",null,1);
+  lvlPaint();
+  var c=$("qcard");c.classList.remove("solved","unsolved","pop");c.classList.toggle("trick",R.q.lv===4);c.classList.toggle("boss",R.boss);c.classList.toggle("final",!!R.final);c.classList.toggle("sp",!!R.q.sp);c.classList.toggle("bonus",R.bonus);
+  labSet(R.final?"🏁 Final question · ×3 points · Pregunta final":R.boss?"👑 Boss question · ×2 points":R.bonus?"🎯 You earned it · ¡Se lo ganaron!":R.q.lab?R.q.lab:R.q.lv===4?"😈 Sure? · ¿Seguro?":R.q.lv===5?"🧩 Find the rule · Descubre la regla":R.q.lv===6?"🔷 Find the missing number · Encuentra el número":"Solve it · Resuélvelo");
   $("qStat").className="";$("qStat").textContent="";$("qHint").hidden=true;$("pBulb").classList.remove("lit");$("feed").innerHTML="";CHIPS.length=0;padClear();
-  askSet(ASK);$("qAsk").dataset.fa="a";$("qAsk").classList.remove("open");paintQ();$("reveal").hidden=true;
+  askSet(askLine());$("qAsk").dataset.fa="a";$("qAsk").classList.remove("open");R.fi=-1;R.fr=0;paintQ();$("reveal").hidden=true;
   void c.offsetWidth;c.classList.add("pop");
-  music(R.boss||R.final?"boss":"think");sfx(R.final?"horn":R.boss?"boss":"whoosh",R.boss||R.final?.9:.5);if(R.final)toast("🏁 Final question · ×3 points · ¡Pregunta final! · <bdi><b>السؤال الأخير ×3</b></bdi>",3600);
-  R.prep="";R.cw=0;comFeed(function(C){C.viewers(ST.v);C.question({n:G.n,t:R.q.t,a:R.q.a,boss:R.boss,final:!!R.final,dur:R.dur,left:tourMs()?TOUR.end-Date.now():0,bossIn:bossIn(),viewers:ST.v,chain:R.q.ch||0})});
-  if(!R.quietAsk)cz("ask",null,R.final||R.boss?3:2);R.quietAsk=false}
-function paintQ(){var el=$("qTxt"),t=R.q.t;
+  music(R.boss||R.final?"boss":"think");sfx(R.final?"horn":R.boss?"boss":R.bonus||R.q.sp&&!(R.q.ch>1)?"chime":"whoosh",R.boss||R.final?.9:.5);if(R.final)toast("🏁 Final question · ×3 points · ¡Pregunta final! · <bdi><b>السؤال الأخير ×3</b></bdi>",3600);
+  R.prep="";R.cw=0;comFeed(function(C){C.viewers(ST.v);C.question({n:G.n,t:R.q.t,a:R.q.a,boss:R.boss,final:!!R.final,dur:R.dur,left:tourMs()?TOUR.end-Date.now():0,bossIn:bossIn(),viewers:ST.v,sp:R.q.sp||"",chain:R.q.ch||0,chainOf:R.q.chN||0,hi:R.q.g?R.q.g.hi:0,parts:R.q.fl?R.q.fl.length:0,bonus:R.bonus,goal:GOAL.k?{k:GOAL.k,j:GOAL.j}:null})});
+  if(!R.quietAsk)cz("ask",null,R.final||R.boss||R.bonus||R.q.sp?3:2);R.quietAsk=false}
+function paintQ(){var el=$("qTxt"),t=R.q.t,sp=R.q.sp,open=R.st==="ask"||R.st==="catch";
+  if(sp==="guess"){if(open||!$("gBar"))guessBuild();else fitQ();return}
+  if(sp==="flash"&&open){flashBuild();return}
   if(R.q.h&&/class="fig"/.test(R.q.h)){el.style.fontSize=Math.max(12,$("qcard").clientHeight*0.7/(/sqrow/.test(R.q.h)?5.3:4.2))+"px";el.innerHTML=R.q.h;fitQ();return}
   if(R.q.h){var W0=$("qcard").clientWidth,H0=$("qcard").clientHeight,rows=(R.q.h.match(/<tr>/g)||[]).length||4,cols=rows?((R.q.h.split("</tr>")[0].match(/<td>/g)||[]).length||4):4;
     el.style.fontSize=Math.max(14,Math.min(H0*0.7/(rows*1.25),W0*0.85/(cols*1.6),80))+"px";if(/sqrow/.test(R.q.h))el.style.fontSize=Math.max(14,H0*0.14)+"px";el.innerHTML=R.q.h;fitQ();return}
   var lines=t.split("\n"),len=Math.max.apply(null,lines.map(function(l){return Array.from(l).length})),W=$("qcard").clientWidth,H=$("qcard").clientHeight;
   var fs=Math.min(W*0.95/(len*0.52),H*0.66/(lines.length*1.12),150);el.style.fontSize=Math.max(18,fs)+"px";
   el.innerHTML=esc(t).replace(/\?/g,'<span class="q">?</span>');
+  if(sp==="chain")el.innerHTML=el.innerHTML.replace(/^\d+/,'<span class="ch">$&</span>');   /* the answer that was just on screen */
   /* build 291: 0.52 em a character was a guess and left a third of the card empty («7 + ? = 10» took 202 of 339 px): the text
      is measured now and grows to nine tenths of the card's width, as long as the height allows it */
   var w=el.offsetWidth,rows=Math.round(el.offsetHeight/(fs*1.12));if(w>0&&rows<=lines.length)el.style.fontSize=Math.max(fs,Math.min(fs*W*0.9/w,H*0.44/Math.pow(lines.length,.8),150))+"px";
   fitQ()}
+/* 🔎 the secret number: its two limits with the ? between them, and the whole line below with the part still open lit. The letters
+   take their size from the widest numbers that can come, so nothing moves while the limits close in; the guesses repaint it
+   at most once a frame, however many come */
+var GQ=false;
+function guessBuild(){var g=R.q.g,el=$("qTxt"),d=String(g.hi0).length,W=$("qcard").clientWidth,H=$("qcard").clientHeight;
+  el.innerHTML='<div class="gs"><div class="gl"><b id="gLo"></b><i>&lt;</i><span class="q">?</span><i>&lt;</i><b id="gHi"></b></div><div class="gb"><i id="gBar"></i></div></div>';
+  var a=$("gLo"),b=$("gHi");a.textContent=b.textContent="8".repeat(d);el.style.fontSize="60px";var w=a.offsetWidth/60,l=el.querySelector(".gl").offsetWidth;
+  a.style.minWidth=b.style.minWidth=(w+.01).toFixed(3)+"em";el.style.fontSize=Math.max(18,Math.min(60*W*.86/Math.max(1,l),H*.34,130))+"px";guessPaint();fitQ()}
+function guessPaint(){GQ=false;var g=R.q&&R.q.g,a=$("gLo"),b=$("gHi"),i=$("gBar");if(!g||!a||!i)return;
+  [[a,g.lo],[b,g.hi]].forEach(function(x){var t=String(x[1]),e=x[0];if(e.textContent===t)return;var first=!e.dataset.v;e.textContent=t;e.dataset.v=1;if(first)return;e.classList.remove("in");void e.offsetWidth;e.classList.add("in")});
+  i.style.left=((g.lo-1)/(g.hi0-1)*100).toFixed(1)+"%";i.style.right=((g.hi0-g.hi)/(g.hi0-1)*100).toFixed(1)+"%"}
+/* ⚡ one number after the other, then «= ?», again and again; the dots say which one is on. Less than a change every 0.9 s: it
+   moves, it does not flicker. Its own timer (the game's clock ticks every 200 ms), and it waits with the game */
+var FLT=0;
+function flashBuild(){var n=R.q.fl.length,el=$("qTxt"),W=$("qcard").clientWidth,H=$("qcard").clientHeight;
+  el.innerHTML='<div class="fl"><div class="fv" id="fV">+ 8</div><div class="fd" id="fD">'+"<i></i>".repeat(n)+'</div></div>';el.style.fontSize=Math.max(24,Math.min(W*.46,H*.47,170))+"px";fitQ();R.fi=-1;flashStep()}
+function flashStep(){clearTimeout(FLT);var v=$("fV");if(!v||!R.q||R.q.sp!=="flash"||R.st!=="ask"&&R.st!=="catch")return;
+  if(PAUSED||document.hidden||!$("qCall").hidden){FLT=setTimeout(flashStep,300);return}
+  var L=R.q.fl,n=L.length,i=R.fi=(R.fi+1)%(n+1);if(!i)R.fr++;v.innerHTML=i<n?(i?"+ ":"")+L[i]:'= <span class="q">?</span>';v.classList.remove("in");void v.offsetWidth;v.classList.add("in");
+  Array.prototype.forEach.call($("fD").children,function(x,j){x.className=j===i||i===n?"on":""});if(R.fr===1&&i<n)sfx("blip",.4,1+i*.1);FLT=setTimeout(flashStep,i<n?950:1500)}
 /* build 291: the lines in two languages: «English · Español» when both fit on one line, one language on each line when they do not. The
    <s> is the dot between them: it turns into the line break (before, the line broke in the middle of a phrase and the dot hung at its end) */
 function twoL(id){var e=$(id),s=e.querySelector("s");if(!s||e.hidden)return;e.classList.remove("l2");var g=document.createRange();g.selectNodeContents(e);if(g.getBoundingClientRect().height>1.9*parseFloat(getComputedStyle(e).fontSize))e.classList.add("l2")}
@@ -1676,27 +1837,34 @@ function fitQ(){["qLab","qHint","qAsk"].forEach(twoL);if(R.st==="vote"){$("qTxt"
 var AT="",CHIPS=[],chipQ=false;
 /* while the question is open a right answer shows as ••• (in the strip and on the keypad), so nobody copies it */
 function hide(n){return R.st==="ask"||R.st==="catch"?String(n).replace(/./g,"•"):n}
-function chip(p,n,cls){AT=(cls==="ok"?"✅ ":cls==="late"?"⏳ ":"❌ ")+n;CHIPS.push([p,cls==="ok"?hide(n):n,cls]);if(CHIPS.length>8)CHIPS.splice(0,CHIPS.length-8);
+/* ⬆️ ⬇️ a guess: the secret number is higher, lower. One drawing turned over, since the icon font has only the one pointing up */
+var CMARK={ok:" ✅",late:" ⏳",bad:" ❌",up:' <em class="ar">⬆️</em>',dn:' <em class="ar dn">⬆️</em>'};
+function chip(p,n,cls){AT=(cls==="up"?"⬆️":cls==="dn"?"⬇️":CMARK[cls].trim())+" "+n;CHIPS.push([p,cls==="ok"?hide(n):n,cls]);if(CHIPS.length>8)CHIPS.splice(0,CHIPS.length-8);
   if(!chipQ){chipQ=true;requestAnimationFrame(drawChips)}}
 function drawChips(){chipQ=false;var f=$("feed");
   CHIPS.splice(0).forEach(function(x){var c=document.createElement("div");c.className="fc "+x[2];
-    c.innerHTML=avh(x[0])+'<span class="nm">'+nm(x[0])+'</span><b>'+x[1]+'</b>'+(x[2]==="ok"?" ✅":x[2]==="late"?" ⏳":" ❌");f.insertBefore(c,f.firstChild)});
+    c.innerHTML=avh(x[0])+'<span class="nm">'+nm(x[0])+'</span><b>'+x[1]+'</b>'+CMARK[x[2]];f.insertBefore(c,f.firstChild)});
   while(f.children.length>8)f.removeChild(f.lastChild)}
 
 function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")return;if(e.ts&&R.askAt&&+e.ts<R.askAt-3000){R.stale=(R.stale||0)+1;return}var n=readAns(e.text,R.q.a,R.q.alt);if(n===null)return;var p=person(e),ok=isRight(R.q,n);ST.win.a++;if(ok&&R.st!=="sup")ST.win.ok++;
   /* during the announcement a right answer from someone new still scores (the live reaches viewers late) */
   if(R.st==="reveal"){
-    R.ans[p.id]=n;if(ok&&!R.got.has(p.id)){R.got.add(p.id);if(n!==R.q.a)R.altn++;var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*(R.final?3:R.boss?2:1),G.n)]);rankSoon();saveSoon()}
-    chip(p,n,ok?"ok":"bad");return}
+    R.ans[p.id]=n;if(ok&&!R.got.has(p.id)){R.got.add(p.id);if(n!==R.q.a)R.altn++;var h={p:p,at:now()};R.hits.push(h);BQ.push([h,credit(p,2*multOf(),G.n)]);rankSoon();saveSoon()}
+    chip(p,n,ok?"ok":R.q.sp==="guess"?"late":"bad");return}
   if(R.st!=="ask"&&R.st!=="catch"){chip(p,n,"late");return}
   /* …and the right answer to the previous question, just after the new one started (the live reaches viewers a few
      seconds late): someone new still gets +2 in the first 10 s; in the first 15 s that number is never a wrong answer
      to the new question (in the lives of 26 Dec the echoes of 42 made 27 "wrong" answers and pushed players towards
      the 3-wrong-answers rule) */
-  if(!ok&&R.prev&&now()<R.prev.until&&isRight(R.prev,n)){if(!R.prev.got.has(p.id)&&now()<R.prev.until-5000){R.prev.got.add(p.id);credit(p,2,R.prev.round);chip(p,n,"ok");rankSoon();saveSoon()}else{R.echo++;chip(p,n,"late")}return}
+  var gr=R.q.sp==="guess",pv=!ok&&R.prev&&now()<R.prev.until&&(!gr||now()-R.t0<6000);   /* 🔎 there any number is a fair guess: only the first 6 s */
+  if(pv&&isRight(R.prev,n)){if(!R.prev.got.has(p.id)&&now()<R.prev.until-5000){R.prev.got.add(p.id);credit(p,2,R.prev.round);chip(p,n,"ok");rankSoon();saveSoon()}else{R.echo++;chip(p,n,"late")}return}
   /* …and the same wrong number again: in the first 15 s, the number this person sent to the previous question is a
      repeat of that comment (comments are often sent twice), not a guess at the new one */
-  if(!ok&&R.prev&&now()<R.prev.until&&R.prev.ans[p.id]===n){R.echo++;chip(p,n,"late");return}
+  if(pv&&R.prev.ans[p.id]===n){R.echo++;chip(p,n,"late");return}
+  /* …and right after a secret number, guesses at it are still on their way: for 6 s nothing counts as wrong */
+  if(pv&&R.prev.sp==="guess"&&!gr&&now()-R.t0<6000){R.echo++;chip(p,n,"late");return}
+  /* 🔎 a guess is no mistake: it closes the limits in for everybody */
+  if(gr){if(!ok){if(!R.got.has(p.id))guessIn(p,n);return}if(!R.got.has(p.id)){R.q.g.n++;if(!R.hits.length)R.q.g.at=R.q.g.n}}
   R.ans[p.id]=n;chip(p,n,ok?"ok":"bad");
   if(R.got.has(p.id))return;   /* already right: later comments change nothing */
   R.who.add(p.id);padPush(p,n,ok);
@@ -1704,41 +1872,45 @@ function answer(e){if(R.st==="vote"){voteCmt(e);return}if(!R.q||R.st==="break")r
   /* someone who first sent 3 wrong answers still scores, after the others and only +1 (guessing does not pay) */
   R.got.add(p.id);if(n!==R.q.a)R.altn++;R.hits.push({p:p,at:now(),late:(R.wrong[p.id]||0)>=3});statSoon();comFeed(function(C){C.right({id:p.id,nick:p.nick},(now()-R.t0)/1000)});
   if(R.st==="ask")catchStart();else{sfx("blip",.45,1+Math.min(R.hits.length,12)*0.04);var hk=R.hits.length;if(hk===5||hk===10||hk===20||hk===40||hk===70||hk===100||hk%100===0)cz("count",function(){return {left:comLeft(),at:(now()-R.t0)/1000}},hk>=20?2:1);if(hk===3||hk===5||hk===10||hk===20||hk===50||hk===100||hk===200)(function(){var pc=vzPick("count","countnum",{k:hk},hk,.6);vz(pc[0],pc[1],hk>=20?2:1)})()}}
+function guessIn(p,n){var g=R.q.g,d=RD.narrow(R.q,n);R.ans[p.id]=n;R.who.add(p.id);chip(p,n,d);padPush(p,n,false,d);statSoon();comFeed(function(C){C.guess({id:p.id,nick:p.nick},n,g.lo,g.hi)});
+  if(!g.moved)return;if(!GQ){GQ=true;requestAnimationFrame(guessPaint)}var t=now();if(t-(R.gs||0)>400){R.gs=t;sfx("tick",.5,d==="up"?1.3:.85)}if(!R.hits.length)cz("narrow",null,1)}
 function comLeft(){return Math.max(0,Math.ceil((R.end-now())/1000))}
 /* many people sending the same wrong number: a word about it while they can still answer again (once a question, from
    4 of them on, or one in eight of those who played) */
 function comWrong(p,n){comFeed(function(C){C.wrong({id:p.id,nick:p.nick},n)});if(R.st!=="ask"&&R.st!=="catch")return;var min=Math.max(4,Math.ceil(R.who.size*.12));if(R.cw<1&&R.wc[n]>=min&&comLeft()>5||R.cw<1&&!R.hits.length&&R.bad===8){R.cw=1;cz("wrong",{min:min},2)}}
 /* the first right answer: the question stays open a few more seconds for the others */
 function catchStart(){R.st="catch";R.catchAt=now();var hp=R.hits[0]&&R.hits[0].p;
-  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0&&TEAM[h0.p.id]&&teamScores().length>=2&&Math.random()<.35&&teamSay("tfirst",TEAM[h0.p.id])){}else if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=w<0||R.final?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
-  if(hp)cz("first",function(){return {left:comLeft(),mult:R.final?3:R.boss?2:1,isNew:!hp.ever&&!XP0[hp.id]&&!xpOf(hp.id),back:!hp.ever&&xpOf(hp.id)>=5,team:TEAM[hp.id]&&teamScores().length>=2?comTeam(TEAM[hp.id]):""}},3);
+  var h0=R.hits[0],sec0=h0?(h0.at-R.t0)/1000:99;if(h0&&TEAM[h0.p.id]&&teamScores().length>=2&&Math.random()<.35&&teamSay("tfirst",TEAM[h0.p.id])){}else if(h0){var fk=sec0<4&&vzName(h0.p)&&G.n-(VZ.rnd.fast===undefined?-9:VZ.rnd.fast)>=4?"fast":"first",pf=fk==="fast"&&sec0>=1.5?vzPick("","fastnum",null,Math.round(sec0),.6):[""];if(pf[0])vz(pf[0],pf[1],3);else vzN(fk,h0.p,{s:Math.max(1,Math.round(sec0))},3)}var w=+cfg.wait;R.end=R.q.sp==="guess"?R.catchAt+12000:w<0||R.final?Math.max(R.end,R.catchAt+6000):R.catchAt+w*1000;R.span=Math.max(1,R.end-R.catchAt);
+  if(hp)cz("first",function(){return {left:comLeft(),mult:multOf(),isNew:!hp.ever&&!XP0[hp.id]&&!xpOf(hp.id),back:!hp.ever&&xpOf(hp.id)>=5,team:TEAM[hp.id]&&teamScores().length>=2?comTeam(TEAM[hp.id]):""}},3);
   askSet(OPENASK);$("qAsk").classList.add("open");sfx("ding",.8)}
-function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent;$("qStat").innerHTML="👥 "+R.who.size+"<s> · </s><b>❌ "+R.bad+"</b><s> · </s><i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
+function paintStat(){if(R.st==="reveal")return;var first=!$("qStat").textContent;$("qStat").innerHTML="👥 "+R.who.size+"<s> · </s>"+(R.q.sp==="guess"?"🔎 "+R.q.g.n:"<b>❌ "+R.bad+"</b>")+"<s> · </s><i>✅ "+R.hits.length+"</i>";if(first)fitQ()}
 
 /* 💡 the hint: by itself after a bit more than half the time (outside TikTok-safe mode also straight away when someone
    sends a gift; on TikTok a gift must not change the game) */
 function showHint(who){if(R.hint||R.st!=="ask")return;R.hint=true;var s=String(R.q.a),en,es;
-  if(s.length>1){en=s.length+" digits, starts with "+s[0];es=s.length+" cifras, empieza por "+s[0]}
+  if(s.length>1&&R.q.sp!=="guess"){en=s.length+" digits, starts with "+s[0];es=s.length+" cifras, empieza por "+s[0]}
   else if(R.q.a%2){en="Odd number";es="Número impar"}else{en="Even number";es="Número par"}
   $("qHint").innerHTML=(who?"🎁 "+esc(who)+": ":"")+"💡 "+esc(en)+"<s> · </s>"+esc(es);$("qHint").hidden=false;fitQ();$("pBulb").classList.add("lit");sfx("sparkle",.7);vz("hint",null,1)}
 
 /* the announcement: 1st +10, 2nd +6, 3rd +4, then +2 (late guessers +1); ×2 on the boss question; the same winner
    twice in a row +2; 3 right answers in a row and more 🔥 +1. Everyone right appears on the winners board (3 s, longer for a big crowd). */
-function reveal(){stRound();R.st="reveal";
-  var hits=R.hits.filter(function(h){return !h.late}).concat(R.hits.filter(function(h){return h.late})),mult=R.final?3:R.boss?2:1;
+function reveal(){stRound();R.st="reveal";TOUR.q=(TOUR.q||0)+1;var sp=R.q.sp||"";if(sp==="flash"){clearTimeout(FLT);paintQ()}
+  var hits=R.hits.filter(function(h){return !h.late}).concat(R.hits.filter(function(h){return h.late})),mult=multOf();
   var res=hits.map(function(h,i){var g=(h.late?1:i<3?[10,6,4][i]:2)*mult,again=i===0&&!h.late&&R.lastWinner===h.p.id?2*mult:0;return credit(h.p,g+again,G.n)});
-  R.lastWinner=hits.length&&!hits[0].late?hits[0].p.id:"";lvToast(hits,res);
+  /* a secret number is found by luck: nobody's run of right answers ends with it */
+  if(sp==="guess")P.forEach(function(p){if(p.last===G.n-1&&p.run>0)p.last=G.n});
+  R.lastWinner=hits.length&&!hits[0].late?hits[0].p.id:"";var said=lvToast(hits,res);
   var top=null,tc=0;for(var k in R.wc)if(R.wc[k]>tc){tc=R.wc[k];top=k}
   var qs=$("qTxt").querySelectorAll(".q"),ds=String(R.q.a);
   if(qs.length>1&&qs.length===ds.length)Array.prototype.forEach.call(qs,function(q,i){q.textContent=ds[i];q.classList.add("sol")});else if(qs.length){qs[0].textContent=ds;qs[0].classList.add("sol")}
   $("rWin").innerHTML="";$("rA").textContent=R.q.a+(R.q.alt&&R.q.alt.length?" · "+R.q.alt.join(" · "):"");$("reveal").classList.toggle("none",!hits.length);$("rNone").hidden=!!hits.length;
   $("rTrap").hidden=tc<2;if(tc>=2)$("rTrap").innerHTML="😈 "+tc+" said <b>"+esc(top)+"</b> ❌ · "+tc+" dijeron "+esc(top);
-  var tight=$("qcard").clientHeight<225;$("reveal").classList.toggle("tight",tight);var wy=R.bad>=2?why(R.q):null;$("rWhy").hidden=!wy;if(wy)$("rWhy").innerHTML="🧮 "+wy.s.split(" = ").map(function(x,i){return "<span>"+(i?"= ":"")+esc(x)+"</span>"}).join(" ")+(wy.r&&!(tight&&tc>=2)?"<small>"+wy.r+"</small>":"");
+  var tight=$("qcard").clientHeight<225;$("reveal").classList.toggle("tight",tight);var wy=R.bad>=2?why(R.q):null;$("rWhy").hidden=!wy;var ga=sp==="guess"?R.q.g.at||R.q.g.n:0;if(ga){$("rWhy").hidden=false;$("rWhy").innerHTML="🔎 <span>"+ga+(ga===1?" guess":" guesses")+"</span> <span>· "+ga+(ga===1?" intento":" intentos")+"</span>"}var tp=!wy&&R.bad>=2?tipOf(R.q):"";if(tp){$("rWhy").hidden=false;$("rWhy").innerHTML="💡 <span>"+esc(tp)+"</span>"}if(wy)$("rWhy").innerHTML="🧮 "+wy.s.split(" = ").map(function(x,i){return "<span>"+(i?"= ":"")+esc(x)+"</span>"}).join(" ")+(wy.r&&!(tight&&tc>=2)?"<small>"+wy.r+"</small>":"");
   $("reveal").hidden=false;$("qcard").classList.add(hits.length?"solved":"unsolved");$("qStat").className="res";
-  $("qStat").innerHTML=hits.length?"✅ "+hits.length+(R.who.size>=3?" · "+Math.min(100,Math.round(hits.length/R.who.size*100))+"%":"")+" · 🥇 "+nm(hits[0].p)+" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s +"+res[0].g:"❌ Nobody got it · Nadie acertó";
+  $("qStat").innerHTML=hits.length?"✅ "+hits.length+(R.who.size>=3?" · "+Math.min(100,Math.round(hits.length/R.who.size*100))+"%":"")+" · 🥇 "+nm(hits[0].p)+(sp==="guess"?"":" ⚡"+((hits[0].at-R.t0)/1000).toFixed(1)+"s")+" +"+res[0].g:sp==="guess"?"❌ Nobody found it · Nadie lo encontró":"❌ Nobody got it · Nadie acertó";
   $("qHint").hidden=true;fitQ();
   sfx("hit",.7);if(hits.length){setTimeout(function(){sfx("tada",.9)},120);confetti();if(hits.length>=8||R.boss||R.final)setTimeout(function(){sfx("crowd",.55)},350)}else if(tc>=2)setTimeout(function(){sfx("aww",.6)},200);else sfx("fail",.6);
-  var lead0=VZ.lead;paintRank();saveRank();vzReveal(hits,tc,top,lead0);comResult(hits,res);
+  var lead0=VZ.lead;paintRank();saveRank();vzReveal(hits,tc,top,lead0);comResult(hits,res);if(!goalStep()&&!said)recStep(hits);else recStep(hits,true);
   /* everyone right appears: the first 8 on the winners board, then pages of names (a big crowd makes the announcement 20–32 s) */
   R.rv0=now();R.next=now()+(R.boss||R.final?4000:3000);R.big=Math.min(8,hits.length);BQ.length=0;BN=0;R.pageAt=0;R.pageT=0;
   hits.slice(0,8).forEach(function(h,i){bubble(h,res[i],i)});
@@ -1753,7 +1925,10 @@ function comResult(hits,res){comFeed(function(C){comTeams(C);var L=[];
    the lives of 26–28 Dec were the order of operations, the same mistake again and again: 10 − 2 + 2 → 6 (10), 12 − 2 + 2 →
    8 (12), 24 − 9 − 3 → 18 (12), 8 − 8 ÷ 2 → 0 (4), 72 ÷ 4 × 2 → 9 (36). So: each step, and the rule when the order changes
    the answer. The missing number gets the sum that gives it (? + 9 = 21 → 21 − 9 = 12). Only plain numbers, 2 or 3 signs */
-function why(q){if(!q||q.h||(q.alt&&q.alt.length))return null;var t=String(q.t).trim(),m,x,
+/* 💡 the quick way to do it in your head, when there is one (commentator.js knows it): 29 + 19 ➜ 29 + 20 − 1 = 48 */
+function tipOf(q){if(!window.Commentary||!q||q.h||q.sp==="guess"||q.alt&&q.alt.length)return "";try{var x=Commentary.tip(Commentary.parse(String(q.t)),q.a);if(!x||!x.t||x.k==="eleven")return "";
+  return x.k==="count"?x.B+" ➜ "+x.R+" ➜ "+x.A+": "+x.x+" + "+x.y+" = "+q.a:/=/.test(x.t)?x.t:x.t+" = "+q.a}catch(e){return ""}}
+function why(q){if(!q||q.h||(q.alt&&q.alt.length))return null;if(q.bal)return {s:q.bal.l+" = "+q.bal.s+" = "+String(q.t).split(" = ")[1].replace("?",q.a),r:""};var t=String(q.t).trim(),m,x,
     f=function(a,o,b){return o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:b?a/b:NaN},inv={"+":"−","−":"+","×":"÷","÷":"×"};
   if((m=/^\? ([+−×÷]) (\d+) = (\d+)$/.exec(t))){x=f(+m[3],inv[m[1]],+m[2]);return x===q.a?{s:m[3]+" "+inv[m[1]]+" "+m[2]+" = "+x,r:""}:null}
   if((m=/^(\d+) ([+−×÷]) \? = (\d+)$/.exec(t))){var u=/[+×]/.test(m[2])?[m[3],inv[m[2]],m[1]]:[m[1],m[2],m[3]];x=f(+u[0],u[1],+u[2]);return x===q.a?{s:u.join(" ")+" = "+x,r:""}:null}
@@ -1832,8 +2007,8 @@ function tick(){var t=now(),ph=phase();ST.win.ph[ph]=(ST.win.ph[ph]||0)+1;
     if(sec===3&&R.st==="ask"&&!R.v3&&Math.random()<.35){R.v3=true;vz("cd",null,2)}
     if(sec===5&&!R.v5){R.v5=true;vz(R.st==="catch"&&Math.random()<.4?"open":"t5",null,R.st==="ask"?3:1);cz("five",null,1)}
     /* the line under the question: how to answer (or "still open"), the country call, and every 15 s what is coming next */
-    if(R.st==="ask"||R.st==="catch"){var sl=Math.floor((t-R.t0)/5000)%3,qa=$("qAsk"),nx=sl===2?nextUp():"",op=R.st==="catch",k=nx?"n"+nx:op?"o":sl===1&&cfg.teams!==false?"f":"a";
-      if(qa.dataset.fa!==k){qa.dataset.fa=k;askSet(nx||(op?OPENASK:k==="f"?FLAGASK:ASK));qa.classList.toggle("open",op&&!nx)}}
+    if(R.st==="ask"||R.st==="catch"){var s5=Math.floor((t-R.t0)/5000),sl=s5%3,qa=$("qAsk"),nx=s5===4?extraUp():sl===2?nextUp():"",op=R.st==="catch",k=nx?"n"+nx:op?"o":sl===1&&cfg.teams!==false&&R.q.sp!=="guess"?"f":"a";
+      if(qa.dataset.fa!==k){qa.dataset.fa=k;askSet(nx||(op?OPENASK:k==="f"?FLAGASK:askLine()));qa.classList.toggle("open",op&&!nx)}}
     if(left<=0)reveal()}
   else if(R.st==="reveal"&&t>=R.next){if(tourMs()&&(Date.now()>=TOUR.end||R.final))endTour();else if(cfg.safe&&cfg.hostLed)hold();else if(voteDue())startVote();else startRound()}
   else if(R.st==="vote"){var vl=Math.max(0,R.vote.end-t);$("timer").textContent=Math.ceil(vl/1000);$("tfill").style.transform="scaleX("+(vl/10000)+")";if(vl<=0)endVote()}
@@ -1863,6 +2038,8 @@ function nextUp(){if(R.final)return "⏭ 🔁 New tournament right after<s> · <
 function toast(h,ms){var el=$("toast");el.innerHTML=h;el.style.fontSize="";el.hidden=true;void el.offsetWidth;el.hidden=false;
   /* build 291: a message too long for its plate is written smaller, not cut */
   var k=(el.clientWidth-28)/Math.max(1,el.scrollWidth-28);if(k<1)el.style.fontSize=Math.max(9,parseFloat(getComputedStyle(el).fontSize)*k*.98)+"px";
+  /* build 295: while the answer is on the card, over the title row of the ranking instead (it hid the top of the answer) */
+  var hd=R.st==="reveal"?$("rank").querySelector("h4").getBoundingClientRect():null;el.style.top=hd&&hd.height?Math.round(hd.top-$("stage").getBoundingClientRect().top+hd.height/2-el.offsetHeight/2)+"px":"";
   clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},ms||3800)}
 function paintClock(){if(!tourMs()){$("rkT").textContent="";return}var left=TOUR.end-Date.now(),txt="⏱ "+mmss(left);
   if($("rkT").textContent!==txt){$("rkT").textContent=txt;$("rkT").classList.toggle("low",left<60000)}
@@ -1872,8 +2049,8 @@ function endTour(){
   R.st="break";R.q=null;R.prev=null;R.brk0=now();R.next=now()+(cfg.safe?20000:Math.max(15000,(+cfg.brk||0)*60000));R.likes=0;R.ph="";R.bk="";
   stEv("tour_end",{tour:TOUR.no,players:ranked().length,champ:FINAL[0]?FINAL[0].nick||FINAL[0].id:"",pts:FINAL[0]?FINAL[0].pts:0});
   var c=FINAL[0];if(c){var o=STARS[c.id],n=o&&o.u>Date.now()?(o.n||1)+1:1;STARS[c.id]={u:Date.now()+6*3600e3,n:n};saveStars()}
-  $("reveal").hidden=true;$("brk").hidden=false;$("qcard").classList.remove("trick","boss","final","solved","unsolved");$("qTxt").innerHTML="";$("qStat").textContent="";$("qAsk").innerHTML="";padClear();$("feed").innerHTML="";CHIPS.length=0;
-  $("round").innerHTML="🔁 Next tournament<small>Próximo torneo</small>";$("round").classList.remove("boss","final");$("round").classList.add("nx");$("supP").hidden=true;$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
+  $("reveal").hidden=true;$("brk").hidden=false;$("qcard").classList.remove("trick","boss","final","solved","unsolved","sp","bonus");$("qTxt").innerHTML="";GOAL.k=0;SPC.ch=0;clearTimeout(FLT);$("qStat").textContent="";$("qAsk").innerHTML="";padClear();$("feed").innerHTML="";CHIPS.length=0;
+  $("round").innerHTML="🔁 Next tournament<small>Próximo torneo</small>";$("round").classList.remove("boss","final","bonus");$("round").classList.add("nx");$("supP").hidden=true;lvlPaint();$("lvl").textContent="🏆 "+TOUR.no+" 🏁";$("timer").classList.remove("low");$("rkT").textContent="";
   $("bChamp").innerHTML=c?'<h2>🏆 Champion · Campeón · <bdi><b>البطل</b></bdi></h2>'+avh(c)+'<div class="nm"><bdi>'+nm(c)+'</bdi></div><div class="pt">'+c.pts+' pts · ✔ '+c.ok+'</div><div class="pt">⭐ 6 h · 6 horas · <bdi><b>نجمة لمدة 6 ساعات</b></bdi></div>'
     :'<h2>🏁 Tournament '+TOUR.no+' · Torneo '+TOUR.no+'</h2><div class="pt">Nobody scored · Nadie puntuó · <b>لا أحد</b></div>';
   paintBreak();paintRank();saveRank();
@@ -1958,7 +2135,7 @@ function giftCardUpd(tm){var k=Math.floor(Date.now()/3000)%3,L=GC_L[k],el=$("gcL
 /* during the game: the support card fills the question box for 5 s after every 3rd question */
 function supBreak(){R.st="sup";R.next=now()+5000;$("reveal").hidden=true;$("bChamp").hidden=true;$("bHall").hidden=true;$("bSup").hidden=false;R.ph="";
   $("bSup").innerHTML=supCard('<div class="nx">✨ ¡Gracias! · <bdi>شكراً لكم</bdi> · Thank you</div>');$("brk").hidden=false;$("timer").textContent="🙏";vz("sup",null,1)}
-function startTour(){var was=FINAL&&FINAL[0]?FINAL[0].nick||"":"";stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}$("skip").classList.remove("wait");TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;TEAMLEAD="";R.st="idle";comFeed(function(C){C.tournament(TOUR.no)});R.quietAsk=true;
+function startTour(){var was=FINAL&&FINAL[0]?FINAL[0].nick||"":"";stEv("tour_start",{tour:TOUR.no+1});for(var i=SES.ev.length-1;i>=0;i--)if(SES.ev[i].k==="tour_end"){SES.ev[i].likes=R.likes||0;break}$("skip").classList.remove("wait");TOUR.no++;TOUR.end=Date.now()+tourMs();TOUR.warned=false;TOUR.q=0;SPC.ch=0;GOAL.j=0;GOAL.k=0;REC={s:99,nick:"",n:0};P.forEach(function(p){p.pts=0;p.ok=0;p.run=0;p.last=0});LASTPOS={};R.lastWinner="";FINAL=null;TEAMLEAD="";R.st="idle";comFeed(function(C){C.tournament(TOUR.no)});R.quietAsk=true;
   $("brk").hidden=true;applyTheme();paintRank();saveRank();startRound();
   toast("🏆 Tournament "+TOUR.no+" · Torneo "+TOUR.no+" · <bdi><b>البطولة "+TOUR.no+"</b></bdi>");sfx("levelup",.8);vz("tour",{k:TOUR.no},2);cz("tour",{n:TOUR.no,champ:was},3);setTimeout(teamCall,3200)}
 
@@ -1977,14 +2154,14 @@ setInterval(tick,200);
 /* ---------- the keypad: answers from the comments are typed in one by one, then ENTER turns green or red.
    Only the newest few wait in line (right answers always get their turn), so it keeps up with a big crowd. ---------- */
 var PQ=[],PAD={busy:false};
-function padPush(p,n,ok){PQ.push({p:p,n:ok?hide(n):String(n),ok:ok});if(PQ.length>10){var i=PQ.findIndex(function(x){return !x.ok});if(i>=0)PQ.splice(i,1);else PQ.shift()}if(!PAD.busy)padNext()}
+function padPush(p,n,ok,dir){PQ.push({p:p,n:ok?hide(n):String(n),ok:ok,dir:dir});if(PQ.length>10){var i=PQ.findIndex(function(x){return !x.ok});if(i>=0)PQ.splice(i,1);else PQ.shift()}if(!PAD.busy)padNext()}
 function key(el,ms){el.classList.add("on");setTimeout(function(){el.classList.remove("on")},ms||110)}
 function padClear(){PQ.length=0;$("pWho").innerHTML="";$("pVal").textContent="Answer";$("pVal").className="ph";$("pAns").className="";$("pEnt").className="pk"}
 function padNext(){if(R.st!=="ask"&&R.st!=="catch"){PAD.busy=false;return}var it=PQ.shift();if(!it){PAD.busy=false;return}PAD.busy=true;
   var fast=PQ.length>2,dt=PQ.length>5?30:fast?55:110,digits=String(it.n),val=$("pVal"),i=0;
   $("pAns").className="";$("pEnt").className="pk";$("pWho").innerHTML=avh(it.p)+'<span>'+nm(it.p)+'</span>';val.textContent="";val.className="typing";
   (function type(){if(i<digits.length){var d=digits[i++];val.textContent+=d;var k=d!=="•"&&document.querySelector('.pk[data-k="'+d+'"]');if(k)key(k,dt);setTimeout(type,dt+20);return}
-    val.className="";setTimeout(function(){key($("pEnt"),140);$("pEnt").classList.add(it.ok?"ok":"bad");$("pAns").className=it.ok?"ok":"bad";
+    val.className="";setTimeout(function(){key($("pEnt"),140);var kc=it.ok?"ok":it.dir?"gs":"bad";$("pEnt").classList.add(kc);$("pAns").className=kc;if(it.dir)val.insertAdjacentHTML("beforeend",CMARK[it.dir]);
       setTimeout(function(){key($("pX"),100);padNext()},PQ.length>5?180:fast?350:650)},dt)})()}
 setInterval(function(){if(!PAD.busy&&PQ.length)padNext()},500);
 
@@ -2096,7 +2273,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;if(/^(
   if(e.type==="warn"){stEv("warn",{text:String(e.text||"").slice(0,2000)});appLog("⚠️ TikTok: "+String(e.text||"(?)").slice(0,1000));warnShow(String(e.text||""));return}
   if(e.type==="chat")W.c++;else if(e.type==="like")W.l+=Math.max(1,e.count|0);
   else if(e.type==="gift"){suppAdd(e);if(cfg.gthx){thxGift(e);comGift(e)}W.g+=Math.max(1,e.count|0);W.coins+=(+e.coins||0)*Math.max(1,e.count|0);stEv("gift",{u:String(e.nick||who||"").slice(0,30),gift:String(e.gift||""),n:Math.max(1,e.count|0),coins:+e.coins||0,ph:phase(),r:G.n})}
-  else if(e.type==="join"){W.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1);cz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1);cz("follow",{nick:e.nick},1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
+  else if(e.type==="join"){W.j++;ST.j++;var tj=now();if(tj-(VZ.joinAt||0)>90000&&(R.st==="ask"||R.st==="catch")&&Math.random()<.35){VZ.joinAt=tj;vz("welcome",null,1);cz("welcome",null,1)}return}else if(e.type==="follow"){W.f++;var tf=now();if(tf-(VZ.folAt||0)>60000){VZ.folAt=tf;vz("follow",null,1);cz("follow",{nick:e.nick},1)}stEv("follow",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   else if(e.type==="share"){W.sh++;stEv("share",{u:String(e.nick||who||"").slice(0,30),ph:phase()});return}
   if(e.type==="golive"){onGoLive(e);return}
   if(e.type==="status"){setStatus(e.ok,e.text,e.code);netStatus(!!e.ok);var se={ok:!!e.ok,text:String(e.text||"").slice(0,80)};if(e.code)se.code=String(e.code).slice(0,12);stEv("status",se);return}
@@ -2109,7 +2286,7 @@ function onEvent(e){if(!e||!e.type)return;var W=ST.win,who=e.user||e.nick;if(/^(
 /* ---------- 📊 statistics of the live: every 30 s (viewers, active people, comments, taps, gifts, joins…) and every
    question (type, how many played, how many got it right, viewers before and after). Kept on the phone for 14 days and
    exported from ⚙ › Stats, to see when the audience grows, when it leaves and what was on screen at that moment. ---------- */
-var ST={v:0,vt:0,win:null,t0:Date.now(),last:Date.now()};
+var ST={v:0,vt:0,j:0,win:null,t0:Date.now(),last:Date.now()};
 function stWin(){return {c:0,a:0,ok:0,l:0,g:0,coins:0,j:0,f:0,sh:0,who:new Set(),ph:{}}}
 ST.win=stWin();
 /* light on the app: each live is kept under its own key and only the live being played is written (every 2 min, and when
@@ -2137,7 +2314,7 @@ function logSave(){if(SES.rows.length<2&&!SES.rounds.length&&!(SES.rows[0]&&SES.
 function oldLives(){var out=[];LIDX.forEach(function(t){if(t===SES.start)return;try{var x=JSON.parse(localStorage.getItem("mlog_"+t)||"null");if(x)out.push(x)}catch(e){}});return out}
 function phase(){return PAUSED?"paused":R.st==="break"?"break":R.st==="sup"?"support":R.st==="reveal"?"reveal":"question"}
 function stEv(k,o){o=o||{};o.t=Date.now();o.k=k;SES.ev.push(o);if(SES.ev.length>3000)SES.ev.splice(0,300)}
-function catOf(q){return !q?"":R.final?"final":R.boss?"boss":["","easy","medium","hard","trick","logic","figures","look","fun"][q.lv]||"?"}
+function catOf(q){return !q?"":R.final?"final":R.boss?"boss":R.bonus?"bonus":q.sp?(q.sp==="bal"?"balance":q.sp):["","easy","medium","hard","trick","logic","figures","look","fun"][q.lv]||"?"}
 function stRow(){var w=ST.win,ph="",m=0;for(var k in w.ph)if(w.ph[k]>m){m=w.ph[k];ph=k}
   /* TikTok says the live is over (or has not begun) and nothing came: no line, so the last viewer count is not repeated
      (29 Dec 00:07: two lines of 159 viewers after the live had ended) */
@@ -2169,7 +2346,7 @@ function dropCheck(){if(SES.drop)return;var d=dropOf(SES.rows);if(!d)return;
 function dropsOf(S){return (S.ev||[]).filter(function(e){return e.k==="drop"&&(e.w||dropOf((S.rows||[]).filter(function(r){return r.t<=e.t})))})}
 function stRound(){var ts=R.hits.map(function(h){return (h.at-R.t0)/1000}).sort(function(x,y){return x-y}),pc=function(f){return ts.length?+ts[Math.min(ts.length-1,Math.floor(ts.length*f))].toFixed(1):null};
   var wt=null,wn=0;for(var k in R.wc)if(R.wc[k]>wn){wn=R.wc[k];wt=+k}
-  SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,q:String(R.q.t).slice(0,70).replace(/\n/g," | "),a:R.q.a,alt:R.q.alt?R.q.alt.join("/"):"",
+  var gs=R.q.g;SES.rounds.push({t:Date.now(),r:G.n,tour:TOUR.no,cat:catOf(R.q),lv:R.q.lv,boss:!!R.boss,g:gs?gs.n:undefined,j:ST.j-(R.j0||0),q:(gs?"1 < ? < "+gs.hi0:String(R.q.t)).slice(0,70).replace(/\n/g," | "),a:R.q.a,alt:R.q.alt?R.q.alt.join("/"):"",
   secs:Math.round((now()-R.t0)/1000),who:R.who.size,ok:R.hits.length,bad:R.bad,first:R.hits.length?+((R.hits[0].at-R.t0)/1000).toFixed(1):null,p50:pc(.5),p90:pc(.9),
   wtop:wt,wtopn:wn,echo:R.echo||0,stale:R.stale||0,altn:R.altn||0,v0:R.v0||0,v1:ST.v});
   if(SES.rounds.length>1500)SES.rounds.shift()}
@@ -2193,12 +2370,16 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
   var byC={};S.rounds.forEach(function(r){var c=(byC[r.cat]=byC[r.cat]||{n:0,who:0,ok:0,dv:0,first:0,fn:0});c.n++;c.who+=r.who;c.ok+=r.ok;c.dv+=(r.v1-r.v0);if(r.first!=null){c.first+=r.first;c.fn++}});
   L.push("","By question type (questions · players · got it right · seconds to the 1st right · viewers during it):");
   Object.keys(byC).forEach(function(k){var c=byC[k];L.push("  "+k+": "+c.n+" · "+(c.who/c.n).toFixed(1)+" · "+(c.who?Math.round(c.ok/c.who*100):0)+"% · "+(c.fn?(c.first/c.fn).toFixed(1)+" s":"—")+" · "+(c.dv>0?"+":"")+(c.dv/c.n).toFixed(1))});
-  var hard=S.rounds.filter(function(r){return r.who>=3&&r.ok===0}).slice(-5);if(hard.length){L.push("","Nobody got it (too hard?):");hard.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a)})}
+  var hard=S.rounds.filter(function(r){return r.who>=3&&r.ok===0&&r.cat!=="guess"}).slice(-5);if(hard.length){L.push("","Nobody got it (too hard?):");hard.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a)})}
   var gp={};S.ev.forEach(function(e){if(e.k==="gift"||e.k==="follow"||e.k==="share"){var g=(gp[e.ph||"?"]=gp[e.ph||"?"]||{gift:0,coins:0,follow:0,share:0});g[e.k]+=e.k==="gift"?e.n:1;if(e.k==="gift")g.coins+=e.coins*e.n}});
   if(Object.keys(gp).length){L.push("","Gifts, follows and shares by what was on screen:");Object.keys(gp).forEach(function(p){var g=gp[p];L.push("  "+p+": 🎁 "+g.gift+" ("+g.coins+" coins) · ➕ "+g.follow+" · 🔁 "+g.share)})}
-  var few=S.rounds.filter(function(r){return r.who>=8&&r.ok>0&&r.ok/r.who<.35}).slice(-8);if(few.length){L.push("","Few got it right (unclear?):");few.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a+(r.alt?" (or "+r.alt+")":"")+" · "+r.ok+"/"+r.who+(r.wtopn>=3?" · most said "+r.wtop+" ×"+r.wtopn:""))})}
-  var tp=S.rounds.filter(function(r){return r.p90!=null&&r.ok>=5});if(tp.length){var md=function(k){var v=tp.map(function(r){return r[k]}).sort(function(a,b){return a-b});return v[v.length>>1]};
+  var few=S.rounds.filter(function(r){return r.who>=8&&r.ok>0&&r.ok/r.who<.35&&r.cat!=="guess"}).slice(-8);if(few.length){L.push("","Few got it right (unclear?):");few.forEach(function(r){L.push("  "+hm(r.t)+" "+r.cat+": "+r.q+" = "+r.a+(r.alt?" (or "+r.alt+")":"")+" · "+r.ok+"/"+r.who+(r.wtopn>=3?" · most said "+r.wtop+" ×"+r.wtopn:""))})}
+  var tp=S.rounds.filter(function(r){return r.p90!=null&&r.ok>=5&&r.cat!=="guess"});if(tp.length){var md=function(k){var v=tp.map(function(r){return r[k]}).sort(function(a,b){return a-b});return v[v.length>>1]};
     L.push("","Right answers arrive: half within "+md("p50")+" s, 90% within "+md("p90")+" s (question open "+md("secs")+" s · "+tp.length+" questions)")}
+  /* build 295: the secret numbers, the goals of the tournaments, a special round switched off */
+  var gr=S.rounds.filter(function(r){return r.cat==="guess"});if(gr.length){var gn=0,gf=0;gr.forEach(function(r){gn+=r.g||0;if(r.ok)gf++});L.push("","🔎 Guess the number: "+gr.length+" times · found "+gf+" · "+Math.round(gn/gr.length)+" guesses each")}
+  var gl=S.ev.filter(function(e){return e.k==="goal_set"}).length,gw=S.ev.filter(function(e){return e.k==="goal"}).length;if(gl)L.push("🎯 Goals for everybody: "+gl+" set · "+gw+" reached");
+  S.ev.forEach(function(e){if(e.k==="spec_off")L.push("🎲 "+((SPN[e.kind]||[])[1]||e.kind)+" switched off at "+hm(e.t)+": "+e.m+" more viewers in 100 left per minute ("+e.n+" times shown)")});
   var ec=0,stl=0;S.rounds.forEach(function(r){ec+=r.echo||0;stl+=r.stale||0});if(ec||stl)L.push("","Not counted as wrong: "+ec+" answers to the previous question (sent again or late) · "+stl+" comments written before the question appeared");
   var ta=S.rounds.filter(function(r){return r.alt&&r.altn!=null&&r.ok>0});if(ta.length){var o=0,al=0;ta.forEach(function(r){o+=r.ok;al+=r.altn});L.push("","Questions with two right answers: "+ta.length+" · "+Math.round(al/o*100)+"% of their right answers were the other one (for example 18 for 6)")}
   var fz=(S.dbg||[]).map(function(l){var m=/Screen froze (\d+) ms/.exec(l);return m?+m[1]:0}).filter(Boolean),sl=S.slow||{},sk=Object.keys(sl).sort(function(a,b){return sl[b][2]-sl[a][2]});
@@ -2242,8 +2423,8 @@ function stSummary(S){S=S||SES;var rows=S.rows,L=[],hasV=rows.some(function(r){r
 function csvOf(L){L=[].concat(L);var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},lv=function(S){return new Date(S.start).toLocaleString()};
   var out=["live,time,viewers,viewers_total,active_people,comments,answers,right,taps,gifts,coins,joins,follows,shares,phase,phases,round,tournament,question_type"];
   L.forEach(function(S){(S.rows||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.v,r.vt,r.act,r.c,r.a,r.ok,r.l,r.g,r.coins,r.j,r.f,r.sh,r.ph,r.phs,r.r,r.tour,r.cat].map(q).join(","))})});
-  out.push("","live,time,round,tournament,type,boss,question,answer,also_right,seconds,players,right,wrong,first_right_s,half_right_by_s,90pct_right_by_s,most_common_wrong,times,answers_to_previous_question,written_before_question,right_with_the_other_answer,viewers_start,viewers_end");
-  L.forEach(function(S){(S.rounds||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.r,r.tour,r.cat,r.boss?1:0,r.q,r.a,r.alt,r.secs,r.who,r.ok,r.bad,r.first,r.p50,r.p90,r.wtop,r.wtopn||"",r.echo,r.stale,r.alt?r.altn||0:"",r.v0,r.v1].map(q).join(","))})});
+  out.push("","live,time,round,tournament,type,boss,question,answer,also_right,seconds,players,right,wrong,first_right_s,half_right_by_s,90pct_right_by_s,most_common_wrong,times,answers_to_previous_question,written_before_question,right_with_the_other_answer,viewers_start,viewers_end,joins,guesses");
+  L.forEach(function(S){(S.rounds||[]).forEach(function(r){out.push([lv(S),new Date(r.t).toLocaleTimeString(),r.r,r.tour,r.cat,r.boss?1:0,r.q,r.a,r.alt,r.secs,r.who,r.ok,r.bad,r.first,r.p50,r.p90,r.wtop,r.wtopn||"",r.echo,r.stale,r.alt?r.altn||0:"",r.v0,r.v1,r.j,r.g].map(q).join(","))})});
   out.push("","live,time,event,text");
   L.forEach(function(S){var dr=dropsOf(S);(S.ev||[]).forEach(function(e){if(e.k==="warn")out.push([lv(S),new Date(e.t).toLocaleTimeString(),"TikTok notice",e.text].map(q).join(","));
     else if(e.k==="drop"&&dr.indexOf(e)>=0)out.push([lv(S),new Date(e.t).toLocaleTimeString(),"New viewers stopped",e.jb+" -> "+e.jn+" every 30 s, "+e.v+" viewers"+(e.notice?", notice came":", no notice")].map(q).join(","));
@@ -2299,7 +2480,12 @@ function paintNotices(L){var X=L.filter(function(S){return (S.rows||[]).length>=
       +(!YT&&!x.at&&x.rd!=="on"?'<div class="n3">'+(x.saw===null?'<span>Did TikTok show its notice? · <bdi>هل ظهر إشعار تيك توك؟</bdi></span>':"")
         +(x.saw!==1?'<button class="btn" data-t="'+S.start+'" data-v="1">⚠️ Yes · <bdi>ظهر</bdi></button>':"")+(x.saw!==0?'<button class="btn" data-t="'+S.start+'" data-v="0">✅ No · <bdi>لم يظهر</bdi></button>':"")+'</div>':"")+'</div>'}).join("")||'<div class="nr">—</div>'}
 $("nlL").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(b)sawSet(+b.dataset.t,+b.dataset.v)};
-function paintStats(){var OL=oldLives(),S=lastLive(OL);$("stSum").textContent=(S!==SES?"(The last live with data)\n":"")+stSummary(S);
+function paintSpec(){if(!RD){$("spG").hidden=true;return}$("spL").innerHTML=Object.keys(SPN).map(function(k){var o=SPS[k]||{},n=o.n||0,e=n>1?RD.error(o):0;
+    return '<div class="nr"><div class="n1"><b>'+SPN[k][0]+" "+SPN[k][1]+'</b>'+(o.off?'<span class="w">⏸ off'+(o.host?"":" (by itself)")+'</span>':'<span class="g">on</span>')+'</div><div class="n2">'+(n?n+(n===1?" time":" times")+" · "+(o.m>0?"+":"")+o.m.toFixed(1)+(n>1?" ± "+(2*e).toFixed(1):"")+" viewers in 100 per minute":"not measured yet")+'</div>'
+      +'<div class="n3"><button class="btn" data-k="'+k+'">'+(o.off?"▶ Turn on":"⏸ Turn off")+'</button></div></div>'}).join("")}
+$("spL").onclick=function(e){var b=e.target.closest?e.target.closest("button[data-k]"):null;if(!b)return;var k=b.dataset.k,o=SPS[k]||{};if(o.off){/* on again: measured from zero, or the same numbers would stop it at once */SPS[k]={}}else{o.off=Date.now();o.host=1;SPS[k]=o;if(SPC.ch&&k==="chain")SPC.ch=0}stEv("spec_set",{kind:k,on:!SPS[k].off});spSave();paintSpec()};
+$("spZ").onclick=function(){SPS={};spSave();paintSpec()};
+function paintStats(){paintSpec();var OL=oldLives(),S=lastLive(OL);$("stSum").textContent=(S!==SES?"(The last live with data)\n":"")+stSummary(S);
   var ws=SES.ev.filter(function(e){return e.k==="warn"});if(S!==SES)ws=(S.ev||[]).filter(function(e){return e.k==="warn"}).concat(ws);
   $("stWarn").hidden=!ws.length;$("stWarn").textContent=ws.map(function(e){return "⚠️ TikTok "+new Date(e.t).toLocaleString()+" · minute "+Math.round((e.t-(S.ev.indexOf(e)>=0?S.start:SES.start))/60000)+"\n"+e.text}).join("\n\n");
   paintNotices(OL.concat([SES]))}
@@ -2316,7 +2502,7 @@ $("stClr").onclick=function(){if(!confirm("Delete the statistics of the old live
    live is back, or when the host touches the screen. Every clock moves on by the time paused (the question keeps what it
    had left, at least 15 s) */
 var PAUSED=false,PAUSE_WHY="",lastHostTouch=now(),PAUSED_AT=0,PAUSED_NOW=0,NET={ok:false,was:false,downAt:0,lastEv:now(),n:0,ms:0};
-function pauseGame(why){if(PAUSED)return;PAUSED=true;PAUSE_WHY=why;PAUSED_AT=Date.now();PAUSED_NOW=now();
+function pauseGame(why){if(PAUSED)return;PAUSED=true;R.pz=1;PAUSE_WHY=why;PAUSED_AT=Date.now();PAUSED_NOW=now();
   $("pause").firstElementChild.innerHTML=why==="net"?"📡<br>Reconnecting…<br>Reconectando…<small>The game waits for the live<br>El juego espera al directo</small>":why==="away"?"⏸<br>Paused · Pausa<small>The game waits for the host<br>El juego espera al anfitrión</small>":"🧮 Break · Pausa<small>Touch the screen · Toca la pantalla</small>";
   $("pause").hidden=false;if(why==="net"){NET.n++;SES.np=(SES.np||0)+1;appLog("⏸ Paused: the live connection was lost (nothing from the live for "+Math.round((now()-NET.lastEv)/1000)+" s)");stEv("pause",{why:why,ph:R.st,r:G.n})}
   if(why==="away"){SES.ap=(SES.ap||0)+1;appLog("⏸ Paused: the app left the screen");stEv("pause",{why:why,ph:R.st,r:G.n})}}
@@ -2349,7 +2535,7 @@ window.__appAway=appAway;
 document.addEventListener("visibilitychange",function(){appAway(document.hidden)});
 
 /* ---------- settings ---------- */
-function fill(){$("oSafe").checked=!!cfg.safe;$("oWinter").checked=cfg.winter!==false;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oNvo").value=natWho();paintNat();$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx}
+function fill(){$("oSafe").checked=!!cfg.safe;$("oWinter").checked=cfg.winter!==false;$("oSpec").checked=cfg.spec!==false;$("oTogether").checked=cfg.together!==false;$("oHostLed").checked=!!cfg.hostLed;$("oHostLed").disabled=!cfg.safe;$("oMyMus").checked=!!cfg.myMus;$("oDuck").value=String(cfg.duck);paintMyMus();$("oVoz").value=cfg.voz;$("oVozReg").value=cfg.vozReg;$("oNvo").value=natWho();paintNat();$("oVozVol").value=String(cfg.vozVol);$("oMus").value=String(cfg.mus);$("oDiff").value=cfg.diff;$("oTime").value=String(cfg.time);$("oWait").value=String(cfg.wait);$("oVol").value=String(cfg.vol);$("oPause").checked=cfg.autoPause;$("oTour").value=String(cfg.tour);$("oBrk").value=String(cfg.brk);$("oSup").checked=!!cfg.sup;$("oGcard").checked=!!cfg.gcard;$("oVote").checked=cfg.vote!==false;$("oTeams").checked=cfg.teams!==false;$("oGthx").checked=!!cfg.gthx}
 $("oTour").onchange=function(){cfg.tour=+this.value;save();if(tourMs()){TOUR.end=Date.now()+tourMs();TOUR.warned=false}paintRank();supI=0;supNext()};
 $("oBrk").onchange=function(){cfg.brk=+this.value;save()};$("oSup").onchange=function(){cfg.sup=this.checked;save();supNext()};$("oGthx").onchange=function(){cfg.gthx=this.checked;save();if(!cfg.gthx)thxEnd()};$("oGcard").onchange=function(){cfg.gcard=this.checked;save();R.ph=""};
 $("oDiff").onchange=function(){cfg.diff=this.value;save()};$("oTime").onchange=function(){cfg.time=+this.value;save()};$("oWait").onchange=function(){cfg.wait=+this.value;save()};
@@ -2363,6 +2549,7 @@ window.__busMusic=function(st,name){if(st==="ready"){MYMUS=name||"MP3";cfg.myMus
 $("talk").onclick=function(){TALK=!TALK;this.classList.toggle("on",TALK);
   if(TALK){DUCK=+cfg.duck||0.4;music(MUS);if(APP&&BusApp.hush)try{BusApp.hush()}catch(e){}else try{speechSynthesis.cancel()}catch(e){}VZ.pend=null;talkT=setTimeout(function(){if(TALK)$("talk").click()},120000)}
   else{clearTimeout(talkT);DUCK=1;music(MUS)}};
+$("oSpec").onchange=function(){cfg.spec=this.checked;SPC.ch=0;save()};$("oTogether").onchange=function(){cfg.together=this.checked;if(!cfg.together){GOAL.k=0;GOAL.due=false}save();lvlPaint()};
 $("oVote").onchange=function(){cfg.vote=this.checked;save()};$("oTeams").onchange=function(){cfg.teams=this.checked;save();paintTeams()};$("oVoz").onchange=function(){cfg.voz=this.value;save()};$("oVozReg").onchange=function(){cfg.vozReg=this.value;VZ.recent=[];save();natStart();paintNat()};
 if(NAT.has){$("oVozReg").insertAdjacentHTML("afterbegin",'<option value="nat-en">✨ Natural AI voice · English</option><option value="nat-es">✨ Natural AI voice · Español</option>');
   $("oNvo").innerHTML=NVO.map(function(v){return '<option value="'+v[0]+'">'+v[1]+'</option>'}).join("")}
@@ -2398,6 +2585,7 @@ var SIM=null,simN=0,NAMES=["Omar","Lucía","Valentina","Sara","Carlos","Camila",
 Array.prototype.forEach.call(document.querySelectorAll("[data-sim]"),function(b){b.onclick=function(){simN=+b.dataset.sim;clearInterval(SIM);if(!simN)return;
   SIM=setInterval(function(){var k=ri(0,simN-1),nm=NAMES[k%NAMES.length]+(k>=NAMES.length?" "+k:"");
     if(Math.random()<.5)onEvent({type:"like",user:"s"+k,nick:nm,count:ri(1,15)});
+    else if(R.q&&R.q.sp==="guess"){if(now()-R.t0>2500)onEvent({type:"chat",user:"s"+k,nick:nm,text:String(ri(R.q.g.lo+1,R.q.g.hi-1))})}
     else if(R.q&&now()-R.t0>ri(2500,9000)){var right=Math.random()<.35;onEvent({type:"chat",user:"s"+k,nick:nm,text:right?(Math.random()<.3?String(R.q.a).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]}):"es "+R.q.a):String(R.q.a+ri(1,9))})}},Math.max(60,1200/simN))}});
 var tg=0;[[1,"tG1"],[99,"tG2"],[1000,"tG3"]].forEach(function(p){$(p[1]).onclick=function(){tg++;onEvent({type:"gift",user:"g"+tg%5,nick:NAMES[tg%NAMES.length],coins:p[0],count:1,gift:p[0]===1?"Rose":p[0]===99?"Star":"Diamond"})}});
 function paintMon(){if($("sheet").hidden)return;$("mG").textContent=mon.g;$("mL").textContent=mon.l;$("mC").textContent=mon.c}
@@ -2451,7 +2639,7 @@ function newLive(room,line){var o=SES,sw=o.rdSw&&o.rdSw.length?o.rdSw[o.rdSw.len
   if(sw&&!sw[1])SES.rdSw=[[sw[0],0]];
   comSave();COM=null;COMST.n=COMST.ms=0;NAT.lat=[];SNOW.n0=SNOW.frames;SNOW.ms0=SNOW.ms;
   SLOW=SES.slow={};FLOAT0=FLOATMS;LFS=SES.lf={n:0,ms:0,own:0,draw:0,out:0,float:0};LF=0;
-  ST.v=0;ST.vt=0;ST.win=stWin();NOTICE_AT=0;window.__SES=SES;dbg("conn: "+line);dbg("A new live: TikTok room "+room)}
+  ST.v=0;ST.vt=0;ST.j=0;ST.win=stWin();PLAIN=[];CROWD=[];R.pz=1;NOTICE_AT=0;window.__SES=SES;dbg("conn: "+line);dbg("A new live: TikTok room "+room)}
 function keepConn(l){var rm=/Conectado a la sala (\d+)/.exec(l);
   if(rm){if(SES.room&&SES.room!==rm[1]&&SES.rows.some(function(r){return r.v>0}))newLive(rm[1],l);else SES.room=rm[1];NOLIVE=false}
   if(/El usuario no está en directo ahora|\(user_not_found\)/.test(l))NOLIVE=true;if(/Lector web|Sesión de TikTok guardada/.test(l))SES.reader=true;if(/El aviso de TikTok llegó por/.test(l))NOTICE_AT=Date.now();
@@ -2539,8 +2727,8 @@ saveXP=timed("saveXP",saveXP);saveRank=timed("saveRank",saveRank);saveSeen=timed
 paintRank=timed("paintRank",paintRank);reveal=timed("reveal",reveal);startRound=timed("startRound",startRound);endTour=timed("endTour",endTour);
 paintBreak=timed("paintBreak",paintBreak);answer=timed("answer",answer);padPush=timed("padPush",padPush);paintStat=timed("paintStat",paintStat);suppSave=timed("suppSave",suppSave);
 window.__pts=function(id){var p=P.get(id);return p?p.pts:0};
-window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
-window.__endTour=function(){TOUR.end=Date.now()};window.__snow=SNOW;window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__com={on:comOn,get:function(){return COM},say:cz,nat:NAT,err:COMERR};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,factKey:factKey,pause:pauseGame,resume:resumeGame,appLog:appLog,away:function(){return AWAY},recent:function(){return RECENT},net:function(){return NET},paused:function(){return PAUSED?PAUSE_WHY:""},own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
+window.__lv={XP:XP,lvOf:lvOf,xpOf:xpOf,need:lvNeed,LIVE:function(){return LIVE},supp:function(){return suppList()}};window.__math=function(){return {st:R.st,q:R.q&&R.q.t,a:R.q&&R.q.a,lv:R.q&&R.q.lv,hits:R.hits.length,players:P.size,round:G.n,boss:R.boss,final:!!R.final,bonus:!!R.bonus,sp:R.q&&R.q.sp||"",tour:TOUR.no,tourLeft:TOUR.end-Date.now()}};
+window.__endTour=function(){TOUR.end=Date.now()};window.__sp={SPC:SPC,stats:function(){return SPS},set:function(o){SPS=o},goal:GOAL,rec:function(){return REC},force:function(k){SPC.force=k;SPC.ch=0},plain:function(){return PLAIN},crowd:CROWD,note:leaveNote,ST:ST,step:goalStep,extra:function(){R.xq=0;return extraUp()},tip:tipOf,mult:multOf,lately:askedLately,next:spNext,tour:startTour};window.__snow=SNOW;window.__stRow=stRow;window.__logSave=logSave;window.__SES=SES;window.__sum=function(){return stSummary()};window.__csv=function(){return csvOf(SES)};window.__com={on:comOn,get:function(){return COM},say:cz,nat:NAT,err:COMERR};window.__t={timed:timed,slowNote:slowNote,startRound:startRound,reveal:reveal,paintQ:paintQ,onEvent:onEvent,qTime:qTime,nextUp:nextUp,TOUR:TOUR,GC_L:GC_L,csvOf:csvOf,livesWithData:livesWithData,lastLive:lastLive,stSummary:stSummary,paintStats:paintStats,vz:vz,VZ:VZ,cfg:function(){return cfg},goalOf:typeof goalOf,why:why,newQ:newQ,sameAsPrev:sameAsPrev,factKey:factKey,pause:pauseGame,resume:resumeGame,appLog:appLog,away:function(){return AWAY},recent:function(){return RECENT},net:function(){return NET},paused:function(){return PAUSED?PAUSE_WHY:""},own:function(){return OWN.filter(Boolean)}};window.__makers=MAKERS;window.__readAns=readAns;window.__R=R;
 if(APP&&BusApp.edition&&String(BusApp.edition())==="math")$("grpGames").hidden=true;
 fill();setTimeout(function(){try{teamCall()}catch(e){}},2500);try{if(APP&&BusApp.lastCrash){var lc=String(BusApp.lastCrash()||"");if(lc){appLog("💥 Last crash: "+lc.slice(0,900));stEv("crash",{t:lc.slice(0,900)})}}}catch(e){}wake();applyTheme();supNext();paintRank();R.quietAsk=true;startRound();
 })();
