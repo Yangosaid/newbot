@@ -1,4 +1,5 @@
-# The natural voice of the maths game: its files (made once, kept in the release "voice") and a check on a real Android system
+# The natural voice of the maths game: its files (made once, kept in the release "voice") and a check on a real Android system.
+# The same Android also tries the live that is read from the host's own TikTok page alone
 name: Voice
 
 on:
@@ -8,6 +9,10 @@ on:
       - 'app/src/voiceTest/**'
       - 'app/src/main/java/com/busbattle/app/Voice*.java'
       - 'app/src/main/java/com/busbattle/app/Neural.java'
+      - 'app/src/main/java/com/busbattle/app/WebTap.java'
+      - 'app/src/main/java/com/busbattle/app/TikTokLive.java'
+      - 'app/src/main/java/com/busbattle/app/MainActivity.java'
+      - 'app/src/debug/**'
       - 'tools/voice/**'
       - 'tools/math-tests/voice/**'
       - '.github/workflows/voice.yml'
@@ -33,11 +38,16 @@ jobs:
           gh release upload voice supertonic3.zip
           gh release edit voice --notes "Voice files of the maths game, downloaded once by the app when the host asks for them. supertonic3.zip: Supertonic 3 by Supertone Inc. (8-bit copy of the sherpa-onnx project), BigScience Open RAIL-M licence with use restrictions: see LICENSE and NOTICE.txt inside. ryan.zip: the older Piper voice."
 
-  # the app itself on Android 14: download, checksums, its own process, speech, a newer line, silence, a crash, the game page
+  # the app itself on Android 14. voice: download, checksums, its own process, speech, a newer line, silence, a crash, the game
+  # page. page: the live read from the host's own page only, with this test in TikTok's place
   android:
     needs: pack
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [voice, page]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -64,7 +74,7 @@ jobs:
           disk-size: 8G
           cores: 4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/voice/device.sh
+          script: bash tools/voice/device.sh ${{ matrix.what }}
 
   # how fast it is on an ARM processor, the kind phones have (not a phone: a server's ARM)
   arm:

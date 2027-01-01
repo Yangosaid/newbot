@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in debug builds, never in the APKs that are published: the test on an emulator (TapDeviceTest) plays TikTok's live
+     channel on 127.0.0.1, without encryption. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>

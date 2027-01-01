@@ -202,6 +202,8 @@ final class WebTap {
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
+                Fake f = fake;
+                if (f != null) return f.answer(u);
                 // the live video and its pieces: not needed to read the comments
                 if (u.matches("(?i).*\\.(flv|m3u8|ts|mp4|m4s)(\\?.*)?$") || u.contains("pull-flv") || u.contains("pull-hls") || u.contains("/stage/stream-"))
                     return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
@@ -215,8 +217,17 @@ final class WebTap {
         ui.postDelayed(watchdog, 10000);
     }
 
+    /** Only for the test on a real Android (TapDeviceTest), which answers in TikTok's place. Null in the app. */
+    interface Fake { WebResourceResponse answer(String url); }
+    static volatile Fake fake;
+
+    /* the address says whose live the page shows: "/@name/live". Somebody else's live and TikTok's general "/live" page are not
+       read. An address of any other form says nothing against it, so the frames are read: a changed address must not cost the
+       host's comments */
+    private static final java.util.regex.Pattern WHOSE = java.util.regex.Pattern.compile("/@([^/]+)/live(?:/|$)");
     static boolean isMine(String path, String user) {
-        return path != null && path.toLowerCase(java.util.Locale.ROOT).contains("/@" + user.toLowerCase(java.util.Locale.ROOT) + "/live");
+        java.util.regex.Matcher m = WHOSE.matcher(path == null ? "" : path);
+        return m.find() ? m.group(1).equalsIgnoreCase(user) : path == null || !path.matches("(/[a-zA-Z-]{2,8})?/live(/.*)?");
     }
 
     /** The app is back on screen: if the live's socket is silent (Android cuts the app's internet in the background), the
