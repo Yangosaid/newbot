@@ -1623,7 +1623,7 @@ setInterval(function(){var p=VZ.pend;if(!p)return;var t=now();if(t-p.at>3000){VZ
    its own (VoiceService.java), so a problem there cannot close the game, and whenever it is not ready the phone's voice says
    the same line. The app reports back through __nat: its state, when a line starts to sound and how long it is, when it ends */
 var NVO=[["M4","👨 1"],["M1","👨 2"],["M3","👨 3"],["F3","👩 4"],["F1","👩 5"],["M2","👨 6"],["M5","👨 7"],["F2","👩 8"],["F4","👩 9"],["F5","👩 10"]];
-var NAT={has:function(){try{return !!APP&&typeof BusApp.natState==="function"&&!/"no"/.test(String(BusApp.natState()))}catch(e){return false}}(),st:"",n:0,msg:"",id:0,cur:null,fail:0,bad:false,lat:[],t:0};
+var NAT={has:function(){try{return !!APP&&typeof BusApp.natState==="function"&&!/"no"/.test(String(BusApp.natState()))}catch(e){return false}}(),st:"",n:0,msg:"",id:0,cur:null,fail:0,bad:false,slow:0,lat:[],t:0};
 function natWant(){return /^nat-/.test(cfg.vozReg||"")}
 function natOn(){return NAT.has&&natWant()&&NAT.st==="ready"&&!NAT.bad}
 function natWho(){return NVO.some(function(v){return v[0]===cfg.nvo})?cfg.nvo:"M4"}
@@ -1635,15 +1635,20 @@ function natOut(line,prio,e,vol,lead){var id=++NAT.id,est=400+line.length*62;NAT
   clearTimeout(NAT.t);NAT.t=setTimeout(function(){if(NAT.cur&&NAT.cur.id===id&&!NAT.cur.on)natMiss("no sound after 7 s")},7000);return est}
 /* three lines in a row without sound: the phone's voice takes over for the rest of the live */
 function natMiss(why){NAT.cur=null;VZ.busy=now();NAT.fail++;dbg("Natural voice: "+why+" ("+NAT.fail+")");if(NAT.fail>=3&&!NAT.bad){NAT.bad=true;dbg("Natural voice: the phone's own voice takes over");paintNat()}}
+/* build 296: a voice that is heard too late talks about what is over (a phone that is slow, hot or busy with the live itself).
+   When the middle one of its last 9 lines came more than 2.6 s after it was asked for, the phone's own voice goes on; the
+   button in ⚙️ tries again */
+function natSlow(){var l=NAT.lat.slice(-9);if(NAT.bad||l.length<9)return;l.sort(function(a,b){return a-b});if(l[4]<=2600)return;NAT.bad=true;NAT.slow=l[4];
+  dbg("Natural voice: too slow on this phone now (a line is heard after "+(l[4]/1000).toFixed(1)+" s): the phone's own voice takes over");stEv("nat",{st:"slow",m:l[4]+" ms"});paintNat()}
 /* the answer, made ready a moment before the time is up, so that it is heard with the card */
 function natPrep(line){if(line&&natOn())try{BusApp.natPrep(line,vzEn()?"en":"es",natWho(),1.05)}catch(e){}}
 window.__nat=function(o){if(!o)return;var c=NAT.cur;
-  if(o.ev==="st"){var was=NAT.st;NAT.st=o.st;NAT.n=+o.n||0;NAT.msg=String(o.msg||"");if(o.st!==was){if(o.st==="ready"){NAT.bad=false;NAT.fail=0}if(o.st==="ready"||o.st==="err"||o.st==="load")dbg("Natural voice: "+o.st+(NAT.msg?" · "+NAT.msg:""));stEv("nat",{st:o.st,m:NAT.msg.slice(0,120)})}paintNat();return}
-  if(o.ev==="on"){if(c&&c.id===o.id){c.on=true;NAT.fail=0;NAT.lat.push(Math.round(now()-c.at));if(NAT.lat.length>200)NAT.lat.shift();VZ.busy=now()+o.ms+500}duck(o.ms+700);vzTag(o.ms+700);return}
+  if(o.ev==="st"){var was=NAT.st;NAT.st=o.st;NAT.n=+o.n||0;NAT.msg=String(o.msg||"");if(o.st!==was){if(o.st==="ready"){NAT.bad=false;NAT.fail=NAT.slow=0;NAT.lat=[]}if(o.st==="ready"||o.st==="err"||o.st==="load")dbg("Natural voice: "+o.st+(NAT.msg?" · "+NAT.msg:""));stEv("nat",{st:o.st,m:NAT.msg.slice(0,120)})}paintNat();return}
+  if(o.ev==="on"){if(c&&c.id===o.id){c.on=true;NAT.fail=0;NAT.lat.push(Math.round(now()-c.at));if(NAT.lat.length>200)NAT.lat.shift();VZ.busy=now()+o.ms+500;natSlow()}duck(o.ms+700);vzTag(o.ms+700);return}
   if(o.ev==="end"){if(c&&c.id===o.id){NAT.cur=null;VZ.busy=now()+120;duck(250);vzTag(250);if(SES.vz){var a=NAT.lat.slice().sort(function(x,y){return x-y});SES.vz.lat=a[a.length>>1];SES.vz.rt=o.rt}}return}
   if(o.ev==="err"&&c&&c.id===o.id)natMiss(String(o.msg||"error"))};
 function paintNat(){var el=$("natRow");if(!el)return;el.hidden=!NAT.has||!natWant();if(el.hidden)return;var s=NAT.st,mb=NAT.n;
-  $("natSt").textContent=NAT.bad?"⚠️ It stopped answering: the phone's voice speaks instead":s==="none"?"Not on this phone yet":s==="get"?"⬇️ "+mb+" %":s==="unzip"?"📦 Unpacking…":s==="load"?"⏳ Getting ready…":s==="ready"?"✅ Ready"+(NAT.msg?" · "+NAT.msg:""):s==="err"?"⚠️ "+(NAT.msg||"Error"):s==="off"?"Ready to start":"";
+  $("natSt").textContent=NAT.bad?NAT.slow?"🐢 Too slow on this phone now (heard after "+(NAT.slow/1000).toFixed(1)+" s): the phone's voice speaks instead":"⚠️ It stopped answering: the phone's voice speaks instead":s==="none"?"Not on this phone yet":s==="get"?"⬇️ "+mb+" %":s==="unzip"?"📦 Unpacking…":s==="load"?"⏳ Getting ready…":s==="ready"?"✅ Ready"+(NAT.msg?" · "+NAT.msg:""):s==="err"?"⚠️ "+(NAT.msg||"Error"):s==="off"?"Ready to start":"";
   $("natGet").hidden=s!=="none"&&s!=="err"&&s!=="off"&&!NAT.bad;$("natGet").textContent=s==="none"?"⬇️ Download the voice (125 MB)":"🔄 Start the voice";$("natDel").hidden=s==="none"||s==="get"||s==="unzip"||s===""}
 /* the name-or-not variant of a bag: "first" with a readable name, else "first0" */
 function vzN(cat,p,v,prio){var n=vzName(p);v=v||{};if(vzRyan()){vz(cat,v,prio);return}if(n){v.n=n;vz(cat,v,prio)}else if(VLx()[cat+"0"])vz(cat+"0",v,prio)}
@@ -2556,7 +2561,7 @@ if(NAT.has){$("oVozReg").insertAdjacentHTML("afterbegin",'<option value="nat-en"
 $("oNvo").onchange=function(){cfg.nvo=this.value;save()};
 /* the files are fetched only when the host presses the button; with the files there, choosing the voice starts it */
 function natStart(force){if(!NAT.has||!natWant())return;try{var o=JSON.parse(String(BusApp.natState()||"{}"));window.__nat(Object.assign({ev:"st"},o));if(o.st==="off"||force&&o.st==="err")BusApp.natLoad(vzEn()?"en":"es",natWho())}catch(e){}}
-$("natGet").onclick=function(){NAT.bad=false;NAT.fail=0;try{BusApp.natGet(vzEn()?"en":"es",natWho())}catch(e){}};   /* downloads the files if they are not there, then starts the voice */
+$("natGet").onclick=function(){NAT.bad=false;NAT.fail=NAT.slow=0;NAT.lat=[];paintNat();try{BusApp.natGet(vzEn()?"en":"es",natWho())}catch(e){}};   /* downloads the files if they are not there, then starts the voice */
 $("natDel").onclick=function(){if(confirm("Delete the voice files (150 MB)? You can download them again."))try{BusApp.natDel()}catch(e){}};
 setTimeout(natStart,1500);$("oVozVol").onchange=function(){cfg.vozVol=+this.value;save()};
 $("bVoz").onclick=function(){var m=cfg.voz;if(m==="off")cfg.voz="normal";VZ.busy=0;VZ.cur=0;if(comOn())vzOut(vzTest(),"test",3,0);else vzN("first",{nick:vzEn()?"Lucy":"Lucía"},{},3);cfg.voz=m};$("oMus").oninput=function(){cfg.mus=+this.value;save();music(MUS)};$("oPause").onchange=function(){cfg.autoPause=this.checked;save()};
