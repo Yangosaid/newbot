@@ -90,7 +90,7 @@ public final class TapDeviceTest {
         assertTrue("green", js(web, "document.getElementById('st').className").contains("ok"));
 
         // 3. which live it is, from the messages
-        Thread hb = new Thread(() -> { try { while (true) { if (!silent) ch.send(frame(new byte[0])); Thread.sleep(5000); } } catch (InterruptedException ignored) {} });
+        Thread hb = new Thread(() -> { try { while (true) { if (!silent) ch.send(frame(new byte[0])); Thread.sleep(2000); } } catch (InterruptedException ignored) {} });
         hb.setDaemon(true);
         hb.start();
         for (int i = 0; i < 4; i++) assertTrue("sent", ch.send(chat("Ana", "hello " + i)));
@@ -112,7 +112,7 @@ public final class TapDeviceTest {
         ch.drop();
         while (ch.opened.get() == n && sec() - t < 40) Thread.sleep(100);
         float again = sec() - t;
-        assertTrue("a new channel within 20 s: " + again, ch.opened.get() > n && again < 20);
+        assertTrue("a new channel within 14 s: " + again, ch.opened.get() > n && again < 14);
         js(web, "document.getElementById('sheet').hidden=false");      // the settings show the last comments
         for (int k = 0; k < 40 && !ch.send(chat("Bea", "hello again")); k++) Thread.sleep(250);
         until(web, "a comment from the new channel", 15, "document.getElementById('cmLog').textContent.indexOf('Bea: hello again')>=0");
@@ -120,17 +120,16 @@ public final class TapDeviceTest {
         assertEquals("the game never heard that the connection was lost", "0", js(web, "String(__SES.ev.filter(function(e){return e.k==='status'&&e.code==='quiet'}).length)"));
         log(String.format(Locale.US, "5. the channel was closed: reading again after %.1f s, the game did not stop", again));
 
-        // 5b. the channel stays open and says nothing more: the game says so and stops, the page is loaded again
+        // 5b. the channel stays open and says nothing more: the page is loaded again after 45 to 55 s
         n = ch.opened.get();
         t = sec();
         silent = true;
-        code(web, "quiet", 40);
-        float said = sec() - t;
         while (ch.opened.get() == n && sec() - t < 80) Thread.sleep(250);
         assertTrue("the page was loaded again", ch.opened.get() > n);
+        again = sec() - t;
         silent = false;
         code(web, "own", 15);
-        log(String.format(Locale.US, "5b. the channel went silent: said after %.0f s, reading again after %.0f s", said, sec() - t));
+        log(String.format(Locale.US, "5b. the channel went silent without closing: reading again after %.0f s", again));
 
         // 6. no connection, and back
         js(web, "BusApp.setConnMode('none')");

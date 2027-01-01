@@ -143,8 +143,9 @@ final class WebTap {
         try { Object o = new org.json.JSONTokener(json).nextValue(); return o instanceof String ? ((String) o).trim() : ""; } catch (Exception e) { return ""; }
     }
 
-    /* This page alone reads the live and its channel was closed. TikTok's page opens another by itself; if it has not done so
-       after 12 s, it is loaded again. The watchdog alone took 50 s (TapDeviceTest, build 298), and the game waits meanwhile.
+    /* This page alone reads the live and its channel was closed. If TikTok's page has not opened another after 8 s, it is loaded
+       again. The watchdog alone took 50 s (TapDeviceTest, build 298). Why 8: on the host's phone the channel opened 9 s after a
+       load (the middle one of 87 in the records since 21 Dec), and the game waits only when nothing has come for 20 s.
        Once a minute at most: a channel that is closed again and again is left to the watchdog */
     private volatile long shutAt;
     private long goneAt;
@@ -152,7 +153,7 @@ final class WebTap {
         long t = System.currentTimeMillis();
         if (!heard || hidden || openedAt > shutAt || lastFrame > shutAt || t - goneAt < 60000) return;
         goneAt = t;
-        reload("el canal del directo se cerró hace 12 s y la página no abrió otro");
+        reload("el canal del directo se cerró hace 8 s y la página no abrió otro");
     };
 
     WebTap(Activity act, Sink sink) { this.act = act; this.sink = sink; }
@@ -190,7 +191,7 @@ final class WebTap {
                 if (!alone || !heard || hidden) return;
                 shutAt = System.currentTimeMillis();
                 ui.removeCallbacks(gone);
-                ui.postDelayed(gone, 12000);
+                ui.postDelayed(gone, 8300);     // reload() leaves a page alone that brought something in the last 8 s
             }
             /** Is this path of TikTok's page the host's own live? */
             @JavascriptInterface public boolean mine(String path) {

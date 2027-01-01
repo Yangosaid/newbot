@@ -85,6 +85,7 @@ public final class TikTokLive implements LiveSource {
     private volatile boolean guest = true;
     private volatile String page = "off";   // the host's page: off, load (being opened), open, shut, none (it shows no live), err (it did not load)
     private volatile long pageAt;           // when its socket last brought anything, a heartbeat too
+    private volatile long frameAt;          // the same, but neither its opening counts nor what comes after the live ended
     private volatile long domAt;            // when its comment list last brought a comment (only when its socket is silent)
     private volatile boolean pageOver;      // TikTok said on that page that the live ended
     private volatile String pageRoom = "";  // the live it reads (the room number in its messages)
@@ -134,7 +135,7 @@ public final class TikTokLive implements LiveSource {
     boolean guest() { return guest; }
 
     /** The host's own page is being opened (true) or is off (false). */
-    void setPage(boolean on) { page = on ? "load" : "off"; pageAt = domAt = tapAt = 0; pageOver = false; pageRoom = roomSeen = ""; synchronized (nap) { nap.notifyAll(); } }
+    void setPage(boolean on) { page = on ? "load" : "off"; pageAt = frameAt = domAt = tapAt = 0; pageOver = false; pageRoom = roomSeen = ""; synchronized (nap) { nap.notifyAll(); } }
     /** How the host's own page is doing (WebTap.Sink.page). */
     void page(String how) {
         if (page.equals("off")) return;
@@ -149,7 +150,7 @@ public final class TikTokLive implements LiveSource {
     private String pageCode(long now) {
         String p = page;
         if (p.equals("off")) return "off";
-        if (p.equals("open") && now - pageAt < pageMs || now - tapAt < readMs || now - domAt < readMs) return "own";
+        if (p.equals("open") && now - pageAt < pageMs || now - frameAt < readMs || now - domAt < readMs) return "own";
         if (pageOver) return "ended";
         if (p.equals("err")) return "nonet";
         if (pageAt > 0) return "quiet";   // it read this live and went silent: WebTap loads the page again
@@ -532,6 +533,7 @@ public final class TikTokLive implements LiveSource {
     public void feedFrame(byte[] data) {
         try {
             pageAt = System.currentTimeMillis();
+            if (!pageOver) frameAt = pageAt;
             String encoding = "";
             byte[] payload = null;
             Proto.Reader r = new Proto.Reader(data);
@@ -697,7 +699,7 @@ public final class TikTokLive implements LiveSource {
                     if ((action == 3 || action == 4) && w != null) { why[0] = "El directo ha terminado"; w.close(1000, null); }
                     else if (action == 3 || action == 4) {
                         pageOver = true;
-                        tapAt = pageAt = domAt = 0;
+                        tapAt = pageAt = frameAt = domAt = 0;
                         page = "load";
                         Runnable r = onPageOver;
                         if (r != null) r.run();
