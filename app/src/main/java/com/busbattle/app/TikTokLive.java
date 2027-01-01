@@ -75,6 +75,9 @@ public final class TikTokLive implements LiveSource {
     private volatile boolean up, napping;   // the live's socket is open; waiting for the next try after a failure
     private volatile long tryAt, napUntil;  // when the current (or last) try began; when that wait ends
     private volatile long openAt, lastLive; // when this socket opened; when the live itself last sent something (lastMsg: any frame)
+    private volatile long tapAt;            // when the host's own reader (WebTap: TikTok's page with the host's login) last brought messages
+    private volatile boolean tapTold;       // the status says that the reader is the one that brings the live
+    int readMs = 20000;                     // it is reading the live if it brought something in this time (a test sets its own)
     private Thread thread;
     private boolean seenGift;
     private final java.util.Set<String> unknown = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -154,7 +157,7 @@ public final class TikTokLive implements LiveSource {
             up = false;
             tryAt = System.currentTimeMillis();
             try {
-                status(false, "Buscando el directo de @" + user, "search");
+                noLive("Buscando el directo de @" + user, "search");
                 String roomId = roomId();
                 log("Sala " + roomId + ": pidiendo la conexión firmada");
                 long t0 = System.currentTimeMillis();
@@ -175,7 +178,7 @@ public final class TikTokLive implements LiveSource {
             int wait = fails < 0 ? 1 : Math.min(60, retrySeconds * Math.max(1, fails));
             log(why + " · reintento en " + wait + " s");
             hint(why);
-            status(false, "Sin conexión: " + (brief != null ? brief : cut(why, 140)), code);
+            noLive("Sin conexión: " + (brief != null ? brief : cut(why, 140)), code);
             try {
                 synchronized (nap) {
                     napUntil = System.currentTimeMillis() + wait * 1000L;
@@ -184,6 +187,18 @@ public final class TikTokLive implements LiveSource {
                 }
             } catch (InterruptedException e) { break; } finally { napping = false; }
         }
+    }
+
+    /** This connection has no live now. The games are connected all the same when the host's own reader brings it, so the
+        status says that. Until build 292 it said «Sin conexión» in red while comments and gifts were coming in: on 29 Dec 2026
+        at 19:32 TikTok gave this connection no answer, and the reader was reading the live from 19:32:24 on. */
+    private void noLive(String text, String code) {
+        if (code.equals("ended") || code.equals("offline")) tapAt = 0;
+        if (System.currentTimeMillis() - tapAt >= readMs) { tapTold = false; status(false, text, code); return; }
+        if (tapTold) return;
+        tapTold = true;
+        log("El directo llega por el lector web (tu sesión); la conexión normal sigue intentándolo");
+        status(true, "Conectado al directo de @" + user + " con tu sesión (lector web)", "reader");
     }
 
     /** What went wrong, in one word, for pages that explain it in their own language (the math page); "" when it is none of
@@ -245,7 +260,9 @@ public final class TikTokLive implements LiveSource {
             Map<String, String> q = webParams();
             q.put("uniqueId", user);
             q.put("sourceType", "54");
-            JSONObject j = new JSONObject(get(webBase + "/api-live/user/room/?" + query(q), "application/json"));
+            String b = get(webBase + "/api-live/user/room/?" + query(q), "application/json");
+            if (b.trim().isEmpty()) throw new IOException("respuesta vacía");
+            JSONObject j = new JSONObject(b);
             if (j.optInt("statusCode", 0) != 0) {
                 noUser = j.optInt("statusCode") == 19881007 || "user_not_found".equals(j.optString("message"));
                 throw new IOException("API " + j.optInt("statusCode") + " " + j.optString("message"));
@@ -280,11 +297,11 @@ public final class TikTokLive implements LiveSource {
         throw new IOException("No se encontró la sala de @" + user + " (" + String.join(" | ", errs) + ")");
     }
 
-    /** The title of a page that came without the live's data: TikTok's check, its home page or "account not found" look the same otherwise. */
+    /** The title and the size of a page that came without the live's data: TikTok's check, its home page or "account not found" look the same otherwise. */
     private static String titleOf(String html) {
         Matcher t = Pattern.compile("(?is)<title[^>]*>(.*?)</title>").matcher(html);
         String s = t.find() ? t.group(1).replaceAll("\\s+", " ").trim() : "";
-        return s.isEmpty() ? "" : " «" + cut(s, 50) + "»";
+        return (s.isEmpty() ? "" : " «" + cut(s, 50) + "»") + " [" + html.length() + " B]";
     }
 
     /** TikTok says it has no such account (19881007, "user_not_found"). It said so in none of the 55 lives recorded since
@@ -374,6 +391,7 @@ public final class TikTokLive implements LiveSource {
                 }, 10, 10, TimeUnit.SECONDS);
                 openAt = System.currentTimeMillis();
                 up = true;
+                tapTold = false;
                 log("Conectado a la sala " + roomFinal);
                 status(true, "Conectado al directo de @" + user, "live");
                 toldNoUser = false;
@@ -447,7 +465,11 @@ public final class TikTokLive implements LiveSource {
             }
             if (!"pb".equals(encoding) || payload == null || payload.length == 0) return;
             if (payload.length > 2 && (payload[0] & 0xff) == 31 && (payload[1] & 0xff) == 139 && payload[2] == 8) payload = gunzip(payload);
-            dispatch(Fetch.parse(payload), null, null);
+            Fetch f = Fetch.parse(payload);
+            dispatch(f, null, null);
+            if (f.messages.isEmpty() || !running) return;
+            tapAt = System.currentTimeMillis();
+            if (!up && !tapTold) noLive("", "");
         } catch (Exception e) { log("Lector web: mensaje no leído: " + e.getMessage()); }
     }
 
